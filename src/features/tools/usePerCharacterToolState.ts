@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMounted } from "../../lib/useMounted";
 import {
   readCharactersStore,
@@ -9,15 +9,33 @@ import {
   type StoredCharacterRecord,
 } from "../characters/model/charactersStore";
 import { readCharacterToolData, writeCharacterToolData } from "./characterToolStorage";
+import { readGlobalTool, writeGlobalTool } from "./globalToolsStore";
 import { useApplyCharacterQueryParam } from "./useApplyCharacterQueryParam";
+
+/* With no character selected ("None (global)" in the picker), the tool saves to
+ * its own slot in the global tools store instead, e.g. `hexaSkillsNoCharacter`.
+ * This is for players who can't add their character (unranked, event worlds). */
+function noCharacterKey(toolKey: string): string {
+  return `${toolKey}NoCharacter`;
+}
+
+function readSlot<T>(charName: string | null, toolKey: string): T | null {
+  return charName ? readCharacterToolData<T>(charName, toolKey) : readGlobalTool<T>(noCharacterKey(toolKey));
+}
+
+function writeSlot(charName: string | null, toolKey: string, data: unknown): void {
+  if (charName) writeCharacterToolData(charName, toolKey, data);
+  else writeGlobalTool(noCharacterKey(toolKey), data);
+}
 
 interface Options<TForm, TSaved> {
   /** Key inside the character's `tools` field (e.g. `"symbols"`, `"liberation"`). */
   toolKey: string;
   /**
-   * Builds the in-memory form from the character's saved blob. Called with
-   * `(null, undefined)` for the initial state and whenever the character is
-   * cleared, so it must return a usable default in that case.
+   * Builds the in-memory form from the saved blob (the character's, or the
+   * no-character slot's). Called with `(null, undefined)` for the initial state
+   * and whenever the selected slot has nothing saved, so it must return a usable
+   * default in that case.
    *
    * `char` is the incoming character record, for tools that seed defaults from
    * the character itself (job name, level).
@@ -60,8 +78,7 @@ export function usePerCharacterToolState<TForm, TSaved>({
     (updater: (prev: TForm) => TForm) => {
       setState((prev) => {
         const next = updater(prev);
-        const target = selectedCharRef.current;
-        if (target) writeCharacterToolData(target, toolKey, serialize(next));
+        writeSlot(selectedCharRef.current, toolKey, serialize(next));
         return next;
       });
     },
@@ -70,28 +87,33 @@ export function usePerCharacterToolState<TForm, TSaved>({
 
   const handleCharChange = useCallback(
     (charName: string | null) => {
-      const outgoing = selectedCharRef.current;
-      // Read the incoming character up front: it doesn't depend on the outgoing
-      // state, and it keeps the updater below down to one write.
+      // No save of the outgoing state: `update` already persists every edit.
+      // Saving here would also overwrite the no-character slot with the default
+      // form when the world Main is auto-selected before that slot was loaded.
       const incomingChar = charName
         ? selectCharacterByIgn(readCharactersStore(), charName) ?? undefined
         : undefined;
-      const incomingSaved = charName
-        ? readCharacterToolData<TSaved>(charName, toolKey)
-        : null;
-
-      setState((current) => {
-        if (outgoing) writeCharacterToolData(outgoing, toolKey, serialize(current));
-        return parse(incomingSaved, incomingChar);
-      });
+      setState(parse(readSlot<TSaved>(charName, toolKey), incomingChar));
 
       selectedCharRef.current = charName;
       setSelectedCharName(charName);
     },
-    [toolKey, parse, serialize],
+    [toolKey, parse],
   );
 
   useApplyCharacterQueryParam({ mounted, characters, handleCharChange });
+
+  // Load the no-character slot once after mount when the effect above picked no
+  // character. Declared after it so it sees that selection. localStorage is
+  // empty during SSR, so this can't happen in the state initializer.
+  const noCharLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!mounted || noCharLoadedRef.current) return;
+    noCharLoadedRef.current = true;
+    if (selectedCharRef.current !== null) return;
+    // react-doctor-disable-next-line no-pass-data-to-parent -- same post-hydration reasoning as useApplyCharacterQueryParam: the saved slot is only readable after mount.
+    handleCharChange(null);
+  }, [mounted, handleCharChange]);
 
   return { mounted, characters, selectedCharName, handleCharChange, state, update };
 }

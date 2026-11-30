@@ -61,5 +61,5 @@ potential condition text. Elements are unchanged.
 **Persistence (per-character):** the full solver state (`waves[]`, shared `bonus`, `activeWave`) is
 stored under the `mysticFrontier` key via `usePerCharacterToolState` (`../usePerCharacterToolState.ts`),
 which owns the character list, the load/save wiring, and the `?character=` / world-Main seed. The
-workspace exposes it through a `CharacterSyncPanel`. With no character selected, edits are ephemeral. Legacy pre-wave saves (`{slots, target}`) migrate into
+workspace exposes it through a `CharacterSyncPanel`. With no character selected, edits save to the hook's no-character slot in the global tools store. Legacy pre-wave saves (`{slots, target}`) migrate into
 wave 1 via `parseState`.
