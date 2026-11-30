@@ -42,6 +42,9 @@ interface SavedState {
   hexaStatDone?: boolean[];
   /** Erda Link stone levels, for the SHINE classes, which have this instead of a HEXA Matrix. */
   erdaLink?: ErdaLinkLevels;
+  /** With no character selected, the setups of the classes not currently picked, keyed by
+   *  class name, so switching class there doesn't throw the other class's setup away. */
+  otherClasses?: Record<string, Omit<SavedState, "otherClasses">>;
 }
 
 const NO_ERDA_LEVELS: ErdaLinkLevels = {};
@@ -286,9 +289,10 @@ export function useHexaSkillsState() {
   // Class switching
   const setClassName = useCallback((name: string | null) => {
     updateState((prev) => {
+      const { otherClasses, ...current } = prev;
       const newClassDef = name ? findClassByName(name) : null;
       const keepLevels = prev.className === name;
-      return {
+      const next: SavedState = {
         className: name,
         erdaLink: keepLevels ? prev.erdaLink : undefined,
         levels: normalizeLevels(keepLevels ? prev.levels : defaultLevels(), newClassDef),
@@ -298,8 +302,15 @@ export function useHexaSkillsState() {
           30,
         ),
       };
+      if (selectedCharName !== null || keepLevels) return next;
+      // No character: park the outgoing class's setup and bring back the incoming one's.
+      const parked = { ...otherClasses };
+      if (prev.className) parked[prev.className] = current;
+      const restored = name ? parked[name] : undefined;
+      if (name) delete parked[name];
+      return { ...(restored ?? next), otherClasses: parked };
     });
-  }, [updateState]);
+  }, [updateState, selectedCharName]);
 
   const setLevel = useCallback((group: LevelGroup, idx: number, v: number) => {
     updateState((prev) => ({ ...prev, levels: withLevel(prev.levels, group, idx, v) }));

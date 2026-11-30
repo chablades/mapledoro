@@ -12,6 +12,13 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-30",
+    changes: [
+      { type: "fixed", text: "Fixed the HEXA Skills, Symbols, Liberation, Astra and Mystic Frontier tools losing your progress on refresh when no character is selected." },
+      { type: "changed", text: "With no character selected, the HEXA Skills tool now keeps a separate setup for each class, so switching classes no longer wipes your progress." },
+    ],
+  },
+  {
     date: "2026-11-28",
     changes: [
       { type: "changed", text: "Reworked how the Scouter figure and Boss Clear are calculated, fixing large gaps for weaker characters, HEXA cores at different levels, Cooldown Reduction and class-specific boss differences." },
