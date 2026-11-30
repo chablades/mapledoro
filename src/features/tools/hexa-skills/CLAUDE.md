@@ -42,3 +42,8 @@ tree in place of the HEXA sections. Their stone levels live in the same `hexaSki
 than `hexa-skill`; the specific ids live inline in `hexa-classes.ts`. Note the `erda-skill` url
 pattern gained a per-class `{outerId}` folder in v269 (`/api/img/erda-skill/{outerId}/{type}/{id}/{asset}`,
 vs v268's flat `/{type}/{id}/`); Sia = 18212, Erel Light = 18112.
+
+**No-character mode keeps one setup per class.** With no character selected (the shared
+hook's `hexaSkillsNoCharacter` slot), `setClassName` parks the outgoing class's setup in
+`otherClasses` and restores the incoming one's, since those players track classes they haven't
+added as characters. With a character selected, switching class still resets the levels.
