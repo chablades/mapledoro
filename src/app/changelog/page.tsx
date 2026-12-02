@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-01",
+    changes: [
+      { type: "fixed", text: "Fixed MapleScouter Setup telling Pirates to avoid Loaded Dice instead of Roll of the Dice, and added the missing warning for Xenon." },
+    ],
+  },
+  {
     date: "2026-11-30",
     changes: [
       { type: "fixed", text: "Fixed the HEXA Skills, Symbols, Liberation, Astra and Mystic Frontier tools losing your progress on refresh when no character is selected." },
