@@ -113,11 +113,15 @@ const DCO: BuffSkill = {
 
 // ── Warning skills (shown with icon in "do not use" warnings) ─────────────────
 
-const LOADED_DICE: BuffSkill = {
-  skillIconUrl: sk("400051000"),
-  skillName: "Loaded Dice",
-  jobAdvancement: "5",
+// Roll of the Dice is the buff to avoid; Loaded Dice only picks its number. Buccaneer, Corsair,
+// Cannoneer and Mechanic have their own from 3rd job; the other pirates (and Xenon) get the 5th job
+// one (400051001). Every version uses the same icon, hosted under Mechanic's id.
+const ROLL_OF_THE_DICE: BuffSkill = {
+  skillIconUrl: sk("35111013"),
+  skillName: "Roll of the Dice",
+  jobAdvancement: "3",
 };
+const ROLL_OF_THE_DICE_5TH_JOB: BuffSkill = { ...ROLL_OF_THE_DICE, jobAdvancement: "5" };
 const FINAL_CUT: BuffSkill = {
   skillIconUrl: sk("400004678"), // Final Cut Boost (was 400004128 in v268)
   skillName: "Final Cut",
@@ -280,7 +284,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "thunder_breaker",
     nexonJobName: "Thunder Breaker",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB }],
     buffSkills: [DSE, DCO],
     requiredStats: ["str", "dex", "attackPower"],
   },
@@ -375,7 +379,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "buccaneer",
     nexonJobName: "Buccaneer",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE }],
     buffSkills: [
       DSE,
       DCO,
@@ -388,7 +392,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
     id: "cannoneer",
     nexonJobName: "Cannon Master",
     displayName: "Cannoneer",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE }],
     buffSkills: [
       DSE,
       DCO,
@@ -399,7 +403,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "corsair",
     nexonJobName: "Corsair",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE }],
     buffSkills: [
       DSE,
       DCO,
@@ -492,7 +496,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
     warnings: [
       { message: "Must be in Flora form (not Specter)" },
       { message: "Must have 0 stacks", skill: SPELL_BULLETS },
-      { message: "Do not use", skill: LOADED_DICE },
+      { message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB },
     ],
     buffSkills: [DSE, DCO],
     requiredStats: ["str", "dex", "attackPower"],
@@ -577,7 +581,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "shade",
     nexonJobName: "Shade",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB }],
     buffSkills: [DSE, DCO],
     requiredStats: ["str", "dex", "attackPower"],
   },
@@ -596,7 +600,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
     nexonJobName: "Mo Xuan",
     warnings: [
       { message: "Must have 5 stacks", skill: HEIR_OF_THE_DIVINE },
-      { message: "Do not use", skill: LOADED_DICE },
+      { message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB },
     ],
     buffSkills: [DSE, DCO],
     requiredStats: ["dex", "str", "attackPower"],
@@ -605,7 +609,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
     id: "angelic_buster",
     nexonJobName: "Angelic Buster",
     fixedGender: "female",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB }],
     buffSkills: [
       DSE,
       DCO,
@@ -661,7 +665,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "mechanic",
     nexonJobName: "Mechanic",
-    warnings: [{ message: "Do not use", skill: LOADED_DICE }],
+    warnings: [{ message: "Do not use", skill: ROLL_OF_THE_DICE }],
     buffSkills: [
       DSE,
       DCO,
@@ -686,6 +690,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
       { message: "Supply Surplus must be 20/20 (Beginner)" },
       { message: "Do not use", skill: CIRCUIT_SURGE },
       { message: "Do not use", skill: OOPARTS_CODE },
+      { message: "Do not use", skill: ROLL_OF_THE_DICE_5TH_JOB },
     ],
     buffSkills: [DSE, DCO],
     requiredStats: ["str", "dex", "luk", "attackPower"],
