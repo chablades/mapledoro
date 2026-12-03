@@ -16,7 +16,7 @@ const CHANGELOG: ChangelogEntry[] = [
     changes: [
       { type: "added", text: "Added Doro Docs, which shows how Combat Power, Damage Range, Final Damage and your basic stats are calculated." },
       { type: "changed", text: "Setup now asks Demon Avengers for Basic HP, which makes their Damage Range exact." },
-      { type: "fixed", text: "Fixed Demon Avenger profiles showing DF, which they don't have." },
+      { type: "fixed", text: "Fixed Demon Avenger profiles showing DF and Kinesis profiles showing PP, which they don't have." },
     ],
   },
   {

@@ -461,7 +461,7 @@ function TripleStatRow({
 }
 
 // The same heading and boxed-input chrome as TripleStatRow, for a single-value field with no
-// percent columns. Keeps the profile-only MP, DF, TF and PP row consistent with the rest of
+// percent columns. Keeps the profile-only MP, DF and TF row consistent with the rest of
 // Basic Stats rather than using the compact Combat Stats row style.
 function SingleStatRow({
   id, label, caption = "Base Value", requireFilled = false, draft, onUpdate, theme,
@@ -1198,7 +1198,7 @@ function StatsWindowSubstep({
   handleSingleUpdate: (id: string, val: string) => void;
   handleCooldownUpdate: (field: "seconds" | "percent", val: string) => void;
   isScouter: boolean;
-  /** Profile-pencil only, in stats_flow. Shows the resource bar (MP, DF, TF, PP) and
+  /** Profile-pencil only, in stats_flow. Shows the resource bar (MP, DF, TF) and
    *  Normal Enemy Damage, which the guided Setup flows never ask for. */
   showAllStats: boolean;
   /** The character's saved stats as a draft, when editing one that has them, for the boxes

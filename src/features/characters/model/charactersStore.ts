@@ -244,8 +244,7 @@ export interface StoredCharacterStats {
   arcanePower: string;
   sacredPower: string;
   /** Resource bar shown alongside HP, a raw number rather than a triple field. Labeled "MP"
-   *  by default, though some classes replace it entirely with Demon Fury, Time Force or
-   *  Psychic Points, see ClassSkillData.resourceLabel. Profile-pencil only, never asked in
+   *  by default, though some classes replace it with Demon Fury or Time Force, see ClassSkillData.resourceLabel. Profile-pencil only, never asked in
    *  the guided Setup flows, and optional for back-compat with records saved before it was
    *  collected. */
   mp?: string;
