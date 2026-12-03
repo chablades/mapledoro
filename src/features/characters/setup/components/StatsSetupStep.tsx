@@ -1278,7 +1278,7 @@ function StatsWindowSubstep({
                       <>
                         <br />
                         <br />
-                        Basic HP is the Basic line in the HP tooltip.
+                        For Basic HP, enter the Basic line under [Base Value] in the HP tooltip.
                       </>
                     )}
                   </>
