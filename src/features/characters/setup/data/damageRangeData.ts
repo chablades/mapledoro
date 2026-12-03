@@ -4,9 +4,7 @@
 //   UpperShown  = floor(UpperActual × (1+Damage%/100) × (1+Final%/100))
 //   LowerShown  = floor(1 + LowerActual × (1+Damage%/100) × (1+Final%/100))
 // Multiplier and the TotalJobATT stat come from maplestorywiki.net/w/Damage_Formula,
-// cross-checked against strategywiki. See damageRangeData.generated.ts for the Xenon
-// correction, where the in-game tooltip is wrong: the real value is 1.3125, not the
-// displayed 1.50.
+// cross-checked against strategywiki.
 import type { StoredCharacterStats, StoredTripleStatField, StoredFamiliarsData } from "../../model/charactersStore";
 import { CLASS_SKILL_DATA } from "./classSkillData";
 import { resolveMasteryPercent } from "./masteryData";
@@ -105,7 +103,7 @@ export function computeDamageRange(
     const pureHp = demonAvengerPureHp(level);
     statValue = Math.floor(pureHp / 3.5) + 0.8 * Math.floor((hp - pureHp) / 3.5) + tripleStatValue(stats.str, familiarBonus.str);
   } else if (classId === "xenon") {
-    statValue = 4 * (tripleStatValue(stats.str, familiarBonus.str) + tripleStatValue(stats.dex, familiarBonus.dex) + tripleStatValue(stats.luk, familiarBonus.luk));
+    statValue = 3.5 * (tripleStatValue(stats.str, familiarBonus.str) + tripleStatValue(stats.dex, familiarBonus.dex) + tripleStatValue(stats.luk, familiarBonus.luk));
   } else {
     const resolved = resolveStatValue(classId, stats, familiarBonus);
     if (resolved === undefined) return undefined;
