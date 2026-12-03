@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useRef, useState } from "react";
 import { numericKeyDown, sanitizeDigitsInput, decimalKeyDown, sanitizeDecimalInput, clampNumber } from "../../../../lib/inputUtils";
 import { joinWithAnd } from "../../../../lib/textUtils";
 import type { CSSProperties, ReactNode } from "react";
@@ -44,6 +44,7 @@ import {
   storedStatsToStatsStepDraft,
   serializeStatsStepDraft,
   isStatsSubstepSane,
+  isBasicHpFilled,
   isStatsSubstepComplete,
   isStatsSubstepAnyFieldFilled,
   requiredStatsSetHasHp,
@@ -463,10 +464,12 @@ function TripleStatRow({
 // percent columns. Keeps the profile-only MP, DF, TF and PP row consistent with the rest of
 // Basic Stats rather than using the compact Combat Stats row style.
 function SingleStatRow({
-  id, label, draft, onUpdate, theme,
+  id, label, caption = "Base Value", requireFilled = false, draft, onUpdate, theme,
 }: {
   id: StatFieldId;
   label: string;
+  caption?: string;
+  requireFilled?: boolean;
   draft: StatsStepDraft;
   onUpdate: (id: string, val: string) => void;
   theme: AppTheme;
@@ -483,13 +486,14 @@ function SingleStatRow({
         <div style={{ gridColumn: 1 }}>
           <WasHint theme={theme} hint={wasHint(saved, id)} block>
             <input type="text" inputMode="numeric" aria-label={`${label} value`} data-stat-key={id} value={value} style={statInputStyle(theme)}
+              data-flagged-field={requireFilled && !value.trim() ? "true" : undefined}
               onChange={(e) => onUpdate(id, sanitizeDigitsInput(e.target.value))}
               onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
               onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               onKeyDown={numericKeyDown}
             />
           </WasHint>
-          <p style={{ margin: 0, marginTop: "0.15rem", fontSize: "0.75rem", color: theme.muted, fontWeight: 700, textAlign: "center" }}>Base Value</p>
+          <p style={{ margin: 0, marginTop: "0.15rem", fontSize: "0.75rem", color: theme.muted, fontWeight: 700, textAlign: "center" }}>{caption}</p>
         </div>
       </div>
     </div>
@@ -1115,6 +1119,7 @@ function deriveStatsSubstepValidation({
   const requireComplete = isScouter || anyFieldFilled;
   const statsComplete = requireComplete
     ? isStatsSubstepComplete(draft, tripleIds, primaryStat, showArcanePower, showSacredPower, showHpPercentUnapplied)
+      && isBasicHpFilled(draft, classData)
     : isStatsSubstepSane(draft, tripleIds, primaryStat);
   return { showHpPercentUnapplied, symbolIds, anyFieldFilled, requireComplete, statsComplete };
 }
@@ -1211,7 +1216,7 @@ function StatsWindowSubstep({
     characterLevel, classData, isScouter, showAllStats, draft, tripleIds, primaryStat,
   });
   const changes = savedDraft
-    ? statChanges(draft, savedDraft, tripleIds, (id) => TRIPLE_LABELS[id], [...COMBAT_LEFT, ...combatRightIds, ...symbolIds, ...(showAllStats ? ["mp" as const] : [])])
+    ? statChanges(draft, savedDraft, tripleIds, (id) => TRIPLE_LABELS[id], [...COMBAT_LEFT, ...combatRightIds, ...symbolIds, ...(showAllStats ? ["mp" as const] : []), ...(showHpPercentUnapplied ? ["basicHp" as const] : [])])
     : [];
   const savedValues = new Map(changes.map((c) => [c.key, c.before]));
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1266,18 +1271,34 @@ function StatsWindowSubstep({
             <InfoTooltip
               content={{
                 title: "Basic Stats",
-                description: "Hover over each stat in your Character Info window and look under [Applied Value]. Enter Base Value, % Value, and % Value Not Applied exactly as shown there.",
+                description: (
+                  <>
+                    Hover over each stat in your Character Info window and look under [Applied Value]. Enter Base Value, % Value, and % Value Not Applied exactly as shown there.
+                    {showHpPercentUnapplied && (
+                      <>
+                        <br />
+                        <br />
+                        Basic HP is the Basic line in the HP tooltip.
+                      </>
+                    )}
+                  </>
+                ),
               }}
               theme={theme}
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {tripleIds.map((id) => (
-              <TripleStatRow
-                key={id} id={id} draft={draft} onUpdate={handleTripleUpdate} theme={theme}
-                isMainStat={id === primaryStat} requireFilled={requireComplete}
-                showHpPercentUnapplied={showHpPercentUnapplied}
-              />
+              <Fragment key={id}>
+                <TripleStatRow
+                  id={id} draft={draft} onUpdate={handleTripleUpdate} theme={theme}
+                  isMainStat={id === primaryStat} requireFilled={requireComplete}
+                  showHpPercentUnapplied={showHpPercentUnapplied}
+                />
+                {id === "hp" && showHpPercentUnapplied && (
+                  <SingleStatRow id="basicHp" label="Basic HP" caption="Basic" requireFilled={requireComplete} draft={draft} onUpdate={handleSingleUpdate} theme={theme} />
+                )}
+              </Fragment>
             ))}
             {showAllStats && (
               <SingleStatRow id="mp" label={resourceLabel} draft={draft} onUpdate={handleSingleUpdate} theme={theme} />

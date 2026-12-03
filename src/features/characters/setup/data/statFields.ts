@@ -32,7 +32,9 @@ export type SingleStatFieldId =
   // StatsSetupStep's showAllStats.
   | "mp"
   // In-game Character Info window stat, profile-pencil only (same reasoning as mp).
-  | "normalEnemyDamage";
+  | "normalEnemyDamage"
+  // Demon Avenger only, see StoredCharacterStats.basicHp.
+  | "basicHp";
 
 export type StatFieldId = TripleStatFieldId | "cooldownReduction" | SingleStatFieldId;
 
@@ -72,5 +74,6 @@ export const STAT_LABELS: Partial<Record<StatFieldId, string>> = {
   // Default label; ClassSkillData.resourceLabel overrides this per class (DF/TF/PP).
   mp: "MP",
   normalEnemyDamage: "Normal Enemy Damage",
+  basicHp: "Basic HP",
 };
 
