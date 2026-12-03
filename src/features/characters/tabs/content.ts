@@ -52,7 +52,7 @@ export const CHARACTERS_COPY = {
     noMainLabel: "No Main",
     emptySlotLabel: "Empty",
     viewTitle: "View a Character",
-    viewSubtitle: "Open a card or export to look through it, without adding it.",
+    viewSubtitle: "Open a card or export to look through it.",
     partyTitle: "Party Scouter",
     partySubtitle: "Put a party together and see which bosses it can clear.",
   },
