@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-03",
+    changes: [
+      { type: "added", text: "Added Doro Docs, which shows how Combat Power, Damage Range, Final Damage and your basic stats are calculated." },
+    ],
+  },
+  {
     date: "2026-12-01",
     changes: [
       { type: "fixed", text: "Fixed MapleScouter Setup telling Pirates to avoid Loaded Dice instead of Roll of the Dice, and added the missing warning for Xenon." },

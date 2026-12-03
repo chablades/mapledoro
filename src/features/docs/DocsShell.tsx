@@ -124,6 +124,34 @@ function DocMeta({ page }: { page: DocPage }) {
   );
 }
 
+const READABLE_PAGES = DOC_SECTIONS.flatMap((s) => s.pages).filter(
+  (p): p is DocPage & { href: Route } => p.href !== undefined,
+);
+
+// Previous and next page, in the sidebar's order.
+function DocPager({ activeHref }: { activeHref: Route }) {
+  const index = READABLE_PAGES.findIndex((p) => p.href === activeHref);
+  if (index === -1) return null;
+  const prev = index > 0 ? READABLE_PAGES[index - 1] : undefined;
+  const next = READABLE_PAGES.at(index + 1);
+  return (
+    <nav aria-label="Previous and next page" className="docs-pager">
+      {prev && (
+        <Link href={prev.href} className="docs-pager-link">
+          <small>Previous</small>
+          {prev.title}
+        </Link>
+      )}
+      {next && (
+        <Link href={next.href} className="docs-pager-link" data-side="next">
+          <small>Next</small>
+          {next.title}
+        </Link>
+      )}
+    </nav>
+  );
+}
+
 interface DocsShellProps {
   activeHref: Route;
   /** The landing page is itself the contents, so it hides the sidebar. */
@@ -142,6 +170,7 @@ export default function DocsShell({ activeHref, showNav = true, children }: Docs
             <article className="docs-article fade-in">
               {page && <DocMeta page={page} />}
               {children(theme)}
+              <DocPager activeHref={activeHref} />
             </article>
           </div>
         </div>

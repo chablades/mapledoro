@@ -31,19 +31,6 @@ export const DOC_SECTIONS: DocSection[] = [
     summary: "How the stat window's numbers are calculated.",
     pages: [
       {
-        title: "Combat Power",
-        href: "/docs/combat-power",
-        version: "v272",
-        updated: "2026-12-03",
-        headings: [
-          { id: "formula", title: "Formula" },
-          { id: "included", title: "What's included" },
-          { id: "breakdown", title: "Breakdown" },
-          { id: "caveats", title: "Caveats" },
-          { id: "sources", title: "Sources" },
-        ],
-      },
-      {
         title: "Basic Stats",
         href: "/docs/basic-stats",
         version: "v272",
@@ -71,6 +58,19 @@ export const DOC_SECTIONS: DocSection[] = [
         updated: "2026-12-03",
         headings: [
           { id: "formula", title: "Formula" },
+          { id: "sources", title: "Sources" },
+        ],
+      },
+      {
+        title: "Combat Power",
+        href: "/docs/combat-power",
+        version: "v272",
+        updated: "2026-12-03",
+        headings: [
+          { id: "formula", title: "Formula" },
+          { id: "included", title: "What's included" },
+          { id: "breakdown", title: "Breakdown" },
+          { id: "caveats", title: "Caveats" },
           { id: "sources", title: "Sources" },
         ],
       },
