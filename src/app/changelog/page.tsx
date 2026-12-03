@@ -15,6 +15,7 @@ const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-03",
     changes: [
       { type: "added", text: "Added Doro Docs, which shows how Combat Power, Damage Range, Final Damage and your basic stats are calculated." },
+      { type: "changed", text: "Setup now asks Demon Avengers for Basic HP, which makes their Damage Range exact." },
     ],
   },
   {
