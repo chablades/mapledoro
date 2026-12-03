@@ -57,7 +57,7 @@ export default function CombatPowerDoc() {
           <strong>Xenon</strong>&apos;s stat multiplier goes down from 2.975 to 2.625 between 8.5M and 75M Combat Power.
         </li>
         <li>
-          <strong>Demon Avengers</strong> with the same HP can have different Combat Power, because Pure HP counts more than the rest. Their stat multiplier goes up from 0.75 to 0.85 between 21,137,872 and 426,009,149 Combat Power.
+          <strong>Demon Avengers</strong> with the same HP can have different Combat Power, because Pure HP counts more than the rest. Pure HP is usually 554 + 90 × level, but some characters have 125 extra, probably depending on which game version they were made in. Their stat multiplier goes up from 0.75 to 0.85 between 21,137,872 and 426,009,149 Combat Power.
         </li>
         <li>
           <strong>Blood Pact</strong> halves the flat HP on a Demon Avenger&apos;s gear. Their HP tooltip already shows it

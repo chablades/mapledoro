@@ -14,7 +14,7 @@ const STAT_ROWS: Cell[][] = [
     "Demon Avenger",
     {
       tex: String.raw`\left\lfloor \dfrac{\text{Pure HP}}{3.5} \right\rfloor + 0.8 \times \left\lfloor \dfrac{\text{HP} - \text{Pure HP}}{3.5} \right\rfloor + \text{STR}`,
-      after: 'Pure HP is the "Basic" line in the HP tooltip',
+      after: 'Pure HP is the "Basic" line in the HP tooltip. Some characters have 125 more than others at the same level.',
     },
   ],
 ];

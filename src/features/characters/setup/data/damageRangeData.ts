@@ -34,12 +34,12 @@ function resolveWeaponMultiplier(classId: string, weaponHand: "1h" | "2h" | unde
   return WEAPON_MULTIPLIER[classId];
 }
 
-// strategywiki: Demon Avenger's Pure HP, 4th job and beyond, assuming all AP is invested into HP
+// Demon Avenger's Pure HP, 4th job and beyond, assuming all AP is invested into HP
 // (the standard build, since HP is Demon Avenger's entire damage stat, unlike every other class):
-// 545 + 90×Level. Only an estimate, off by a little for most characters: the real value is the
+// 554 + 90×Level. Only an estimate, since some characters have 125 more: the real value is the
 // "Basic" line in the HP tooltip (StoredCharacterStats.basicHp), used whenever it's filled in.
 function demonAvengerPureHp(basicHp: string | undefined, level: number): number {
-  return Number(basicHp) || 545 + 90 * level;
+  return Number(basicHp) || 554 + 90 * level;
 }
 
 // StatValue's primary/secondary stat roles derived from a class's own requiredStats order, which
