@@ -31,7 +31,7 @@ export const xenon: ClassConfig = {
   },
   legion: "STR / DEX / LUK +5 / 10 / 20 / 40 / 50",
   weaponNote:
-    "Whip Blade + Core Controller applies a 1.3125× multiplier (attack Stage 7). Scales off all three of STR / DEX / LUK, so %All Stat is unusually valuable; equips both Thief and Pirate gear.",
+    "Whip Blade + Core Controller applies a 1.5× multiplier (attack Stage 7). Scales off all three of STR / DEX / LUK, so %All Stat is unusually valuable; equips both Thief and Pirate gear.",
   innerAbility: {
     bossing: [
       { tier: "leg", tag: "Legendary", text: "Attack Speed +1" },
@@ -133,7 +133,7 @@ export const xenon: ClassConfig = {
   baseStats: {
     note: "Totals count near-permanent sources. Values in (parens) include temporary buffs at full value. STR / DEX / LUK are one combined tri-stat row.",
     rows: [
-      { stat: "Weapon multiplier", total: "1.3125×", parts: [] },
+      { stat: "Weapon multiplier", total: "1.5×", parts: [] },
       {
         stat: "Attack speed",
         total: "Stage 7",

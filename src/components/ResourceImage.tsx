@@ -48,6 +48,10 @@ export function MobSprite({ id, ...rest }: ResourceIconProps) {
   return <ResourceImage src={resourceImageUrl("mob", id, "sprite.png")} {...rest} />;
 }
 
+export function NpcSprite({ id, ...rest }: ResourceIconProps) {
+  return <ResourceImage src={resourceImageUrl("npc", id, "sprite.png")} {...rest} />;
+}
+
 export function SkillIcon({ id, disabled = false, ...rest }: ResourceIconProps & { disabled?: boolean }) {
   return <ResourceImage src={resourceImageUrl("skill", id, disabled ? "iconDisabled.png" : "icon.png")} {...rest} />;
 }

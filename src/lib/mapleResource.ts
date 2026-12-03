@@ -2,7 +2,7 @@
 // IDs are looked up by hand from the committed manifests in `manifests/v<version>/`;
 // see CLAUDE.md "Image Policy". Override the host with NEXT_PUBLIC_RESOURCE_BASE.
 
-export type ResourceType = "erda-skill" | "familiar" | "hexa-skill" | "item" | "mob" | "skill" | "v-matrix";
+export type ResourceType = "erda-skill" | "familiar" | "hexa-skill" | "item" | "mob" | "npc" | "skill" | "v-matrix";
 
 // Exported for the root layout's <link rel="preconnect">, which needs only the
 // origin: the browser derives that from the href itself, so this is passed

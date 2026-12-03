@@ -500,9 +500,8 @@ const MASTERY_BASE_PERCENT = {
 // ---------------------------------------------------------------------------------------------
 // Damage Range's "Current Applied Weapon Constant". Not skill-formula data, sourced from
 // maplestorywiki.net/w/Damage_Formula (a class-keyed table, cross-checked against strategywiki's
-// generic weapon-type table). One correction came out of that: Xenon's in-game tooltip displays
-// 1.50, which is wrong. The value the damage calc actually uses is 1.3125, since computing Damage
-// Range both ways matches the in-game total only with 1.3125. Hero, Paladin and Dawn Warrior
+// generic weapon-type table). Xenon's 1.50 goes with a stat value of 3.5 x (STR + DEX + LUK), not
+// the 4 x other classes use; the wikis list it as 1.3125 with 4 x, which is the same. Hero, Paladin and Dawn Warrior
 // split by weaponHand, already collected (see StatsSetupStep.tsx's weaponType option).
 // Zero's two transformation forms (Alpha 1.34 / Beta 1.49) have different multipliers, but setup
 // already requires "Must be in Beta status" (classSkillData.ts warning) for stat capture, so Beta's
@@ -511,11 +510,10 @@ const MASTERY_BASE_PERCENT = {
 const WEAPON_MULTIPLIER = {
   night_lord: 1.75, night_walker: 1.75, mo_xuan: 1.75,
   buccaneer: 1.7, thunder_breaker: 1.7, shade: 1.7, blaster: 1.7, angelic_buster: 1.7, ark: 1.7,
-  corsair: 1.5, cannoneer: 1.5, mechanic: 1.5,
+  corsair: 1.5, cannoneer: 1.5, mechanic: 1.5, xenon: 1.5,
   dark_knight: 1.49, aran: 1.49, zero: 1.49, erel_light: 1.49, // Beta, see comment above
   marksman: 1.35, wild_hunter: 1.35, kanna: 1.35,
   kaiser: 1.34, lynn: 1.34,
-  xenon: 1.3125,
   bow_master: 1.3, pathfinder: 1.3, shadower: 1.3, blade_master: 1.3, wind_archer: 1.3,
   mercedes: 1.3, phantom: 1.3, demon_avenger: 1.3, kain: 1.3, cadena: 1.3, adele: 1.3,
   khali: 1.3, ren: 1.3, hoyoung: 1.3,

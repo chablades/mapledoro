@@ -15,5 +15,6 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "Tools", href: "/tools" },
   { label: "Games", href: "/games" },
   { label: "Guides", href: "/guides" },
+  { label: "Docs", href: "/docs" },
   { label: "Settings", href: "/settings" },
 ];
