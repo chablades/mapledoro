@@ -1206,7 +1206,7 @@ function StatsWindowSubstep({
   savedDraft: StatsStepDraft | null;
 }) {
   const primaryStat = classData?.requiredStats.find((s): s is TripleStatFieldId => MAIN_STAT_IDS.has(s));
-  const resourceLabel = classData?.resourceLabel ?? "MP";
+  const resourceLabel = classData?.resourceLabel === undefined ? "MP" : classData.resourceLabel;
   // Profile-pencil only. Normal Enemy Damage slots in right after Boss Damage and above
   // Critical Rate, matching where it sits in the in-game Character Info window.
   const combatRightIds: StatFieldId[] = showAllStats
@@ -1300,7 +1300,7 @@ function StatsWindowSubstep({
                 )}
               </Fragment>
             ))}
-            {showAllStats && (
+            {showAllStats && resourceLabel !== null && (
               <SingleStatRow id="mp" label={resourceLabel} draft={draft} onUpdate={handleSingleUpdate} theme={theme} />
             )}
           </div>

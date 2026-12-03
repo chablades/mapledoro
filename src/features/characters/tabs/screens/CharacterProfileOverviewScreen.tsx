@@ -1858,12 +1858,13 @@ function StatsBookmark({
   const notCollected = "—";
   const classId = character ? resolveClassId(character.jobName) : undefined;
   const classData = classId ? CLASS_SKILL_DATA.find((c) => c.id === classId) : undefined;
-  const resourceLabel = classData?.resourceLabel ?? "MP";
+  const resourceLabel = classData?.resourceLabel === undefined ? "MP" : classData.resourceLabel;
   const familiarBonus = familiarStatBonuses(character?.familiars);
   const comboOrdersTier = resolveComboOrdersTier(classId, s?.innerAbility, character?.scouter?.innerAbilityLine);
 
   // Order mirrors the in-game Character Info window, row by row (left column then right column).
-  const primaryCells: { label: string; value: string }[] = [
+  // A null label leaves the spot empty, like the game does for Demon Avenger.
+  const primaryCells: { label: string | null; value: string }[] = [
     { label: "HP", value: tripleStatTotal(s?.hp, familiarBonus.hp) },
     { label: resourceLabel, value: s?.mp || notCollected },
     { label: "STR", value: tripleStatTotal(s?.str, familiarBonus.str) },
@@ -1922,7 +1923,9 @@ function StatsBookmark({
           <StatBlock label="Basic Stats" theme={theme} info={BASIC_STATS_INFO}>
             <div style={statGridStyle}>
               {primaryCells.map((c) => (
-                <SummaryRow key={c.label} label={c.label} value={c.value} theme={theme} />
+                c.label === null
+                  ? <span key="empty" />
+                  : <SummaryRow key={c.label} label={c.label} value={c.value} theme={theme} />
               ))}
             </div>
           </StatBlock>
