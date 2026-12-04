@@ -34,13 +34,12 @@ function resolveWeaponMultiplier(classId: string, weaponHand: "1h" | "2h" | unde
   return WEAPON_MULTIPLIER[classId];
 }
 
-// strategywiki: Demon Avenger's Pure HP, 4th job and beyond, assuming all AP is invested into HP
+// Demon Avenger's Pure HP, 4th job and beyond, assuming all AP is invested into HP
 // (the standard build, since HP is Demon Avenger's entire damage stat, unlike every other class):
-// 545 + 90×Level. It is not read from any in-game UI field, because Nexon doesn't expose Pure HP
-// directly. The Character Info HP tooltip shows only the generic Base, %, and Not Applied
-// breakdown, so this level-derived formula is the only way to get it.
-function demonAvengerPureHp(level: number): number {
-  return 545 + 90 * level;
+// 554 + 90×Level. Only an estimate, since some characters have 125 more: the real value is the
+// "Basic" line in the HP tooltip (StoredCharacterStats.basicHp), used whenever it's filled in.
+function demonAvengerPureHp(basicHp: string | undefined, level: number): number {
+  return Number(basicHp) || 554 + 90 * level;
 }
 
 // StatValue's primary/secondary stat roles derived from a class's own requiredStats order, which
@@ -100,7 +99,7 @@ export function computeDamageRange(
   let statValue: number;
   if (classId === "demon_avenger") {
     const hp = tripleStatValue(stats.hp, familiarBonus.hp);
-    const pureHp = demonAvengerPureHp(level);
+    const pureHp = demonAvengerPureHp(stats.basicHp, level);
     statValue = Math.floor(pureHp / 3.5) + 0.8 * Math.floor((hp - pureHp) / 3.5) + tripleStatValue(stats.str, familiarBonus.str);
   } else if (classId === "xenon") {
     statValue = 3.5 * (tripleStatValue(stats.str, familiarBonus.str) + tripleStatValue(stats.dex, familiarBonus.dex) + tripleStatValue(stats.luk, familiarBonus.luk));

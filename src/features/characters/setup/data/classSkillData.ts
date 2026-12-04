@@ -62,9 +62,9 @@ export interface ClassSkillData {
   /** Skip the marriage setup step (class cannot participate in marriage, e.g. Zero) */
   skipMarriage?: true;
   /** Override the "MP" label for classes with their own resource bar instead of MP:
-   *  Demon Avenger/Demon Slayer (Demon Fury "DF"), Zero (Time Force "TF"), Kinesis
-   *  (Psychic Points "PP"). */
-  resourceLabel?: string;
+   *  Demon Slayer (Demon Fury "DF"), Zero (Time Force "TF").
+   *  Null for Demon Avenger, whose stat window leaves that spot empty. */
+  resourceLabel?: string | null;
   /** Warnings shown before the buff guide. Use skill for "do not use X" entries. */
   warnings?: ClassWarning[];
   /** Class-specific setup option toggles shown on the stats step. */
@@ -302,7 +302,7 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
     nexonJobName: "Demon Avenger",
     warnings: [{ message: "Do not use", skill: OVERLOAD_RELEASE }],
     setupOptionsDef: { ruinForceShield: true, epheniaSoul: true },
-    resourceLabel: "DF",
+    resourceLabel: null,
     buffSkills: [
       DSE,
       DCO,
@@ -520,7 +520,6 @@ export const CLASS_SKILL_DATA: ClassSkillData[] = [
   {
     id: "kinesis",
     nexonJobName: "Kinesis",
-    resourceLabel: "PP",
     buffSkills: [DSE, DCO],
     requiredStats: ["int", "luk", "magicAtt"],
   },

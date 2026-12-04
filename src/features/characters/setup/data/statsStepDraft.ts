@@ -81,6 +81,9 @@ export interface StatsStepDraft {
   mp?: string;
   normalEnemyDamage?: string;
 
+  // Demon Avenger only, see StoredCharacterStats.basicHp.
+  basicHp?: string;
+
   // Hyper Stat allocation (Full setup only): 3 swappable presets, each a map of
   // HyperStatCategoryId → raw level string as typed in the substep.
   hyperStat?: HyperStatDraft;
@@ -274,6 +277,7 @@ export function convertStatsStepDraftToStored(
       sacredPower: draft.sacredPower ?? "",
       mp: draft.mp ?? "",
       normalEnemyDamage: draft.normalEnemyDamage ?? "",
+      basicHp: draft.basicHp ?? "",
       hyperStat: draftHyperStatToStored(draft.hyperStat),
       innerAbility: convertInnerAbilityDraftToStored(draft.innerAbility),
     },
@@ -347,6 +351,7 @@ export function storedStatsToStatsStepDraft(record: {
     sacredPower: stats.sacredPower,
     mp: stats.mp,
     normalEnemyDamage: stats.normalEnemyDamage,
+    basicHp: stats.basicHp,
     hyperStat: storedHyperStatToDraft(stats.hyperStat),
     innerAbility: storedInnerAbilityToDraft(stats.innerAbility),
     scouterQuestions: innerAbilityLine !== undefined ? { innerAbilityLine } : undefined,
@@ -401,6 +406,13 @@ export const MAIN_STAT_PERCENT_UNAPPLIED_WARN_AT = 40000;
  *  TripleStatRow's own hidePercentUnapplied) and must not be required here either. */
 export function requiredStatsSetHasHp(classData: ClassSkillData | undefined): boolean {
   return new Set(classData?.requiredStats ?? []).has("hp");
+}
+
+/** Setup asks Demon Avengers for Basic HP like every other stat. Kept out of isStatsSubstepComplete
+ *  because the Scouter uses that one to decide whether a saved character can be calculated, and it
+ *  doesn't need Basic HP: characters saved before the field existed must keep their results. */
+export function isBasicHpFilled(draft: StatsStepDraft, classData: ClassSkillData | undefined): boolean {
+  return !requiredStatsSetHasHp(classData) || Boolean(draft.basicHp?.trim());
 }
 
 function isTripleStatFilled(t: TripleStatDraft | undefined, id: TripleStatFieldId, showHpPercentUnapplied: boolean): boolean {
@@ -524,5 +536,6 @@ export function isStatsWindowSubstepValid(
   if (!requireComplete) {
     return isStatsSubstepSane(draft, tripleIds, primaryStat);
   }
-  return isStatsSubstepComplete(draft, tripleIds, primaryStat, showArcanePower, showSacredPower, showHpPercentUnapplied);
+  return isStatsSubstepComplete(draft, tripleIds, primaryStat, showArcanePower, showSacredPower, showHpPercentUnapplied)
+    && isBasicHpFilled(draft, classData);
 }

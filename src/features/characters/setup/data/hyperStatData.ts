@@ -12,7 +12,7 @@ export type HyperStatCategoryId =
   | "luk"
   | "hp"
   | "mp"
-  | "dfTfPp"
+  | "dfTfPp" // Kinesis's PP is gone from the game; the id stays because saved characters use it.
   | "criticalRate"
   | "criticalDamage"
   | "ignoreDefense"
@@ -27,7 +27,7 @@ export type HyperStatCategoryId =
 export interface HyperStatCategoryDef {
   id: HyperStatCategoryId;
   label: string;
-  /** Most categories cap at 15; DF/TF/PP/Mana caps at 10 (maplestorywiki.net/w/Hyper_Stats). */
+  /** Most categories cap at 15; DF/TF caps at 10 (maplestorywiki.net/w/Hyper_Stats). */
   maxLevel?: number;
 }
 
@@ -39,7 +39,7 @@ export const HYPER_STAT_CATEGORIES: HyperStatCategoryDef[] = [
   { id: "luk", label: "LUK" },
   { id: "hp", label: "HP" },
   { id: "mp", label: "MP" },
-  { id: "dfTfPp", label: "DF/TF/PP", maxLevel: 10 },
+  { id: "dfTfPp", label: "DF/TF", maxLevel: 10 },
   { id: "criticalRate", label: "Critical Rate" },
   { id: "criticalDamage", label: "Critical Damage" },
   { id: "ignoreDefense", label: "Ignore Defense" },

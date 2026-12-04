@@ -27,12 +27,14 @@ export type SingleStatFieldId =
   | "sacredPower"
   // Resource bar shown alongside HP, a raw number rather than a percentage. Labeled "MP"
   // by default, though some classes replace MP with their own resource entirely, such as
-  // Demon Fury, Time Force or Psychic Points, via ClassSkillData.resourceLabel.
+  // Demon Fury or Time Force, via ClassSkillData.resourceLabel.
   // Profile-pencil only, in stats_flow, and never asked in the guided Setup flows. See
   // StatsSetupStep's showAllStats.
   | "mp"
   // In-game Character Info window stat, profile-pencil only (same reasoning as mp).
-  | "normalEnemyDamage";
+  | "normalEnemyDamage"
+  // Demon Avenger only, see StoredCharacterStats.basicHp.
+  | "basicHp";
 
 export type StatFieldId = TripleStatFieldId | "cooldownReduction" | SingleStatFieldId;
 
@@ -69,8 +71,9 @@ export const STAT_LABELS: Partial<Record<StatFieldId, string>> = {
   summonDuration: "Summons Duration Inc.",
   arcanePower: "Arcane Power",
   sacredPower: "Sacred Power",
-  // Default label; ClassSkillData.resourceLabel overrides this per class (DF/TF/PP).
+  // Default label; ClassSkillData.resourceLabel overrides this per class (DF/TF).
   mp: "MP",
   normalEnemyDamage: "Normal Enemy Damage",
+  basicHp: "Basic HP",
 };
 

@@ -1124,6 +1124,43 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.docs-pager {
+  display: flex;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.docs-pager-link {
+  flex: 0 1 calc(50% - 0.5rem);
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--docs-border);
+  border-radius: 12px;
+  color: var(--docs-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.docs-pager-link[data-side="next"] {
+  margin-left: auto;
+  text-align: right;
+}
+
+.docs-pager-link small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--docs-muted);
+}
+
+.docs-pager-link:hover {
+  background: rgba(127, 127, 127, 0.14);
+}
+
+.docs-pager-link:focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: 2px;
+}
+
 .docs-nav-link {
   display: block;
   padding: 0.4rem 0.65rem;

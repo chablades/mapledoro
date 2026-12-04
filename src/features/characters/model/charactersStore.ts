@@ -244,13 +244,15 @@ export interface StoredCharacterStats {
   arcanePower: string;
   sacredPower: string;
   /** Resource bar shown alongside HP, a raw number rather than a triple field. Labeled "MP"
-   *  by default, though some classes replace it entirely with Demon Fury, Time Force or
-   *  Psychic Points, see ClassSkillData.resourceLabel. Profile-pencil only, never asked in
+   *  by default, though some classes replace it with Demon Fury or Time Force, see ClassSkillData.resourceLabel. Profile-pencil only, never asked in
    *  the guided Setup flows, and optional for back-compat with records saved before it was
    *  collected. */
   mp?: string;
   /** In-game Character Info window stat. Profile-pencil only, same reasoning as mp. */
   normalEnemyDamage?: string;
+  /** Demon Avenger only: the "Basic" line in the HP tooltip (Pure HP), which their Damage Range
+   *  counts in full. Optional, see damageRangeData.ts for the fallback. */
+  basicHp?: string;
   /** Hyper Stat allocation (3 swappable presets). Optional for back-compat with
    *  records saved before hyper stat was collected. */
   hyperStat?: StoredHyperStat;
@@ -591,6 +593,7 @@ function createEmptyCharacterStats(): StoredCharacterStats {
     sacredPower: "",
     mp: "",
     normalEnemyDamage: "",
+    basicHp: "",
     hyperStat: { presets: [{}, {}, {}], activePreset: 0 },
     innerAbility: createEmptyInnerAbility(),
   };
