@@ -292,10 +292,10 @@ function CharacterCard({
           </div>
           {/* Crystal count and meso count, one per row */}
           <div style={subtitleRowStyle}>
-            {income.crystals}/14
-            {income.monthlyCrystals > 0 ? ` +${income.monthlyCrystals}` : ""} crystals
+            {income.crystals}/14 crystals
+            {income.monthlyCrystals > 0 ? ` +${income.monthlyCrystals} monthly` : ""}
           </div>
-          <div style={subtitleRowStyle}>{formatMesoFull(income.meso)} mesos</div>
+          <div style={subtitleRowStyle}>{formatMesoFull(income.weeklyMeso)} mesos</div>
         </div>
       </div>
 
@@ -418,7 +418,7 @@ function BossSelectionDialog({
   serverMult: number;
   bosses: BossRow[];
   disabled: Set<number>;
-  preview: { meso: number; crystals: number; monthlyCrystals: number };
+  preview: { weeklyMeso: number; crystals: number; monthlyCrystals: number };
   /** World-wide weekly crystals once this dialog is confirmed, against the 180 cap. */
   worldCrystals: number;
   showBack: boolean;
@@ -630,10 +630,11 @@ function BossSelectionDialog({
             }}
           >
             {preview.crystals}/14
-            {preview.monthlyCrystals > 0 ? ` +${preview.monthlyCrystals}` : ""}
           </span>
-          {" crystals · "}
-          <span style={{ color: theme.accentText }}>{formatMesoFull(preview.meso)}</span>
+          {" crystals"}
+          {preview.monthlyCrystals > 0 ? ` +${preview.monthlyCrystals} monthly` : ""}
+          {" · "}
+          <span style={{ color: theme.accentText }}>{formatMesoFull(preview.weeklyMeso)}</span>
           {" mesos"}
         </span>
         <span className="bc-dialog-world" style={{ marginLeft: "auto", whiteSpace: "nowrap" }}>

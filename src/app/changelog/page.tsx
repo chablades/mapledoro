@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-06",
+    changes: [
+      { type: "fixed", text: "Fixed the Boss Crystal Tracker counting the monthly Black Mage crystal in each character's weekly mesos." },
+    ],
+  },
+  {
     date: "2026-12-03",
     changes: [
       { type: "added", text: "Added Doro Docs, which shows how Combat Power, Damage Range, Final Damage and your basic stats are calculated." },

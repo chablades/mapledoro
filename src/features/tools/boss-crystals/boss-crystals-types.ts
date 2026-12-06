@@ -88,8 +88,6 @@ export function getDisabledSet(bosses: BossRow[]): Set<number> {
 }
 
 export interface CharacterProgress {
-  /** Selected (planned) income: top-14 capped bosses plus monthly bosses. */
-  meso: number;
   /** Selected (planned) income from the top-14 capped (weekly) bosses only. */
   weeklyMeso: number;
   /** Selected (planned) income from monthly bosses (Black Mage) only. */
@@ -98,7 +96,7 @@ export interface CharacterProgress {
   crystals: number;
   /** Selected (planned) monthly crystals (Black Mage), exempt from the 14 cap. */
   monthlyCrystals: number;
-  /** Income from bosses cleared this period (capped top-14 plus monthly). */
+  /** Income from weekly bosses cleared this period (capped top-14 only). */
   clearedMeso: number;
   /** Crystals cleared this period (capped top-14 plus monthly). */
   clearedCrystals: number;
@@ -125,10 +123,7 @@ export function calcCharacterProgress(
     }
     monthlyMeso += value;
     monthlyCrystals++;
-    if (bosses[i].cleared) {
-      clearedMeso += value;
-      clearedCrystals++;
-    }
+    if (bosses[i].cleared) clearedCrystals++;
   }
   capped.sort((a, b) => b.value - a.value);
   const top14 = capped.slice(0, 14);
@@ -140,7 +135,6 @@ export function calcCharacterProgress(
     }
   }
   return {
-    meso: Math.floor(weeklyMeso + monthlyMeso),
     weeklyMeso: Math.floor(weeklyMeso),
     monthlyMeso: Math.floor(monthlyMeso),
     crystals: top14.length,
@@ -148,14 +142,6 @@ export function calcCharacterProgress(
     clearedMeso: Math.floor(clearedMeso),
     clearedCrystals,
   };
-}
-
-export function calcCharacterIncome(
-  bosses: BossRow[],
-  server: string,
-): { meso: number; crystals: number } {
-  const { meso, crystals, monthlyCrystals } = calcCharacterProgress(bosses, server);
-  return { meso, crystals: crystals + monthlyCrystals };
 }
 
 export function checkBg(disabled: boolean, checked: boolean, accent: string, timerBg: string): string {
