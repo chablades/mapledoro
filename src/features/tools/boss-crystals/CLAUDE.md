@@ -9,7 +9,9 @@
   `monthId`), not the Thursday weekly reset. Their crystal is exempt from the per-character 14 cap
   (`calcCharacterProgress` adds them on top as `monthlyCrystals`) but still counts toward the
   account-wide 180. Keep monthly bosses last in `BOSSES` so their rows stay contiguous for the XLSX
-  top-14 formula, which caps over non-monthly rows and adds monthly rows separately.
+  top-14 formula, which caps over non-monthly rows and totals monthly rows on their own row.
+  Meso totals on the cards, the dialog preview, Weekly Progress and the export are weekly only; the
+  monthly income shows only as the header's separate "+ monthly" figure.
 - **Server multiplier** — Heroic is full value, reboot divides by 5. Values in `bosses.ts` are heroic
   gross.
 - **World filter** — the Heroic/Interactive toggle is a *filter*, not just a multiplier. Each
@@ -28,7 +30,8 @@
 - **Weekly cleared reset** — `currentWeekId()` is the UTC date of the most recent Thursday 00:00
   reset. `loadState` wipes `cleared` when the stored `weekId` differs, and the hook re-checks every
   60s while open. Weekly Progress mesos and the cleared pill count only cleared bosses within each
-  character's top-14 selected set (`calcCharacterProgress`).
+  character's top-14 selected set (`calcCharacterProgress`); the pill also counts cleared monthly
+  crystals, the mesos do not.
 
 Card reordering shares `../useCardReorder.ts` with the Daily Tracker (`moveInArray` for the reducer).
 
