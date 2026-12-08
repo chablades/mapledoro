@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-08",
+    changes: [
+      { type: "changed", text: "The New Player Guide now lists the pros and cons of Interactive and Heroic worlds." },
+    ],
+  },
+  {
     date: "2026-12-06",
     changes: [
       { type: "fixed", text: "Fixed the Boss Crystal Tracker counting the monthly Black Mage crystal in each character's weekly mesos." },

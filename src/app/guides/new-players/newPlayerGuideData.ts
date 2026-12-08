@@ -76,7 +76,7 @@ export interface WorldColumn {
   value: WorldType;
   label: string;
   worlds: { name: string; iconId: string }[];
-  /** TBD: pros and cons copy. Empty arrays render a placeholder. */
+  /** Empty arrays render a placeholder. */
   pros: string[];
   cons: string[];
 }
@@ -89,8 +89,16 @@ export const WORLD_COLUMNS: WorldColumn[] = [
       { name: "Bera", iconId: "bera" },
       { name: "Scania", iconId: "scania" },
     ],
-    pros: [],
-    cons: [],
+    pros: [
+      "A free market: trade with other players and buy or sell gear on the Auction House.",
+      "Gear and mesos move freely, so passing gear between characters or switching mains is easy.",
+      "Higher damage ceiling, thanks to bonus potential and scrolling.",
+    ],
+    cons: [
+      "Slower progression.",
+      "Some gear enhancement items are only sold for NX.",
+      "Can feel pay to win.",
+    ],
   },
   {
     value: "heroic",
@@ -99,8 +107,15 @@ export const WORLD_COLUMNS: WorldColumn[] = [
       { name: "Kronos", iconId: "kronos" },
       { name: "Hyperion", iconId: "hyperion" },
     ],
-    pros: [],
-    cons: [],
+    pros: [
+      "5x mesos from monsters, so grinding pays for your upgrades.",
+      "Potential cubes are bought with mesos, so damage upgrades are free.",
+      "Faster progression.",
+    ],
+    cons: [
+      "No trading or Auction House, so you can't buy or sell gear with other players.",
+      "Lower damage ceiling than Interactive, but you get there without spending money.",
+    ],
   },
 ];
 
