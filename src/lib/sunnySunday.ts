@@ -69,8 +69,10 @@ export async function fetchSunnySunday(): Promise<SunnySundayPayload | null> {
 
 /** Matches a line that is a date header with a Discord timestamp tag, <t:UNIX:F> or
  *  <t:UNIX:f> -- the announcement's posted style has changed between updates (long-with-
- *  weekday vs. short), so both must match or a format switch silently empties the schedule. */
-const DISCORD_DATE_LINE_RE = /<t:(\d+):[Ff]>/;
+ *  weekday vs. short), so both must match or a format switch silently empties the schedule.
+ *  The tag must open the line (after markdown like `### __`): perk lines such as
+ *  "Can be claimed until <t:...:F>" carry timestamps too and are details, not new weeks. */
+const DISCORD_DATE_LINE_RE = /^[#_*>\s]*<t:(\d+):[Ff]>/;
 
 /** Plain-text date: Saturday, February 28, 2026 4:00 PM */
 const PLAIN_DATE_RE =
@@ -165,7 +167,8 @@ function parseDateLine(line: string): { label: string; iso: string } | null {
 /** Strip markdown formatting, Discord timestamp tags, and custom emoji tags from detail lines */
 function cleanDetail(line: string): string {
   return line
-    .replace(/<t:\d+:[A-Za-z]>/g, "")   // remove Discord timestamps
+    .replace(/<t:\d+:R>/g, "")          // drop relative "in 5 days" timestamps
+    .replace(/<t:(\d+):[A-Za-z]>/g, (_, unix: string) => formatDateLabel(new Date(Number(unix) * 1000)))
     .replace(/<a?:\w+:\d+>/g, "")       // remove custom emoji tags, e.g. <a:animated_sparkle:123>
     .replace(/^-\s*/, "")               // remove leading "- "
     .replace(/^\*\s*/, "  • ")          // convert "* " sub-items to indented bullet

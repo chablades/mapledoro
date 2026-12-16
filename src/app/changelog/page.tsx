@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-15",
+    changes: [
+      { type: "fixed", text: "Fixed the Sunny Sunday panel showing extra empty dates and putting some perks under the wrong day." },
+    ],
+  },
+  {
     date: "2026-12-06",
     changes: [
       { type: "fixed", text: "Fixed the Boss Crystal Tracker counting the monthly Black Mage crystal in each character's weekly mesos." },
