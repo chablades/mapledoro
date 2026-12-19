@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
   poweredByHeader: false,
   typedRoutes: true,
   // Auto-memoizes components and hooks (babel-plugin-react-compiler). The tools
@@ -39,6 +40,7 @@ const nextConfig = {
     ...(process.env.DEV_LAN_ORIGIN ? [process.env.DEV_LAN_ORIGIN] : []),
   ],
   experimental: {
+    agentUpgrade: false,
     // Use the Rust port instead of the Babel transform
     turbopackRustReactCompiler: true,
   },
