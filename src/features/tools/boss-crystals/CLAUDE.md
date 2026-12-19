@@ -21,8 +21,9 @@
   Pre-world-tracking saves migrate to the last-saved server.
 - **Saved rows are matched by boss name** — `saveState` writes `bossNames` (the list order at save
   time) and `loadState` maps each saved row to today's `BOSSES` by name, so adding, removing or
-  reordering bosses never shifts anyone's plan. Saves from before `bossNames` existed are read as
-  `PRE_V272_REMOVED` followed by today's list; keep that constant as long as such saves may exist.
+  reordering bosses never shifts anyone's plan. Saves from before `bossNames` existed are read with
+  `LEGACY_BOSS_NAMES`; keep it as long as such saves may exist, and add every new boss to
+  `ADDED_SINCE_V272` so it stays out of that list.
 - **XLSX export** is zero-dependency (hand-rolled CRC32/ZIP). Don't replace it with a library.
 - **`cleared` vs `checked`** — `checked` means the boss is in the character's weekly plan (drives
   income and export); `cleared` means completed this week (the card checkbox). Export reads

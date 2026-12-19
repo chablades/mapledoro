@@ -56,6 +56,19 @@ function addDays(days: number): string {
   return DATE_FORMAT.format(d);
 }
 
+function overallCompletionText({ noneUnlocked, allMaxed, anyInfinite, maxDaysVal }: SymbolStats): string {
+  if (noneUnlocked) return "This character has not reached any symbol area yet";
+  if (allMaxed) return "All symbols maxed!";
+  if (anyInfinite) return "Set daily symbols to estimate completion";
+  return `All maxed in ~${maxDaysVal} days (${addDays(maxDaysVal)})`;
+}
+
+function allMaxedByText({ allMaxed, anyInfinite, maxDaysVal }: SymbolStats): string {
+  if (allMaxed) return "Done!";
+  if (anyInfinite) return "Needs daily income";
+  return addDays(maxDaysVal);
+}
+
 // -- Symbol Card: Header ------------------------------------------------------
 
 function SymbolCardHeader({
@@ -525,7 +538,7 @@ function OverallProgressPanel({
   theme: AppTheme;
   stats: SymbolStats;
 }) {
-  const { noneUnlocked, totalConsumed, totalSymbolsNeeded, overallPct, allMaxed, anyInfinite, maxDaysVal } = stats;
+  const { noneUnlocked, totalConsumed, totalSymbolsNeeded, overallPct } = stats;
 
   return (
     <>
@@ -561,14 +574,7 @@ function OverallProgressPanel({
           color: theme.muted,
         }}
       >
-        <span>
-          {(() => {
-            if (noneUnlocked) return "This character has not reached any symbol area yet";
-            if (allMaxed) return "All symbols maxed!";
-            if (anyInfinite) return "Set daily symbols to estimate completion";
-            return `All maxed in ~${maxDaysVal} days (${addDays(maxDaysVal)})`;
-          })()}
-        </span>
+        <span>{overallCompletionText(stats)}</span>
         <span>{noneUnlocked ? "" : `${overallPct.toFixed(1)}%`}</span>
       </div>
     </>
@@ -586,7 +592,7 @@ function CompletionSummaryPanel({
   sectionPanel: React.CSSProperties;
   stats: SymbolStats;
 }) {
-  const { unlocked, noneUnlocked, allMaxed, anyInfinite, maxDaysVal } = stats;
+  const { unlocked, noneUnlocked, anyInfinite } = stats;
   const incomplete = unlocked.filter((p) => !p.isMaxed);
 
   return (
@@ -695,11 +701,7 @@ function CompletionSummaryPanel({
                 color: anyInfinite ? statusText(theme, "danger") : theme.accentText,
               }}
             >
-              {(() => {
-                if (allMaxed) return "Done!";
-                if (anyInfinite) return "Needs daily income";
-                return addDays(maxDaysVal);
-              })()}
+              {allMaxedByText(stats)}
             </span>
           </div>
         </>

@@ -30,12 +30,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const rawUrl = request.nextUrl.searchParams.get("url");
   if (!rawUrl) return NextResponse.json({ error: "Missing url" }, { status: 400 });
 
-  let upstreamUrl: URL;
-  try {
-    upstreamUrl = new URL(rawUrl);
-  } catch {
-    return NextResponse.json({ error: "Invalid url" }, { status: 400 });
-  }
+  const upstreamUrl = URL.parse(rawUrl);
+  if (!upstreamUrl) return NextResponse.json({ error: "Invalid url" }, { status: 400 });
   if (!isTrustedUrl(upstreamUrl)) return NextResponse.json({ error: "Untrusted host" }, { status: 400 });
 
   let upstream: Response;

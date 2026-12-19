@@ -1326,6 +1326,36 @@ function renderOverviewSection(id: OverviewSectionId, ctx: OverviewSectionRender
   }
 }
 
+/** The character's saved HEXA skill levels, shared by the Overview and HEXA Matrix bookmarks:
+ *  the record's own copy when it has one (always, on a read-only profile), else the tool's
+ *  storage. Null until mounted. */
+function useSavedHexaLevels(character: StoredCharacterRecord | null): HexaSkillLevels | null {
+  const mounted = useMounted();
+  const readOnly = useContext(ProfileReadOnlyContext);
+  const charName = character?.characterName;
+  return useMemo(() => {
+    if (!mounted) return null;
+    const fromState = (character?.tools?.hexaSkills as { levels?: HexaSkillLevels } | undefined)?.levels;
+    if (fromState || readOnly) return fromState ?? null;
+    return readHexaLevels(charName);
+  // react-doctor-disable-next-line exhaustive-deps -- deliberately depends on the narrowed `charName` primitive, not the whole `character` object, to avoid re-running when unrelated fields change
+  }, [mounted, readOnly, charName, character?.tools]);
+}
+
+/** The character's saved HEXA Stat nodes, resolved the same way as useSavedHexaLevels. */
+function useSavedHexaStatNodes(character: StoredCharacterRecord | null): HexaStatNode[] | null {
+  const mounted = useMounted();
+  const readOnly = useContext(ProfileReadOnlyContext);
+  const charName = character?.characterName;
+  return useMemo(() => {
+    if (!mounted) return null;
+    const fromState = (character?.tools?.hexaStat as { nodes?: HexaStatNode[] } | undefined)?.nodes;
+    if (fromState || readOnly) return fromState ?? null;
+    return readHexaStatNodes(charName);
+  // react-doctor-disable-next-line exhaustive-deps -- same narrowed-dependency reasoning as useSavedHexaLevels
+  }, [mounted, readOnly, charName, character?.tools]);
+}
+
 function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, onSetOverviewLayout, scouterSimulator, onEditStep }: {
   model: ProfileScreenModel; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void; onNavigateToGearSlot: (slotKey: SlotKey) => void; onSetOverviewLayout: (layout: OverviewSectionId[] | null) => void;
   scouterSimulator: ScouterSimulatorController;
@@ -1344,26 +1374,14 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
   const readOnly = useContext(ProfileReadOnlyContext);
   const charName = character?.characterName;
   const [customizing, setCustomizing] = useState(false);
-  const hexaLevels = useMemo(() => {
-    if (!mounted) return null;
-    const fromState = (character?.tools?.hexaSkills as { levels?: HexaSkillLevels } | undefined)?.levels;
-    if (fromState || readOnly) return fromState ?? null;
-    return readHexaLevels(charName);
-  // react-doctor-disable-next-line exhaustive-deps -- deliberately depends on the narrowed `charName` primitive, not the whole `character` object, to avoid re-running when unrelated fields change
-  }, [mounted, readOnly, charName, character?.tools]);
-  const hexaStatNodes = useMemo(() => {
-    if (!mounted) return null;
-    const fromState = (character?.tools?.hexaStat as { nodes?: HexaStatNode[] } | undefined)?.nodes;
-    if (fromState || readOnly) return fromState ?? null;
-    return readHexaStatNodes(charName);
-  // react-doctor-disable-next-line exhaustive-deps -- same narrowed-dependency reasoning as hexaLevels above
-  }, [mounted, readOnly, charName, character?.tools]);
+  const hexaLevels = useSavedHexaLevels(character);
+  const hexaStatNodes = useSavedHexaStatNodes(character);
   const symbolLevels = useMemo(() => {
     if (!mounted) return null;
     const fromState = (character?.tools?.symbols as { symbols?: Record<string, SymbolState> } | undefined)?.symbols;
     if (fromState || readOnly) return fromState ?? null;
     return readSymbolLevels(charName);
-  // react-doctor-disable-next-line exhaustive-deps -- same narrowed-dependency reasoning as hexaLevels above
+  // react-doctor-disable-next-line exhaustive-deps -- same narrowed-dependency reasoning as useSavedHexaLevels
   }, [mounted, readOnly, charName, character?.tools]);
 
   // Three tiers, mirroring the gating table in the characters CLAUDE.md. Non-legacy 260 and
@@ -2769,23 +2787,8 @@ function HexaMatrixBookmark({ theme, character, view, onViewChange, onSetActiveP
   theme: Theme; character: StoredCharacterRecord | null; view: HexaBookmarkView; onViewChange: (v: HexaBookmarkView) => void;
   onSetActivePreset: (nodeIndex: number, presetIndex: number) => void;
 }) {
-  const mounted = useMounted();
-  const readOnly = useContext(ProfileReadOnlyContext);
-  const charName = character?.characterName;
-  const hexaLevels = useMemo(() => {
-    if (!mounted) return null;
-    const fromState = (character?.tools?.hexaSkills as { levels?: HexaSkillLevels } | undefined)?.levels;
-    if (fromState || readOnly) return fromState ?? null;
-    return readHexaLevels(charName);
-  // react-doctor-disable-next-line exhaustive-deps -- deliberately depends on the narrowed `charName` primitive, not the whole `character` object, to avoid re-running when unrelated fields change
-  }, [mounted, readOnly, charName, character?.tools]);
-  const hexaStatNodes = useMemo(() => {
-    if (!mounted) return null;
-    const fromState = (character?.tools?.hexaStat as { nodes?: HexaStatNode[] } | undefined)?.nodes;
-    if (fromState || readOnly) return fromState ?? null;
-    return readHexaStatNodes(charName);
-  // react-doctor-disable-next-line exhaustive-deps -- same narrowed-dependency reasoning as hexaLevels above
-  }, [mounted, readOnly, charName, character?.tools]);
+  const hexaLevels = useSavedHexaLevels(character);
+  const hexaStatNodes = useSavedHexaStatNodes(character);
 
   const classId = character ? resolveClassId(character.jobName) : undefined;
   const hexaClassDef = resolveHexaClassDef(classId);
@@ -3562,7 +3565,7 @@ function hexaMatrixTargetSubstep(view: HexaBookmarkView): number {
 // A flat dispatch of per-bookmark branches; each branch is its own cohesive, low-complexity
 // block, splitting further would just move the same branches into an equally-long if/else
 // chain of function calls.
-/* oxlint-disable-next-line complexity/complexity */ /* react-doctor-disable-next-line no-high-complexity-react-function */
+/* oxlint-disable-next-line lucid/cognitive-complexity */ /* react-doctor-disable-next-line no-high-complexity-react-function */
 function BookmarkPageBody({
   model, actions, setupTab, active, onEdit, onEditStep, onNavigateToBookmark, onNavigateToGearSlot, highlightSlotKey, onHighlightSlotConsumed,
 }: {

@@ -660,7 +660,7 @@ export function ClassGuide({ config, theme }: { config: ClassConfig; theme: AppT
   }, []);
 
   return (
-    <TipContext.Provider value={api}>
+    <TipContext value={api}>
       <div className={styles.root} style={rootVars(theme, config.accentColor)}>
         <SectionNav />
         <div className={styles.wrap}>
@@ -683,6 +683,6 @@ export function ClassGuide({ config, theme }: { config: ClassConfig; theme: AppT
         {/* Inside .root so it inherits the --cg-* theme variables. */}
         {tip && <SkillTooltip tip={tip} />}
       </div>
-    </TipContext.Provider>
+    </TipContext>
   );
 }

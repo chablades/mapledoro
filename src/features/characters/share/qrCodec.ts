@@ -110,7 +110,11 @@ const BADGES = [
 ];
 const WH_RANKS = [undefined, "none", "B", "A", "S", "SS", "SSS"] as const;
 // Equipment preset slots in order, each with the public/data/equipment file holding its names.
-const GEAR_SLOTS: { key: keyof StoredEquipmentPreset; index?: number; file: string }[] = [
+type MultiGearKey = "rings" | "pendants";
+type GearSlot =
+  | { key: MultiGearKey; index: number; file: string }
+  | { key: Exclude<keyof StoredEquipmentPreset, MultiGearKey>; index?: undefined; file: string };
+const GEAR_SLOTS: GearSlot[] = [
   { key: "rings", index: 0, file: "ring" }, { key: "rings", index: 1, file: "ring" },
   { key: "rings", index: 2, file: "ring" }, { key: "rings", index: 3, file: "ring" },
   { key: "face", file: "face" }, { key: "eye", file: "eye" }, { key: "earring", file: "earring" },
@@ -567,9 +571,8 @@ function readSymbols(r: BitReader): SymbolsTool | undefined {
   return { type, symbols };
 }
 
-function presetSlot(preset: StoredEquipmentPreset, slot: (typeof GEAR_SLOTS)[number]): StoredEquipmentItem | null {
-  const value = preset[slot.key];
-  return Array.isArray(value) ? value[slot.index ?? 0] ?? null : (value as StoredEquipmentItem | null);
+function presetSlot(preset: StoredEquipmentPreset, slot: GearSlot): StoredEquipmentItem | null {
+  return (slot.index === undefined ? preset[slot.key] : preset[slot.key][slot.index]) ?? null;
 }
 
 function writeGear(w: BitWriter, eq: StoredCharacterEquipment) {
@@ -597,9 +600,8 @@ function readGear(r: BitReader): StoredCharacterEquipment {
     const slot = GEAR_SLOTS[i];
     const item = readItem(r, slot?.file ?? "");
     if (!slot) continue;
-    const current = preset[slot.key];
-    if (Array.isArray(current)) current[slot.index ?? 0] = item;
-    else (preset as unknown as Record<string, StoredEquipmentItem | null>)[slot.key] = item;
+    if (slot.index === undefined) preset[slot.key] = item;
+    else preset[slot.key][slot.index] = item;
   }
   const presets: StoredCharacterEquipment["presets"] = [emptyGearPreset(), emptyGearPreset(), emptyGearPreset()];
   presets[activePreset] = preset;

@@ -1,6 +1,6 @@
 import { readGlobalTool, writeGlobalTool } from "../globalToolsStore";
 import { utcDateStr } from "../date";
-import { BOSSES, DEFAULT_MAX_PARTY, PRE_V272_REMOVED, SHARED_INDICES } from "./bosses";
+import { BOSSES, DEFAULT_MAX_PARTY, LEGACY_BOSS_NAMES, SHARED_INDICES } from "./bosses";
 
 // -- Types --------------------------------------------------------------------
 
@@ -43,8 +43,8 @@ interface SavedState {
   columns?: { name: string; bosses: BossRow[] }[];
   weekId?: string;
   monthId?: string;
-  /** Boss name of each saved row, in order. Saves from before v272 lack it: their rows were the four
-   *  bosses v272 removed, then today's list. */
+  /** Boss name of each saved row, in order. Saves from before v272 lack it and are read
+   *  with `LEGACY_BOSS_NAMES`. */
   bossNames?: string[];
 }
 
@@ -164,7 +164,7 @@ export function loadState(): { server: string; characters: CharacterEntry[] } | 
   // Characters saved before world tracking inherit the last-selected server.
   const fallbackWorld: ServerType = parsed.server === "interactive" ? "interactive" : "heroic";
   // Saved rows line up with the boss list they were saved with, so match them by name.
-  const savedNames = parsed.bossNames ?? [...PRE_V272_REMOVED, ...BOSSES.map((b) => b.name)];
+  const savedNames = parsed.bossNames ?? LEGACY_BOSS_NAMES;
   const savedIndex = new Map(savedNames.map((name, i) => [name, i]));
   return {
     server: parsed.server,

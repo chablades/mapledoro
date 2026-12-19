@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": [
+    "./node_modules/oxlint-plugin-lucid/configs/recommended.json"
+  ],
   "plugins": [
     "typescript",
     "unicorn",
@@ -52,6 +55,12 @@
     "typescript/prefer-promise-reject-errors": "warn",
     "unicorn/prefer-regexp-test": "warn",
     "jsx-a11y/control-has-associated-label": "off",
-    "jsx-a11y/prefer-tag-over-role": "off"
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "lucid/cognitive-complexity": [
+      "warn",
+      {
+        "max": 18
+      }
+    ]
   }
 }

@@ -105,7 +105,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
         onExitToProfile={canBackToIntro ? undefined : () => actions.setSetupStepWithDirection(0, "backward")}
         onSaveAndFinish={saveAndFinish ?? undefined}
       />
-      <SaveAndFinishContext.Provider value={saveAndFinish}>
+      <SaveAndFinishContext value={saveAndFinish}>
         <StepRenderer
           theme={theme}
           flowId={setup.activeFlowId}
@@ -135,7 +135,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
           onNextStep={() => actions.setSetupStepWithDirection(setup.setupStepIndex + 1)}
           onFinish={actions.finishSetupFlow}
         />
-      </SaveAndFinishContext.Provider>
+      </SaveAndFinishContext>
     </>
   );
 }

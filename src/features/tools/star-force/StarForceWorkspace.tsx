@@ -911,11 +911,9 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
   const stale = phase.kind === "done" && runKey !== settingsKey;
   const showResults = sim !== null && snapshot !== null;
 
-  const announcement = (() => {
-    if (phase.kind === "cancelled") return "Simulation stopped.";
-    if (phase.kind === "done" && sim && snapshot) return simulationSummary(sim, snapshot);
-    return "";
-  })();
+  let announcement = "";
+  if (phase.kind === "cancelled") announcement = "Simulation stopped.";
+  else if (phase.kind === "done" && sim && snapshot) announcement = simulationSummary(sim, snapshot);
 
   const emptyNoteStyle: React.CSSProperties = {
     ...styles.sectionPanel,

@@ -851,7 +851,7 @@ export function createStoredCharacterRecord(args: {
 }
 
 function parseOptionalRecord<T>(value: unknown): T | undefined {
-  return isObject(value) ? (value as unknown as T) : undefined;
+  return isObject(value) ? (value as T) : undefined;
 }
 
 function isExpHistoryEntry(value: unknown): value is ExpHistoryEntry {

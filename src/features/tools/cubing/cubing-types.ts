@@ -211,7 +211,7 @@ export function translateDesiredStat(encoded: string): ProbabilityInput {
   const output = emptyInput();
   for (const part of encoded.split("&")) {
     const [stat, amount] = part.split("+");
-    (output as unknown as Record<string, number>)[stat] += parseInt(amount, 10);
+    output[stat as keyof ProbabilityInput] += parseInt(amount, 10);
   }
   return output;
 }

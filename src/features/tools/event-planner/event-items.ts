@@ -183,6 +183,7 @@ export const EVENT_ITEMS: readonly EventItem[] = [
   { id: "brilliant-whisper", name: "Whisper of the Source", slot: "Ring", level: 250, category: "brilliant", itemId: "01113341" },
   { id: "brilliant-original-sin", name: "Original Sin of Pride", slot: "Face", level: 250, category: "brilliant", itemId: "01012911" },
   { id: "brilliant-blissful-nightmare", name: "Blissful Nightmare", slot: "Ring", level: 250, category: "brilliant", itemId: "01113360" },
+  { id: "brilliant-sanguinary-spirit", name: "Sanguinary Spirit", slot: "Eye", level: 250, category: "brilliant", itemId: "01022397" },
 
   // ── Gollux ─────────────────────────────────────────────────────────────────
   { id: "gollux-sup-ring", name: "Superior Gollux Ring", slot: "Ring", level: 150, category: "gollux", itemId: "01113075" },

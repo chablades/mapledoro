@@ -1110,6 +1110,15 @@ export default function FamiliarsSetupStep({
   }
 
   const badgeRowOffset = (BADGE_SIZE + BADGE_BORDER * 2 + 8) / 2;
+  const usedBadges = new Set(preset.badges.filter(Boolean));
+  // Reaching the end of a badge's picker, by Enter-picking a badge or an explicit
+  // Tab, considers only the adjacent badge slot, and jumps in only if that slot is
+  // still empty. Barging into a slot someone already filled, say while correcting
+  // an earlier one, would surprise more than it helps, so it closes instead.
+  function goToNextBadge(bi: number): () => void {
+    const nextBadge = bi < BADGE_COUNT - 1 ? preset.badges[bi + 1] : null;
+    return nextBadge !== null && !nextBadge ? () => openPicker(`b${bi + 1}`) : closePicker;
+  }
 
   return (
     <SetupStepFrame
@@ -1195,74 +1204,61 @@ export default function FamiliarsSetupStep({
           <p style={{ margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.06em" }}>
             Equipped Badges
           </p>
-          {(() => {
-            const usedBadges = new Set(preset.badges.filter(Boolean));
-            // Reaching the end of a badge's picker, by Enter-picking a badge or an explicit
-            // Tab, considers only the adjacent badge slot, and jumps in only if that slot is
-            // still empty. Barging into a slot someone already filled, say while correcting
-            // an earlier one, would surprise more than it helps, so it closes instead.
-            function goToNextBadge(bi: number): () => void {
-              const nextBadge = bi < BADGE_COUNT - 1 ? preset.badges[bi + 1] : null;
-              return nextBadge !== null && !nextBadge ? () => openPicker(`b${bi + 1}`) : closePicker;
-            }
-            return (
-              <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
-                <div className="familiar-badge-row" style={{ display: "flex", gap: 8 }}>
-                  {preset.badges.slice(0, 4).map((badge, i) => {
-                    const slotId = `b${i}`;
-                    const goNext = goToNextBadge(i);
-                    return (
-                      // react-doctor-disable-next-line no-array-index-as-key
-                      <BadgeSlot
-                        key={i}
-                        badge={badge}
-                        slotId={slotId}
-                        openId={openId}
-                        query={openId === slotId ? pickerQuery : ""}
-                        theme={theme}
-                        usedBadges={usedBadges}
-                        onOpen={() => openPicker(slotId)}
-                        onQueryChange={setPickerQuery}
-                        onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, i, name)))}
-                        onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
-                        onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, i, ""))); closePicker(); }}
-                        onPrev={i > 0 ? () => openPicker(`b${i - 1}`) : undefined}
-                        onNext={goNext}
-                        onClosePicker={closePicker}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="familiar-badge-row familiar-badge-row-offset" style={{ display: "flex", gap: 8, marginLeft: badgeRowOffset }}>
-                  {preset.badges.slice(4).map((badge, i) => {
-                    const bi = i + 4;
-                    const slotId = `b${bi}`;
-                    const goNext = goToNextBadge(bi);
-                    return (
-                      // react-doctor-disable-next-line no-array-index-as-key
-                      <BadgeSlot
-                        key={bi}
-                        badge={badge}
-                        slotId={slotId}
-                        openId={openId}
-                        query={openId === slotId ? pickerQuery : ""}
-                        theme={theme}
-                        usedBadges={usedBadges}
-                        onOpen={() => openPicker(slotId)}
-                        onQueryChange={setPickerQuery}
-                        onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, name)))}
-                        onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
-                        onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, ""))); closePicker(); }}
-                        onPrev={() => openPicker(`b${bi - 1}`)}
-                        onNext={goNext}
-                        onClosePicker={closePicker}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
+            <div className="familiar-badge-row" style={{ display: "flex", gap: 8 }}>
+              {preset.badges.slice(0, 4).map((badge, i) => {
+                const slotId = `b${i}`;
+                const goNext = goToNextBadge(i);
+                return (
+                  // react-doctor-disable-next-line no-array-index-as-key
+                  <BadgeSlot
+                    key={i}
+                    badge={badge}
+                    slotId={slotId}
+                    openId={openId}
+                    query={openId === slotId ? pickerQuery : ""}
+                    theme={theme}
+                    usedBadges={usedBadges}
+                    onOpen={() => openPicker(slotId)}
+                    onQueryChange={setPickerQuery}
+                    onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, i, name)))}
+                    onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
+                    onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, i, ""))); closePicker(); }}
+                    onPrev={i > 0 ? () => openPicker(`b${i - 1}`) : undefined}
+                    onNext={goNext}
+                    onClosePicker={closePicker}
+                  />
+                );
+              })}
+            </div>
+            <div className="familiar-badge-row familiar-badge-row-offset" style={{ display: "flex", gap: 8, marginLeft: badgeRowOffset }}>
+              {preset.badges.slice(4).map((badge, i) => {
+                const bi = i + 4;
+                const slotId = `b${bi}`;
+                const goNext = goToNextBadge(bi);
+                return (
+                  // react-doctor-disable-next-line no-array-index-as-key
+                  <BadgeSlot
+                    key={bi}
+                    badge={badge}
+                    slotId={slotId}
+                    openId={openId}
+                    query={openId === slotId ? pickerQuery : ""}
+                    theme={theme}
+                    usedBadges={usedBadges}
+                    onOpen={() => openPicker(slotId)}
+                    onQueryChange={setPickerQuery}
+                    onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, name)))}
+                    onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
+                    onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, ""))); closePicker(); }}
+                    onPrev={() => openPicker(`b${bi - 1}`)}
+                    onNext={goNext}
+                    onClosePicker={closePicker}
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 

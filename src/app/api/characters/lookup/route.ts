@@ -521,32 +521,27 @@ async function runQueuedUpstream<T>(fn: () => Promise<T>): Promise<{ value: T; q
 }
 
 async function fetchJson(url: string) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_FETCH_TIMEOUT_MS);
-  let response: Response;
+  // The signal stays armed while the body is read, so the catch wraps that read too.
   try {
-    response = await fetch(url, {
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         Accept: "application/json",
         "User-Agent": "MapleDoro/1.0 (+https://mapledoro.local)",
       },
       cache: "no-store",
-      signal: controller.signal,
-    }).catch((error: unknown) => {
-      if (error instanceof Error && error.name === "AbortError") {
-        throw new Error("UPSTREAM_TIMEOUT");
-      }
-      throw error;
+      signal: AbortSignal.timeout(UPSTREAM_FETCH_TIMEOUT_MS),
     });
-  } finally {
-    clearTimeout(timer);
+    if (!response.ok) {
+      throw new Error(`UPSTREAM_${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("UPSTREAM_TIMEOUT");
+    }
+    throw error;
   }
-
-  if (!response.ok) {
-    throw new Error(`UPSTREAM_${response.status}`);
-  }
-  return response.json();
 }
 
 async function fetchOverall(characterName: string) {
