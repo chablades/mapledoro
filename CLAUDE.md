@@ -6,7 +6,7 @@ MapleDoro — MapleStory community web app (character tracking, gameplay tools, 
 
 ## Tech Stack
 
-**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles for dynamic theming plus global CSS (no Tailwind, no CSS-in-JS). State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) char-lookup cache, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via oxlint-tsgolint, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
+**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles for dynamic theming plus global CSS (no Tailwind, no CSS-in-JS). State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) char-lookup cache, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via tsrs, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
 
 ## Behavioral Guidelines
 
