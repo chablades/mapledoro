@@ -183,6 +183,7 @@ function EditMenuButton({ theme, label, items, disabled }: { theme: Theme; label
   if (readOnly) return null;
   return (
     <div
+      role="presentation"
       style={{ position: "relative" }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}

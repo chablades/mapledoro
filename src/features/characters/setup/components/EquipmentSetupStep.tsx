@@ -725,6 +725,7 @@ function SlotCell({ slotKey, item, theme, isActive, onClick, picker, skillRing, 
       )}
       {(isActive || skillOpen) && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           data-equipment-picker
           onClick={(e) => e.stopPropagation()}

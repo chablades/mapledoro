@@ -349,6 +349,7 @@ function StatSlotChip({
       </button>
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
@@ -458,6 +459,7 @@ function CrystalTile({
       </button>
       {isCardOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}

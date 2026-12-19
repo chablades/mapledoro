@@ -410,7 +410,7 @@ export function BonusItemPicker({
   return (
     // stopPropagation keeps the workspace's outside-click handler from intercepting the
     // trigger toggle (this picker lives outside the lineup's click zone).
-    <div ref={wrapperRef} onMouseDown={(e) => e.stopPropagation()} style={{ position: "relative", width: "100%" }}>
+    <div role="presentation" ref={wrapperRef} onMouseDown={(e) => e.stopPropagation()} style={{ position: "relative", width: "100%" }}>
       <button
         ref={triggerRef}
         type="button"

@@ -73,7 +73,7 @@ export default function MaintenanceContent() {
           width={96}
           height={96}
           unoptimized
-          priority
+          preload
           style={LOGO_STYLE}
         />
         <h1 className="page-title" style={{ ...TITLE_STYLE, color: theme.text }}>

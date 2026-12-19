@@ -240,6 +240,7 @@ export function ChecklistCheckbox({ label, checked, onToggle, theme, tooltip, lo
           <>
             {" "}
             <span
+              role="presentation"
               style={{ display: "inline-flex", verticalAlign: "middle" }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -251,6 +252,7 @@ export function ChecklistCheckbox({ label, checked, onToggle, theme, tooltip, lo
           <>
             {" "}
             <span
+              role="presentation"
               style={{ display: "inline-flex", verticalAlign: "middle" }}
               onClick={(e) => e.stopPropagation()}
             >

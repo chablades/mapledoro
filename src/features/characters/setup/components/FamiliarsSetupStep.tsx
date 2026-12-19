@@ -383,6 +383,7 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
       </button>
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
@@ -704,6 +705,7 @@ function FamiliarSlotCard({
 
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
@@ -961,6 +963,7 @@ function BadgeSlot({
       </button>
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}

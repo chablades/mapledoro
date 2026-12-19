@@ -40,7 +40,7 @@ export function Table({
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={String(r[0])}>
+          <tr key={typeof r[0] === "object" ? r[0].tex : r[0]}>
             {r.map((c, i) => (
               <td key={head[i]}>
                 <CellContent cell={c} />
