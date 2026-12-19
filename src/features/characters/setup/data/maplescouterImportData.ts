@@ -504,9 +504,7 @@ function buildHexaDraft(payload: ScouterUserStat): Record<string, unknown> | nul
   // common[2] = the 3rd Common Node (hexa.generalCore3).
   const common = [num(payload.huntSkill?.solJanus), num(hexa.generalCore2), num(hexa.generalCore3)];
 
-  const anyData = origin > 0 || ascent > 0 || skill3 > 0 || mastery.some((v) => v > 0)
-    || enhancement.some((v) => v > 0) || common.some((v) => v > 0);
-  if (!anyData) return null;
+  if (![origin, ascent, skill3, ...mastery, ...enhancement, ...common].some((v) => v > 0)) return null;
 
   return { origin, ascent, skill3, mastery, enhancement, common };
 }
