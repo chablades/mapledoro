@@ -221,8 +221,8 @@ const CANNOT_ENTER_TIER: BossTier = tier("Can't Enter");
  *  floor (5.1 = 0.9 x 5.667, with 2p/3p/4p following as 5.667/N x 0.9). So the divisor that
  *  puts clearRate on the solo scale is threshold / 0.9, landing 1p Min Cut on exactly 90% Solo
  *  Min like every other boss. This is an extrapolation, not a calibration: the constants are
- *  MapleScouter's own eyeballed ones, and nobody is measuring real solo clears of Extreme
- *  Kaling. */
+ *  MapleScouter's own eyeballed ones, and nobody is measuring real solo clears of Hard
+ *  Jupiter or Extreme Kaling, the party-only bosses left. */
 function soloScaleDivisor(partyLimit: number): number {
   const tiers = PARTY_ONLY_TIERS_BY_LIMIT[partyLimit] ?? PARTY_ONLY_TIERS_DEFAULT;
   return tiers[0][0] / SOLO_MIN_FLOOR;
@@ -231,7 +231,7 @@ function soloScaleDivisor(partyLimit: number): number {
 /** What the tile shows. A party-only boss stays on the party scale (Np Min Cut tags) until the
  *  character clears the 1p Min Cut threshold, i.e. can solo it, then flips to the solo scale:
  *  % against the whole party's cut, Easy/Possible/Solo Min tags. "510% 1p Min Cut" is
- *  technically right but nobody reads it as "you can solo Extreme Kalos." clearRate itself
+ *  technically right but nobody reads it as "you can solo Hard Jupiter." clearRate itself
  *  stays on the party scale so the relevance filter's per-partyLimit thresholds keep meaning
  *  what they did. */
 function presentation(clearRate: number, isPartyBoss: boolean, partyLimit: number): {
