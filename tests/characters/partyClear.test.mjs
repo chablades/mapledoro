@@ -102,11 +102,11 @@ void test("a member below the entry level blocks the party", () => {
 });
 
 void test("a party-only boss counts each member on the solo scale", () => {
-  const kalos = boss("kalos", "Extreme");
-  assert.ok(kalos.partyBossCut);
-  const solo = member(damageFor(kalos, 0.4), 1);
-  const own = computeBossClear(kalos, LEVEL, FORCE, FORCE, solo.inputs);
-  const party = computePartyClear(kalos, [solo, member(damageFor(kalos, 0.4), 1)]);
+  const jupiter = boss("jupiter", "Hard");
+  assert.ok(jupiter.partyBossCut);
+  const solo = member(damageFor(jupiter, 0.4), 1);
+  const own = computeBossClear(jupiter, LEVEL, FORCE, FORCE, solo.inputs);
+  const party = computePartyClear(jupiter, [solo, member(damageFor(jupiter, 0.4), 1)]);
   assert.ok(Math.abs(party.members[0].clearRate - own.soloScalePercent / 100) < 1e-9);
   assert.ok(Math.abs(party.clearRate - 0.8) < 1e-9);
 });
