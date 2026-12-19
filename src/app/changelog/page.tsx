@@ -17,6 +17,12 @@ const CHANGELOG: ChangelogEntry[] = [
       { type: "added", text: "Added Easy, Normal and Hard Bellona to the Boss Crystal Tracker." },
       { type: "added", text: "Added Sanguinary Spirit and the Berserk Eternal Armor Box to the Drop Tracker." },
       { type: "added", text: "Added Sanguinary Spirit to the Event Planner." },
+      { type: "added", text: "Added the v273 3rd HEXA skill node to the HEXA Skills tool, with its own costs." },
+      { type: "added", text: "Added the 3rd skill node to the Erda Link Tracker for Sia and Erel." },
+      { type: "added", text: "Character Setup, profiles, MapleScouter imports and character cards now include the 3rd HEXA skill node." },
+      { type: "added", text: "Added Bellona to Boss Clear." },
+      { type: "changed", text: "Recalibrated Boss Clear, so your clear % on most bosses goes up slightly." },
+      { type: "added", text: "Added the new v273 medals, pets, pet equipment, rings, android and title to Character Setup." },
     ],
   },
   {

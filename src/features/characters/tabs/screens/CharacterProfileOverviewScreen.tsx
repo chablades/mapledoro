@@ -1011,8 +1011,8 @@ function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, 
   theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels; charName: string | undefined;
   onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
-  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent].filter((s): s is HexaSkillDef => Boolean(s));
-  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0];
+  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
+  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0, hexaLevels.skill3 ?? 0];
   const masteryNodes = (hexaClassDef?.mastery ?? []).map(hexaMasteryNodeToSkillDef);
   const boostNodes = hexaClassDef?.enhancement ?? [];
 
@@ -2535,7 +2535,7 @@ type HexaBookmarkView = "skills" | "stat";
 // level 1 once HEXA-eligible, which defaultLevels and emptyLevels elsewhere already agree on;
 // 0 here made an untouched character's bookmark read 0 of 30 while the setup step's draft
 // correctly showed 1 of 30.
-const EMPTY_HEXA_LEVELS: HexaSkillLevels = { origin: 1, ascent: 0, mastery: [], enhancement: [], common: [] };
+const EMPTY_HEXA_LEVELS: HexaSkillLevels = { origin: 1, ascent: 0, skill3: 0, mastery: [], enhancement: [], common: [] };
 
 function hexaMatrixBookmarkHeaderLabel(view: HexaBookmarkView, defaultLabel: string): string {
   return view === "stat" ? "HEXA Stat" : defaultLabel;
@@ -2761,8 +2761,8 @@ function HexaSkillNodeSection({ label, skills, levels, theme }: {
 function HexaSkillsBookmarkView({ theme, hexaClassDef, hexaLevels }: {
   theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels;
 }) {
-  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent].filter((s): s is HexaSkillDef => Boolean(s));
-  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0];
+  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
+  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0, hexaLevels.skill3 ?? 0];
   const masteryNodes = (hexaClassDef?.mastery ?? []).map(hexaMasteryNodeToSkillDef);
   const boostNodes = hexaClassDef?.enhancement ?? [];
 

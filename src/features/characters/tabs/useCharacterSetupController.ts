@@ -948,6 +948,7 @@ function toNumericHexaSkillLevels(raw: Record<string, unknown>): HexaSkillLevels
   return {
     origin: Math.max(1, toNum(raw.origin) || 1),
     ascent: toNum(raw.ascent),
+    skill3: toNum(raw.skill3),
     mastery: toNumArr(raw.mastery),
     enhancement: toNumArr(raw.enhancement),
     common: toNumArr(raw.common),

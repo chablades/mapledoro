@@ -58,7 +58,7 @@ const EXPORT_FILE_TYPE = "maplescouter-manual-preset";
     entireStat / power                          - MapleScouter's own derived snapshots
     stat.classForce                             - unreleased tribe-force stat
     stat.tms_* / doping.criDmgRing              - non-GMS
-    hexa.skillCore3-6 / hexa.generalCore4       - unreleased GMS content
+    hexa.skillCore4-6 / hexa.generalCore4       - unreleased GMS content
     huntSkill.erdaShower                        - no MapleDoro field
 */
 
@@ -497,17 +497,16 @@ function buildHexaDraft(payload: ScouterUserStat): Record<string, unknown> | nul
   const { hexa } = payload;
   const origin = num(hexa.skillCore1);
   const ascent = num(hexa.skillCore2);
+  const skill3 = num(hexa.skillCore3);
   const mastery = [hexa.masteryCore1, hexa.masteryCore2, hexa.masteryCore3, hexa.masteryCore4].map(num);
   const enhancement = [hexa.reinCore1, hexa.reinCore2, hexa.reinCore3, hexa.reinCore4].map(num);
   // common[0] = Sol Janus (huntSkill.solJanus), common[1] = Sol Hecate (hexa.generalCore2),
   // common[2] = the 3rd Common Node (hexa.generalCore3).
   const common = [num(payload.huntSkill?.solJanus), num(hexa.generalCore2), num(hexa.generalCore3)];
 
-  const anyData = origin > 0 || ascent > 0 || mastery.some((v) => v > 0)
-    || enhancement.some((v) => v > 0) || common.some((v) => v > 0);
-  if (!anyData) return null;
+  if (![origin, ascent, skill3, ...mastery, ...enhancement, ...common].some((v) => v > 0)) return null;
 
-  return { origin, ascent, mastery, enhancement, common };
+  return { origin, ascent, skill3, mastery, enhancement, common };
 }
 
 export interface MapleScouterImportDrafts {
@@ -662,6 +661,7 @@ function comparedFields(classId: string, requiredStats: readonly string[]): Comp
     { label: "Continuous Ring", read: (p) => normNum(p.special.continuosRing) },
     { label: "HEXA Origin", read: (p) => normNum(p.hexa.skillCore1) },
     { label: "HEXA Ascent", read: (p) => normNum(p.hexa.skillCore2) },
+    { label: "HEXA 3rd Node", read: (p) => normNum(p.hexa.skillCore3) },
     { label: "HEXA Mastery", read: (p) => [p.hexa.masteryCore1, p.hexa.masteryCore2, p.hexa.masteryCore3, p.hexa.masteryCore4].map(normNum).join("/") },
     { label: "HEXA Enhancement", read: (p) => [p.hexa.reinCore1, p.hexa.reinCore2, p.hexa.reinCore3, p.hexa.reinCore4].map(normNum).join("/") },
     { label: "Sol Janus", read: (p) => normNum(p.huntSkill?.solJanus ?? "0") },

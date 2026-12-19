@@ -284,11 +284,12 @@ function parseNode(raw: unknown): HexaStatNode {
 // though the final stored HexaSkillLevels shape (and the standalone HEXA Skills
 // calculator that also reads it) stays numeric. The controller converts at save time.
 // Origin is the one exception: every character has it from level 1 on, so it is never unset
-// the way ascent, mastery, enhancement and common are, and clampLevelInput's `min` keeps it
+// the way ascent, the 3rd skill node, mastery, enhancement and common are, and clampLevelInput's `min` keeps it
 // from going blank.
 interface HexaSkillLevelsDraft {
   origin: string;
   ascent: string;
+  skill3: string;
   mastery: string[];
   enhancement: string[];
   common: string[];
@@ -314,6 +315,7 @@ function emptyLevels(classDef: HexaClassDef): HexaDraft {
     enhancement: classDef.enhancement.map(() => ""),
     common: commonSkillsFor(classDef.className).map(() => ""),
     ascent: "",
+    skill3: "",
     hexaStat: [emptyNode(), emptyNode(), emptyNode()],
   };
 }
@@ -344,6 +346,7 @@ function parseDraft(raw: string, classDef: HexaClassDef): HexaDraft {
       enhancement: padBlank(parsed.enhancement, classDef.enhancement.length),
       common: padBlank(parsed.common, commonSkillsFor(classDef.className).length),
       ascent: clampLevelInput(levelText(parsed.ascent), MAX_LEVEL),
+      skill3: clampLevelInput(levelText(parsed.skill3), MAX_LEVEL),
       hexaStat: [parseNode(rawSlots[0]), parseNode(rawSlots[1]), parseNode(rawSlots[2])],
     };
   } catch { return empty; }
@@ -663,7 +666,7 @@ function HexaStatRow({
   );
 }
 
-// Substep 0: the hexa skill-level grid (origin/ascent, mastery, enhancement, common).
+// Substep 0: the hexa skill-level grid (skill nodes, mastery, enhancement, common).
 // Extracted so the main step component stays under the cognitive-complexity cap; it's
 // also the only substep the MapleScouter flow renders (skill levels, no HEXA Stat).
 function HexaSkillLevelsSubstep({
@@ -704,9 +707,9 @@ function HexaSkillLevelsSubstep({
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
 
           <div>
-            <SectionLabel label="Origin & Ascent" theme={theme} btnStyle={sectionBtnStyle}
-              onMaxAll={() => update({ origin: String(MAX_LEVEL), ...(classDef.ascent ? { ascent: String(MAX_LEVEL) } : {}) })}
-              onClear={() => update({ origin: "0", ...(classDef.ascent ? { ascent: "" } : {}) })} />
+            <SectionLabel label="Skill Nodes" theme={theme} btnStyle={sectionBtnStyle}
+              onMaxAll={() => update({ origin: String(MAX_LEVEL), skill3: String(MAX_LEVEL), ...(classDef.ascent ? { ascent: String(MAX_LEVEL) } : {}) })}
+              onClear={() => update({ origin: "0", skill3: "", ...(classDef.ascent ? { ascent: "" } : {}) })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
               <LeveledIconTile icon={<SkillIcon skill={classDef.origin} theme={theme} size={32} />} name={classDef.origin.name} level={levels.origin}
                 onLevel={(v) => update({ origin: clampLevelInput(v, MAX_LEVEL, 1) })} max={MAX_LEVEL} min={1} theme={theme} />
@@ -714,6 +717,8 @@ function HexaSkillLevelsSubstep({
                 <LeveledIconTile icon={<SkillIcon skill={classDef.ascent} theme={theme} size={32} />} name={classDef.ascent.name} level={levels.ascent}
                   onLevel={(v) => update({ ascent: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} theme={theme} />
               )}
+              <LeveledIconTile icon={<SkillIcon skill={classDef.skill3} theme={theme} size={32} />} name={classDef.skill3.name} level={levels.skill3}
+                onLevel={(v) => update({ skill3: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} theme={theme} />
             </div>
           </div>
 

@@ -1,5 +1,5 @@
 /*
-  Character QR format, version 1.
+  Character QR format, version 2 (version 1 still decodes).
 
   A card's QR holds https://mapledoro.com/i#<data>, where <data> is base43 text (QR alphanumeric
   mode) of a bit stream. The part after the # never reaches the server. The stream carries what
@@ -16,6 +16,10 @@
     of the exact text and resolved on decode by hashing the current candidates, so their order
     never matters. Text not in any pool is written out in full.
   - A format change bumps FORMAT_VERSION and keeps the old decoder.
+
+  Version history:
+  1. First format.
+  2. HEXA Skills gain the v273 3rd skill node's level after Ascent.
 */
 
 import {
@@ -44,7 +48,7 @@ import { resolveDisplayJobName } from "../setup/data/nexonJobMapping";
 import { BitReader, BitWriter, fromBase43, readText, readUtf8, textHash, toBase43, writeText, writeUtf8 } from "./qrBits";
 
 export const QR_LINK_PREFIX = "https://mapledoro.com/i#";
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
 
 // ── Frozen lists (append only) ───────────────────────────────────────────────
 
@@ -475,7 +479,9 @@ function readLinks(r: BitReader): LinkSkillsData {
 }
 
 interface HexaSkillsTool { className?: string; levels?: Record<string, number | number[]> }
-const HEXA_SINGLE = ["origin", "ascent"] as const;
+const HEXA_SINGLE = ["origin", "ascent", "skill3"] as const;
+/** Version 1 cards predate the 3rd skill node. */
+const HEXA_SINGLE_V1 = ["origin", "ascent"] as const;
 const HEXA_ARRAYS = ["mastery", "enhancement", "common"] as const;
 
 function writeHexaSkills(w: BitWriter, tool: HexaSkillsTool | undefined, jobName: string) {
@@ -491,11 +497,11 @@ function writeHexaSkills(w: BitWriter, tool: HexaSkillsTool | undefined, jobName
     for (const v of values.slice(0, 7)) w.put(Math.min(31, v), 5);
   }
 }
-function readHexaSkills(r: BitReader, jobName: string): HexaSkillsTool | undefined {
+function readHexaSkills(r: BitReader, jobName: string, version: number): HexaSkillsTool | undefined {
   if (!r.bit()) return undefined;
   const className = r.bit() ? resolveDisplayJobName(jobName) : readUtf8(r);
   const levels: Record<string, number | number[]> = {};
-  for (const key of HEXA_SINGLE) levels[key] = r.get(5);
+  for (const key of version >= 2 ? HEXA_SINGLE : HEXA_SINGLE_V1) levels[key] = r.get(5);
   for (const key of HEXA_ARRAYS) {
     const length = r.get(3);
     levels[key] = Array.from({ length }, () => r.get(5));
@@ -778,14 +784,15 @@ export async function decodeCharacterQr(
   if (!bytes) return null;
   try {
     const r = new BitReader(bytes);
-    if (r.get(8) !== FORMAT_VERSION) return null;
+    const version = r.get(8);
+    if (version < 1 || version > FORMAT_VERSION) return null;
     const identity = readIdentity(r);
     const bio = readBio(r);
     const scouterLegion = readWorld(r);
     const stats: StoredCharacterStats = { ...readStats(r), hyperStat: readHyperStat(r), innerAbility: readInnerAbility(r) };
     const scouter = readScouter(r);
     const linkSkills = readLinks(r);
-    const hexaSkills = readHexaSkills(r, identity.jobName);
+    const hexaSkills = readHexaSkills(r, identity.jobName, version);
     const hexaStat = readHexaStat(r);
     const symbols = readSymbols(r);
     const equipment = readGear(r);
