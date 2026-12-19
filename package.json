@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
-    "lint:full": "oxlint -c .oxlintrc.full.json",
     "test": "node --import ./tests/register.mjs --test \"tests/**/*.test.mjs\"",
     "doctor": "npx --yes react-doctor@latest . --verbose --scope changed",
     "doctor:full": "npx --yes react-doctor@latest . --verbose --scope full"
@@ -29,7 +28,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "oxlint": "^1.98.0",
-    "oxlint-plugin-complexity": "^4.2.0",
+    "oxlint-plugin-lucid": "^1.0.0",
     "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^7.1.2"
   },
