@@ -9,7 +9,7 @@ export const BOSS_DISPLAY_NAME: Record<string, string> = {
   "진 힐라": "Verus Hilla", 듄켈: "Darknell", "검은 마법사": "Black Mage", 세렌: "Seren",
   칼로스: "Kalos", 대적자: "Adversary", 흉성: "Malefic Star", 카링: "Kaling",
   림보: "Limbo", 발드릭스: "Baldrix", 유피테르: "Jupiter", 가엔슬: "Guardian Angel Slime",
-  카이: "Kai", 메이린: "Mayrin",
+  카이: "Kai", 메이린: "Mayrin", 벨로나: "Bellona",
 };
 
 function groupByBoss(entries: BossCutEntry[]): BossEntryList[] {
@@ -50,7 +50,7 @@ const BOSS_ICON_ID: Record<string, string> = {
   스우: "13", 데미안: "15", 루시드: "19", 윌: "23", 더스크: "26", "진 힐라": "24",
   듄켈: "27", "검은 마법사": "25", 세렌: "28", 칼로스: "30", 대적자: "35", 흉성: "37",
   카링: "31", 림보: "33", 발드릭스: "34", 유피테르: "38", 가엔슬: "29", 카이: "36",
-  메이린: "40",
+  메이린: "40", 벨로나: "41",
 };
 
 /** The low-end bosses MapleDoro estimates carry their own icon id. */
