@@ -315,6 +315,8 @@ export default function BuffsSetupStep({
     update({ statPotionTier: statPotionActive ? "0" : "10" });
   }
 
+  const hasRenown = RENOWN_STATS.some((r) => (Number.parseInt(draft.renown[r.id] ?? "", 10) || 0) > 0);
+
   return (
     <SetupStepFrame
       theme={theme}
@@ -429,14 +431,9 @@ export default function BuffsSetupStep({
         <div>
           <p style={sectionLabel(theme)}>Champion&apos;s Renown</p>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {(() => {
-              const hasRenown = RENOWN_STATS.some((r) => (Number.parseInt(draft.renown[r.id] ?? "", 10) || 0) > 0);
-              return (
-                <div style={{ lineHeight: 0, flexShrink: 0, opacity: hasRenown ? 1 : 0.32, filter: hasRenown ? "none" : "grayscale(1)" }}>
-                  <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" theme={theme} size={32} />
-                </div>
-              );
-            })()}
+            <div style={{ lineHeight: 0, flexShrink: 0, opacity: hasRenown ? 1 : 0.32, filter: hasRenown ? "none" : "grayscale(1)" }}>
+              <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" theme={theme} size={32} />
+            </div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               {RENOWN_STATS.map((r) => {
                 const atkLabel = primaryStat === "int" ? "MATT" : "ATT";

@@ -173,6 +173,7 @@ function installTripwireDrill() {
     if (!record) {
       return console.warn(`[wipe tripwire] no character "${key}". Have: ${Object.keys(fake.charactersById).join(", ")}`);
     }
+    // oxlint-disable-next-line lucid/no-double-assertion -- the drill exists to fake a value the type forbids
     record.equipment = null as unknown as StoredCharacterRecord["equipment"];
     console.info(`[wipe tripwire] drill: pretending ${key}.equipment was blanked. Nothing is being saved.`);
     checkForWipe(raw, fake);

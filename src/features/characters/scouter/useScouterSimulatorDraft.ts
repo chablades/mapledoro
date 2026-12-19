@@ -294,7 +294,7 @@ export function useScouterSimulatorDraft(
   const buildOverrides = (): ScouterSimulatorOverrides => {
     const inputOverrides: SimulatorInputOverrides = Object.fromEntries(
       Object.entries(input).map(([key, v]) => [key, String(v)]),
-    ) as unknown as SimulatorInputOverrides;
+    );
     // Each tab group is emitted only when actually touched. An omitted group is identical
     // to one whose every value matches the character's real stats (both produce the same
     // payload), but omitting it keeps the cache hash clean and lets isLocalOnlyOverride

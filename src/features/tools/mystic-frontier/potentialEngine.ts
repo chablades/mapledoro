@@ -194,7 +194,7 @@ function substitute(template: string, p: MfPotentialDef["params"]): string {
 function resolvePotential(def: MfPotentialDef): ResolvedPotential {
   const body = def.template.replace(EVENT_PREFIX, "");
   const informational = /chance to roll/.test(body);
-  const condition = body.split(",")[0].trim();
+  const condition = body.split(",", 1)[0].trim();
   const w = def.params.w ?? 0;
   const isCap = condition.startsWith("Prevents dice from rolling over");
 

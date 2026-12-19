@@ -25,11 +25,6 @@ import {
 import type { LookupResponse, NormalizedCharacterData } from "../model/types";
 import { normalizeLookupData } from "../model/types";
 
-function clearLookupTimers(slowTimer: ReturnType<typeof setTimeout>, timeoutTimer: ReturnType<typeof setTimeout>) {
-  clearTimeout(slowTimer);
-  clearTimeout(timeoutTimer);
-}
-
 interface UseCharacterLookupArgs {
   query: string;
   onFoundCharacterChange: (character: NormalizedCharacterData | null) => void;
@@ -168,15 +163,13 @@ export function useCharacterLookup({
     const requestStartedAt = Date.now();
     setLastRequestAtMs(requestStartedAt);
     setNowMs(requestStartedAt);
-    const controller = new AbortController();
     const slowTimer = setTimeout(() => {
       setStatusTone("neutral");
       setStatusMessage(LOOKUP_MESSAGES.searchingSlow);
     }, LOOKUP_SLOW_NOTICE_MS);
-    const timeoutTimer = setTimeout(() => controller.abort(), LOOKUP_REQUEST_TIMEOUT_MS);
 
     const failLookup = (message: string) => {
-      clearLookupTimers(slowTimer, timeoutTimer);
+      clearTimeout(slowTimer);
       setStatusTone("error");
       onFoundCharacterChange(null);
       setStatusMessage(message);
@@ -184,14 +177,14 @@ export function useCharacterLookup({
 
     // Neither a `finally` nor a `throw` inside the `try`: the React Compiler
     // can't lower either yet and would leave the whole hook unmemoized. An HTTP
-    // error is handled in place, and the catch covers network and abort errors.
+    // error is handled in place, and the catch covers network and timeout errors.
     let found = false;
     try {
       const response = await fetch(
         `/api/characters/lookup?character_name=${encodeURIComponent(name)}&schema_version=${LOOKUP_RESPONSE_SCHEMA_VERSION}`,
-        { cache: "no-store", signal: controller.signal },
+        { cache: "no-store", signal: AbortSignal.timeout(LOOKUP_REQUEST_TIMEOUT_MS) },
       );
-      clearLookupTimers(slowTimer, timeoutTimer);
+      clearTimeout(slowTimer);
       if (response.ok) {
         const result = (await response.json()) as LookupResponse;
         found = applyLookupResult(name, normalized, result);
@@ -203,7 +196,7 @@ export function useCharacterLookup({
         failLookup(errorPayload?.error ?? `Lookup failed with status ${response.status}`);
       }
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (error instanceof Error && error.name === "TimeoutError") {
         failLookup(LOOKUP_MESSAGES.timeout);
       } else {
         failLookup(error instanceof Error ? error.message : LOOKUP_MESSAGES.failed);

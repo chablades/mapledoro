@@ -13,7 +13,7 @@ import {
 
 // ---------- Category → input field mapping ----------
 
-const INPUT_CATEGORY_MAP: Record<string, Cat[]> = {
+const INPUT_CATEGORY_MAP: Record<keyof ProbabilityInput, Cat[]> = {
   percStat: [Cat.STR, Cat.AllStat],
   lineStat: [Cat.STR, Cat.AllStat],
   percAllStat: [Cat.AllStat, Cat.STR, Cat.DEX, Cat.LUK],
@@ -35,6 +35,8 @@ const INPUT_CATEGORY_MAP: Record<string, Cat[]> = {
   lineAttOrBossOrIed: [Cat.ATT, Cat.Boss, Cat.IED],
   lineBossOrIed: [Cat.Boss, Cat.IED],
 };
+
+const INPUT_FIELDS = Object.keys(INPUT_CATEGORY_MAP) as (keyof ProbabilityInput)[];
 
 // ---------- Helpers ----------
 
@@ -59,7 +61,7 @@ function checkPercAllStat(outcome: RateEntry[], required: number): boolean {
 
 type MatchFn = (o: RateEntry[], r: number) => boolean;
 
-const OUTCOME_MATCH: Record<string, MatchFn> = {
+const OUTCOME_MATCH: Record<keyof ProbabilityInput, MatchFn> = {
   percStat: (o, r) => total(o, Cat.STR, "val") + total(o, Cat.AllStat, "val") >= r,
   lineStat: (o, r) => total(o, Cat.STR) + total(o, Cat.AllStat) >= r,
   percAllStat: checkPercAllStat,
@@ -91,8 +93,8 @@ const AFFECTED_CATS = new Set<Cat>([
 
 function getUsefulCats(input: ProbabilityInput): Set<Cat> {
   const cats = new Set<Cat>();
-  for (const field in INPUT_CATEGORY_MAP) {
-    if ((input as unknown as Record<string, number>)[field] > 0) {
+  for (const field of INPUT_FIELDS) {
+    if (input[field] > 0) {
       for (const c of INPUT_CATEGORY_MAP[field]) cats.add(c);
     }
   }
@@ -114,8 +116,8 @@ function consolidateRates(ratesList: RateEntry[], useful: Set<Cat>): RateEntry[]
 }
 
 function satisfiesInput(outcome: RateEntry[], input: ProbabilityInput): boolean {
-  for (const field in input) {
-    const val = (input as unknown as Record<string, number>)[field];
+  for (const field of INPUT_FIELDS) {
+    const val = input[field];
     if (val > 0 && !OUTCOME_MATCH[field](outcome, val)) return false;
   }
   return true;

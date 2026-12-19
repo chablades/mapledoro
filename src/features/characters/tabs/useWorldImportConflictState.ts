@@ -146,6 +146,13 @@ function resolveEffectiveRoles({
   return { effectiveMainCharacterKey, effectiveChampionCharacterKeys, keptConflicts };
 }
 
+function withKeyToggled(keys: Set<string>, key: string): Set<string> {
+  const next = new Set(keys);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  return next;
+}
+
 // Owns all mutable resolution state for WorldImportConflictView (bulk/per-character data
 // choices, role overrides, new-character/resident selection) plus every value derived
 // from it (resolved character list, projected world count, cap/role-conflict checks).
@@ -233,30 +240,15 @@ export function useWorldImportConflictState(
   const isOverCap = projectedWorldCount > MAX_CHARACTERS_PER_WORLD;
 
   function toggleNewCharacter(key: string) {
-    setSelectedNewCharacterKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setSelectedNewCharacterKeys((prev) => withKeyToggled(prev, key));
   }
 
   function toggleResident(key: string) {
-    setDeselectedResidentKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setDeselectedResidentKeys((prev) => withKeyToggled(prev, key));
   }
 
   function toggleNewCharacterRole(key: string) {
-    setDroppedNewCharacterRoleKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setDroppedNewCharacterRoleKeys((prev) => withKeyToggled(prev, key));
   }
 
   // A conflicting character resolved as "mine", meaning Keep existing, keeps their current

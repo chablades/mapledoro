@@ -49,7 +49,7 @@ export function ThemeProvider({
     [themeKey, theme, setThemeKey, colorMode, setColorMode],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
 export function useTheme() {

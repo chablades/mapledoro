@@ -78,7 +78,8 @@ function classIdFromKoreanName(koreanName: string): string | null {
 /** The export flags its region as one of isGMS/isTMS/isJMS/isMSEA; all four false means
  *  KMS (MapleScouter's default). Returns the non-GMS region's label, or null for GMS. */
 function nonGmsRegionLabel(payload: ScouterUserStat): string | null {
-  const p = payload as unknown as Record<string, unknown>;
+  // ScouterUserStat pins these to the GMS values this app sends; an imported file can hold any.
+  const p: { isGMS?: boolean; isTMS?: boolean; isJMS?: boolean; isMSEA?: boolean } = payload;
   if (p.isTMS === true) return "Taiwan MapleStory (TMS)";
   if (p.isJMS === true) return "Japan MapleStory (JMS)";
   if (p.isMSEA === true) return "MapleStory SEA (MSEA)";
@@ -681,8 +682,9 @@ function common3Label(classId: string): string {
 /** One row per link skill MapleScouter accepts (LINK_SKILL_TO_SCOUTER_KEY), labeled with
  *  its in-game name. */
 function linkSkillFields(): ComparedField[] {
+  const nameById = new Map<string, string>(LINK_SKILLS.map((s) => [s.id, s.name]));
   return Object.entries(LINK_SKILL_TO_SCOUTER_KEY).map(([linkId, scouterKey]) => {
-    const name = LINK_SKILLS.find((s) => s.id === linkId)?.name ?? linkId;
+    const name = nameById.get(linkId) ?? linkId;
     return {
       label: `Link Skill: ${name}`,
       read: (p: ScouterUserStat) => normNum(p.linkSkill?.[scouterKey as string] ?? "0"),

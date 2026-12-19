@@ -17,6 +17,8 @@ import {
 } from "./quickTools";
 import { ToolIcon } from "./ToolIcon";
 
+const QUICK_TOOL_BY_HREF = new Map<string, QuickLink>(ALL_QUICK_TOOLS.map((t) => [t.href, t]));
+
 const iconWrapStyle: CSSProperties = {
   width: 36,
   height: 36,
@@ -134,7 +136,7 @@ export function QuickToolsGrid({ theme }: { theme: AppTheme }) {
   const selectedTools = useMemo(
     () =>
       selectedHrefs
-        .map((href) => ALL_QUICK_TOOLS.find((t) => t.href === href))
+        .map((href) => QUICK_TOOL_BY_HREF.get(href))
         .filter((t): t is QuickLink => Boolean(t)),
     [selectedHrefs],
   );

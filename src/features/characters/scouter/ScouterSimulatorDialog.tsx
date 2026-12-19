@@ -314,7 +314,7 @@ function HexaTab({ theme, classDef, hexaCores, onChange }: {
   theme: AppTheme; classDef: HexaClassDef | null; hexaCores: Record<SimulatorHexaCoreField, number>; onChange: (field: SimulatorHexaCoreField, value: number) => void;
 }) {
   const all = hexaCoreFields(classDef);
-  // react-doctor-disable-next-line js-set-map-lookups -- all is a fixed 11-entry HEXA core list, fields is 1-4 entries; a Set would cost more to build than the plain .includes scan.
+  /* oxlint-disable-next-line lucid/no-repeated-search */ /* react-doctor-disable-next-line js-set-map-lookups -- all is a fixed 11-entry HEXA core list, fields is 1-4 entries; a Set would cost more to build than the plain .includes scan. */
   const byField = (fields: SimulatorHexaCoreField[]) => all.filter((f) => fields.includes(f.field));
   // Same single vertical stack HexaMatrixSetupStep.tsx uses: each section takes the tab's
   // full width and its own tile row wraps naturally, instead of splitting into a 2x2 grid

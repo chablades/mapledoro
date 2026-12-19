@@ -1246,7 +1246,7 @@ function StatsWindowSubstep({
       }
       .stats-substep-root .stat-changed input { box-shadow: inset 3px 0 0 ${statusText(theme, "info")}; }
     `}</style>
-    <SavedStatValuesContext.Provider value={savedValues}>
+    <SavedStatValuesContext value={savedValues}>
     <SetupStepFrame
       theme={theme}
       substepIndex={frame.substepIndex}
@@ -1342,22 +1342,25 @@ function StatsWindowSubstep({
           onClick={() => scrollToFlaggedField(rootRef.current)}
           style={flaggedValueLinkStyle(theme)}
         >
-          {(() => {
-            if (isScouter) return "Fill in every stat above, and fix any flagged values, to continue.";
-            // Full Setup's completeness requirement starts only once the player has filled in
-            // something (see anyFieldFilled). Unlike MapleScouter's always-on version of this
-            // message, Next locking here is a new state the player just caused rather than a
-            // rule already in effect, so it needs its own copy explaining why. Otherwise a
-            // sudden lock reads as a bug.
-            if (anyFieldFilled) return "Since you filled in at least one stat, fill in the rest above (and fix any flagged values) to continue.";
-            return "Fix the flagged value above to continue.";
-          })()}
+          {incompleteStatsMessage(isScouter, anyFieldFilled)}
         </button>
       )}
     </SetupStepFrame>
-    </SavedStatValuesContext.Provider>
+    </SavedStatValuesContext>
     </div>
   );
+}
+
+/** The line under an incomplete Stats substep, saying what still blocks Next. */
+function incompleteStatsMessage(isScouter: boolean, anyFieldFilled: boolean): string {
+  if (isScouter) return "Fill in every stat above, and fix any flagged values, to continue.";
+  // Full Setup's completeness requirement starts only once the player has filled in
+  // something (see anyFieldFilled). Unlike MapleScouter's always-on version of this
+  // message, Next locking here is a new state the player just caused rather than a
+  // rule already in effect, so it needs its own copy explaining why. Otherwise a
+  // sudden lock reads as a bug.
+  if (anyFieldFilled) return "Since you filled in at least one stat, fill in the rest above (and fix any flagged values) to continue.";
+  return "Fix the flagged value above to continue.";
 }
 
 // ── Substep 0: quick questions ────────────────────────────────────────────────
