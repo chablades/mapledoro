@@ -15,6 +15,8 @@ const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-19",
     changes: [
       { type: "added", text: "Added Easy, Normal and Hard Bellona to the Boss Crystal Tracker." },
+      { type: "added", text: "Added Sanguinary Spirit and the Berserk Eternal Armor Box to the Drop Tracker." },
+      { type: "added", text: "Added Sanguinary Spirit to the Event Planner." },
     ],
   },
   {

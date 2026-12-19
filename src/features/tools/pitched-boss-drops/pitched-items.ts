@@ -52,6 +52,7 @@ export const DROP_ITEMS: DropItem[] = [
   { id: "ferocious-beast-eternal-armor-box", name: "Ferocious Beast Eternal Armor Box", category: "armor-box", itemId: "02638065" },
   { id: "eternal-twisted-armor-box", name: "Eternal Twisted Armor Box", category: "armor-box", itemId: "02831106" },
   { id: "eternal-armor-of-radiance-box", name: "Eternal Armor of Radiance Box", category: "armor-box", itemId: "02831105" },
+  { id: "berserk-eternal-armor-box", name: "Berserk Eternal Armor Box", category: "armor-box", itemId: "02832969" },
 
   // ── Ring Boxes ────────────────────────────────────────────────────────────
   { id: "green-jade-boss-ring-box", name: "Green Jade Boss Ring Box", category: "ring-box", itemId: "02028407" },
@@ -66,6 +67,7 @@ export const DROP_ITEMS: DropItem[] = [
   { id: "immortal-legacy", name: "Immortal Legacy", category: "brilliant", itemId: "01143471" },
   { id: "original-sin-of-pride", name: "Original Sin of Pride", category: "brilliant", itemId: "01012911" },
   { id: "blissful-nightmare", name: "Blissful Nightmare", category: "brilliant", itemId: "01113360" },
+  { id: "sanguinary-spirit", name: "Sanguinary Spirit", category: "brilliant", itemId: "01022397" },
 
   // ── Grindstones ───────────────────────────────────────────────────────────
   { id: "grindstone-of-life", name: "Grindstone of Life", category: "grindstone", itemId: "02539001" },
