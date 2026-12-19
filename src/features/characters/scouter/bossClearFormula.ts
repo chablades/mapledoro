@@ -115,7 +115,7 @@ const ENTRY_LEVEL_BY_DIFFICULTY: Record<string, Record<string, number>> = {
 };
 // From the MapleStory Wiki's boss list (maplestorywiki.net/w/Bosses).
 const ENTRY_LEVEL_DEFAULT: Record<string, number> = {
-  유피테르: 295, 발드릭스: 290, 림보: 285, 흉성: 280, 카링: 275, 대적자: 270, 칼로스: 265, 세렌: 260,
+  유피테르: 295, 발드릭스: 290, 림보: 285, 벨로나: 280, 흉성: 280, 카링: 275, 대적자: 270, 칼로스: 265, 세렌: 260,
   "검은 마법사": 255, 듄켈: 255, "진 힐라": 250, 더스크: 245, 윌: 235, 루시드: 220, 가엔슬: 210,
   스우: 190, 데미안: 190,
 };
