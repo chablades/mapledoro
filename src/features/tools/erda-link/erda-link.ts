@@ -158,7 +158,7 @@ export function erdaLinkToHexaLevels(cls: ErdaLinkClassKey, levels: ErdaLinkLeve
   return {
     origin: Math.max(1, sum([map.origin])),
     ascent: sum([map.ascent]),
-    skill3: 0,
+    skill3: sum([map.skill3]),
     mastery: map.mastery.map(sum),
     enhancement: map.enhancement.map(sum),
     common: map.common.map(sum),
@@ -205,6 +205,7 @@ export function erdaLinkFromHexaLevels(cls: ErdaLinkClassKey, levels: ErdaLinkLe
   };
   apply([map.origin], hexa.origin);
   apply([map.ascent], hexa.ascent);
+  apply([map.skill3], hexa.skill3);
   map.mastery.forEach((keys, i) => apply(keys, hexa.mastery?.[i]));
   map.enhancement.forEach((keys, i) => apply(keys, hexa.enhancement?.[i]));
   map.common.forEach((keys, i) => apply(keys, hexa.common?.[i]));
