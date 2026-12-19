@@ -16,22 +16,26 @@ A free, open-source companion app for the MapleStory community, characters, prog
 - Per-character storage for tool progress (symbols, liberation, HEXA, Mystic Frontier, EXP tracking)
 
 ### Tools
-- **Star Force Calculator** — expected meso and booms for a star force run, from a full simulation
-- **Cubing Calculator** — expected cubes and meso to reach a target tier and lines
-- **Flaming Calculator** — expected flames to hit a bonus stat target
-- **EXP Calculator** — hourly farming rates, weekly EXP gained, and level resources
-- **Event Planner** — star force spending planner for an entire event, item by item
-- **Mystic Frontier Solver** — whether a dice roll passes, and which rerolls would
-- **Boss Crystal Tracker** — weekly crystal income, per character and in total
-- **Daily Tracker** — one checklist for every daily, across every character
-- **Symbol Tracker** — Arcane and Sacred symbol progress, with a daily projection to max
-- **Liberation Tracker** — Genesis, Destiny, and Astra Secondary progress with estimated completion dates
-- **HEXA Skill Tracker** — Sol Erda and Fragment cost to max HEXA skills, per character
-- **Drop Tracker** — rare boss drop history, charted by item and by month
-- **Trace Restoration Tracker** — Whisper crystal totals and mission progress
+
+| Tool | What it does |
+| --- | --- |
+| **Star Force Calculator** | Expected meso and booms for a star force run, from a full simulation |
+| **Cubing Calculator** | Expected cubes and meso to reach a target tier and lines |
+| **Flaming Calculator** | Expected flames to hit a bonus stat target |
+| **EXP Calculator** | Hourly farming rates, weekly EXP gained, and level resources |
+| **Event Planner** | Star force spending planner for an entire event, item by item |
+| **Mystic Frontier Solver** | Whether a dice roll passes, and which rerolls would |
+| **Boss Crystal Tracker** | Weekly crystal income, per character and in total |
+| **Daily Tracker** | One checklist for every daily, across every character |
+| **Symbol Tracker** | Arcane and Sacred symbol progress, with a daily projection to max |
+| **Liberation Tracker** | Genesis, Destiny, and Astra Secondary progress with estimated completion dates |
+| **HEXA Skill Tracker** | Sol Erda and Fragment cost to max HEXA skills, per character |
+| **Drop Tracker** | Rare boss drop history, charted by item and by month |
+| **Trace Restoration Tracker** | Whisper crystal totals and mission progress |
 
 ### Games
-- **Mapledle** — guess which class learns the daily skill icon in 5 tries
+- **Mapledle** - guess which class learns the daily skill icon in 5 tries
+- **BGM Guesser** - guess the region or boss the daily bgm is from in 3 tries
 
 ### Guides
 - New Players guide
@@ -39,7 +43,7 @@ A free, open-source companion app for the MapleStory community, characters, prog
 
 ## Local setup
 
-1. Install Node.js 20+ (LTS recommended)
+1. Install Node.js 24+ (LTS recommended)
 2. Install dependencies:
    ```bash
    npm install

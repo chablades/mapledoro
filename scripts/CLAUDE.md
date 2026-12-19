@@ -1,6 +1,6 @@
 # Data Generators
 
-Everything in `scripts/` writes generated data into the app (`public/data/`, `*.generated.ts`, `*Data.ts`). Nothing here runs at build time, so a stale output never errors, it just serves old content: re-run the generator and diff its output before committing.
+Everything in `scripts/` writes generated data into the app (`public/data/`, `*.generated.ts`, `familiarsData.ts`, `potentialsData.ts`, `familiarTraits.ts`, and the character guides' `classResources.ts` and `classSkills/`; other `*Data.ts` files are handwritten). Nothing here runs at build time, so a stale output never errors, it just serves old content: re-run the generator and diff its output before committing.
 
 Two triggers, one per group below: a game version bump for the manifest generators, and the source's own changes for the scrapers.
 
