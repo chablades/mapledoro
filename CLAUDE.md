@@ -47,7 +47,7 @@ Tool output stays in context for every later request, so one careless command in
 ### Lint Gotchas
 
 - **`react/set-state-in-effect`** — No bare `setState()` in `useEffect`. Use lazy `useState` initializers, `useSyncExternalStore`, or `useRef` + DOM mutation.
-- **`complexity/complexity`** — Cognitive complexity (oxlint-plugin-complexity), cap 15. Extract cohesive sub-steps (parser, validator, renderer) or `eslint-disable` if any split would be artificial. Don't micro-shuffle branches.
+- **`complexity/complexity`** — Cognitive complexity (oxlint-plugin-complexity), cap 18. Extract cohesive sub-steps (parser, validator, renderer) or `eslint-disable` if any split would be artificial. Don't micro-shuffle branches.
 
 ## React-Doctor Rules
 
