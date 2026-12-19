@@ -2535,7 +2535,7 @@ type HexaBookmarkView = "skills" | "stat";
 // level 1 once HEXA-eligible, which defaultLevels and emptyLevels elsewhere already agree on;
 // 0 here made an untouched character's bookmark read 0 of 30 while the setup step's draft
 // correctly showed 1 of 30.
-const EMPTY_HEXA_LEVELS: HexaSkillLevels = { origin: 1, ascent: 0, mastery: [], enhancement: [], common: [] };
+const EMPTY_HEXA_LEVELS: HexaSkillLevels = { origin: 1, ascent: 0, skill3: 0, mastery: [], enhancement: [], common: [] };
 
 function hexaMatrixBookmarkHeaderLabel(view: HexaBookmarkView, defaultLabel: string): string {
   return view === "stat" ? "HEXA Stat" : defaultLabel;

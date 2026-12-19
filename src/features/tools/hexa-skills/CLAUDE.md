@@ -9,9 +9,16 @@ a node is `{ iconId, iconUrl?, skills: string[] }` — one icon, many skill name
 id instead set `iconUrl` (built via `resourceImageUrl` from the `erda-skill`/`skill` resource
 types) through the `su`/`nodeUrl` helpers in `hexa-classes.ts`.
 
-**`hexa-skill` ID series:** `1000xxxx` = origin (suffix <52) + ascent (≥52, = origin+52),
-`2000xxxx` = mastery composites, `3000xxxx` = enhancement (contiguous 4-run per class),
+**`hexa-skill` ID series:** `1000xxxx` = the skill nodes: origin (suffix <52), ascent
+(origin+52) and the v273 3rd skill node (origin+104), except for classes added later (Lethe's
+origin is `10000151`, its 3rd node `10000155`), so never derive one id from another; match by
+name. `2000xxxx` = mastery composites, `3000xxxx` = enhancement (contiguous 4-run per class),
 `4000xxxx` = the 3rd Common Node added in v271.
+
+**3rd skill node (`skill3`, v273):** every class has one, with no name of its own in game, so
+the UI calls it "3rd Node". It has its own cost table (`SKILL3_COSTS`). Saves from before
+v273 lack `levels.skill3`; `normalizeLevels` fills it like a missing array entry (0, or 30 for
+the goal levels).
 
 **Common nodes are class-aware.** `COMMON_SKILLS` is only the two shared Sol skills; the
 `common` level array is indexed against `commonSkillsFor(className)`, which appends the

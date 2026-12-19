@@ -39,6 +39,8 @@ export interface HexaMasteryNode {
 export interface HexaSkillLevels {
   origin: number;
   ascent: number;
+  /** Absent from saves made before v273; read through the tracker's normalizer, which fills it in. */
+  skill3: number;
   mastery: number[];
   enhancement: number[];
   common: number[];
@@ -52,6 +54,8 @@ export interface HexaClassDef {
   mastery: HexaMasteryNode[];
   enhancement: HexaSkillDef[];
   ascent: HexaSkillDef | null;
+  /** The 3rd skill node (added in v273); it has no name of its own in game. */
+  skill3: HexaSkillDef;
 }
 
 function s(name: string, iconId: string): HexaSkillDef {
@@ -85,6 +89,7 @@ const HERO: HexaClassDef = {
   ],
   enhancement: [s("Burning Soul Blade", "30000000"), s("Instinctual Combo", "30000001"), s("Worldreaver", "30000002"), s("Sword Illusion", "30000003")],
   ascent: s("Ultrasonic Slash", "10000052"),
+  skill3: s("Exquisite Wrath", "10000104"),
 };
 
 const PALADIN: HexaClassDef = {
@@ -99,6 +104,7 @@ const PALADIN: HexaClassDef = {
   ],
   enhancement: [s("Divine Echo", "30000004"), s("Hammers of the Righteous", "30000005"), s("Grand Guardian", "30000006"), s("Mighty Mjolnir", "30000007")],
   ascent: s("Dominus Oblivion", "10000053"),
+  skill3: s("Divine Convergence", "10000105"),
 };
 
 const DARK_KNIGHT: HexaClassDef = {
@@ -113,6 +119,7 @@ const DARK_KNIGHT: HexaClassDef = {
   ],
   enhancement: [s("Spear of Darkness", "30000008"), s("Radiant Evil", "30000009"), s("Calamitous Cyclone", "30000010"), s("Darkness Aura", "30000011")],
   ascent: s("Dark Halidom", "10000054"),
+  skill3: s("Darkness's Grace", "10000106"),
 };
 
 const ARCH_MAGE_F_P: HexaClassDef = {
@@ -127,6 +134,7 @@ const ARCH_MAGE_F_P: HexaClassDef = {
   ],
   enhancement: [s("DoT Punisher", "30000012"), s("Poison Nova", "30000013"), s("Elemental Fury", "30000014"), s("Poison Chain", "30000015")],
   ascent: s("Immortal Flame", "10000055"),
+  skill3: s("Infernal Wave", "10000107"),
 };
 
 const ARCH_MAGE_I_L: HexaClassDef = {
@@ -141,6 +149,7 @@ const ARCH_MAGE_I_L: HexaClassDef = {
   ],
   enhancement: [s("Frost Ark", "30000016"), s("Bolt Barrage", "30000017"), s("Spirit of Snow", "30000018"), s("Jupiter Thunder", "30000019")],
   ascent: s("Parabolic Bolt", "10000056"),
+  skill3: s("Subzero Flash", "10000108"),
 };
 
 const BISHOP: HexaClassDef = {
@@ -155,6 +164,7 @@ const BISHOP: HexaClassDef = {
   ],
   enhancement: [s("Benediction", "30000020"), s("Angel of Balance", "30000021"), s("Peacemaker", "30000022"), s("Divine Punishment", "30000023")],
   ascent: s("Commandment of Heaven", "10000057"),
+  skill3: s("Vow of Angels", "10000109"),
 };
 
 const BOWMASTER: HexaClassDef = {
@@ -169,6 +179,7 @@ const BOWMASTER: HexaClassDef = {
   ],
   enhancement: [s("Storm of Arrows", "30000024"), s("Inhuman Speed", "30000025"), s("Quiver Barrage", "30000026"), s("Silhouette Mirage", "30000027")],
   ascent: s("Flashpoint", "10000058"),
+  skill3: s("Eye of Aquila", "10000110"),
 };
 
 const MARKSMAN: HexaClassDef = {
@@ -183,6 +194,7 @@ const MARKSMAN: HexaClassDef = {
   ],
   enhancement: [s("Perfect Shot", "30000028"), s("Split Shot", "30000029"), s("Surge Bolt", "30000030"), s("Repeating Crossbow Cartridge", "30000031")],
   ascent: s("Fatal Trigger", "10000059"),
+  skill3: s("Lethal Barrage", "10000111"),
 };
 
 const PATHFINDER: HexaClassDef = {
@@ -197,6 +209,7 @@ const PATHFINDER: HexaClassDef = {
   ],
   enhancement: [s("Nova Blast", "30000032"), s("Raven Tempest", "30000033"), s("Obsidian Barrier", "30000034"), s("Relic Unbound", "30000035")],
   ascent: s("Piercing Relic", "10000060"),
+  skill3: s("Quintessence Burst", "10000112"),
 };
 
 const NIGHT_LORD: HexaClassDef = {
@@ -211,6 +224,7 @@ const NIGHT_LORD: HexaClassDef = {
   ],
   enhancement: [s("Throwing Star Barrage", "30000036"), s("Shurrikane", "30000037"), s("Dark Lord's Omen", "30000038"), s("Throw Blasting", "30000039")],
   ascent: s("Deep Strike", "10000061"),
+  skill3: s("Shadow Ritual", "10000113"),
 };
 
 const SHADOWER: HexaClassDef = {
@@ -225,6 +239,7 @@ const SHADOWER: HexaClassDef = {
   ],
   enhancement: [s("Shadow Assault", "30000040"), s("Trickblade", "30000041"), s("Sonic Blow", "30000042"), s("Slash Shadow Formation", "30000043")],
   ascent: s("Covetous Darkness", "10000062"),
+  skill3: s("Silent Void", "10000114"),
 };
 
 const DUAL_BLADE: HexaClassDef = {
@@ -239,6 +254,7 @@ const DUAL_BLADE: HexaClassDef = {
   ],
   enhancement: [s("Blade Storm", "30000044"), s("Blades of Destiny", "30000045"), s("Blade Tornado", "30000046"), s("Haunted Edge", "30000047")],
   ascent: s("Yama's Decree", "10000063"),
+  skill3: s("Whirlwind of Steel", "10000115"),
 };
 
 const BUCCANEER: HexaClassDef = {
@@ -253,6 +269,7 @@ const BUCCANEER: HexaClassDef = {
   ],
   enhancement: [s("Lightning Form", "30000048"), s("Lord of the Deep", "30000049"), s("Serpent Vortex", "30000050"), s("Howling Fist", "30000051")],
   ascent: s("Haymaker", "10000064"),
+  skill3: s("Advent of Scylla", "10000116"),
 };
 
 const CORSAIR: HexaClassDef = {
@@ -267,6 +284,7 @@ const CORSAIR: HexaClassDef = {
   ],
   enhancement: [s("Bullet Barrage", "30000052"), s("Target Lock", "30000053"), s("Nautilus Assault", "30000054"), s("Death Trigger", "30000055")],
   ascent: s("Firecracker Fusillade", "10000065"),
+  skill3: s("Tern the Tide", "10000117"),
 };
 
 const CANNONEER: HexaClassDef = {
@@ -281,6 +299,7 @@ const CANNONEER: HexaClassDef = {
   ],
   enhancement: [s("Cannon of Mass Destruction", "30000056"), s("The Nuclear Option", "30000057"), s("Monkey Business", "30000058"), s("Poolmaker", "30000059")],
   ascent: s("Barrel of Monkeys", "10000066"),
+  skill3: s("Bombastic Bombard", "10000118"),
 };
 
 // ── Cygnus Knights ───────────────────────────
@@ -296,6 +315,7 @@ const MIHILE: HexaClassDef = {
   ],
   enhancement: [s("Shield of Light", "30000132"), s("Sword of Light", "30000133"), s("Radiant Soul", "30000134"), s("Light of Courage", "30000135")],
   ascent: s("Knights Immortal", "10000067"),
+  skill3: s("Radiant Valor", "10000119"),
 };
 
 const DAWN_WARRIOR: HexaClassDef = {
@@ -310,6 +330,7 @@ const DAWN_WARRIOR: HexaClassDef = {
   ],
   enhancement: [s("Cosmos", "30000060"), s("Rift of Damnation", "30000061"), s("Soul Eclipse", "30000062"), s("Flare Slash", "30000063")],
   ascent: s("Totality", "10000068"),
+  skill3: s("Celestial Cleave", "10000120"),
 };
 
 const BLAZE_WIZARD: HexaClassDef = {
@@ -324,6 +345,7 @@ const BLAZE_WIZARD: HexaClassDef = {
   ],
   enhancement: [s("Orbital Inferno", "30000064"), s("Savage Flame", "30000065"), s("Inferno Sphere", "30000066"), s("Salamander Mischief", "30000067")],
   ascent: s("Flame Concerto", "10000069"),
+  skill3: s("Ignis Requiem", "10000121"),
 };
 
 const WIND_ARCHER: HexaClassDef = {
@@ -338,6 +360,7 @@ const WIND_ARCHER: HexaClassDef = {
   ],
   enhancement: [s("Howling Gale", "30000068"), s("Merciless Winds", "30000069"), s("Gale Barrier", "30000070"), s("Vortex Sphere", "30000071")],
   ascent: s("Elemental Tempest", "10000070"),
+  skill3: s("Sylvan Breath", "10000122"),
 };
 
 const NIGHT_WALKER: HexaClassDef = {
@@ -352,6 +375,7 @@ const NIGHT_WALKER: HexaClassDef = {
   ],
   enhancement: [s("Shadow Spear", "30000072"), s("Greater Dark Servant", "30000073"), s("Shadow Bite", "30000074"), s("Rapid Throw", "30000075")],
   ascent: s("Stygian Command", "10000071"),
+  skill3: s("Umbral Throw", "10000123"),
 };
 
 const THUNDER_BREAKER: HexaClassDef = {
@@ -366,6 +390,7 @@ const THUNDER_BREAKER: HexaClassDef = {
   ],
   enhancement: [s("Lightning Cascade", "30000076"), s("Shark Torpedo", "30000077"), s("Lightning God Spear Strike", "30000078"), s("Lightning Spear Multistrike", "30000079")],
   ascent: s("Annihilating Rush", "10000072"),
+  skill3: s("Sea Emperor Smash", "10000124"),
 };
 
 // ── Heroes of Maple ───────────────────────────
@@ -381,6 +406,7 @@ const ARAN: HexaClassDef = {
   ],
   enhancement: [s("Finisher - Adrenaline Surge", "30000080"), s("Maha's Carnage", "30000081"), s("Final Beyond Blade - White Tiger", "30000082"), s("Blizzard Tempest", "30000083")],
   ascent: s("Hailstorm Howl", "10000073"),
+  skill3: s("Maha Unleashed", "10000125"),
 };
 
 const EVAN: HexaClassDef = {
@@ -395,6 +421,7 @@ const EVAN: HexaClassDef = {
   ],
   enhancement: [s("Elemental Barrage", "30000084"), s("Dragon Slam", "30000085"), s("Elemental Radiance", "30000086"), s("Spiral of Mana", "30000087")],
   ascent: s("United Horizons", "10000074"),
+  skill3: s("Dragon Soar/Vertical Plummet/Return Soar", "10000126"),
 };
 
 const LUMINOUS: HexaClassDef = {
@@ -409,6 +436,7 @@ const LUMINOUS: HexaClassDef = {
   ],
   enhancement: [s("Gate of Light", "30000100"), s("Aether Conduit", "30000101"), s("Baptism of Light and Darkness", "30000102"), s("Liberation Orb", "30000103")],
   ascent: s("Lustrous Orb", "10000075"),
+  skill3: s("Absolute Gravity", "10000127"),
 };
 
 const MERCEDES: HexaClassDef = {
@@ -423,6 +451,7 @@ const MERCEDES: HexaClassDef = {
   ],
   enhancement: [s("Spirit of Elluel", "30000088"), s("Sylvidia's Flight", "30000089"), s("Irkalla's Wrath", "30000090"), s("Royal Knights", "30000091")],
   ascent: s("Primeval Spirits", "10000076"),
+  skill3: s("Stampede of Belit", "10000128"),
 };
 
 const PHANTOM: HexaClassDef = {
@@ -437,6 +466,7 @@ const PHANTOM: HexaClassDef = {
   ],
   enhancement: [s("Luck of the Draw", "30000092"), s("Ace in the Hole", "30000093"), s("Phantom's Mark", "30000094"), s("Rift Break", "30000095")],
   ascent: s("Moonlit Serenade", "10000077"),
+  skill3: s("Fleche Retour", "10000129"),
 };
 
 const SHADE: HexaClassDef = {
@@ -451,6 +481,7 @@ const SHADE: HexaClassDef = {
   ],
   enhancement: [s("Fox God Flash", "30000096"), s("Spiritgate", "30000097"), s("True Spirit Claw", "30000098"), s("Smashing Multipunch", "30000099")],
   ascent: s("Promise Unbroken", "10000078"),
+  skill3: s("Loving Downpour", "10000130"),
 };
 
 // ── Resistance ───────────────────────────
@@ -466,6 +497,7 @@ const BLASTER: HexaClassDef = {
   ],
   enhancement: [s("Rocket Punch", "30000128"), s("Gatling Punch", "30000129"), s("Bullet Blast", "30000130"), s("Afterimage Shock", "30000131")],
   ascent: s("Vanguard Strike", "10000079"),
+  skill3: s("Overheat Punch", "10000131"),
 };
 
 const BATTLE_MAGE: HexaClassDef = {
@@ -480,6 +512,7 @@ const BATTLE_MAGE: HexaClassDef = {
   ],
   enhancement: [s("Aura Scythe", "30000112"), s("Altar of Annihilation", "30000113"), s("Grim Harvest", "30000114"), s("Abyssal Lightning", "30000115")],
   ascent: s("Duskbound Aura", "10000080"),
+  skill3: s("Mortis Edge", "10000132"),
 };
 
 const WILD_HUNTER: HexaClassDef = {
@@ -494,6 +527,7 @@ const WILD_HUNTER: HexaClassDef = {
   ],
   enhancement: [s("Command: Predator's Eye", "30000116"), s("Overbite", "30000117"), s("Primal Bloom", "30000118"), s("Wild Arrow Blast: Overdrive", "30000119")],
   ascent: s("Gear Storm", "10000081"),
+  skill3: s("Resonance: Wild Pierce", "10000133"),
 };
 
 const XENON: HexaClassDef = {
@@ -508,6 +542,7 @@ const XENON: HexaClassDef = {
   ],
   enhancement: [s("Omega Blaster", "30000124"), s("Core Overload", "30000125"), s("Hypogram Field: Fusion", "30000126"), s("Photon Ray", "30000127")],
   ascent: s("Neoteric Snap", "10000082"),
+  skill3: s("Railgun Cannonade", "10000134"),
 };
 
 const MECHANIC: HexaClassDef = {
@@ -522,6 +557,7 @@ const MECHANIC: HexaClassDef = {
   ],
   enhancement: [s("Doomsday Device", "30000120"), s("Mobile Missile Battery", "30000121"), s("Full Metal Barrage", "30000122"), s("Mecha Carrier", "30000123")],
   ascent: s("Mechanized Extinction", "10000083"),
+  skill3: s("Barrage Base", "10000135"),
 };
 
 // ── Demons ───────────────────────────
@@ -537,6 +573,7 @@ const DEMON_SLAYER: HexaClassDef = {
   ],
   enhancement: [s("Demon Awakening", "30000104"), s("Spirit of Rage", "30000105"), s("Orthrus", "30000106"), s("Demon Bane", "30000107")],
   ascent: s("Amethystine Incursion", "10000084"),
+  skill3: s("Underworld Wrath", "10000136"),
 };
 
 const DEMON_AVENGER: HexaClassDef = {
@@ -551,6 +588,7 @@ const DEMON_AVENGER: HexaClassDef = {
   ],
   enhancement: [s("Demonic Frenzy", "30000108"), s("Demonic Blast", "30000109"), s("Dimensional Sword", "30000110"), s("Revenant", "30000111")],
   ascent: s("Rageborne Devil", "10000085"),
+  skill3: s("Total Carnage", "10000137"),
 };
 
 const LETHE: HexaClassDef = {
@@ -565,6 +603,7 @@ const LETHE: HexaClassDef = {
   ],
   enhancement: [s("Dominus: Dread Onslaught", "30000217"), s("Dominus: Pack United", "30000218"), s("Dominus: Azrath", "30000219"), s("Chains of Command", "30000220")],
   ascent: s("Sovereign Everlasting", "10000152"),
+  skill3: s("Devouring Shadow", "10000155"),
 };
 
 // ── Nova ───────────────────────────
@@ -580,6 +619,7 @@ const KAISER: HexaClassDef = {
   ],
   enhancement: [s("Nova Guardians", "30000136"), s("Bladefall", "30000137"), s("Draco Surge", "30000138"), s("Dragonflare", "30000139")],
   ascent: s("Pyroclastic Instinct", "10000086"),
+  skill3: s("Draconic Devastation", "10000138"),
 };
 
 const KAIN: HexaClassDef = {
@@ -594,6 +634,7 @@ const KAIN: HexaClassDef = {
   ],
   enhancement: [s("Dragon Burst", "30000140"), s("Fatal Blitz", "30000141"), s("Thanatos Descent", "30000142"), s("Grip of Agony", "30000143")],
   ascent: s("Churning Malice", "10000087"),
+  skill3: s("[Possess] Strike Impact/[Execute] Phantom Requiem", "10000139"),
 };
 
 const CADENA: HexaClassDef = {
@@ -608,6 +649,7 @@ const CADENA: HexaClassDef = {
   ],
   enhancement: [s("Chain Arts: Void Strike", "30000144"), s("Apocalypse Cannon", "30000145"), s("Chain Arts: Maelstrom", "30000146"), s("Muscle Memory Finale", "30000147")],
   ascent: s("Brutal Rampage", "10000088"),
+  skill3: s("Chain Arts: Cyclone", "10000140"),
 };
 
 const ANGELIC_BUSTER: HexaClassDef = {
@@ -622,6 +664,7 @@ const ANGELIC_BUSTER: HexaClassDef = {
   ],
   enhancement: [s("Sparkle Burst", "30000148"), s("Superstar Spotlight", "30000149"), s("Mighty Mascot", "30000150"), s("Trinity Fusion", "30000151")],
   ascent: s("Surprise Encore", "10000089"),
+  skill3: s("Hearts in Harmony", "10000141"),
 };
 
 // ── Transcendent ───────────────────────────
@@ -637,6 +680,7 @@ const ZERO: HexaClassDef = {
   ],
   enhancement: [s("Chrono Break", "30000152"), s("Twin Blades of Time", "30000153"), s("Shadow Flash", "30000154"), s("Ego Weapon", "30000155")],
   ascent: s("Bitemporis", "10000090"),
+  skill3: s("Time's Dominion", "10000142"),
 };
 
 // ── Friends World ───────────────────────────
@@ -653,6 +697,7 @@ const KINESIS: HexaClassDef = {
   // Post-revamp: enhancement node ids unchanged, but each now enhances a different job skill.
   enhancement: [s("Ultimate: Checkmate", "30000156"), s("Psychic Nova", "30000157"), s("Psychic Shockwave", "30000158"), s("Psychic Castle", "30000159")],
   ascent: s("Fractal Horizon", "10000091"),
+  skill3: s("Gravitation", "10000143"),
 };
 
 // ── Flora ───────────────────────────
@@ -668,6 +713,7 @@ const ADELE: HexaClassDef = {
   ],
   enhancement: [s("Ruin", "30000160"), s("Infinity Blade", "30000161"), s("Legacy Restoration", "30000162"), s("Storm", "30000163")],
   ascent: s("Einheit", "10000092"),
+  skill3: s("Aether Torrent", "10000144"),
 };
 
 const ILLIUM: HexaClassDef = {
@@ -682,6 +728,7 @@ const ILLIUM: HexaClassDef = {
   ],
   enhancement: [s("Crystal Ignition", "30000164"), s("Templar Knight", "30000165"), s("Crystalline Spirit", "30000166"), s("Crystal Gate", "30000167")],
   ascent: s("Excidium", "10000093"),
+  skill3: s("Brilliant Wingbeat", "10000145"),
 };
 
 const KHALI: HexaClassDef = {
@@ -696,6 +743,7 @@ const KHALI: HexaClassDef = {
   ],
   enhancement: [s("Hex: Pandemonium", "30000168"), s("Void Burst", "30000169"), s("Arts: Astra", "30000170"), s("Resonate: Ultimatum", "30000171")],
   ascent: s("Wake the Void", "10000094"),
+  skill3: s("Hex: Dune Burst", "10000146"),
 };
 
 const ARK: HexaClassDef = {
@@ -710,6 +758,7 @@ const ARK: HexaClassDef = {
   ],
   enhancement: [s("Abyssal Recall", "30000172"), s("Infinity Spell", "30000173"), s("Devious Nightmare", "30000174"), s("Endlessly Starving Beast", "30000175")],
   ascent: s("Whisper of Deepest Abyss", "10000095"),
+  skill3: s("Primal Tide", "10000147"),
 };
 
 // ── Anima ───────────────────────────
@@ -725,6 +774,7 @@ const LARA: HexaClassDef = {
   ],
   enhancement: [s("Big Stretch", "30000176"), s("Land's Connection", "30000177"), s("Surging Essence", "30000178"), s("Winding Mountain Ridge", "30000179")],
   ascent: s("Cornucopia", "10000097"),
+  skill3: s("Harmonious Rhythm", "10000149"),
 };
 
 const HOYOUNG: HexaClassDef = {
@@ -739,6 +789,7 @@ const HOYOUNG: HexaClassDef = {
   ],
   enhancement: [s("Sage: Clone Rampage", "30000180"), s("Scroll: Tiger of Songyu", "30000181"), s("Sage: Wrath of Gods", "30000182"), s("Sage: Three Paths Apparition", "30000183")],
   ascent: s("Millennium Spirit", "10000098"),
+  skill3: s("Sage: Taotie the Peril Unleashed", "10000150"),
 };
 
 // ── Sengoku ───────────────────────────
@@ -754,6 +805,7 @@ const HAYATO: HexaClassDef = {
   ],
   enhancement: [s("Shogetsu Form", "30000184"), s("[Shinsoku] Crashing Tide", "30000185"), s("[Shinsoku] Light Cutter", "30000186"), s("[Battou] Wailing Heavens", "30000187")],
   ascent: s("Fleeting Breath", "10000100"),
+  skill3: s("Misty Echo", "10000157"),
 };
 
 const KANNA: HexaClassDef = {
@@ -768,6 +820,7 @@ const KANNA: HexaClassDef = {
   ],
   enhancement: [s("[Spirit] Hakumenkonmou Juubi", "30000188"), s("[Spirit] Unleash the Radiant Flame", "30000189"), s("[Spirit] Unleash Black-Winged Destruction", "30000190"), s("[Spirit] Unleash Soul-Searing Venom", "30000191")],
   ascent: s("[Divine Will] Final Rest", "10000099"),
+  skill3: s("Order: Fly Heavenly Arrow", "10000156"),
 };
 
 // ── Jianghu ───────────────────────────
@@ -783,6 +836,7 @@ const LYNN: HexaClassDef = {
   ],
   enhancement: [s("Beast's Rage", "30000192"), s("Beak Strike", "30000193"), s("[Focus] Awaken", "30000194"), s("Nature's Grace", "30000195")],
   ascent: s("Wild Hunt", "10000102"),
+  skill3: s("Tooth and Claw", "10000159"),
 };
 
 const MO_XUAN: HexaClassDef = {
@@ -797,6 +851,7 @@ const MO_XUAN: HexaClassDef = {
   ],
   enhancement: [s("Soul Art: Beneath Heaven", "30000196"), s("Divine Art: Crashing Earth", "30000199"), s("Soul Art: The Conquered Self", "30000197"), s("Soul Art: The Opened Gate", "30000198")],
   ascent: s("Soul Art: Where Destiny Falls", "10000101"),
+  skill3: s("Supreme Divine Assault", "10000158"),
 };
 
 const REN: HexaClassDef = {
@@ -811,6 +866,7 @@ const REN: HexaClassDef = {
   ],
   enhancement: [s("Final Plum Blossom Sword: Thousand Blossom Flurry", "30000209"), s("Soul Immeasurable", "30000210"), s("Final Plum Blossom Sword: Dancing Annihilation", "30000211"), s("Final Imugi Spirit Sword: Blade of the Unbound Heart", "30000212")],
   ascent: s("Rising Azure Dragon: Heartbound Verse", "10000096"),
+  skill3: s("Rising Azure Dragon: Creation Asunder", "10000148"),
 };
 
 // ── SHINE ───────────────────────────
@@ -831,6 +887,7 @@ const SIA: HexaClassDef = {
     su("Savior's Circle", "erda-skill", "18212/skill/106"),
   ],
   ascent: su("Starlit Cosmos", "skill", "182141502"),
+  skill3: su("Stellar Remnants", "skill", "182141504"),
 };
 
 const EREL_LIGHT: HexaClassDef = {
@@ -848,6 +905,7 @@ const EREL_LIGHT: HexaClassDef = {
     su("Destruction of Roan", "erda-skill", "18112/skill/106"),
   ],
   ascent: su("Radiant Spear", "skill", "181141502"),
+  skill3: su("Geis of Lugh", "skill", "181141504"),
 };
 
 // ── Common Skills ─────────────────────────────

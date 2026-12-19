@@ -10,10 +10,14 @@ import {
   commonSkillsFor,
   getClassGroups,
   getClassesInGroup,
+  type HexaClassDef,
+  type HexaSkillDef,
 } from "./hexa-classes";
 import {
   useHexaSkillsState,
   type SkillCostSummary,
+  type SkillLevels,
+  type TotalCosts,
 } from "./useHexaSkillsState";
 import { COMMON_COSTS, getCostRange } from "./hexa-costs";
 import { SkillSection, MasterySection, HexaStatSection } from "./hexa-ui";
@@ -300,6 +304,31 @@ function costsWithoutJanus(costs: HexaCosts, desiredCommon: number[]) {
   return { grand, maxGrand, progressPct };
 }
 
+const SKILL_NODE_GROUPS = ["origin", "ascent", "skill3"] as const;
+const SKILL_NODE_LABELS = { origin: "Origin", ascent: "Ascent", skill3: "3rd Node" } as const;
+
+/** Origin, Ascent and the 3rd node, shaped as one section's rows. */
+function skillNodeRows(classDef: HexaClassDef, levels: SkillLevels, desired: SkillLevels, costs: TotalCosts) {
+  const rows = SKILL_NODE_GROUPS.flatMap((group) => {
+    const skill: HexaSkillDef | null = classDef[group];
+    return skill ? [{ group, skill }] : [];
+  });
+  const perSkill = rows.map((r) => costs[r.group].total);
+  const total = perSkill.reduce(
+    (acc, c) => ({ solErda: acc.solErda + c.solErda, fragments: acc.fragments + c.fragments }),
+    { solErda: 0, fragments: 0 },
+  );
+  return {
+    groups: rows.map((r) => r.group),
+    skills: rows.map((r) => r.skill),
+    labels: rows.map((r) => SKILL_NODE_LABELS[r.group]),
+    levels: rows.map((r) => levels[r.group]),
+    desired: rows.map((r) => desired[r.group]),
+    minLevels: rows.map((r) => (r.group === "origin" ? 1 : 0)),
+    cost: { perSkill, total },
+  };
+}
+
 export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
   const {
     mounted,
@@ -362,6 +391,8 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
     minWidth: "280px",
     marginBottom: 0,
   };
+  // Null for the SHINE classes, whose page shows the Erda Link tree instead.
+  const nodes = classDef && !erdaKey ? skillNodeRows(classDef, levels, desiredLevels, costs) : null;
 
   if (!mounted) return null;
 
@@ -456,37 +487,36 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
           <FdBreakdownView theme={theme} breakdown={breakdown} sectionPanel={sectionPanel} />
         )}
 
-        {classDef && !erdaKey && activeTab === "overview" && (
+        {classDef && nodes && activeTab === "overview" && (
           <>
-            {/* Origin + Ascent */}
+            {/* Skill nodes (Origin, Ascent, 3rd) + Common: three rows each */}
             <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", marginBottom: "1.25rem" }}>
               <SkillSection
-                title="Origin"
-                skills={[classDef.origin]}
-                levels={[levels.origin]}
-                minLevel={1}
-                desiredLevels={[desiredLevels.origin]}
-                sectionCost={costs.origin}
-                onLevelChange={(i, v) => setLevel("origin", i, v)}
-                onDesiredLevelChange={(i, v) => setDesiredLevel("origin", i, v)}
+                title="Skill Nodes"
+                skills={nodes.skills}
+                rowLabels={nodes.labels}
+                levels={nodes.levels}
+                minLevels={nodes.minLevels}
+                desiredLevels={nodes.desired}
+                sectionCost={nodes.cost}
+                onLevelChange={(i, v) => setLevel(nodes.groups[i], 0, v)}
+                onDesiredLevelChange={(i, v) => setDesiredLevel(nodes.groups[i], 0, v)}
                 theme={theme}
                 sectionPanel={halfPanel}
                 inputStyle={inputStyle}
               />
-              {classDef.ascent && (
-                <SkillSection
-                  title="Ascent"
-                  skills={[classDef.ascent]}
-                  levels={[levels.ascent]}
-                  desiredLevels={[desiredLevels.ascent]}
-                  sectionCost={costs.ascent}
-                  onLevelChange={(i, v) => setLevel("ascent", i, v)}
-                  onDesiredLevelChange={(i, v) => setDesiredLevel("ascent", i, v)}
-                  theme={theme}
-                  sectionPanel={halfPanel}
-                  inputStyle={inputStyle}
-                />
-              )}
+              <SkillSection
+                title="Common"
+                skills={commonSkills}
+                levels={levels.common}
+                desiredLevels={desiredLevels.common}
+                sectionCost={costs.common}
+                onLevelChange={(i, v) => setLevel("common", i, v)}
+                onDesiredLevelChange={(i, v) => setDesiredLevel("common", i, v)}
+                theme={theme}
+                sectionPanel={halfPanel}
+                inputStyle={inputStyle}
+              />
             </div>
 
             {/* Mastery + Enhancement */}
@@ -515,20 +545,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
                 inputStyle={inputStyle}
               />
             </div>
-
-            {/* Common */}
-            <SkillSection
-              title="Common"
-              skills={commonSkills}
-              levels={levels.common}
-              desiredLevels={desiredLevels.common}
-              sectionCost={costs.common}
-              onLevelChange={(i, v) => setLevel("common", i, v)}
-              onDesiredLevelChange={(i, v) => setDesiredLevel("common", i, v)}
-              theme={theme}
-              sectionPanel={sectionPanel}
-              inputStyle={inputStyle}
-            />
 
             <HexaStatSection
               done={hexaStatDone}

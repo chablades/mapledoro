@@ -158,6 +158,7 @@ export function erdaLinkToHexaLevels(cls: ErdaLinkClassKey, levels: ErdaLinkLeve
   return {
     origin: Math.max(1, sum([map.origin])),
     ascent: sum([map.ascent]),
+    skill3: 0,
     mastery: map.mastery.map(sum),
     enhancement: map.enhancement.map(sum),
     common: map.common.map(sum),

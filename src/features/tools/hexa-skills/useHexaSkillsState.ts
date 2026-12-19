@@ -11,6 +11,7 @@ import {
 } from "../../characters/setup/data/hexaStatData";
 import {
   ORIGIN_COSTS,
+  SKILL3_COSTS,
   ENHANCEMENT_COSTS,
   MASTERY_COSTS,
   COMMON_COST_TABLES,
@@ -65,6 +66,7 @@ export interface TotalCosts {
   enhancement: SectionCost;
   common: SectionCost;
   ascent: SectionCost;
+  skill3: SectionCost;
   grand: SkillCostSummary;
   maxGrand: SkillCostSummary;
   maxCommon: SkillCostSummary;
@@ -80,6 +82,7 @@ function defaultLevels(): SkillLevels {
     enhancement: [0, 0, 0, 0],
     common: COMMON_SKILLS.map(() => 0),
     ascent: 0,
+    skill3: 0,
   };
 }
 
@@ -90,6 +93,7 @@ function defaultDesiredLevels(): SkillLevels {
     enhancement: [30, 30, 30, 30],
     common: COMMON_SKILLS.map(() => 30),
     ascent: 30,
+    skill3: 30,
   };
 }
 
@@ -104,6 +108,7 @@ function withLevel(levels: SkillLevels, group: LevelGroup, idx: number, v: numbe
   const level = clampLevel(v);
   if (group === "origin") return { ...levels, origin: Math.max(1, level) };
   if (group === "ascent") return { ...levels, ascent: level };
+  if (group === "skill3") return { ...levels, skill3: level };
   const nodes = [...levels[group]];
   nodes[idx] = level;
   return { ...levels, [group]: nodes };
@@ -127,6 +132,8 @@ function normalizeLevels(levels: SkillLevels, classDef: HexaClassDef | null, fil
     enhancement: padArray(levels.enhancement, enhanceLen),
     common: padArray(levels.common, commonLen),
     ascent: clampLevel(levels.ascent),
+    // Saves from before v273 have no 3rd skill node; fill it like a missing array entry.
+    skill3: levels.skill3 === undefined ? fill : clampLevel(levels.skill3),
   };
 }
 
@@ -157,8 +164,9 @@ function calcTotalCosts(levels: SkillLevels, desired: SkillLevels, classDef: Hex
   const ascent = classDef?.ascent
     ? singleCost(levels.ascent, desired.ascent, ORIGIN_COSTS)
     : { perSkill: [], total: { solErda: 0, fragments: 0 } };
+  const skill3 = singleCost(levels.skill3, desired.skill3, SKILL3_COSTS);
 
-  const sections = [origin, mastery, enhancement, common, ascent];
+  const sections = [origin, mastery, enhancement, common, ascent, skill3];
   const grand = sections.reduce(
     (acc, s) => ({
       solErda: acc.solErda + s.total.solErda,
@@ -176,8 +184,9 @@ function calcTotalCosts(levels: SkillLevels, desired: SkillLevels, classDef: Hex
   const maxAscent = classDef?.ascent
     ? singleCost(baseLevels.ascent, desired.ascent, ORIGIN_COSTS)
     : { perSkill: [], total: { solErda: 0, fragments: 0 } };
+  const maxSkill3 = singleCost(baseLevels.skill3, desired.skill3, SKILL3_COSTS);
 
-  const maxSections = [maxOrigin, maxMastery, maxEnhancement, maxCommon, maxAscent];
+  const maxSections = [maxOrigin, maxMastery, maxEnhancement, maxCommon, maxAscent, maxSkill3];
   const maxGrand = maxSections.reduce(
     (acc, s) => ({
       solErda: acc.solErda + s.total.solErda,
@@ -196,7 +205,7 @@ function calcTotalCosts(levels: SkillLevels, desired: SkillLevels, classDef: Hex
       ? Math.min(100, (spent.fragments / maxGrand.fragments) * 100)
       : 0;
 
-  return { origin, mastery, enhancement, common, ascent, grand, maxGrand, maxCommon: maxCommon.total, progressPct };
+  return { origin, mastery, enhancement, common, ascent, skill3, grand, maxGrand, maxCommon: maxCommon.total, progressPct };
 }
 
 /**

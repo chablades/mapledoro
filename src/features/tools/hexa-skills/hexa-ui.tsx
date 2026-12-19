@@ -34,6 +34,12 @@ const skillNameOverflow: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+const rowLabelStyle: React.CSSProperties = {
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  lineHeight: 1.3,
+};
+
 const masteryNameStyle: React.CSSProperties = {
   fontSize: "0.75rem",
   fontWeight: 600,
@@ -237,6 +243,7 @@ function SectionHeader({ title, cost, theme }: { title: string; cost?: SkillCost
 
 function SkillRow({
   skill,
+  label,
   level,
   min,
   desiredLevel,
@@ -247,6 +254,8 @@ function SkillRow({
   inputStyle,
 }: {
   skill: HexaSkillDef;
+  /** Small caption above the name, e.g. which skill node this row is. */
+  label?: string;
   level: number;
   min?: number;
   desiredLevel?: number;
@@ -267,11 +276,14 @@ function SkillRow({
     >
       <SkillIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} theme={theme} />
       <div style={{ flex: 1, minWidth: 0 }}>
+        {label && <div style={{ ...rowLabelStyle, color: theme.muted }}>{label}</div>}
         <div
           style={{
-            ...skillNameOverflow,
+            // Wraps rather than truncating, so long names ("[Possess] Strike Impact/[Execute]
+            // Phantom Requiem") stay readable.
             fontSize: "0.82rem",
             fontWeight: 700,
+            lineHeight: 1.3,
             color: theme.text,
           }}
         >
@@ -299,8 +311,9 @@ function SkillRow({
 export function SkillSection({
   title,
   skills,
+  rowLabels,
   levels,
-  minLevel,
+  minLevels,
   desiredLevels,
   sectionCost,
   onLevelChange,
@@ -311,8 +324,10 @@ export function SkillSection({
 }: {
   title: string;
   skills: HexaSkillDef[];
+  rowLabels?: string[];
   levels: number[];
-  minLevel?: number;
+  /** Per-row minimum level (Origin can't go below 1). */
+  minLevels?: number[];
   desiredLevels?: number[];
   sectionCost: SectionCost;
   onLevelChange: (idx: number, v: number) => void;
@@ -332,8 +347,9 @@ export function SkillSection({
         <SkillRow
           key={skill.name}
           skill={skill}
+          label={rowLabels?.[i]}
           level={levels[i]}
-          min={minLevel}
+          min={minLevels?.[i]}
           desiredLevel={desiredLevels?.[i]}
           cost={sectionCost.perSkill[i]}
           onChange={(v) => onLevelChange(i, v)}

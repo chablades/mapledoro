@@ -50,6 +50,44 @@ export const ORIGIN_COSTS: LevelCost[] = [
   { solErda: 20, fragments: 500 }, // 29→30
 ];
 
+// ── 3rd Skill Node ───────────────────────────────────────────────────────────
+
+// Added in v273. Dearer to unlock than Origin/Ascent but cheaper every level after.
+// Source: the MapleStory Wiki's `generalB` Sol Erda cost table (117 Sol Erda / 3,442
+// fragments to level 30); levels 1→2 and 2→3 confirmed in game.
+export const SKILL3_COSTS: LevelCost[] = [
+  { solErda: 7, fragments: 140 },  // unlock (0→1)
+  { solErda: 1, fragments: 21 },
+  { solErda: 1, fragments: 26 },
+  { solErda: 1, fragments: 30 },
+  { solErda: 1, fragments: 34 },
+  { solErda: 2, fragments: 38 },
+  { solErda: 2, fragments: 43 },
+  { solErda: 2, fragments: 47 },
+  { solErda: 2, fragments: 51 },
+  { solErda: 8, fragments: 142 },  // 9→10
+  { solErda: 2, fragments: 62 },
+  { solErda: 2, fragments: 69 },
+  { solErda: 3, fragments: 77 },
+  { solErda: 3, fragments: 83 },
+  { solErda: 3, fragments: 91 },
+  { solErda: 3, fragments: 98 },
+  { solErda: 3, fragments: 105 },
+  { solErda: 3, fragments: 112 },
+  { solErda: 3, fragments: 120 },
+  { solErda: 12, fragments: 252 }, // 19→20
+  { solErda: 4, fragments: 128 },
+  { solErda: 4, fragments: 136 },
+  { solErda: 4, fragments: 145 },
+  { solErda: 4, fragments: 152 },
+  { solErda: 4, fragments: 161 },
+  { solErda: 4, fragments: 168 },
+  { solErda: 5, fragments: 177 },
+  { solErda: 5, fragments: 184 },
+  { solErda: 5, fragments: 193 },
+  { solErda: 14, fragments: 357 }, // 29→30
+];
+
 // ── Enhancement ──────────────────────────────────────────────────────────────
 
 export const ENHANCEMENT_COSTS: LevelCost[] = [
