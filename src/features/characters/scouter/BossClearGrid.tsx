@@ -529,6 +529,7 @@ function BossPicker({ theme, grouped, onSelectBoss }: {
       </button>
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
+          role="presentation"
           ref={portalRef}
           onMouseDown={(e) => e.stopPropagation()}
           style={{ ...bossPickerPopoverStyle, position: "absolute", top: 0, left: 0, width: BOSS_PICKER_WIDTH, zIndex: 310, background: theme.panel, border: `1px solid ${theme.accent}` }}

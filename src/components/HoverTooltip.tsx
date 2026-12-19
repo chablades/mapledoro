@@ -125,6 +125,7 @@ export default function HoverTooltip({ label, theme, style, className, children 
     // toggling since it doesn't touch click logic.
     // react-doctor-disable-next-line no-static-element-interactions, click-events-have-key-events
     <div
+      role="presentation"
       ref={ref}
       className={className ? `hover-tip ${className}` : "hover-tip"}
       style={style}

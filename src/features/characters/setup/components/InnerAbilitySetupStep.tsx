@@ -153,7 +153,7 @@ function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClea
         </svg>
       </button>
       {isOpen && typeof document !== "undefined" && createPortal(
-        <div ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
+        <div role="presentation" ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ ...IA_POPOVER_SHELL, background: theme.panel, border: `1px solid ${theme.accent}` }}>
           {grade && (
             <button type="button" onClick={() => { onClear(); onClose(); }} style={pickerClearRowStyle(theme)}>
@@ -281,7 +281,7 @@ function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onS
         {label}
       </button>
       {isOpen && grade && typeof document !== "undefined" && createPortal(
-        <div ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
+        <div role="presentation" ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ ...IA_POPOVER_SHELL, background: theme.panel, border: `1px solid ${theme.accent}` }}>
           {showTierRow && (
             <div style={{ display: "flex", gap: 4, padding: "0.65rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
