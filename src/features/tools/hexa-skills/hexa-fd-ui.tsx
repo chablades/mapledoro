@@ -12,6 +12,7 @@ import type { FdBreakdown, GuideResult, GuideStep, FdNodeContribution } from "./
 const KIND_LABEL: Record<GuideStep["kind"], string> = {
   origin: "Origin",
   ascent: "Ascent",
+  skill3: "3rd Node",
   mastery: "Mastery",
   enhancement: "Enhancement",
   common: "Common",

@@ -13,6 +13,7 @@
 
 import {
   ORIGIN_COSTS,
+  SKILL3_COSTS,
   MASTERY_COSTS,
   ENHANCEMENT_COSTS,
   COMMON_COST_TABLES,
@@ -26,7 +27,7 @@ import {
 } from "./hexa-classes";
 import { HEXA_FD } from "./hexa-fd-data.generated";
 
-export type FdNodeKind = "origin" | "ascent" | "mastery" | "enhancement" | "common" | "hexaStat";
+export type FdNodeKind = "origin" | "ascent" | "skill3" | "mastery" | "enhancement" | "common" | "hexaStat";
 
 export interface FdNode {
   code: string;
@@ -90,6 +91,22 @@ function buildNodes(
       costs: ORIGIN_COSTS,
       level: levels.ascent,
       desired: desired.ascent,
+    });
+  }
+
+  // The v273 3rd skill node. Absent for classes MapleScouter doesn't model it for yet.
+  if (fd.skill3 && fd.skill3.length > 0) {
+    nodes.push({
+      code: "t",
+      kind: "skill3",
+      name: classDef.skill3.name,
+      extraSkills: [],
+      iconId: classDef.skill3.iconId,
+      iconUrl: classDef.skill3.iconUrl,
+      curve: fd.skill3,
+      costs: SKILL3_COSTS,
+      level: levels.skill3,
+      desired: desired.skill3,
     });
   }
 
@@ -413,6 +430,7 @@ export function applyGuideSteps(levels: HexaSkillLevels, steps: GuideStep[]): He
     switch (step.kind) {
       case "origin": next.origin = Math.max(next.origin, step.toLevel); break;
       case "ascent": next.ascent = Math.max(next.ascent, step.toLevel); break;
+      case "skill3": next.skill3 = Math.max(next.skill3, step.toLevel); break;
       case "mastery": raise(next.mastery, idx, step.toLevel); break;
       case "enhancement": raise(next.enhancement, idx, step.toLevel); break;
       case "common": raise(next.common, idx, step.toLevel); break;
