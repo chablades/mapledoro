@@ -1,3 +1,4 @@
-import { register } from "node:module";
+import { registerHooks } from "node:module";
+import { resolve } from "./resolveTs.mjs";
 
-register("./resolveTs.mjs", import.meta.url);
+registerHooks({ resolve });
