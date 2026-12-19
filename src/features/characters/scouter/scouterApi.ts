@@ -141,7 +141,7 @@ export interface ScouterStat {
   arcaneForce: string;
   authenticForce: string;
   // A later tribe-force stat no GMS class uses yet, unreleased content given the same
-  // treatment as hexa's skillCore3 through 6 below. Always "0" until something needs it.
+  // treatment as hexa's skillCore4 through 6 below. Always "0" until something needs it.
   classForce: "0";
   atkBase: string;
   atkAbs: string;
@@ -201,9 +201,10 @@ export interface ScouterSeedRing {
 export interface ScouterHexa {
   skillCore1: string;
   skillCore2: string;
-  // GMS has no content for skill cores past Origin and Ascent yet, so these stay "0" until
-  // something releases into one of these slots.
-  skillCore3: "0";
+  // The 3rd skill node (v273). Read from MapleScouter imports; requests still send "0" until
+  // the local engine models it.
+  skillCore3: string;
+  // GMS has no content for these yet, so they stay "0" until something releases into them.
   skillCore4: "0";
   skillCore5: "0";
   skillCore6: "0";

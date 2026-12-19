@@ -1011,8 +1011,8 @@ function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, 
   theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels; charName: string | undefined;
   onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
-  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent].filter((s): s is HexaSkillDef => Boolean(s));
-  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0];
+  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
+  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0, hexaLevels.skill3 ?? 0];
   const masteryNodes = (hexaClassDef?.mastery ?? []).map(hexaMasteryNodeToSkillDef);
   const boostNodes = hexaClassDef?.enhancement ?? [];
 
@@ -2761,8 +2761,8 @@ function HexaSkillNodeSection({ label, skills, levels, theme }: {
 function HexaSkillsBookmarkView({ theme, hexaClassDef, hexaLevels }: {
   theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels;
 }) {
-  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent].filter((s): s is HexaSkillDef => Boolean(s));
-  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0];
+  const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
+  const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0, hexaLevels.skill3 ?? 0];
   const masteryNodes = (hexaClassDef?.mastery ?? []).map(hexaMasteryNodeToSkillDef);
   const boostNodes = hexaClassDef?.enhancement ?? [];
 
