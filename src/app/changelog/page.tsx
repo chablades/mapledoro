@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-19",
+    changes: [
+      { type: "added", text: "Added Easy, Normal and Hard Bellona to the Boss Crystal Tracker." },
+    ],
+  },
+  {
     date: "2026-12-15",
     changes: [
       { type: "fixed", text: "Fixed the Sunny Sunday panel showing extra empty dates and putting some perks under the wrong day." },

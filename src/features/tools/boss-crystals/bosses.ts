@@ -28,7 +28,10 @@ const icon = bossIconUrl;
 
 // v272 made Hard Hilla, Chaos Pink Bean and Normal Cygnus daily bosses and removed Easy Cygnus, so they
 // left this weekly list. Saves from before v272 had their rows first; loadState maps those away.
-export const PRE_V272_REMOVED = ["Hilla (Hard)", "Pink Bean (Chaos)", "Cygnus (Easy)", "Cygnus (Normal)"];
+const PRE_V272_REMOVED = ["Hilla (Hard)", "Pink Bean (Chaos)", "Cygnus (Easy)", "Cygnus (Normal)"];
+
+// Bosses added since saves began recording boss names, so saves without names never had rows for them.
+const ADDED_SINCE_V272 = new Set(["Bellona (Easy)", "Bellona (Normal)", "Bellona (Hard)"]);
 
 export const BOSSES: Boss[] = [
   { name: "Crimson Queen (Chaos)", icon: icon("6"), meso: 81000000, preset: ["cra", "akechi", "nlomien"] },
@@ -80,11 +83,20 @@ export const BOSSES: Boss[] = [
   { name: "Baldrix (Hard)", icon: icon("34"), meso: 4200000000, maxParty: 3, shared: ["Baldrix (Normal)"] },
   { name: "Malefic Star (Normal)", icon: icon("37"), meso: 1452000000, maxParty: 3, shared: ["Malefic Star (Hard)"] },
   { name: "Malefic Star (Hard)", icon: icon("37"), meso: 3990000000, maxParty: 3, shared: ["Malefic Star (Normal)"] },
+  { name: "Bellona (Easy)", icon: icon("41"), meso: 1165000000, maxParty: 3, shared: ["Bellona (Normal)", "Bellona (Hard)"] },
+  { name: "Bellona (Normal)", icon: icon("41"), meso: 1730400000, maxParty: 3, shared: ["Bellona (Easy)", "Bellona (Hard)"] },
+  { name: "Bellona (Hard)", icon: icon("41"), meso: 4135000000, maxParty: 3, shared: ["Bellona (Easy)", "Bellona (Normal)"] },
   { name: "Jupiter (Normal)", icon: icon("38"), meso: 2965000000, maxParty: 3, shared: ["Jupiter (Hard)"] },
   { name: "Jupiter (Hard)", icon: icon("38"), meso: 5953000000, maxParty: 3, shared: ["Jupiter (Normal)"] },
   // Monthly boss. Keep last so its rows stay contiguous for the XLSX top-14 formula.
   { name: "Black Mage (Hard)", icon: icon("25"), meso: 4500000000, monthly: true, shared: ["Black Mage (Extreme)"] },
   { name: "Black Mage (Extreme)", icon: icon("25"), meso: 18000000000, monthly: true, shared: ["Black Mage (Hard)"] },
+];
+
+/** Row order of saves that predate recorded boss names. */
+export const LEGACY_BOSS_NAMES: readonly string[] = [
+  ...PRE_V272_REMOVED,
+  ...BOSSES.map((b) => b.name).filter((name) => !ADDED_SINCE_V272.has(name)),
 ];
 
 // Boss indices flagged `monthly` (Black Mage). Used to reset their cleared flags
