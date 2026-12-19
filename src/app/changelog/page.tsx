@@ -22,7 +22,7 @@ const CHANGELOG: ChangelogEntry[] = [
       { type: "added", text: "Character Setup, profiles, MapleScouter imports and character cards now include the 3rd HEXA skill node." },
       { type: "added", text: "Added Bellona to Boss Clear." },
       { type: "changed", text: "Recalibrated Boss Clear, so your clear % on most bosses goes up slightly." },
-      { type: "changed", text: "Boss Clear now shows Extreme Kaling, Adversary and Kalos with a normal clear % instead of party tags." },
+      { type: "changed", text: "Boss Clear now shows Extreme Adversary and Extreme Kalos with a normal clear % instead of party tags." },
       { type: "added", text: "Added the new v273 medals, pets, pet equipment, rings, android and title to Character Setup." },
     ],
   },

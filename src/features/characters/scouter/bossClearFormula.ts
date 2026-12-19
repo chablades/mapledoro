@@ -222,7 +222,7 @@ const CANNOT_ENTER_TIER: BossTier = tier("Can't Enter");
  *  puts clearRate on the solo scale is threshold / 0.9, landing 1p Min Cut on exactly 90% Solo
  *  Min like every other boss. This is an extrapolation, not a calibration: the constants are
  *  MapleScouter's own eyeballed ones, and nobody is measuring real solo clears of Hard
- *  Jupiter, the one party-only boss left since MapleScouter moved the Extremes to the solo scale. */
+ *  Jupiter or Extreme Kaling, the party-only bosses left. */
 function soloScaleDivisor(partyLimit: number): number {
   const tiers = PARTY_ONLY_TIERS_BY_LIMIT[partyLimit] ?? PARTY_ONLY_TIERS_DEFAULT;
   return tiers[0][0] / SOLO_MIN_FLOOR;
