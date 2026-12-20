@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from "react";
 import type { AppTheme } from "./themes";
 
 /** Fired on `window` every time a ModalShell-based dialog opens -- see HoverTooltip.tsx,
@@ -31,10 +31,7 @@ export default function ModalShell({
   // The latest onClose, so the open effect below runs once. Callers often pass an inline arrow,
   // and re-running that effect on every render would refocus the dialog, pulling focus out of
   // whatever input the user is typing in.
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
 
   // Mounted fresh per session, so open once on mount. Backdrop click-to-close
   // is a pointer-only convenience (keyboard users dismiss via Escape/cancel),
@@ -55,7 +52,7 @@ export default function ModalShell({
     // the accessible name is still announced and Tab still walks the contents.
     dlg.focus();
     const onBackdropClick = (e: MouseEvent) => {
-      if (e.target === dlg) onCloseRef.current();
+      if (e.target === dlg) close();
     };
     dlg.addEventListener("click", onBackdropClick);
     return () => dlg.removeEventListener("click", onBackdropClick);

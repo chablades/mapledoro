@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { AppTheme } from "../../../components/themes";
 import { usePickerCoords } from "../../../lib/usePickerCoords";
@@ -38,16 +38,13 @@ function useEscapeToClose(
   onClose: () => void,
   triggerRef: RefObject<HTMLButtonElement | null>,
 ) {
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
-      closeRef.current();
+      close();
       triggerRef.current?.focus();
     };
     window.addEventListener("keydown", onKey, true);

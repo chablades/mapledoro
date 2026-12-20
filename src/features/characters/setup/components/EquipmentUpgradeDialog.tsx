@@ -4,7 +4,7 @@
 // Star Force and flames on the right. Every change saves as it's made, so closing the window
 // (a misclick outside it included) never loses anything.
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
@@ -194,16 +194,6 @@ function TierButtons({ theme, info, line, tier, onPick }: {
  *  closes; Escape or a click outside closes without changing anything. */
 /** Places a floating panel under its anchor, or above it when the window has no room below.
  *  The panel sits on the dialog itself, so the item pane's scrolling never clips it. */
-/** A ref holding the latest value, for listeners that shouldn't re-subscribe when a callback
- *  prop changes identity. */
-function useLatest<T>(value: T) {
-  const ref = useRef(value);
-  useEffect(() => {
-    ref.current = value;
-  });
-  return ref;
-}
-
 function placeAgainst(panel: HTMLElement | null, anchor: HTMLElement | null) {
   const dialog = panel?.offsetParent;
   if (!panel || !anchor || !dialog) return;
@@ -222,14 +212,14 @@ function FloatingPanel({ anchor, onDismiss, style, children }: {
   anchor: React.RefObject<HTMLElement | null>; onDismiss: () => void; style: CSSProperties; children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const dismiss = useLatest(onDismiss);
+  const dismiss = useEffectEvent(onDismiss);
   useEffect(() => {
     function onScroll(e: Event) {
-      if (!panelRef.current?.contains(e.target as Node)) dismiss.current();
+      if (!panelRef.current?.contains(e.target as Node)) dismiss();
     }
     document.addEventListener("scroll", onScroll, true);
     return () => document.removeEventListener("scroll", onScroll, true);
-  }, [dismiss]);
+  }, []);
   // Only ever rendered after a click or focus inside the open window, so the document exists.
   const [dialog] = useState(() => (typeof document === "undefined" ? null : document.querySelector<HTMLElement>("dialog.upgrade-dialog")));
   if (!dialog) return null;
@@ -251,12 +241,12 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
   const nav = useKeyboardListNav({ items: results, resetKey: query, onSelect: (id) => setStat(id) });
   const rootRef = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
-  const close = useLatest(onClose);
+  const close = useEffectEvent(onClose);
 
   useEffect(() => {
     function onDown(e: MouseEvent) {
       const target = e.target as Node;
-      if (!rootRef.current?.contains(target) && !anchor.current?.contains(target)) close.current();
+      if (!rootRef.current?.contains(target) && !anchor.current?.contains(target)) close();
     }
     // Escape closes just this chooser: caught before the window's own Escape, which would
     // otherwise close the whole Enhancements window.
@@ -264,7 +254,7 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      close.current();
+      close();
     }
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey, true);
@@ -272,7 +262,7 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [close, anchor]);
+  }, [anchor]);
 
   return (
     <FloatingPanel anchor={anchor} onDismiss={onClose} style={chooserStyle(theme)}>
