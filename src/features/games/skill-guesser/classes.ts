@@ -56,6 +56,7 @@ export const SKILL_GUESSER_CLASSES: SkillGuesserClass[] = [
   // ── Demons ──
   { name: "Demon Slayer", mainStat: "STR", secondary: "Demon Aegis", weapon: "One-Handed Axe or Blunt Weapon" },
   { name: "Demon Avenger", mainStat: "HP", secondary: "Demon Aegis", weapon: "Desperado" },
+  { name: "Lethe", mainStat: "INT", secondary: "Quill", weapon: "Dominium" },
   // ── Nova ──
   { name: "Kaiser", mainStat: "STR", secondary: "Dragon Essence", weapon: "Two-Handed Sword" },
   { name: "Angelic Buster", mainStat: "DEX", secondary: "Soul Ring", weapon: "Soul Shooter" },

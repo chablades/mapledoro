@@ -26,7 +26,8 @@ hard mode's picker offers both the old and the new name of a renamed skill.
 
 **A class the game has not added yet is skipped with a warning**, not an error: a new class
 reaches `hexa-classes.ts` on patch day, before it has job ids in the generator's
-`CLASS_JOB_PREFIXES` and an entry in `classes.ts`. Lethe is waiting on both.
+`CLASS_JOB_PREFIXES` and an entry in `classes.ts`. Add both, then re-run (Lethe, v272, was the
+first: its puzzles start with the list built on 2026-12-20).
 
 **Class attribution** comes from skill-id job prefixes (`floor(id/10000)`), not the manifest, which
 has no class field. Excluded: branch-shared jobs (Explorer commons, beginners, 5th-job, removed

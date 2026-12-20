@@ -42,6 +42,9 @@ titles; every inclusion decision was made by reading its descriptions once. Cura
   Ludibrium, Orbis PQ is Orbis. Sharenian is the exception, since it's its own place.
 - Tracks whose description names two unrelated places ("Henesys Market, Southperry"; "Hekaton boss
   theme, Morass: Trueffet") are left out — there's no single right answer.
+- A boss whose fight themes sit in `BgmMultiTrack` (Bellona) takes the `_Normal` mix of each phase;
+  the `_Insane` ones (20 and 44 seconds) are left out. maplebgm-db files these under other names, so
+  their titles come from `TITLES` in the generator.
 - One track per distinct piece of music: near-identical variants (`...B`, `_Loop`, `_MR`,
   `_reprise`, `Short`, `Extended`, the Afterlands' `_Night` re-scores) are left out of `ANSWERS`.
 
@@ -49,7 +52,8 @@ The generator **fails loudly** rather than silently shrinking the pool: it exits
 curated track is missing from the manifest, an answer has no tracks, or an answer's `mark` is not in
 `ui-mark.json`. Each answer carries a `ui-mark` icon id shown in the picker and on reveal, so adding
 an answer means finding its mark in that manifest. Note the mark id is the WZ asset name, not the
-answer label — Geardock's mark is `Geardrak`, Karote's is `karotte`. The round-robin balancer trims
+answer label — Geardock's mark is `Geardrak`, Karote's is `karotte`, Mayrin's is `Maerin`. A boss
+with no mark of its own borrows its area's (Bellona uses `UltimaPolis`). The round-robin balancer trims
 the pool to 365 puzzles so the daily sequence is exactly a year before it repeats, and the largest
 pools give up their surplus first.
 

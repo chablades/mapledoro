@@ -22,6 +22,9 @@ const CHANGELOG: ChangelogEntry[] = [
       { type: "added", text: "Double-clicking a stat stone in the Erda Link Tracker now toggles it." },
       { type: "changed", text: "Updated the Erda Link Tracker's upgrade order to the latest community spreadsheet, which now includes Tree of Stars." },
       { type: "changed", text: "The Erda Link Tracker now locks Shinestones 5 and 6, which aren't available yet, and describes a selected stone's next level by its cost instead of as \"next in guide\"." },
+      { type: "added", text: "Added Lethe to Mapledle. Lethe can be guessed now, and its skills join the daily puzzles from December 28." },
+      { type: "added", text: "Added Mayrin and Bellona to BGM Guesser, with their entrance, fight and reward map themes." },
+      { type: "changed", text: "Eluna and Monad no longer come up in new BGM Guesser puzzles. The days already played with them are unchanged." },
     ],
   },
   {

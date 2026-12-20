@@ -148,8 +148,6 @@ const AREAS = {
   "Amoria": "Wedding",
   "Kerning Tower": "KerningTower",
   "Gold Beach": "Goldrich",
-  "Monad": "PL_Abrup",
-  "Eluna": "PL_Eluna",
   "Afterlands": "PL_AfterLand",
   "Eternal Forest": "ForestofEternity",
   "Xuanshan": "Hajin",
@@ -195,6 +193,9 @@ const BOSSES = {
   "Jupiter": "Luppiter",
   "Kai": "Chrono",
   "Radiant Malefic Star": "YmirIllusion",
+  "Mayrin": "Maerin",
+  // Bellona has no mark of her own; Ultimapolis is where her story is set.
+  "Bellona": "UltimaPolis",
 };
 
 // ── Curated track -> answer allowlist ───────────────────────────────────────
@@ -505,20 +506,6 @@ const ANSWERS = {
   "Bgm40/RabbitsDream": "Black Heaven",
   "Bgm40/TheDollMaster": "Black Heaven",
   "Bgm41/BigMachine": "Black Heaven",
-  "BgmPL2/Abrup": "Monad",
-  "BgmPL2/Turbulence": "Monad",
-  "BgmPL2/FallenThings": "Monad",
-  "BgmPL2/Labor": "Monad",
-  "BgmPL2/SleepingForest": "Monad",
-  "BgmPL2/WalkTogether": "Monad",
-  "BgmPL2/Attack": "Monad",
-  "BgmPL2/Julietta": "Monad",
-  "BgmPL/Eluna": "Eluna",
-  "BgmPL/ElunaExpress": "Eluna",
-  "BgmPL/SongOfTheNati": "Eluna",
-  "BgmPL/UnexploredEluna": "Eluna",
-  "BgmPL/WeAreThePioneers": "Eluna",
-  "BgmPL/SpiritualWeight": "Eluna",
   "BgmPL/LandofContemplation_Day": "Afterlands",
   "BgmPL/LandofInnocence_Day": "Afterlands",
   "BgmPL/LandofRiches_Day": "Afterlands",
@@ -603,6 +590,20 @@ const ANSWERS = {
   "Bgm61/Pristine, Tender Illusion": "Radiant Malefic Star",
   "Bgm61/Unveiled Deformity": "Radiant Malefic Star",
   "Bgm61/Rest of the Broken Truth": "Radiant Malefic Star",
+  "Bgm62/Bridge of the Forgotten Saint": "Mayrin",
+  "Bgm62/The Unblessed Cathedral": "Mayrin",
+  "Bgm62/The Unblessed Cathedral_Descend": "Mayrin",
+  "Bgm62/The Forbidden Oratory": "Mayrin",
+  "Bgm62/Signal Of Insane": "Bellona",
+  "BgmMultiTrack/BossBellona - Phase1_Normal": "Bellona",
+  "BgmMultiTrack/BossBellona - Phase2_Normal": "Bellona",
+  "Bgm62/An Uneasy Victory": "Bellona",
+};
+
+// maplebgm-db files the multi-track boss themes under other names, so their titles are set here.
+const TITLES = {
+  "BgmMultiTrack/BossBellona - Phase1_Normal": "Bellona - Phase 1",
+  "BgmMultiTrack/BossBellona - Phase2_Normal": "Bellona - Phase 2",
 };
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -669,9 +670,10 @@ if (problems.length > 0) {
 const titles = await fetchTitles(usedGroups);
 for (const pool of pools.values()) {
   for (const entry of pool) {
-    const title = titles.get(`${entry.group}/${entry.track}`);
+    const key = `${entry.group}/${entry.track}`;
+    const title = TITLES[key] ?? titles.get(key);
     if (!title) {
-      console.warn(`WARNING: no maplebgm-db title for ${entry.group}/${entry.track}`);
+      console.warn(`WARNING: no maplebgm-db title for ${key}`);
     }
     entry.title = title ?? entry.track;
   }
