@@ -78,17 +78,8 @@ export default function PitchedBossCharts({
   theme: AppTheme;
   drops: PitchedBossDrop[];
 }) {
-  const charts = useLazyChart(["Line"], (c) => [
-    c.CategoryScale,
-    c.LinearScale,
-    c.PointElement,
-    c.LineElement,
-    c.Tooltip,
-    c.Legend,
-  ]);
-
-  if (!charts) return null;
-  const { Line } = charts;
+  const Line = useLazyChart()?.Line;
+  if (!Line) return null;
 
   return (
     <div className="fade-in panel-card" style={toolStyles(theme).sectionPanel}>

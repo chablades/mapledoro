@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { classPortraitUrl } from "../../../../lib/classPortraits";
 import { worldIconUrl } from "../../../../lib/mapleResource";
-import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useMounted } from "../../../../lib/useMounted";
 import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import type { SetupFlowId } from "../../setup/flows";
@@ -2861,9 +2861,6 @@ const EXP_RANGE_OPTIONS: { value: ExpRangeDays; label: string }[] = [
 ];
 type ExpRangeDays = "7" | "14" | "30" | "90";
 
-type LineChartComponent = ComponentType<{ data: ChartData<"line">; options: ChartOptions<"line">; ref?: Ref<Chart<"line">> }>;
-type BarChartComponent = ComponentType<{ data: ChartData<"bar">; options: ChartOptions<"bar">; plugins?: Plugin<"bar">[]; ref?: Ref<Chart<"bar">> }>;
-
 interface ExpChartPoint {
   x: number;
   y: number;
@@ -2971,10 +2968,7 @@ function useDismissChartTooltipOnOutsideTap<TType extends ChartType>(chartRef: R
 }
 
 function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
-  const charts = useLazyChart(["Line"], (c) => [
-    c.LinearScale, c.PointElement, c.LineElement, c.Tooltip, c.Filler,
-  ]);
-  const Line = (charts?.Line ?? null) as LineChartComponent | null;
+  const Line = useLazyChart()?.Line;
   const chartRef = useRef<Chart<"line"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 
@@ -3103,10 +3097,7 @@ function formatSignedExp(n: number): string {
 }
 
 function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
-  const charts = useLazyChart(["Bar"], (c) => [
-    c.CategoryScale, c.LinearScale, c.BarElement, c.Tooltip,
-  ]);
-  const Bar = (charts?.Bar ?? null) as BarChartComponent | null;
+  const Bar = useLazyChart()?.Bar;
   const chartRef = useRef<Chart<"bar"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 

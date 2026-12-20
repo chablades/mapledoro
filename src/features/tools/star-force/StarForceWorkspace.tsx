@@ -286,13 +286,7 @@ function HistogramTable({ bins, total, metric }: { bins: Bins; total: number; me
 
 function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult }) {
   const [metric, setMetric] = useState<HistMetric>("cost");
-  const charts = useLazyChart(["Bar"], (c) => [
-    c.CategoryScale,
-    c.LinearScale,
-    c.BarElement,
-    c.Tooltip,
-  ]);
-  const Bar = charts?.Bar ?? null;
+  const Bar = useLazyChart()?.Bar;
 
   const bins = useMemo(
     () => (metric === "cost" ? buildRangeBins(sim.costs, formatMeso) : buildBoomBins(sim.booms)),

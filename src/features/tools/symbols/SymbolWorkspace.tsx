@@ -763,15 +763,7 @@ function CompletionTimelineChart({
   maxLevel: number;
   type: SymbolType;
 }) {
-  const charts = useLazyChart(["Line"], (c) => [
-    c.CategoryScale,
-    c.LinearScale,
-    c.PointElement,
-    c.LineElement,
-    c.Tooltip,
-    c.Legend,
-  ]);
-  const Line = charts?.Line ?? null;
+  const Line = useLazyChart()?.Line;
 
   const series: { name: string; points: ReturnType<typeof computeLevelDays> }[] = [];
   for (const p of stats.unlocked) {
