@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { statusText } from "../../../components/statusColors";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ConfirmButton } from "../../../components/ConfirmButton";
@@ -93,7 +93,7 @@ export function ErdaLinkSummary({
   levels: ErdaLinkLevels;
   onReset: () => void;
 }) {
-  const progress = useMemo(() => computeErdaLinkProgress(classKey, levels), [classKey, levels]);
+  const progress = computeErdaLinkProgress(classKey, levels);
   const { spent, total } = progress;
   const pct = total.frags > 0 ? Math.min(100, (spent.frags / total.frags) * 100) : 0;
   return (
@@ -392,7 +392,7 @@ function ErdaLinkTree({
 }) {
   const nodes = erdaLinkNodes(classKey);
   const edges = erdaLinkEdges(classKey);
-  const byKey = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes]);
+  const byKey = new Map(nodes.map((n) => [n.key, n]));
   const cols = Math.max(...nodes.map((n) => n.col)) + 1;
   const rows = Math.max(...nodes.map((n) => n.row)) + 1;
   const width = PAD * 2 + cols * COL_W;
@@ -592,8 +592,8 @@ export function ErdaLinkTracker({
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const nodes = erdaLinkNodes(classKey);
-  const byKey = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes]);
-  const progress = useMemo(() => computeErdaLinkProgress(classKey, levels), [classKey, levels]);
+  const byKey = new Map(nodes.map((n) => [n.key, n]));
+  const progress = computeErdaLinkProgress(classKey, levels);
   const nextStep = progress.nextIndex === -1 ? null : progress.steps[progress.nextIndex];
   const selected = selectedKey ? byKey.get(selectedKey) ?? null : null;
 

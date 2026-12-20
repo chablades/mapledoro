@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, use, useEffect, type ReactNode } from "react";
 import {
   COLOR_MODE_STORAGE, THEME_KEY_STORAGE, composeTheme, isColorMode, isThemeKey,
   type ColorMode, type ThemeKey, type ThemePalette,
@@ -33,10 +33,7 @@ export function ThemeProvider({ children, initialThemeKey, initialColorMode }: T
     document.documentElement.dataset.mode = colorMode;
   }, [themeKey, colorMode]);
 
-  const value = useMemo(
-    () => ({ themeKey, setThemeKey, colorMode, setColorMode }),
-    [themeKey, setThemeKey, colorMode, setColorMode],
-  );
+  const value = { themeKey, setThemeKey, colorMode, setColorMode };
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

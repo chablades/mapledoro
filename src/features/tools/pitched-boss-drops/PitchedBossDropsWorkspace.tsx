@@ -836,22 +836,16 @@ export default function PitchedBossDropsWorkspace() {
 
   // Reads localStorage, so it stays out of the render path: without this every note
   // edit and sort click re-parsed the whole character store.
-  const characters: StoredCharacterRecord[] = useMemo(
-    () => (mounted ? selectCharactersList(readCharactersStore()) : []),
-    [mounted],
-  );
+  const characters: StoredCharacterRecord[] = mounted ? selectCharactersList(readCharactersStore()) : [];
 
   // Filtering and sorting stay separate: only the table cares about sort order, and
   // deriving the summary from sorted rows let a column click reshuffle a tie.
   const visibleDrops = useMemo(() => applyFilters(drops, filters), [drops, filters]);
-  const sortedDrops = useMemo(() => sortDrops(visibleDrops, sort), [visibleDrops, sort]);
+  const sortedDrops = sortDrops(visibleDrops, sort);
 
-  const characterNames = useMemo(
-    () => Array.from(new Set(drops.map((d) => d.characterName))).sort((a, b) => a.localeCompare(b)),
-    [drops],
-  );
+  const characterNames = Array.from(new Set(drops.map((d) => d.characterName))).sort((a, b) => a.localeCompare(b));
 
-  const stats = useMemo(() => computeStats(visibleDrops), [visibleDrops]);
+  const stats = computeStats(visibleDrops);
 
   const collectionCounts = useMemo(() => {
     const counts = new Map<string, number>();

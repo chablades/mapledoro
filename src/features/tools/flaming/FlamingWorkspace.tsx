@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useMemo, useCallback, useDeferredValue, useId } from "react";
+import { useReducer, useMemo, useDeferredValue, useId } from "react";
 import { useMounted } from "../../../lib/useMounted";
 import type { CSSProperties } from "react";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
@@ -273,10 +273,7 @@ function EquivalencesPanel({
 }) {
   const cls = state.flameClass;
 
-  const setEquiv = useCallback(
-    (field: keyof StatEquivalences, value: number) => dispatch({ type: "setEquiv", field, value }),
-    [dispatch],
-  );
+  const setEquiv = (field: keyof StatEquivalences, value: number) => dispatch({ type: "setEquiv", field, value });
 
   if (cls === "da") return null;
 

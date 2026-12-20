@@ -633,8 +633,7 @@ function CommunityResources({ config }: { config: ClassConfig }) {
 export function ClassGuide({ config }: { config: ClassConfig; }) {
   const [tip, setTip] = useState<TipState | null>(null);
 
-  const api = useMemo<TipApi>(
-    () => ({
+  const api: TipApi = {
       show: (skill, el) => {
         const r = el.getBoundingClientRect();
         const cxPos = Math.max(140, Math.min(r.left + r.width / 2, window.innerWidth - 140));
@@ -642,9 +641,7 @@ export function ClassGuide({ config }: { config: ClassConfig; }) {
         setTip({ skill, cx: cxPos, top: below ? r.bottom + 8 : r.top - 8, below });
       },
       hide: () => setTip(null),
-    }),
-    [],
-  );
+    };
 
   useEffect(() => {
     const onScroll = () => setTip(null);

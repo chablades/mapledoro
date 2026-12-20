@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import HoverTooltip from "../../../components/HoverTooltip";
 import { clampNumber } from "../../../lib/inputUtils";
 import { critRateToCritDmg } from "../../tools/stat-optimizer/scouter-class-data";
@@ -128,7 +128,7 @@ function ComparisonColumn({ rows }: { rows: MainEfficiencyRow[] }) {
 
 function ComparisonList({ labels, level, eff }: { labels: EfficiencyStatLabels; level: number; eff: ScouterSpecEfficiency;
 }) {
-  const rows = useMemo(() => computeMainEfficiencies(eff, level, labels), [eff, level, labels]);
+  const rows = computeMainEfficiencies(eff, level, labels);
   // Reads down the left column then down the right, so scouter's own ordering (which groups
   // related comparisons) survives the split.
   const half = Math.ceil(rows.length / 2);
@@ -253,11 +253,8 @@ function PerStatColumn({ eff, rows, unit, amounts, onAmount }: PerStatColumnProp
 
 function PerStatTable({ labels, eff, critRateToDmg }: { labels: EfficiencyStatLabels; eff: ScouterSpecEfficiency; critRateToDmg: number;
 }) {
-  const rows = useMemo(
-    () => detailEfficiencyRows(eff, labels, critRateToDmg),
-    [eff, labels, critRateToDmg],
-  );
-  const unitOptions = useMemo(() => efficiencyUnitOptions(labels), [labels]);
+  const rows = detailEfficiencyRows(eff, labels, critRateToDmg);
+  const unitOptions = efficiencyUnitOptions(labels);
   const [unit, setUnit] = useState<EfficiencyUnitId>("finalDamage");
   // Amounts are a scratchpad, not character data. Typing here compares lines and changes
   // nothing about the character, so nothing is persisted, the same as the live site.
@@ -305,13 +302,10 @@ export default function StatEfficiencyPanel({ character, eff }: { character: Sto
 }) {
   // Both sections name the same stats, so they resolve them once here rather than each
   // running the class lookup off the same jobName.
-  const labels = useMemo(() => resolveEfficiencyStatLabels(character.jobName), [character.jobName]);
+  const labels = resolveEfficiencyStatLabels(character.jobName);
   // Non-zero only for the archers whose passives convert crit rate past 100%, which is the
   // only case the Per Stat table has a crit rate row to show.
-  const critRateToDmg = useMemo(
-    () => critRateToCritDmg(resolveClassId(character.jobName)),
-    [character.jobName],
-  );
+  const critRateToDmg = critRateToCritDmg(resolveClassId(character.jobName));
   return (
     <div className="stat-efficiency-panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Section

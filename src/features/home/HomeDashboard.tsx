@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import MiracleTimePanel from "../../components/MiracleTimePanel";
 import SunnySundayPanel from "../../components/SunnySundayPanel";
 import { useMounted } from "../../lib/useMounted";
@@ -23,10 +23,7 @@ export default function HomeDashboard() {
   const mounted = useMounted();
   // Memoized so the store is parsed once per mount rather than on every render of
   // this component, and so CharactersPanel keeps a stable array identity.
-  const storedCharacters: StoredCharacterRecord[] = useMemo(
-    () => (mounted ? selectCharactersList(readCharactersStore()) : []),
-    [mounted],
-  );
+  const storedCharacters: StoredCharacterRecord[] = mounted ? selectCharactersList(readCharactersStore()) : [];
   // Set by a reorder on the dashboard, so the list updates without re-reading the store.
   const [reordered, setReordered] = useState<StoredCharacterRecord[] | null>(null);
   const characters = reordered ?? storedCharacters;

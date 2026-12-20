@@ -2928,9 +2928,9 @@ function ExpChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anchor: Exp
   const chartRef = useRef<Chart<"line"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 
-  const points = useMemo(() => computeExpChartPoints(entries, anchor), [entries, anchor]);
+  const points = computeExpChartPoints(entries, anchor);
 
-  const data: ChartData<"line"> = useMemo(() => ({
+  const data: ChartData<"line"> = {
     datasets: [{
       data: points,
       borderColor: palette.accent,
@@ -2940,9 +2940,9 @@ function ExpChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anchor: Exp
       pointRadius: 3,
       pointBackgroundColor: palette.accent,
     }],
-  }), [points, palette.accent]);
+  };
 
-  const options: ChartOptions<"line"> = useMemo(() => ({
+  const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
@@ -3010,7 +3010,7 @@ function ExpChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anchor: Exp
         grid: { color: palette.border },
       },
     },
-  }), [palette.panel, palette.text, palette.border, palette.muted, points]);
+  };
 
   return (
     <div style={{ height: 220 }} role="img" aria-label={`Line chart: EXP percent over time across ${points.length} data points.`}>
@@ -3058,7 +3058,7 @@ function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anch
   const chartRef = useRef<Chart<"bar"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 
-  const points = useMemo(() => aggregateDailyExpGain(entries, anchor), [entries, anchor]);
+  const points = aggregateDailyExpGain(entries, anchor);
 
   // Draws a "+1.89t"-style total above each bar, mirroring MapleRanks' always-visible
   // per-bar amount (the line chart used to do this per-point before Daily EXP took over
@@ -3066,7 +3066,7 @@ function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anch
   // rendered pixel position, and scoped to this chart instance via the `plugins` prop
   // rather than Chart.register so it doesn't leak into other bar charts (e.g.
   // StarForceWorkspace's histogram) sharing the same chart.js runtime.
-  const dailyExpLabelPlugin = useMemo<Plugin<"bar">>(() => ({
+  const dailyExpLabelPlugin: Plugin<"bar"> = {
     id: "dailyExpLabels",
     afterDatasetsDraw(chart) {
       if (points.length > DAILY_EXP_LABEL_MAX_POINTS) return;
@@ -3099,9 +3099,9 @@ function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anch
       });
       ctx.restore();
     },
-  }), [points, palette.muted]);
+  };
 
-  const data: ChartData<"bar"> = useMemo(() => ({
+  const data: ChartData<"bar"> = {
     labels: points.map((p) => p.label),
     datasets: [{
       data: points.map((p) => p.expGained),
@@ -3110,9 +3110,9 @@ function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anch
       categoryPercentage: 0.8,
       barPercentage: 0.8,
     }],
-  }), [points, palette.accent]);
+  };
 
-  const options: ChartOptions<"bar"> = useMemo(() => ({
+  const options: ChartOptions<"bar"> = {
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
@@ -3156,7 +3156,7 @@ function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anch
         grid: { color: palette.border },
       },
     },
-  }), [points, palette.panel, palette.text, palette.border, palette.muted]);
+  };
 
   return (
     <div style={{ height: 160 }} role="img" aria-label={`Bar chart: daily EXP gained across ${points.length} days.`}>

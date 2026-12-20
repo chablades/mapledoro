@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useMounted } from "../../lib/useMounted";
@@ -127,17 +127,10 @@ export function QuickToolsGrid() {
 
   // Memoized so opening the dialog (or any other re-render) doesn't re-read and
   // re-parse the global tools store; `override` covers a save made in this session.
-  const selectedHrefs = useMemo(
-    () => override ?? (mounted ? readHomeToolSelection() : DEFAULT_TOOL_HREFS),
-    [override, mounted],
-  );
-  const selectedTools = useMemo(
-    () =>
-      selectedHrefs
+  const selectedHrefs = override ?? (mounted ? readHomeToolSelection() : DEFAULT_TOOL_HREFS);
+  const selectedTools = selectedHrefs
         .map((href) => QUICK_TOOL_BY_HREF.get(href))
-        .filter((t): t is QuickLink => Boolean(t)),
-    [selectedHrefs],
-  );
+        .filter((t): t is QuickLink => Boolean(t));
 
   const handleSave = (hrefs: string[]) => {
     setOverride(hrefs);

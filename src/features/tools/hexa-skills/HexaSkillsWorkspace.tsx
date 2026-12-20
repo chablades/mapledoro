@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useMemo } from "react";
+import { useId, useState } from "react";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { CHARACTER_DROPDOWN_HEIGHT, CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
@@ -349,24 +349,15 @@ export default function HexaSkillsWorkspace() {
   const [tab, setTab] = useState<HexaTab>("overview");
 
   // Sol Janus and Sol Hecate plus this class's own 3rd Common Node.
-  const commonSkills = useMemo(() => commonSkillsFor(className), [className]);
+  const commonSkills = commonSkillsFor(className);
 
   const showFd = classDef != null && erdaKey == null && hasFdData(className);
   const activeTab: HexaTab = showFd ? tab : "overview";
 
-  const guide = useMemo(
-    () => (showFd ? computeGuide(className, classDef, levels, desiredLevels, hexaStatDone) : null),
-    [showFd, className, classDef, levels, desiredLevels, hexaStatDone],
-  );
-  const breakdown = useMemo(
-    () => (showFd ? computeFdBreakdown(className, classDef, levels, desiredLevels) : null),
-    [showFd, className, classDef, levels, desiredLevels],
-  );
+  const guide = showFd ? computeGuide(className, classDef, levels, desiredLevels, hexaStatDone) : null;
+  const breakdown = showFd ? computeFdBreakdown(className, classDef, levels, desiredLevels) : null;
 
-  const adjusted = useMemo(
-    () => (includeJanus ? costs : costsWithoutJanus(costs, desiredLevels.common)),
-    [includeJanus, costs, desiredLevels.common],
-  );
+  const adjusted = includeJanus ? costs : costsWithoutJanus(costs, desiredLevels.common);
 
   // Null for the SHINE classes, whose page shows the Erda Link tree instead.
   const nodes = classDef && !erdaKey ? skillNodeRows(classDef, levels, desiredLevels, costs) : null;

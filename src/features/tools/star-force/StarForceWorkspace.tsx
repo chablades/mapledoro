@@ -285,14 +285,10 @@ function HistogramPanel({ sim }: { sim: SimulationResult }) {
   const Bar = useLazyChart()?.Bar;
   const palette = useThemePalette();
 
-  const bins = useMemo(
-    () => (metric === "cost" ? buildRangeBins(sim.costs, formatMeso) : buildBoomBins(sim.booms)),
-    [metric, sim],
-  );
+  const bins = metric === "cost" ? buildRangeBins(sim.costs, formatMeso) : buildBoomBins(sim.booms);
   const total = sim.costs.length;
 
-  const data: ChartData<"bar"> = useMemo(
-    () => ({
+  const data: ChartData<"bar"> = {
       labels: bins.labels,
       datasets: [
         {
@@ -304,12 +300,9 @@ function HistogramPanel({ sim }: { sim: SimulationResult }) {
           barPercentage: metric === "cost" ? 1 : 0.9,
         },
       ],
-    }),
-    [bins, metric, palette.accent],
-  );
+    };
 
-  const options: ChartOptions<"bar"> = useMemo(
-    () => ({
+  const options: ChartOptions<"bar"> = {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
@@ -343,9 +336,7 @@ function HistogramPanel({ sim }: { sim: SimulationResult }) {
           grid: { color: palette.border },
         },
       },
-    }),
-    [bins, total, palette.panel, palette.text, palette.border, palette.muted],
-  );
+    };
 
   const chartLabel =
     metric === "cost"
@@ -847,8 +838,8 @@ export default function StarForceWorkspace() {
   );
 
   // Closed form, cheap, always live. Only the Monte Carlo run is gated.
-  const results = useMemo(() => computeExpectedCosts(opts), [opts]);
-  const previewCost = useMemo(() => attemptCost(calc.level, calc.startStar, opts), [calc.level, calc.startStar, opts]);
+  const results = computeExpectedCosts(opts);
+  const previewCost = attemptCost(calc.level, calc.startStar, opts);
   const previewResult = results[0];
 
   const estimate: RunEstimate = useMemo(() => {
@@ -859,7 +850,7 @@ export default function StarForceWorkspace() {
 
   // A run is a snapshot: it keeps the settings it started with, and goes stale
   // when they change underneath it.
-  const settingsKey = useMemo(() => JSON.stringify([opts, trials]), [opts, trials]);
+  const settingsKey = JSON.stringify([opts, trials]);
 
   const [phase, setPhase] = useState<RunPhase>({ kind: "idle" });
   const [sim, setSim] = useState<SimulationResult | null>(null);

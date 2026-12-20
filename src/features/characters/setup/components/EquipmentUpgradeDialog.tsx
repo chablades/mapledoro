@@ -4,7 +4,7 @@
 // Star Force and flames on the right. Every change saves as it's made, so closing the window
 // (a misclick outside it included) never loses anything.
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
@@ -310,7 +310,7 @@ function FlameLineRow({ info, line, taken, onChange, onRemove, drag }: { info: E
   const [open, setOpen] = useState(false);
   const known = line && FLAME_LINES[line.line] ? line : null;
   const options = flameLinesFor(info).filter((id) => id === known?.line || !taken.has(id));
-  const close = useCallback(() => setOpen(false), []);
+  const close = () => setOpen(false);
   const rowRef = useRef<HTMLDivElement>(null);
   return (
     <div>
@@ -421,7 +421,7 @@ function TotalRow({ options, row, statRef, valueRef, onStat, onValue, onNext, on
   }
   const nav = useKeyboardListNav({ items: results, resetKey: `${open}:${query}`, onSelect: pick, onClose: () => setOpen(false) });
   const boxRef = useRef<HTMLDivElement>(null);
-  const dismiss = useCallback(() => setOpen(false), []);
+  const dismiss = () => setOpen(false);
   const percent = !!row.label && PERCENT_TOTALS.has(row.label);
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 96px 28px", gap: 6, alignItems: "center" }}>

@@ -142,7 +142,7 @@ export function FamiliarPicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { ref: wrapperRef, portalRef } = usePickerCoords(isOpen, FAM_PICKER_WIDTH);
-  const filtered = useMemo(() => (isOpen ? filterFamiliars(query) : []), [isOpen, query]);
+  const filtered = isOpen ? filterFamiliars(query) : [];
 
   useEffect(() => { if (isOpen) inputRef.current?.focus(); }, [isOpen]);
   useEscapeToClose(isOpen, onClose, triggerRef);

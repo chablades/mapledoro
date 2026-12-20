@@ -324,12 +324,12 @@ export default function CubingWorkspace() {
   // The engine walks every line-1/2/3 combination. Deferring lets React paint the
   // typed character before recomputing against the settled form.
   const deferred = useDeferredValue(form);
-  const outcome = useMemo(() => computeOutcome(deferred), [deferred]);
+  const outcome = computeOutcome(deferred);
 
   const canPickStat = currentTier === desiredTier;
   const levelValid = levelInRange(itemLevel);
 
-  const desiredTierOptions = useMemo(() => availableDesiredTiers(itemType, cubeType), [itemType, cubeType]);
+  const desiredTierOptions = availableDesiredTiers(itemType, cubeType);
   const currentTierOptions = TIERS.filter((t) => t.value <= desiredTier);
 
   const statOptions = useMemo(

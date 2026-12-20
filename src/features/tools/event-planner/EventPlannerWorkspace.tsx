@@ -598,10 +598,7 @@ export default function EventPlannerWorkspace() {
 
   // ── Group entries by character ──
 
-  const charByName = useMemo(
-    () => new Map(characters.map((c) => [c.characterName, c])),
-    [characters],
-  );
+  const charByName = new Map(characters.map((c) => [c.characterName, c]));
 
   const groupedEntries = useMemo(() => {
     const groups = new Map<string, PlanRow[]>();

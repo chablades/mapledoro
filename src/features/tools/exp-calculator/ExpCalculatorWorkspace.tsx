@@ -544,8 +544,8 @@ function BuffsTab({
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
   const [selectedMonster, setSelectedMonster] = useState<ExpMonster | null>(initial.selectedMonster);
   const [buffs, setBuffs] = useState<BuffState>(initial.buffs);
-  const result = useMemo(() => calculateMonsterExp(monster, buffs), [monster, buffs]);
-  const characters = useMemo(() => selectCharactersList(readCharactersStore()), []);
+  const result = calculateMonsterExp(monster, buffs);
+  const characters = selectCharactersList(readCharactersStore());
   const selectedCharacter = characters.find((character) => character.characterName === selectedCharName);
   const showRollOfTheDice = !selectedCharacter || ROLL_OF_THE_DICE_JOBS.has(selectedCharacter.jobName);
   const visibleSelectBuffs = showRollOfTheDice
@@ -1100,7 +1100,7 @@ function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
   const [initial] = useState(() => initialAllInOneState(imported));
   const [input, setInput] = useState<AllInOneInput>(initial.input);
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
-  const characters = useMemo(() => selectCharactersList(readCharactersStore()), []);
+  const characters = selectCharactersList(readCharactersStore());
   const selectedChar = characters.find((character) => character.characterName === selectedCharName);
   const heroicWorld = selectedChar ? worldServerType(selectedChar.worldID) === "heroic" : false;
   // Every Burning type stops accelerating levels at 270 (see `nextLevelAfterGain`), so past that
@@ -1108,15 +1108,12 @@ function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
   const burningSpent = input.startLevel >= BURNING_MAX_LEVEL;
   // Neither override is written back to state: both depend on the character, and clobbering the
   // stored pick would lose it for a character the option still applies to.
-  const effectiveInput = useMemo(
-    () => ({
+  const effectiveInput = {
       ...input,
       ...(heroicWorld && { epicDungeonMultiplier: 1 }),
       ...(burningSpent && { burningType: "" as const }),
-    }),
-    [input, heroicWorld, burningSpent],
-  );
-  const result = useMemo(() => calculateAllInOne(effectiveInput), [effectiveInput]);
+    };
+  const result = calculateAllInOne(effectiveInput);
   // The pin stays listed even out of reach: Current Level commits per keystroke, so a level being
   // retyped dips to Lv. 200 and would otherwise drop the pinned dungeon out of its own select.
   const eligibleParks = MONSTER_PARK_OPTIONS.filter((park) => park.minLevel <= input.startLevel || park.id === input.monsterParkId);
@@ -1446,10 +1443,10 @@ function ResourcesTab() {
   // The list holds every resource at every level, so the pick always resolves. Level gates a
   // section's contents, never its presence: a half-typed "2" clamps to Lv. 200 for a keystroke,
   // and dropping the unreachable sections there would silently reassign the player's pick.
-  const sections = useMemo(() => buildResourceBreakdown(input), [input]);
+  const sections = buildResourceBreakdown(input);
   const section = sections.find((entry) => entry.id === sectionId) ?? sections[0];
   const locked = input.level < section.minLevel;
-  const charts = useMemo(() => resourceChartsForSection(section.id), [section.id]);
+  const charts = resourceChartsForSection(section.id);
 
   // Changing the character level re-seeds the monster-level fields with it, since "what is this
   // worth at Lv. X" almost always means fighting Lv. X monsters. They stay editable after.

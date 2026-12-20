@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useId } from "react";
 import type { ChartOptions } from "chart.js";
 import { alpha, theme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
@@ -760,7 +760,7 @@ function CompletionTimelineChart({
   // react-chartjs-2 watches `options` by reference: a fresh object each render
   // makes it reassign chart.options and re-lay-out both scales even when only a
   // daily count changed. These three inputs hold steady across most edits.
-  const options: ChartOptions<"line"> = useMemo(() => ({
+  const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -800,7 +800,7 @@ function CompletionTimelineChart({
         title: { display: true, text: "Level", color: palette.muted, font: { size: 12 } },
       },
     },
-  }), [palette.muted, palette.border, maxDay, maxLevel]);
+  };
 
   if (series.length === 0) return null;
 
