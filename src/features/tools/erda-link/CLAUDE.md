@@ -30,8 +30,8 @@ are sums over done/all steps. `computeErdaLinkProgress` is the one place this li
 highlighted stone applies the next step; any other click selects the stone for manual editing.
 A double click toggles a one-level stone (rush, boost); levelled stones ignore it, since
 there is no level to toggle back to.
-Nodes absent from the order (locked slot, Tree of Stars, the third skill core until the sheet
-adds it, some drop/meso stones) are still levelable but carry no cost or FD.
+Nodes absent from the order (locked slot, the third skill core until the sheet adds it, some
+drop/meso stones) are still levelable but carry no cost or FD.
 
 **Shinestones 5 and 6 are not in the game yet.** `ERDA_LINK_UNAVAILABLE` gives those nodes a
 `maxLevel` of 0, which the tree draws as a dimmed, non-clickable slot and which clamps any

@@ -20,6 +20,7 @@ const CHANGELOG: ChangelogEntry[] = [
       { type: "fixed", text: "Fixed a customized profile Overview layout resetting whenever the character refreshed." },
       { type: "changed", text: "Each screen of the Characters page now has its own address, so the browser's Back and Forward buttons work there and a profile or setup step can be reloaded or bookmarked." },
       { type: "added", text: "Double-clicking a stat stone in the Erda Link Tracker now toggles it." },
+      { type: "changed", text: "Updated the Erda Link Tracker's upgrade order to the latest community spreadsheet, which now includes Tree of Stars." },
       { type: "changed", text: "The Erda Link Tracker now locks Shinestones 5 and 6, which aren't available yet, and describes a selected stone's next level by its cost instead of as \"next in guide\"." },
     ],
   },
