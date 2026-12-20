@@ -2,10 +2,7 @@ import { toCharacterKey } from "./characterKeys";
 import type { StoredFlameLine } from "../setup/data/flameData";
 import type { NormalizedCharacterData } from "./types";
 import { MAX_CHARACTERS_PER_WORLD } from "./constants";
-import {
-  clearStorageWriteFailure,
-  reportStorageWriteFailure,
-} from "../../../lib/storageWriteFailure";
+import { createLocalStore } from "../../../lib/localStore";
 
 const CHARACTERS_STORE_VERSION = 1 as const;
 /** Exported for the Drive restore preview (Settings), which pulls this key's
@@ -1359,77 +1356,19 @@ export function writeCharacterOrder(order: string[]) {
   writeCharactersStore({ ...store, order });
 }
 
-/* Parsed-store cache, keyed on the exact raw string it was parsed from.
- *
- * readCharactersStore() is called many times per interaction, since every tool read goes
- * through characterToolStorage, which reads the whole store per key, and parsing dominates:
- * about 3.8ms for a 60 character roster against 0.02ms to compare the raw string. Keying on
- * the string rather than invalidating explicitly means any write that bypasses
- * writeCharactersStore (Settings' hard reset, devtools, another tab) self-heals on the next
- * read, with no way for the cache to serve data that is no longer on disk.
- *
- * Never populated during SSR: readCharactersStore returns early without a window,
- * so this module-level state can't leak between requests on the server.
- *
- * Every caller gets the same object back until the stored string changes, which is what lets
- * useCharactersStore hand it to React as a snapshot. Never mutate a read result: build the next
- * store and pass it to writeCharactersStore or updateCharactersStore. */
-let cachedRaw: string | null | undefined;
-let cachedStore: CharactersStore | null = null;
+// Never mutate a store you read: build the next one and pass it to writeCharactersStore or
+// updateCharactersStore (see lib/localStore.ts).
+const charactersLocalStore = createLocalStore<CharactersStore>({
+  key: CHARACTERS_STORE_STORAGE_KEY,
+  failureSource: "characters",
+  parse: parseCharactersStore,
+  empty: createEmptyCharactersStore,
+});
 
-const listeners = new Set<() => void>();
-
+export const readCharactersStore = charactersLocalStore.read;
+export const writeCharactersStore = charactersLocalStore.write;
 /** Calls `listener` whenever the store changes, from this tab or another one. */
-export function subscribeCharactersStore(listener: () => void): () => void {
-  const onStorage = (event: StorageEvent) => {
-    // A null key is a whole-storage clear, such as Settings' reset in another tab.
-    if (event.key === null || event.key === CHARACTERS_STORE_STORAGE_KEY) listener();
-  };
-  listeners.add(listener);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-export function writeCharactersStore(nextStore: CharactersStore) {
-  if (typeof window === "undefined") return;
-  try {
-    const raw = JSON.stringify(nextStore);
-    window.localStorage.setItem(CHARACTERS_STORE_STORAGE_KEY, raw);
-    // Seed the cache with what was just persisted: the serialization is already
-    // paid for here, so the read that follows a write is a hit rather than a
-    // re-parse. `nextStore` stands in for parseCharactersStore(raw) on the assumption that
-    // callers write well-formed stores, since parsing normalizes untrusted persisted data
-    // rather than values the app just built.
-    cachedRaw = raw;
-    cachedStore = nextStore;
-    clearStorageWriteFailure("characters");
-  } catch {
-    // This store is the only copy of the player's character data, so swallowing the failure
-    // loses whatever change triggered the write and leaves the app showing state that never
-    // reached disk. Surface it instead. The realistic causes are a full quota, since this
-    // payload grows with roster size, and storage being blocked entirely.
-    //
-    // Drop the cache rather than seeding it: `nextStore` holds a change that never
-    // reached disk, and reads after a failed write must reflect what actually
-    // persisted.
-    cachedRaw = undefined;
-    cachedStore = null;
-    reportStorageWriteFailure("characters");
-  }
-  for (const listener of listeners) listener();
-}
-
-export function readCharactersStore(): CharactersStore {
-  if (typeof window === "undefined") return createEmptyCharactersStore();
-  const raw = window.localStorage.getItem(CHARACTERS_STORE_STORAGE_KEY);
-  if (cachedStore && raw === cachedRaw) return cachedStore;
-  cachedRaw = raw;
-  cachedStore = (raw ? parseCharactersStore(raw) : null) ?? createEmptyCharactersStore();
-  return cachedStore;
-}
+export const subscribeCharactersStore = charactersLocalStore.subscribe;
 
 /** Applies `update` to the store as it is on disk right now and saves the result. Every change
  *  goes through a fresh read, so nothing is ever written back from an older copy. Returning the

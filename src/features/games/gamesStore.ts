@@ -13,10 +13,7 @@
   Mirrors globalToolsStore's shape and versioning.
 */
 
-import {
-  clearStorageWriteFailure,
-  reportStorageWriteFailure,
-} from "../../lib/storageWriteFailure";
+import { createLocalStore } from "../../lib/localStore";
 
 const STORAGE_KEY = "mapledoro_games_v1";
 
@@ -27,19 +24,6 @@ interface GamesStore {
   version: typeof VERSION;
   [section: string]: unknown;
 }
-
-/* Parsed-store cache, keyed on the raw string it was parsed from. Same design as
- * globalToolsStore and charactersStore: a read compares the raw string instead of
- * reparsing, a write seeds the cache with the serialization it already paid for,
- * and a write that bypasses this module (Settings' hard reset, devtools, another
- * tab) self-heals on the next read. Never populated during SSR, so it can't leak
- * between requests on the server.
- *
- * Callers share one object, which holds because nothing mutates a read result
- * without persisting it: writeGameSection is the sole mutator and writes on the
- * next line, and the game modules rebuild their section rather than mutating it. */
-let cachedRaw: string | null = null;
-let cachedStore: GamesStore | null = null;
 
 function emptyStore(): GamesStore {
   return { version: VERSION };
@@ -64,60 +48,25 @@ function migrateV1(parsed: Record<string, unknown>): GamesStore {
   return { ...parsed, version: VERSION, skillGuesser: { results } };
 }
 
-function readStore(): GamesStore {
-  if (typeof window === "undefined") return emptyStore();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyStore();
-    if (cachedStore && raw === cachedRaw) return cachedStore;
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const record = parsed as Record<string, unknown>;
-      let store: GamesStore | null = null;
-      if (record.version === VERSION) store = record as GamesStore;
-      else if (record.version === 1) store = migrateV1(record);
-      if (store) {
-        cachedRaw = raw;
-        cachedStore = store;
-        return store;
-      }
-    }
-  } catch { /* fall through to an empty store */ }
-  return emptyStore();
+function parseStore(raw: string): GamesStore | null {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const record = parsed as Record<string, unknown>;
+  if (record.version === VERSION) return record as GamesStore;
+  return record.version === 1 ? migrateV1(record) : null;
 }
 
-function writeStore(store: GamesStore): void {
-  if (typeof window === "undefined") return;
-  try {
-    const raw = JSON.stringify(store);
-    window.localStorage.setItem(STORAGE_KEY, raw);
-    // Seed the cache with what was just persisted: the serialization is already
-    // paid for here, so the read that follows a write is a hit.
-    cachedRaw = raw;
-    cachedStore = store;
-    clearStorageWriteFailure("games");
-  } catch {
-    // Same reasoning as the other stores: this is the only copy of the player's
-    // game results, so swallowing the failure loses the guess that triggered it.
-    // Drop the cache rather than seeding it, since `store` holds a change that
-    // never reached disk.
-    cachedRaw = null;
-    cachedStore = null;
-    reportStorageWriteFailure("games");
-  }
-}
+// The only copy of the player's game results. Caching and write-failure reporting live in
+// lib/localStore.ts.
+const store = createLocalStore<GamesStore>({ key: STORAGE_KEY, failureSource: "games", parse: parseStore, empty: emptyStore });
 
 /** Reads one game's section. Never sees the other games' sections. */
 export function readGameSection<T>(section: string): T | null {
-  const data = readStore()[section];
+  const data = store.read()[section];
   return data != null ? (data as T) : null;
 }
 
 /** Replaces one game's section, preserving every other section as-is. */
 export function writeGameSection(section: string, data: unknown): void {
-  const store = readStore();
-  // Mutates the shared cached object, which is sound only because writeStore
-  // persists it in the same tick (see the cache note above).
-  store[section] = data;
-  writeStore(store);
+  store.write({ ...store.read(), [section]: data });
 }
