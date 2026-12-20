@@ -1,6 +1,7 @@
 import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
 import { CHARACTERS_COPY } from "../content";
 import { secondaryButtonStyle, dangerButtonStyle } from "../components/uiStyles";
+import { theme } from "../../../../components/themes";
 
 function TrashIcon() {
   return (
@@ -24,7 +25,7 @@ export default function CharacterProfileActionsScreen({
   actions,
   onRequestRemove,
 }: CharacterProfileActionsScreenProps) {
-  const { theme, shell, profile } = model;
+  const { shell, profile } = model;
   const canShow =
     profile.confirmedCharacter &&
     profile.canViewCharacterDirectory &&
@@ -73,7 +74,7 @@ export default function CharacterProfileActionsScreen({
             disabled={shell.isUiLocked}
             onClick={profile.isCurrentMainCharacter ? actions.removeCurrentAsMain : actions.setCurrentAsMain}
             style={{
-              ...secondaryButtonStyle(theme, "0.28rem 0.62rem"),
+              ...secondaryButtonStyle("0.28rem 0.62rem"),
               borderRadius: "999px",
               width: "fit-content",
               fontSize: "0.78rem",
@@ -90,7 +91,7 @@ export default function CharacterProfileActionsScreen({
               disabled={shell.isUiLocked}
               onClick={actions.toggleCurrentChampion}
               style={{
-                ...secondaryButtonStyle(theme, "0.28rem 0.62rem"),
+                ...secondaryButtonStyle("0.28rem 0.62rem"),
                 borderRadius: "999px",
                 width: "fit-content",
                 fontSize: "0.78rem",
@@ -108,7 +109,7 @@ export default function CharacterProfileActionsScreen({
             disabled={shell.isUiLocked}
             onClick={onRequestRemove}
             aria-label="Remove character"
-            style={{ ...dangerButtonStyle(theme), display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+            style={{ ...dangerButtonStyle(), display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
             >
             <TrashIcon />
             {CHARACTERS_COPY.characterProfileActions.removeCharacterButton}

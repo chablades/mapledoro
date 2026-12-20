@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { CHARACTERS_COPY } from "../content";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
 import { primaryButtonStyle, secondaryButtonStyle } from "../components/uiStyles";
-import { dialogPrimaryBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 import { getClassSetupOverrides } from "../../setup/data/nexonJobMapping";
 import { computeEffectiveFlowStart, getFlowStepCount } from "../../setup/flows";
 
@@ -19,7 +19,7 @@ interface SetupFlowButtonsProps extends SetupIntroScreenProps {
   isProfileBookmark?: boolean;
 }
 
-function skipButtonStyle(theme: AppTheme, disabled: boolean): CSSProperties {
+function skipButtonStyle(disabled: boolean): CSSProperties {
   return {
     position: "absolute",
     top: 0,
@@ -38,7 +38,7 @@ function skipButtonStyle(theme: AppTheme, disabled: boolean): CSSProperties {
 /** The Quick, MapleScouter and Full setup flow picker. Shared between the first-run intro
  *  screen and the profile binder's Setup bookmark, used when re-entering setup later. */
 export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlowButtonsProps) {
-  const { theme, setup } = model;
+  const { setup } = model;
   const jobName = model.profile.confirmedCharacter?.jobName ?? "";
   const overrides = getClassSetupOverrides(jobName);
   const quickStepCount = getFlowStepCount("quick_setup");
@@ -68,7 +68,7 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
             disabled={setup.isUiLocked}
             onClick={() => actions.startOptionalFlow("quick_setup")}
             style={{
-              ...secondaryButtonStyle(theme, "0.65rem 0.9rem"),
+              ...secondaryButtonStyle("0.65rem 0.9rem"),
               textAlign: "left",
               display: "flex",
               flexDirection: "column",
@@ -88,7 +88,7 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
           disabled={setup.isUiLocked}
           onClick={() => actions.startOptionalFlow("quick_setup")}
           style={{
-            ...secondaryButtonStyle(theme, "0.65rem 0.9rem"),
+            ...secondaryButtonStyle("0.65rem 0.9rem"),
             textAlign: "left",
             display: "flex",
             flexDirection: "column",
@@ -106,8 +106,8 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
         disabled={setup.isUiLocked}
         onClick={() => actions.startOptionalFlow("maplescouter_setup")}
         style={{
-          ...secondaryButtonStyle(theme, "0.65rem 0.9rem"),
-          ...dialogPrimaryBtnColors(theme),
+          ...secondaryButtonStyle("0.65rem 0.9rem"),
+          background: theme.accentSoft,
           color: theme.text,
           borderColor: theme.border,
           textAlign: "left",
@@ -126,7 +126,7 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
         disabled={setup.isUiLocked}
         onClick={() => actions.startOptionalFlow("full_setup")}
         style={{
-          ...primaryButtonStyle(theme, "0.65rem 0.9rem"),
+          ...primaryButtonStyle("0.65rem 0.9rem"),
           textAlign: "left",
           display: "flex",
           flexDirection: "column",
@@ -143,7 +143,7 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
 }
 
 export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScreenProps) {
-  const { theme, setup } = model;
+  const { setup } = model;
   if (setup.showFlowOverview || setup.setupStepIndex !== 0) return null;
   const isAdditionalCharacterSetup = setup.hasCompletedRequiredSetupEver;
   const title = isAdditionalCharacterSetup
@@ -172,7 +172,7 @@ export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScre
           type="button"
           disabled={setup.isUiLocked}
           onClick={() => actions.skipSetupEntirely()}
-          style={skipButtonStyle(theme, setup.isUiLocked)}
+          style={skipButtonStyle(setup.isUiLocked)}
           onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
           onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
         >

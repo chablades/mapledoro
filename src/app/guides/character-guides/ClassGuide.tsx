@@ -11,7 +11,6 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { AppTheme } from "../../../components/themes";
 import { resourceImageUrl } from "../../../lib/mapleResource";
 import type {
   ClassConfig,
@@ -22,6 +21,7 @@ import type {
   Tier,
 } from "./guide-types";
 import styles from "./ClassGuide.module.css";
+import { theme } from "../../../components/themes";
 
 /* ── Theme mapping ──────────────────────────────────────── */
 
@@ -32,7 +32,7 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-function rootVars(theme: AppTheme, accent: string): CSSProperties {
+function rootVars(accent: string): CSSProperties {
   return {
     "--cg-bg": theme.bg,
     "--cg-panel": theme.panel,
@@ -630,7 +630,7 @@ function CommunityResources({ config }: { config: ClassConfig }) {
 
 /* ── Main export ────────────────────────────────────────── */
 
-export function ClassGuide({ config, theme }: { config: ClassConfig; theme: AppTheme }) {
+export function ClassGuide({ config }: { config: ClassConfig; }) {
   const [tip, setTip] = useState<TipState | null>(null);
 
   const api = useMemo<TipApi>(
@@ -661,7 +661,7 @@ export function ClassGuide({ config, theme }: { config: ClassConfig; theme: AppT
 
   return (
     <TipContext value={api}>
-      <div className={styles.root} style={rootVars(theme, config.accentColor)}>
+      <div className={styles.root} style={rootVars(config.accentColor)}>
         <SectionNav />
         <div className={styles.wrap}>
           <ClassHeader config={config} />

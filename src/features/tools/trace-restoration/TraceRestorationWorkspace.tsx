@@ -4,14 +4,12 @@ import { useState } from "react";
 import { useMounted } from "../../../lib/useMounted";
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../components/themes";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { formatShortDate } from "../date";
 import { ToolNumberInput } from "../shared-ui";
 import { ItemIcon } from "../../../components/ResourceImage";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { SegmentedToggle } from "../../../components/SegmentedToggle";
-import { toolStyles } from "../tool-styles";
 import { readGlobalTool, writeGlobalTool } from "../globalToolsStore";
 import {
   PITCHED_WHISPER_BOSSES,
@@ -28,6 +26,7 @@ import {
   type WhisperBoss,
   type TraceBoss,
 } from "./trace-restoration-data";
+import { theme, alpha } from "../../../components/themes";
 
 /* ------------------------------------------------------------------ */
 /*  Indexes                                                            */
@@ -155,11 +154,9 @@ function daysUntil(date: Date): number {
 }
 
 function EstimateResult({
-  theme,
   result,
   emptyMessage,
 }: {
-  theme: AppTheme;
   result: { date: Date } | null;
   emptyMessage: string;
 }) {
@@ -200,14 +197,12 @@ function EstimateResult({
 /* ------------------------------------------------------------------ */
 
 function TrackerProgressBar({
-  theme,
   label,
   current,
   total,
   remaining,
   progress,
 }: {
-  theme: AppTheme;
   label: string;
   current: string;
   total: string;
@@ -269,7 +264,7 @@ const bossChipBase: CSSProperties = {
 const checkSlotStyle: CSSProperties = { marginRight: "0.35em" };
 const hiddenCheckSlotStyle: CSSProperties = { ...checkSlotStyle, visibility: "hidden" };
 
-function bossChipStyle(theme: AppTheme, active: boolean): CSSProperties {
+function bossChipStyle(active: boolean): CSSProperties {
   return {
     ...bossChipBase,
     color: active ? theme.accentText : theme.muted,
@@ -291,7 +286,7 @@ const missionBtnBase: CSSProperties = {
   userSelect: "none",
 };
 
-function missionBtnStyle(theme: AppTheme, active: boolean): CSSProperties {
+function missionBtnStyle(active: boolean): CSSProperties {
   return {
     ...missionBtnBase,
     background: active ? theme.accentSoft : "transparent",
@@ -300,7 +295,7 @@ function missionBtnStyle(theme: AppTheme, active: boolean): CSSProperties {
   };
 }
 
-function presetBtnStyle(theme: AppTheme, primary: boolean): CSSProperties {
+function presetBtnStyle(primary: boolean): CSSProperties {
   return {
     display: "inline-flex",
     alignItems: "center",
@@ -313,22 +308,18 @@ function presetBtnStyle(theme: AppTheme, primary: boolean): CSSProperties {
     border: `1px solid ${primary ? theme.accent : theme.border}`,
     background: primary ? theme.accent : theme.timerBg,
     color: primary ? theme.accentOn : theme.text,
-    boxShadow: primary ? `0 2px 6px ${theme.accent}44` : "none",
+    boxShadow: primary ? `0 2px 6px ${alpha(theme.accent, 0.27)}` : "none",
   };
 }
 
 /** One labelled row of boss toggle chips. Renders nothing for an empty list. */
 function BossChipGroup({
-  theme,
   label,
-  labelStyle,
   bosses,
   selectedBosses,
   onBossToggle,
 }: {
-  theme: AppTheme;
   label: string;
-  labelStyle: CSSProperties;
   bosses: WhisperBoss[];
   selectedBosses: ReadonlySet<string>;
   onBossToggle: (id: string) => void;
@@ -336,7 +327,7 @@ function BossChipGroup({
   if (bosses.length === 0) return null;
   return (
     <div style={{ marginBottom: "1rem" }}>
-      <div className="tool-field-label" style={labelStyle}>{label}</div>
+      <div className="tool-field-label">{label}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {bosses.map((boss) => {
           const active = selectedBosses.has(boss.id);
@@ -346,7 +337,7 @@ function BossChipGroup({
               type="button"
               className="tool-btn"
               onClick={() => onBossToggle(boss.id)}
-              style={bossChipStyle(theme, active)}
+              style={bossChipStyle(active)}
             >
               <span aria-hidden="true" style={active ? checkSlotStyle : hiddenCheckSlotStyle}>✓</span>{boss.name}
             </button>
@@ -358,7 +349,6 @@ function BossChipGroup({
 }
 
 function CrystalSection({
-  theme,
   title,
   iconId,
   count,
@@ -370,7 +360,6 @@ function CrystalSection({
   targetOptions,
   onTargetChange,
 }: {
-  theme: AppTheme;
   title: string;
   iconId: string;
   count: number;
@@ -383,7 +372,6 @@ function CrystalSection({
   onTargetChange: (id: string) => void;
 }) {
   const targetCost = target.cost;
-  const styles = toolStyles(theme);
 
   const weeklyBosses: WhisperBoss[] = [];
   const monthlyBosses: WhisperBoss[] = [];
@@ -405,15 +393,15 @@ function CrystalSection({
   const progress = Math.min(1, count / targetCost);
 
   return (
-    <div className="fade-in panel-card" style={styles.sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "1rem" }}>
         <ItemIcon id={iconId} size={24} />
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>{title}</h2>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>{title}</h2>
       </div>
 
       <div className="tool-control-row" style={{ marginBottom: "1.25rem" }}>
         <div>
-          <div className="tool-field-label" style={styles.labelStyle}>Current Count</div>
+          <div className="tool-field-label">Current Count</div>
           <ToolNumberInput
             min={0}
             integer
@@ -421,17 +409,17 @@ function CrystalSection({
             value={count}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onCountChange}
-            style={{ ...styles.inputStyle, width: 100 }}
+            style={{ width: 100 }}
           />
         </div>
         <div style={{ flex: "1 1 200px" }}>
-          <div className="tool-field-label" style={styles.labelStyle}>Target</div>
+          <div className="tool-field-label">Target</div>
           <select
             className="tool-select"
             aria-label={`${title} target`}
             value={target.id}
             onChange={(e) => onTargetChange(e.target.value)}
-            style={{ ...styles.selectStyle, width: "100%" }}
+            style={{ width: "100%" }}
           >
             {targetOptions.map((t) => (
               <option key={t.id} value={t.id}>
@@ -443,7 +431,6 @@ function CrystalSection({
       </div>
 
       <TrackerProgressBar
-        theme={theme}
         label={`${title} progress`}
         current={String(count)}
         total={String(targetCost)}
@@ -453,17 +440,13 @@ function CrystalSection({
 
       {/* Boss selection */}
       <BossChipGroup
-        theme={theme}
         label="Bosses Cleared Weekly"
-        labelStyle={styles.labelStyle}
         bosses={weeklyBosses}
         selectedBosses={selectedBosses}
         onBossToggle={onBossToggle}
       />
       <BossChipGroup
-        theme={theme}
         label="Bosses Cleared Monthly"
-        labelStyle={styles.labelStyle}
         bosses={monthlyBosses}
         selectedBosses={selectedBosses}
         onBossToggle={onBossToggle}
@@ -478,13 +461,13 @@ function CrystalSection({
           padding: "0.75rem 1rem",
         }}
       >
-        <EstimateResult theme={theme} result={result} emptyMessage="Select bosses to estimate completion date" />
+        <EstimateResult result={result} emptyMessage="Select bosses to estimate completion date" />
       </div>
     </div>
   );
 }
 
-function StarForceResearchTab({ theme }: { theme: AppTheme }) {
+function StarForceResearchTab() {
   const [state, setState] = useState<StarForceResearchStore>(readResearch);
 
   function save(next: StarForceResearchStore) {
@@ -516,7 +499,6 @@ function StarForceResearchTab({ theme }: { theme: AppTheme }) {
   return (
     <>
       <CrystalSection
-        theme={theme}
         title="Pitched Whisper Crystals"
         iconId={PITCHED_CRYSTAL_ITEM_ID}
         count={state.pitchedCount}
@@ -530,7 +512,6 @@ function StarForceResearchTab({ theme }: { theme: AppTheme }) {
       />
 
       <CrystalSection
-        theme={theme}
         title="Dawn Whisper Crystals"
         iconId={DAWN_CRYSTAL_ITEM_ID}
         count={state.dawnCount}
@@ -551,12 +532,10 @@ function StarForceResearchTab({ theme }: { theme: AppTheme }) {
 /* ------------------------------------------------------------------ */
 
 function BossMissionCard({
-  theme,
   boss,
   selectedMissions,
   onToggleMission,
 }: {
-  theme: AppTheme;
   boss: TraceBoss;
   selectedMissions: ReadonlySet<string>;
   onToggleMission: (id: string) => void;
@@ -567,7 +546,7 @@ function BossMissionCard({
     <div
       style={{
         background: theme.timerBg,
-        border: `1px solid ${total > 0 ? theme.accent + "55" : theme.border}`,
+        border: `1px solid ${total > 0 ? alpha(theme.accent, 0.33) : theme.border}`,
         borderRadius: 14,
         padding: "1rem",
         transition: "border-color 0.15s",
@@ -591,7 +570,7 @@ function BossMissionCard({
               type="button"
               className="tool-btn"
               onClick={() => onToggleMission(mission.id)}
-              style={missionBtnStyle(theme, active)}
+              style={missionBtnStyle(active)}
             >
               <span>
                 <span aria-hidden="true" style={active ? checkSlotStyle : hiddenCheckSlotStyle}>✓</span>{mission.description}
@@ -607,9 +586,8 @@ function BossMissionCard({
   );
 }
 
-function TraceRestorationTab({ theme }: { theme: AppTheme }) {
+function TraceRestorationTab() {
   const [state, setState] = useState<TraceRestorationStore>(readRestoration);
-  const styles = toolStyles(theme);
 
   function save(next: TraceRestorationStore) {
     setState(next);
@@ -660,14 +638,14 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
       `}</style>
 
       {/* Target & progress */}
-      <div className="fade-in panel-card" style={styles.sectionPanel}>
-        <h2 className="tool-panel-title" style={{ marginBottom: "1rem", color: theme.text }}>
+      <div className="tool-panel fade-in panel-card">
+        <h2 className="tool-panel-title" style={{ marginBottom: "1rem" }}>
           Restoration Target
         </h2>
 
         <div className="tool-control-row" style={{ marginBottom: "1.25rem" }}>
           <div>
-            <div className="tool-field-label" style={styles.labelStyle}>Current Points</div>
+            <div className="tool-field-label">Current Points</div>
             <ToolNumberInput
               min={0}
               max={MAX_POINTS_CAP}
@@ -676,17 +654,17 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
               value={state.currentPoints}
               onKeyDown={replaceZeroOnDigit}
               onCommit={(v) => save({ ...state, currentPoints: v })}
-              style={{ ...styles.inputStyle, width: 110 }}
+              style={{ width: 110 }}
             />
           </div>
           <div style={{ flex: "1 1 250px" }}>
-            <div className="tool-field-label" style={styles.labelStyle}>Target Item</div>
+            <div className="tool-field-label">Target Item</div>
             <select
               className="tool-select"
               aria-label="Target item"
               value={state.targetItemId}
               onChange={(e) => save({ ...state, targetItemId: e.target.value })}
-              style={{ ...styles.selectStyle, width: "100%" }}
+              style={{ width: "100%" }}
             >
               {TRACE_ITEMS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -698,7 +676,6 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
         </div>
 
         <TrackerProgressBar
-          theme={theme}
           label="Restoration progress"
           current={state.currentPoints.toLocaleString()}
           total={targetItem.points.toLocaleString()}
@@ -732,7 +709,7 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
             padding: "0.75rem 1rem",
           }}
         >
-          <EstimateResult theme={theme} result={result} emptyMessage="Select missions to estimate completion date" />
+          <EstimateResult result={result} emptyMessage="Select missions to estimate completion date" />
         </div>
       </div>
 
@@ -747,7 +724,7 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
           type="button"
           className="tool-btn trace-preset-btn"
           onClick={applyEndgamePreset}
-          style={presetBtnStyle(theme, true)}
+          style={presetBtnStyle(true)}
         >
           Endgame Preset
         </button>
@@ -755,14 +732,14 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
           type="button"
           className="tool-btn trace-preset-btn"
           onClick={resetMissions}
-          style={presetBtnStyle(theme, false)}
+          style={presetBtnStyle(false)}
         >
           Reset
         </button>
       </div>
 
       {/* Boss mission cards */}
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>
+      <h2 className="tool-panel-title">
         Weekly Missions
       </h2>
       <div
@@ -776,7 +753,6 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
         {WEEKLY_TRACE_BOSSES.map((boss) => (
           <BossMissionCard
             key={boss.id}
-            theme={theme}
             boss={boss}
             selectedMissions={selected}
             onToggleMission={toggleMission}
@@ -784,7 +760,7 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
         ))}
       </div>
 
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>
+      <h2 className="tool-panel-title">
         Monthly Missions
       </h2>
       <div
@@ -798,7 +774,6 @@ function TraceRestorationTab({ theme }: { theme: AppTheme }) {
         {MONTHLY_TRACE_BOSSES.map((boss) => (
           <BossMissionCard
             key={boss.id}
-            theme={theme}
             boss={boss}
             selectedMissions={selected}
             onToggleMission={toggleMission}
@@ -819,10 +794,9 @@ const TAB_LABELS: Record<Tab, string> = {
   restoration: "Trace Restoration",
 };
 
-export default function TraceRestorationWorkspace({ theme }: { theme: AppTheme }) {
+export default function TraceRestorationWorkspace() {
   const mounted = useMounted();
   const [tab, setTab] = useState<Tab>("research");
-  const styles = toolStyles(theme);
 
   if (!mounted) return null;
 
@@ -837,23 +811,21 @@ export default function TraceRestorationWorkspace({ theme }: { theme: AppTheme }
       <div className="page-content">
         <div className="tool-container">
           <ToolHeader
-            theme={theme}
             title="Trace Restoration Tracker"
             description="Whisper crystal totals and Trace Restoration mission progress."
           />
 
           <SegmentedToggle
-            theme={theme}
+            panel
             options={TAB_OPTIONS}
             value={tab}
             labels={TAB_LABELS}
             ariaLabel="Tracker section"
-            sectionPanel={styles.sectionPanel}
             onChange={setTab}
           />
 
-          {tab === "research" && <StarForceResearchTab theme={theme} />}
-          {tab === "restoration" && <TraceRestorationTab theme={theme} />}
+          {tab === "research" && <StarForceResearchTab />}
+          {tab === "restoration" && <TraceRestorationTab />}
         </div>
       </div>
     </>

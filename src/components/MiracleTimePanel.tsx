@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Panel from "./Panel";
-import type { AppTheme } from "./themes";
 import { STATUS } from "./statusColors";
 import { useMinuteClock } from "@/lib/useClock";
 import type { MiracleTimeSlot, MiracleTimePayload } from "@/lib/miracleTime";
+import { theme } from "./themes";
 
 async function fetchMiracleTime(signal: AbortSignal): Promise<MiracleTimeSlot[]> {
   const res = await fetch("/api/miracle-time", { signal });
@@ -38,11 +38,9 @@ function formatLocal(iso: string): string {
 
 function SlotRow({
   slot,
-  theme,
   isActive,
 }: {
   slot: MiracleTimeSlot;
-  theme: AppTheme;
   isActive: boolean;
 }) {
   const rowStyle: CSSProperties = {
@@ -72,7 +70,7 @@ function SlotRow({
 }
 
 /** Renders nothing until upcoming slots are available — no data, no box. */
-export default function MiracleTimePanel({ theme }: { theme: AppTheme }) {
+export default function MiracleTimePanel() {
   const [slots, setSlots] = useState<MiracleTimeSlot[]>([]);
   const fetchedRef = useRef(false);
 
@@ -106,7 +104,7 @@ export default function MiracleTimePanel({ theme }: { theme: AppTheme }) {
 
   return (
     <div style={{ marginTop: "0.75rem" }}>
-      <Panel theme={theme}>
+      <Panel>
         <div className="panel-header" style={{ borderBottom: `1px solid ${theme.border}` }}>
           <span>🎲</span>
           <div style={{ flex: 1 }}>
@@ -125,7 +123,6 @@ export default function MiracleTimePanel({ theme }: { theme: AppTheme }) {
             <SlotRow
               key={slot.startISO}
               slot={slot}
-              theme={theme}
               isActive={slot.startISO === activeISO}
             />
           ))}

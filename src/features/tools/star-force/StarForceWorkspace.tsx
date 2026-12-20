@@ -1,7 +1,6 @@
 "use client";
 
 import { useReducer, useMemo, useState, useEffect, useEffectEvent } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import type { ChartOptions, ChartData, TooltipItem } from "chart.js";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
@@ -23,8 +22,9 @@ import {
 import { formatMeso, formatMesoFull } from "../format";
 import { Toggle, PillGroup, ActionButton, ToolNumberInput } from "../shared-ui";
 import { MVP_OPTIONS } from "../shared-data";
-import { toolStyles } from "../tool-styles";
-import { controlHeightStyle, dataTableTd, dataTableTh, statValueStyle, toggleControlStyle } from "../shared-styles";
+import { dataTableTd, dataTableTh, statValueStyle, toggleControlStyle } from "../shared-styles";
+import { theme } from "../../../components/themes";
+import { useThemePalette } from "../../../components/ThemeContext";
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -85,11 +85,9 @@ const previewBarBase: React.CSSProperties = {
 
 function InputRow({
   label,
-  theme,
   children,
 }: {
   label: string;
-  theme: AppTheme;
   children: React.ReactNode;
 }) {
   return (
@@ -103,26 +101,24 @@ function InputRow({
 }
 
 function SimulationPanel({
-  theme,
   sim,
   startStar,
   targetStar,
   trials,
 }: {
-  theme: AppTheme;
   sim: SimulationResult;
   startStar: number;
   targetStar: number;
   trials: number;
 }) {
-  const boomRed = statusText(theme, "danger");
+  const boomRed = statusText("danger");
   const statStyle: React.CSSProperties = { flex: "1 1 140px" };
   const labelStyle: React.CSSProperties = { color: theme.muted };
-  const valueStyle = statValueStyle(theme);
+  const valueStyle = statValueStyle();
 
   return (
-    <div className="fade-in panel-card" style={toolStyles(theme).sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text, marginBottom: "0.25rem" }}>
+    <div className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title" style={{ marginBottom: "0.25rem" }}>
         {startStar}★ → {targetStar}★ Simulation
       </h2>
       <div style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted, marginBottom: "1rem" }}>
@@ -284,9 +280,10 @@ function HistogramTable({ bins, total, metric }: { bins: Bins; total: number; me
   );
 }
 
-function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult }) {
+function HistogramPanel({ sim }: { sim: SimulationResult }) {
   const [metric, setMetric] = useState<HistMetric>("cost");
   const Bar = useLazyChart()?.Bar;
+  const palette = useThemePalette();
 
   const bins = useMemo(
     () => (metric === "cost" ? buildRangeBins(sim.costs, formatMeso) : buildBoomBins(sim.booms)),
@@ -301,14 +298,14 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
         {
           label: "Trials",
           data: bins.counts,
-          backgroundColor: theme.accent,
+          backgroundColor: palette.accent,
           borderRadius: 3,
           categoryPercentage: 1,
           barPercentage: metric === "cost" ? 1 : 0.9,
         },
       ],
     }),
-    [bins, metric, theme.accent],
+    [bins, metric, palette.accent],
   );
 
   const options: ChartOptions<"bar"> = useMemo(
@@ -319,10 +316,10 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: theme.panel,
-          titleColor: theme.text,
-          bodyColor: theme.text,
-          borderColor: theme.border,
+          backgroundColor: palette.panel,
+          titleColor: palette.text,
+          bodyColor: palette.text,
+          borderColor: palette.border,
           borderWidth: 1,
           callbacks: {
             title: (items: TooltipItem<"bar">[]) => bins.rangeLabels[items[0].dataIndex],
@@ -337,17 +334,17 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
       },
       scales: {
         x: {
-          ticks: { color: theme.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+          ticks: { color: palette.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
           grid: { display: false },
         },
         y: {
           beginAtZero: true,
-          ticks: { color: theme.muted },
-          grid: { color: theme.border },
+          ticks: { color: palette.muted },
+          grid: { color: palette.border },
         },
       },
     }),
-    [bins, total, theme.panel, theme.text, theme.border, theme.muted],
+    [bins, total, palette.panel, palette.text, palette.border, palette.muted],
   );
 
   const chartLabel =
@@ -357,8 +354,7 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
 
   return (
     <div
-      className="fade-in panel-card"
-      style={toolStyles(theme).sectionPanel}
+      className="tool-panel fade-in panel-card"
     >
       <div
         style={{
@@ -370,10 +366,10 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
           marginBottom: "1rem",
         }}
       >
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>
           {metric === "cost" ? "Cost Distribution" : "Boom Distribution"}
         </h2>
-        <PillGroup theme={theme} options={METRIC_OPTIONS} value={metric} onChange={setMetric} />
+        <PillGroup options={METRIC_OPTIONS} value={metric} onChange={setMetric} />
       </div>
       <div style={{ height: 280 }} role="img" aria-label={chartLabel}>
         {Bar ? <Bar data={data} options={options} /> : null}
@@ -383,10 +379,10 @@ function HistogramPanel({ theme, sim }: { theme: AppTheme; sim: SimulationResult
   );
 }
 
-function BreakdownTable({ theme, results }: { theme: AppTheme; results: StarResult[] }) {
-  const boomRed = statusText(theme, "danger");
-  const thStyle: React.CSSProperties = { ...dataTableTh(theme), textAlign: "right" };
-  const tdStyle: React.CSSProperties = { ...dataTableTd(theme), textAlign: "right" };
+function BreakdownTable({ results }: { results: StarResult[] }) {
+  const boomRed = statusText("danger");
+  const thStyle: React.CSSProperties = { ...dataTableTh(), textAlign: "right" };
+  const tdStyle: React.CSSProperties = { ...dataTableTd(), textAlign: "right" };
 
   return (
     <div
@@ -397,7 +393,7 @@ function BreakdownTable({ theme, results }: { theme: AppTheme; results: StarResu
         overflow: "hidden",
       }}
     >
-      <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text, padding: "1.25rem 1.25rem 0.75rem" }}>
+      <h2 className="tool-panel-title" style={{ margin: 0, padding: "1.25rem 1.25rem 0.75rem" }}>
         Per-Star Breakdown
       </h2>
       <div style={{ overflowX: "auto" }}>
@@ -495,14 +491,13 @@ interface RunEstimate {
   heavy: boolean;
 }
 
-function noteStyleFor(theme: AppTheme): React.CSSProperties {
+function noteStyleFor(): React.CSSProperties {
   return { fontSize: "0.75rem", fontWeight: 600, color: theme.muted, lineHeight: 1.5 };
 }
 
 /** Drives the run one frame at a time. Owns the per-frame progress state so the
  *  workspace above it only re-renders when the run finishes. */
 function SimulationProgress({
-  theme,
   run,
   startedAt,
   trials,
@@ -510,7 +505,6 @@ function SimulationProgress({
   onCancel,
   cancelStyle,
 }: {
-  theme: AppTheme;
   run: SimulationRun;
   startedAt: number;
   trials: number;
@@ -551,7 +545,7 @@ function SimulationProgress({
         <div style={{ width: `${fraction * 100}%`, height: "100%", background: theme.accent }} />
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
-        <span style={noteStyleFor(theme)}>
+        <span style={noteStyleFor()}>
           Running {completed.toLocaleString()} of {trials.toLocaleString()} trials
           {remainingMs != null && completed > 20 ? `, ${formatDuration(remainingMs / 1000)} left` : ""}
         </span>
@@ -564,7 +558,6 @@ function SimulationProgress({
 }
 
 function RunControls({
-  theme,
   phase,
   trials,
   estimate,
@@ -574,7 +567,6 @@ function RunControls({
   onCancel,
   cancelStyle,
 }: {
-  theme: AppTheme;
   phase: RunPhase;
   trials: number;
   estimate: RunEstimate;
@@ -584,12 +576,11 @@ function RunControls({
   onCancel: () => void;
   cancelStyle: React.CSSProperties;
 }) {
-  const noteStyle = noteStyleFor(theme);
+  const noteStyle = noteStyleFor();
 
   if (phase.kind === "running") {
     return (
       <SimulationProgress
-        theme={theme}
         run={phase.run}
         startedAt={phase.startedAt}
         trials={trials}
@@ -603,7 +594,6 @@ function RunControls({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
       <ActionButton
-        theme={theme}
         label={phase.kind === "done" || phase.kind === "cancelled" ? "Run Simulation Again" : "Run Simulation"}
         fullWidth
         disabled={trials < 1}
@@ -624,60 +614,53 @@ function RunControls({
 // -- Inputs + options panel ---------------------------------------------------
 
 function StarForceForm({
-  theme,
   calc,
   dispatch,
   previewCost,
   previewResult,
-  inputStyle,
-  selectStyle,
   runControls,
 }: {
-  theme: AppTheme;
   calc: CalcState;
   dispatch: React.ActionDispatch<[action: CalcAction]>;
   previewCost: number;
   previewResult: StarResult;
-  inputStyle: React.CSSProperties;
-  selectStyle: React.CSSProperties;
   runControls: React.ReactNode;
 }) {
   // The 30% events stack with Enhancement Mode, but we don't assume safeguard
   // does — so only safeguard is disabled when a tier above baseline is active.
   const tierActive = calc.boomTier > 1;
-  const boomRed = statusText(theme, "danger");
+  const boomRed = statusText("danger");
   const trials = parseTrials(calc.trials);
 
   return (
     <div
-      className="fade-in panel-card"
+      className="tool-panel fade-in panel-card"
       style={{
-        ...toolStyles(theme).sectionPanel,
         display: "flex",
         flexDirection: "column",
         gap: "1rem",
       }}
     >
       {/* The panel's flex gap provides the spacing below, so the title's own margin is zeroed. */}
-      <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>Star Force Settings</h2>
+      <h2 className="tool-panel-title" style={{ margin: 0 }}>Star Force Settings</h2>
       <div className="sf-inputs-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-        <InputRow label="Item Level" theme={theme}>
+        <InputRow label="Item Level">
           <ToolNumberInput
             min={0}
             max={300}
             value={calc.level}
             onKeyDown={replaceZeroOnDigit}
             onCommit={(value) => dispatch({ type: "setLevel", value })}
-            style={{ ...inputStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
           />
         </InputRow>
 
-        <InputRow label="Current Star" theme={theme}>
+        <InputRow label="Current Star">
           <select
             className="tool-select"
             value={calc.startStar}
             onChange={(e) => dispatch({ type: "setStartStar", value: Number(e.target.value) })}
-            style={{ ...selectStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
           >
             {STAR_OPTIONS.slice(0, MAX_STAR).map((s) => (
               <option key={s} value={s}>{s}★</option>
@@ -685,12 +668,12 @@ function StarForceForm({
           </select>
         </InputRow>
 
-        <InputRow label="Target Star" theme={theme}>
+        <InputRow label="Target Star">
           <select
             className="tool-select"
             value={calc.targetStar}
             onChange={(e) => dispatch({ type: "setTargetStar", value: Number(e.target.value) })}
-            style={{ ...selectStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
           >
             {STAR_OPTIONS.filter((s) => s > calc.startStar).map((s) => (
               <option key={s} value={s}>{s}★</option>
@@ -698,7 +681,7 @@ function StarForceForm({
           </select>
         </InputRow>
 
-        <InputRow label="Replace Cost" theme={theme}>
+        <InputRow label="Replace Cost">
           {/* react-doctor-disable-next-line no-placeholder-only-field -- InputRow renders a wrapping <label>, so its visible "Replace Cost" text is this input's accessible name; the rule can't see through the component boundary. */}
           <input
             className="tool-input"
@@ -708,12 +691,12 @@ function StarForceForm({
             onFocus={(e) => e.currentTarget.select()}
             onKeyDown={replaceZeroOnDigit}
             onChange={(e) => dispatch({ type: "setReplacementCost", value: Math.max(0, Number(e.target.value) || 0) })}
-            style={{ ...inputStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
             placeholder="0"
           />
         </InputRow>
 
-        <InputRow label="Trials" theme={theme}>
+        <InputRow label="Trials">
           <input
             className="tool-input"
             type="number"
@@ -725,16 +708,16 @@ function StarForceForm({
             onChange={(e) => dispatch({ type: "setTrials", value: e.target.value })}
             // Normalize on the way out, so clamping never fights the keystroke.
             onBlur={() => trials >= 1 && dispatch({ type: "setTrials", value: String(trials) })}
-            style={{ ...inputStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
           />
         </InputRow>
 
-        <InputRow label="MVP" theme={theme}>
+        <InputRow label="MVP">
           <select
             className="tool-select"
             value={calc.mvp}
             onChange={(e) => dispatch({ type: "setMvp", value: e.target.value as MvpTier })}
-            style={{ ...selectStyle, width: CONTROL_WIDTH }}
+            style={{ width: CONTROL_WIDTH }}
           >
             {MVP_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -749,14 +732,14 @@ function StarForceForm({
           <span className="section-label sf-label" style={{ color: theme.muted, marginBottom: 0 }}>
             Events
           </span>
-          <Toggle theme={theme} label="30% Off" checked={calc.costDiscount} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setCostDiscount", value: v })} />
-          <Toggle theme={theme} label="30% Boom Reduction" checked={calc.boomReduction} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setBoomReduction", value: v })} />
+          <Toggle label="30% Off" checked={calc.costDiscount} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setCostDiscount", value: v })} />
+          <Toggle label="30% Boom Reduction" checked={calc.boomReduction} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setBoomReduction", value: v })} />
         </div>
         <div className="sf-option-row" style={optionRowStyle}>
           <span className="section-label sf-label" style={{ color: theme.muted, marginBottom: 0 }}>
             Options
           </span>
-          <Toggle theme={theme} label="Safeguard (15-17)" checked={calc.safeguard} disabled={tierActive} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setSafeguard", value: v })} />
+          <Toggle label="Safeguard (15-17)" checked={calc.safeguard} disabled={tierActive} style={toggleControlStyle} onChange={(v) => dispatch({ type: "setSafeguard", value: v })} />
         </div>
       </div>
 
@@ -828,7 +811,7 @@ function simulationSummary(sim: SimulationResult, snapshot: SimSnapshot): string
   );
 }
 
-export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
+export default function StarForceWorkspace() {
   const [calc, dispatch] = useReducer(reducer, {
     level: 200,
     startStar: 0,
@@ -898,10 +881,6 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
 
   const handleCancel = () => setPhase({ kind: "cancelled" });
 
-  const styles = toolStyles(theme);
-  const inputStyle: React.CSSProperties = { ...styles.inputStyle, ...controlHeightStyle };
-  const selectStyle: React.CSSProperties = { ...styles.selectStyle, ...controlHeightStyle };
-
   const stale = phase.kind === "done" && runKey !== settingsKey;
   const showResults = sim !== null && snapshot !== null;
 
@@ -910,7 +889,7 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
   else if (phase.kind === "done" && sim && snapshot) announcement = simulationSummary(sim, snapshot);
 
   const emptyNoteStyle: React.CSSProperties = {
-    ...styles.sectionPanel,
+    background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem",
     fontSize: "0.82rem",
     fontWeight: 600,
     color: theme.muted,
@@ -939,22 +918,17 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
 
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Star Force Calculator"
           description="Expected meso and booms for a single star force run, from a full simulation."
         />
 
         <StarForceForm
-          theme={theme}
           calc={calc}
           dispatch={dispatch}
           previewCost={previewCost}
           previewResult={previewResult}
-          inputStyle={inputStyle}
-          selectStyle={selectStyle}
           runControls={
             <RunControls
-              theme={theme}
               phase={phase}
               trials={trials}
               estimate={estimate}
@@ -962,7 +936,7 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
               onRun={handleRun}
               onFinished={handleFinished}
               onCancel={handleCancel}
-              cancelStyle={styles.dialogBtnStyle}
+              cancelStyle={{ color: theme.muted, background: theme.timerBg, borderColor: theme.border }}
             />
           }
         />
@@ -972,13 +946,12 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
         {showResults ? (
           <>
             <SimulationPanel
-              theme={theme}
               sim={sim}
               startStar={snapshot.startStar}
               targetStar={snapshot.targetStar}
               trials={snapshot.trials}
             />
-            <HistogramPanel theme={theme} sim={sim} />
+            <HistogramPanel sim={sim} />
           </>
         ) : (
           <div className="fade-in panel-card" style={emptyNoteStyle}>
@@ -988,7 +961,7 @@ export default function StarForceWorkspace({ theme }: { theme: AppTheme }) {
           </div>
         )}
 
-        <BreakdownTable theme={theme} results={results} />
+        <BreakdownTable results={results} />
       </div>
     </div>
   );

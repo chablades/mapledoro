@@ -4,7 +4,8 @@ import { Nunito, Fredoka } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeContext";
-import { ACCENT_THEMES, composeTheme, type ColorMode } from "../components/themes";
+import { COLOR_MODE_STORAGE, THEME_CSS, THEME_KEY_STORAGE, isColorMode, isThemeKey } from "../components/themes";
+import { STATUS_CSS } from "../components/statusColors";
 import StorageWriteFailureBanner from "../components/StorageWriteFailureBanner";
 import { RESOURCE_BASE } from "../lib/mapleResource";
 
@@ -39,31 +40,25 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
 
-  const cookieThemeKey = cookieStore.get("mapledoro-theme-key")?.value;
-  const initialThemeKey =
-    cookieThemeKey && Object.prototype.hasOwnProperty.call(ACCENT_THEMES, cookieThemeKey)
-      ? cookieThemeKey
-      : "default";
+  const cookieThemeKey = cookieStore.get(THEME_KEY_STORAGE)?.value;
+  const initialThemeKey = isThemeKey(cookieThemeKey) ? cookieThemeKey : "default";
 
-  const cookieColorMode = cookieStore.get("mapledoro-color-mode")?.value;
-  const initialColorMode: ColorMode =
-    cookieColorMode === "light" || cookieColorMode === "dark" ? cookieColorMode : "light";
+  const cookieColorMode = cookieStore.get(COLOR_MODE_STORAGE)?.value;
+  const initialColorMode = isColorMode(cookieColorMode) ? cookieColorMode : "light";
 
-  // Theme background on <html> so iOS Safari's toolbar tint and overscroll
-  // rubber-band reveal the theme color, not default white. `color-scheme` tells
-  // the browser which way to paint native widget chrome it draws itself (the
-  // date input's calendar icon, scrollbars, <select> menus) — without it they
-  // stay light and the dark icon disappears against a dark input. Both are kept
-  // in sync after theme changes by ThemeProvider.
-  const initialBg = composeTheme(initialThemeKey, initialColorMode).bg;
-
+  // `data-theme` and `data-mode` select the theme's CSS variables (THEME_CSS),
+  // and ThemeProvider keeps them in sync after a change. The same rules set
+  // `color-scheme`, which tells the browser which way to paint the widget chrome
+  // it draws itself (the date input's calendar icon, scrollbars, <select> menus).
   return (
     <html
       lang="en"
       className={`${nunito.variable} ${fredoka.variable}`}
-      style={{ background: initialBg, colorScheme: initialColorMode }}
+      data-theme={initialThemeKey}
+      data-mode={initialColorMode}
     >
       <head>
+        <style>{`${THEME_CSS}\n${STATUS_CSS}`}</style>
         {/* Nearly every page renders game art from the MapleResource host, but the
             browser only discovers it once React paints the first image, so DNS and
             TLS land on the critical path. Opening the connection up front removes

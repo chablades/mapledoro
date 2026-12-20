@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import MiracleTimePanel from "../../components/MiracleTimePanel";
 import SunnySundayPanel from "../../components/SunnySundayPanel";
-import type { AppTheme } from "../../components/themes";
 import { useMounted } from "../../lib/useMounted";
 import {
   readCharactersStore,
@@ -18,8 +17,9 @@ import PatchNotesPanel from "./PatchNotesPanel";
 import { QuickLinkGrid, QuickToolsGrid } from "./QuickLinkGrid";
 import { QUICK_GUIDES } from "./quickTools";
 import ResetTimersPanel from "./ResetTimersPanel";
+import { theme } from "../../components/themes";
 
-export default function HomeDashboard({ theme }: { theme: AppTheme }) {
+export default function HomeDashboard() {
   const mounted = useMounted();
   // Memoized so the store is parsed once per mount rather than on every render of
   // this component, and so CharactersPanel keeps a stable array identity.
@@ -177,22 +177,21 @@ export default function HomeDashboard({ theme }: { theme: AppTheme }) {
         <div className="dashboard-layout">
           <aside className="dashboard-sidebar-left">
             <div className="dash-sec sec-timers">
-              <ResetTimersPanel theme={theme} />
+              <ResetTimersPanel />
             </div>
             <div className="dash-sec sec-miracle">
-              <MiracleTimePanel theme={theme} />
+              <MiracleTimePanel />
             </div>
           </aside>
           <div className="dashboard-main">
             <div className="dash-sec sec-hero">
-              <HeroBanner theme={theme} />
+              <HeroBanner />
             </div>
             <div className="dash-sec sec-tools">
-              <QuickToolsGrid theme={theme} />
+              <QuickToolsGrid />
             </div>
             <div className="dash-sec sec-guides">
               <QuickLinkGrid
-                theme={theme}
                 title="Guides"
                 allHref="/guides"
                 allLabel="All guides →"
@@ -202,15 +201,15 @@ export default function HomeDashboard({ theme }: { theme: AppTheme }) {
               />
             </div>
             <div className="dash-sec sec-characters">
-              <CharactersPanel theme={theme} characters={characters} onReorder={reorderCharacters} />
+              <CharactersPanel characters={characters} onReorder={reorderCharacters} />
             </div>
           </div>
           <aside className="dashboard-sidebar-right">
             <div className="dash-sec sec-sunny">
-              <SunnySundayPanel theme={theme} />
+              <SunnySundayPanel />
             </div>
             <div className="dash-sec sec-patch">
-              <PatchNotesPanel theme={theme} />
+              <PatchNotesPanel />
             </div>
           </aside>
         </div>

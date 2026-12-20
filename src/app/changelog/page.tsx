@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import AppShell from "../../components/AppShell";
-import type { AppTheme } from "../../components/themes";
 import { STATUS, type StatusKind } from "../../components/statusColors";
+import { theme } from "../../components/themes";
 
 interface ChangelogEntry {
   date: string;
@@ -786,7 +786,7 @@ const SORTED_CHANGELOG: ChangelogEntry[] = CHANGELOG.map((entry) => ({
 
 const ENTRIES_PER_PAGE = 7;
 
-function ChangelogContent({ theme }: { theme: AppTheme }) {
+function ChangelogContent() {
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(CHANGELOG.length / ENTRIES_PER_PAGE);
   const firstEntry = (page - 1) * ENTRIES_PER_PAGE;
@@ -932,7 +932,7 @@ function ChangelogContent({ theme }: { theme: AppTheme }) {
 export default function ChangelogPage() {
   return (
     <AppShell currentPath="/changelog">
-      {({ theme }) => <ChangelogContent theme={theme} />}
+      <ChangelogContent />
     </AppShell>
   );
 }

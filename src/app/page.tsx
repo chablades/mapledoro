@@ -6,7 +6,7 @@ import HomeDashboard from "../features/home/HomeDashboard";
 export default function MapleDoro() {
   return (
     <AppShell currentPath="/">
-      {({ theme }) => <HomeDashboard theme={theme} />}
+      <HomeDashboard />
     </AppShell>
   );
 }

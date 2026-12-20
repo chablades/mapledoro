@@ -1,4 +1,3 @@
-import type { AppTheme } from "../../../components/themes";
 import type { NormalizedCharacterData } from "../model/types";
 import type { ImportSectionId, OverviewSectionId, LinkSkillsData, StoredCharacterRecord, StoredLegionArtifact, StoredScouterLegion } from "../model/charactersStore";
 import type { SetupFlowId } from "../setup/flows";
@@ -36,7 +35,6 @@ export interface SetupDraftSummary {
 }
 
 export interface SearchPaneModel {
-  theme: AppTheme;
   shell: {
     isDraftHydrated: boolean;
     isConfirmFadeOut: boolean;
@@ -119,7 +117,6 @@ export interface SearchPaneActions {
 }
 
 export interface PreviewPaneModel {
-  theme: AppTheme;
   preview: {
     // foundCharacter is the raw API response before the user confirms/saves it
     foundCharacter: NormalizedCharacterData | null;

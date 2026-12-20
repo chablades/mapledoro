@@ -9,11 +9,9 @@ import PartyScouterWorkspace from "../../../features/characters/party/PartyScout
 export default function PartyScouterPage() {
   return (
     <AppShell currentPath="/characters">
-      {({ theme }) => (
-        <section style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-          <PartyScouterWorkspace theme={theme} />
+      <section style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+          <PartyScouterWorkspace />
         </section>
-      )}
     </AppShell>
   );
 }

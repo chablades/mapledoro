@@ -10,11 +10,9 @@ import CharacterViewerWorkspace from "../../../features/characters/viewer/Charac
 export default function CharacterViewPage() {
   return (
     <AppShell currentPath="/characters">
-      {({ theme }) => (
-        <section style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-          <CharacterViewerWorkspace theme={theme} />
+      <section style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+          <CharacterViewerWorkspace />
         </section>
-      )}
     </AppShell>
   );
 }

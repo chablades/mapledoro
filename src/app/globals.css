@@ -15,6 +15,9 @@ body {
 html {
   overflow-y: scroll;
   overscroll-behavior-y: none;
+  /* On <html> so iOS Safari's toolbar tint and overscroll rubber-band reveal the
+     theme color, not default white. */
+  background: var(--bg);
 }
 
 * {
@@ -242,6 +245,14 @@ html.scroll-locked body {
   overflow: hidden;
 }
 
+/* A tool page's standard section: a themed panel with the shared spacing. */
+.tool-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
 /* Uppercase category label at the top of a landing-page panel; color inline */
 .panel-label {
   font-weight: 700;
@@ -389,8 +400,10 @@ a.link-row:focus-visible {
   font-size: 0.82rem;
   font-weight: 700;
   border-radius: 8px;
-  border: 1px solid; /* color supplied inline via borderColor */
+  border: 1px solid var(--border);
   padding: 7px 10px;
+  background: var(--timer-bg);
+  color: var(--text);
 }
 
 .tool-input {
@@ -410,8 +423,10 @@ a.link-row:focus-visible {
   font-weight: 500;
   line-height: 1.55;
   border-radius: 8px;
-  border: 1px solid; /* color supplied inline via borderColor */
+  border: 1px solid var(--border);
   padding: 8px 10px;
+  background: var(--timer-bg);
+  color: var(--text);
 }
 
 /* Every <select> in the app, not just `.tool-select`, and deliberately not
@@ -498,6 +513,7 @@ input[type="date"]::-webkit-datetime-edit {
 
 /* Uppercase field label sitting above a control */
 .tool-field-label {
+  color: var(--muted);
   display: block;
   font-size: 0.75rem;
   font-weight: 800;
@@ -507,8 +523,9 @@ input[type="date"]::-webkit-datetime-edit {
 }
 
 /* Section heading inside a tool panel. A real heading, not the uppercase
-   micro-label used for form fields. Color supplied inline. */
+   micro-label used for form fields. */
 .tool-panel-title {
+  color: var(--text);
   font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 700;
@@ -570,15 +587,23 @@ textarea:focus-visible {
   font-family: var(--font-body); /* native <button> doesn't inherit it */
 }
 
-/* Dialog / modal action button shape. Colors supplied inline per variant
-   (secondary vs primary); padding may be overridden inline for context. */
+/* Dialog / modal action button. Secondary by default (muted neutral); `-primary`
+   is the soft accent fill. Padding may be overridden inline for context. */
 .tool-dialog-btn {
   padding: 0.5rem 1rem;
   border-radius: 10px;
-  border: 1px solid;
+  border: 1px solid var(--border);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
+  color: var(--muted);
+  background: var(--timer-bg);
+}
+
+.tool-dialog-btn-primary {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 /* Expands a small button's actual clickable area toward the 44px WCAG minimum

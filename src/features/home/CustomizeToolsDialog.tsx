@@ -2,19 +2,17 @@
 
 import { useState, type CSSProperties } from "react";
 import ModalShell from "../../components/ModalShell";
-import { dialogBtnColors, dialogPrimaryBtnColors, type AppTheme } from "../../components/themes";
+import { theme, alpha } from "../../components/themes";
 import { ALL_QUICK_TOOLS, HOME_TOOLS_COUNT, type QuickLink } from "./quickTools";
 import { ToolIcon } from "./ToolIcon";
 
 // Single selectable row in the customize dialog.
 function ToolOption({
-  theme,
   tool,
   selected,
   disabled,
   onToggle,
 }: {
-  theme: AppTheme;
   tool: QuickLink;
   selected: boolean;
   disabled: boolean;
@@ -74,12 +72,10 @@ function ToolOption({
 }
 
 export default function CustomizeToolsDialog({
-  theme,
   current,
   onClose,
   onSave,
 }: {
-  theme: AppTheme;
   current: string[];
   onClose: () => void;
   onSave: (hrefs: string[]) => void;
@@ -108,7 +104,7 @@ export default function CustomizeToolsDialog({
     fontWeight: 800,
     color: canSave ? theme.accentText : theme.muted,
     background: canSave ? theme.accentSoft : theme.timerBg,
-    border: `1px solid ${canSave ? theme.accent + "55" : theme.border}`,
+    border: `1px solid ${canSave ? alpha(theme.accent, 0.33) : theme.border}`,
     padding: "2px 9px",
     borderRadius: 999,
     flexShrink: 0,
@@ -116,7 +112,6 @@ export default function CustomizeToolsDialog({
 
   return (
     <ModalShell
-      theme={theme}
       className="customize-tools-dialog"
       ariaLabel="Customize dashboard tools"
       onClose={onClose}
@@ -147,7 +142,6 @@ export default function CustomizeToolsDialog({
               return (
                 <ToolOption
                   key={tool.href}
-                  theme={theme}
                   tool={tool}
                   selected={selected}
                   disabled={!selected && atMax}
@@ -163,7 +157,6 @@ export default function CustomizeToolsDialog({
             type="button"
             onClick={onClose}
             className="tool-btn tool-dialog-btn"
-            style={dialogBtnColors(theme)}
           >
             Cancel
           </button>
@@ -171,9 +164,8 @@ export default function CustomizeToolsDialog({
             type="button"
             onClick={save}
             disabled={!canSave}
-            className="tool-btn tool-dialog-btn"
+            className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
             style={{
-              ...dialogPrimaryBtnColors(theme),
               cursor: canSave ? "pointer" : "not-allowed",
               opacity: canSave ? 1 : 0.5,
             }}

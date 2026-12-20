@@ -4,7 +4,7 @@
 
 MapleDoro is a MapleStory community web app (character tracking, gameplay tools, live event info). All user data lives in localStorage; server-side caching uses Redis.
 
-**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles for dynamic theming plus global CSS (no Tailwind, no CSS-in-JS). State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) for the char-lookup cache and bug report rate limits, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via tsrs, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
+**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles plus global CSS, with every theme color a CSS variable (no Tailwind, no CSS-in-JS). State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) for the char-lookup cache and bug report rate limits, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via tsrs, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
 
 ## Behavioral Guidelines
 
@@ -74,7 +74,7 @@ Run the full `npm run lint` when the change touches shared config or a widely-im
 
 **SSR/client gate:** `useMounted()` (`src/lib/useMounted.ts`) for localStorage reads; false during SSR/hydration, true after mount.
 
-**Shared tool controls** split shape (global CSS classes) from theme colors (inline). Use `className="tool-input"` (text/number/date), `"tool-select"`, `"tool-field-label"`, or `"tool-dialog-btn"`; pair with `toolStyles(theme)` (`tool-styles.ts`), which returns **colors only**. Don't re-add radius/padding/font to the style helpers; extend the class. `Field`, `Toggle`, `PillGroup`, `ToolNumberInput`, `ActionButton`, and `PanelDivider` live in `shared-ui.tsx`. Prefer `ToolNumberInput` to a raw `type="number"`: its draft state keeps half-typed values (`0.`) that a number input reports as empty. Raw inputs are right only where an empty or out-of-range value is meaningful (star force trial count, cubing's validation error).
+**Shared tool controls** are global CSS classes that carry both shape and theme colors: `className="tool-input"` (text/number/date), `"tool-select"`, `"tool-textarea"`, `"tool-field-label"`, `"tool-panel-title"`, `"tool-panel"` (a tool page's standard section, used with `panel-card`), and `"tool-dialog-btn"` (secondary by default; add `"tool-dialog-btn-primary"`). Don't restate their colors inline; to change a control everywhere, extend the class. `Field`, `Toggle`, `PillGroup`, `ToolNumberInput`, `ActionButton`, and `PanelDivider` live in `shared-ui.tsx`. Prefer `ToolNumberInput` to a raw `type="number"`: its draft state keeps half-typed values (`0.`) that a number input reports as empty. Raw inputs are right only where an empty or out-of-range value is meaningful (star force trial count, cubing's validation error).
 
 **Shared tool modules** (`src/features/tools/`): `usePerCharacterToolState.ts` (per-character load/save, character list, `?character=` seed), `useLazyChart.ts` (defers chart.js to first chart render), `date.ts` (date formatting), `useCardReorder.ts` (drag to reorder).
 
@@ -82,7 +82,7 @@ Run the full `npm run lint` when the change touches shared config or a widely-im
 
 ## Color & Contrast
 
-Themes live in `src/components/themes.ts` (12 accent themes x light/dark, composed by `composeTheme()`). **The palette is tuned to WCAG AA (4.5:1) and must stay there.** Odd-looking hex values are OKLCH contrast fits; don't round them. The `accent` / `accentText` / `accentOn` split is documented at the definition site in `themes.ts`; read those doc comments before using an accent as ink. Status colors work the same way through `src/components/statusColors.ts`; never hardcode `#10b981`, `#ef4444`, and friends.
+Themes live in `src/components/themes.ts` (12 accent themes x light/dark). **Theme colors are CSS variables.** `THEME_CSS` (rendered once in the root layout) defines them, and the `data-theme` / `data-mode` attributes on `<html>` select the set, so a theme switch re-renders nothing. In components, `import { theme } from ".../components/themes"` and write `color: theme.muted`: each value is `var(--muted)`, not a hex. There is no `theme` prop and no theme parameter; never add one. Because the values are variable references, never concatenate or parse them: use `alpha()` for translucency and `lightDark(light, dark)` for a one-off color that differs by mode. Only canvas drawing (the charts) needs real hex values, from `useThemePalette()` in `ThemeContext.tsx`. **The palette is tuned to WCAG AA (4.5:1) and must stay there.** Odd-looking hex values are OKLCH contrast fits; don't round them. The `accent` / `accentText` / `accentOn` split is documented at the definition site in `themes.ts`; read those doc comments before using an accent as ink. Status colors work the same way through `src/components/statusColors.ts` (`statusText(kind)` is also a variable); never hardcode `#10b981`, `#ef4444`, and friends.
 
 ## Image Policy
 

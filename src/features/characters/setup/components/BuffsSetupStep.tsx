@@ -4,7 +4,6 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { numericKeyDown } from "../../../../lib/inputUtils";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { statusText } from "../../../../components/statusColors";
 import { symbolUnlockWarning } from "../data/symbolUnlock";
@@ -30,9 +29,9 @@ import {
   boolTileStyle, renownInputStyle, pickOneGroupStyle, pickOneLabelStyle,
   buffIconOverride, buffSecondIconOverride, boolBuffLabel, statPotionTooltip,
 } from "./buffTileHelpers";
+import { theme } from "../../../../components/themes";
 
 interface BuffsSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   flowId?: SetupFlowId;
   stepNumber: number;
@@ -50,7 +49,7 @@ interface BuffsSetupStepProps {
 
 // ── Shared styles ────────────────────────────────────────────────────────────
 
-const sectionLabel = (theme: AppTheme): CSSProperties => ({
+const sectionLabel = (): CSSProperties => ({
   margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800,
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
 });
@@ -58,10 +57,9 @@ const sectionLabel = (theme: AppTheme): CSSProperties => ({
 // A missing/failed icon falls back to the buff's name-initial (mirrors VMatrixNodeIcon's
 // treatment) instead of a stray broken-image glyph. Handles both "item" and "skill" icon
 // kinds since bool buffs draw from either.
-export function BuffIconImage({ icon, name, theme, size = 32 }: {
+export function BuffIconImage({ icon, name, size = 32 }: {
   icon: { kind: "item"; id: string; shadow?: boolean } | { kind: "skill"; id: string };
   name: string;
-  theme: AppTheme;
   size?: number;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -97,10 +95,10 @@ export function BuffIconImage({ icon, name, theme, size = 32 }: {
 
 // ── BoolBuffTile ─────────────────────────────────────────────────────────────
 
-function renderIcon(icon: BoolBuffEntry["icon"], size: number, active: boolean, name: string, theme: AppTheme) {
+function renderIcon(icon: BoolBuffEntry["icon"], size: number, active: boolean, name: string) {
   return (
     <div style={{ opacity: active ? 1 : 0.32, filter: active ? "none" : "grayscale(1)", lineHeight: 0, flexShrink: 0 }}>
-      <BuffIconImage icon={icon} name={name} theme={theme} size={size} />
+      <BuffIconImage icon={icon} name={name} size={size} />
     </div>
   );
 }
@@ -114,25 +112,24 @@ function renderIcon(icon: BoolBuffEntry["icon"], size: number, active: boolean, 
 //    ornament) all have their visual weight centered rather than tucked into a corner,
 //    so any full-size diagonal overlap collides two dense shapes. Shrinking the back two
 //    avoids that regardless of their individual silhouettes.
-function StackedBuffIcon({ icon, secondIcon, thirdIcon, active, name, theme }: {
+function StackedBuffIcon({ icon, secondIcon, thirdIcon, active, name }: {
   icon: BoolBuffIconType;
   secondIcon: BoolBuffIconType;
   thirdIcon: BoolBuffIconType | undefined;
   active: boolean;
   name: string;
-  theme: AppTheme;
 }) {
   if (thirdIcon) {
     return (
       <div style={{ position: "relative", width: 40, height: 40, flexShrink: 0, filter: active ? "none" : "grayscale(1)" }}>
         <div style={{ position: "absolute", top: 0, left: 0, lineHeight: 0, opacity: active ? 0.55 : 0.18 }}>
-          <BuffIconImage icon={thirdIcon} name={name} theme={theme} size={18} />
+          <BuffIconImage icon={thirdIcon} name={name} size={18} />
         </div>
         <div style={{ position: "absolute", top: 0, right: 0, lineHeight: 0, opacity: active ? 0.55 : 0.18 }}>
-          <BuffIconImage icon={secondIcon} name={name} theme={theme} size={18} />
+          <BuffIconImage icon={secondIcon} name={name} size={18} />
         </div>
         <div style={{ position: "absolute", bottom: 4, left: 4, lineHeight: 0, opacity: active ? 1 : 0.32 }}>
-          <BuffIconImage icon={icon} name={name} theme={theme} size={32} />
+          <BuffIconImage icon={icon} name={name} size={32} />
         </div>
       </div>
     );
@@ -140,20 +137,19 @@ function StackedBuffIcon({ icon, secondIcon, thirdIcon, active, name, theme }: {
   return (
     <div style={{ position: "relative", width: 42, height: 40, flexShrink: 0, filter: active ? "none" : "grayscale(1)" }}>
       <div style={{ position: "absolute", top: 0, left: 10, lineHeight: 0, opacity: active ? 0.5 : 0.16 }}>
-        <BuffIconImage icon={secondIcon} name={name} theme={theme} size={32} />
+        <BuffIconImage icon={secondIcon} name={name} size={32} />
       </div>
       <div style={{ position: "absolute", top: 8, left: 0, lineHeight: 0, opacity: active ? 1 : 0.32 }}>
-        <BuffIconImage icon={icon} name={name} theme={theme} size={32} />
+        <BuffIconImage icon={icon} name={name} size={32} />
       </div>
     </div>
   );
 }
 
-export function BoolBuffTile({ entry, active, onToggle, theme, iconOverride, secondIconOverride, label, ariaLabel }: {
+export function BoolBuffTile({ entry, active, onToggle, iconOverride, secondIconOverride, label, ariaLabel }: {
   entry: BoolBuffEntry;
   active: boolean;
   onToggle: () => void;
-  theme: AppTheme;
   iconOverride?: { id: string; kind: "item"; shadow?: boolean } | { id: string; kind: "skill" };
   secondIconOverride?: BoolBuffIconType;
   label?: ReactNode;
@@ -163,11 +159,11 @@ export function BoolBuffTile({ entry, active, onToggle, theme, iconOverride, sec
   const secondIcon = secondIconOverride ?? entry.secondIcon;
   const resolvedAriaLabel = ariaLabel ?? entry.name;
   return (
-    <HoverTooltip label={label ?? entry.name} theme={theme}>
-      <button type="button" onClick={onToggle} aria-label={resolvedAriaLabel} aria-pressed={active} style={boolTileStyle(active, theme)}>
+    <HoverTooltip label={label ?? entry.name}>
+      <button type="button" onClick={onToggle} aria-label={resolvedAriaLabel} aria-pressed={active} style={boolTileStyle(active)}>
         {secondIcon
-          ? <StackedBuffIcon icon={icon} secondIcon={secondIcon} thirdIcon={entry.thirdIcon} active={active} name={entry.name} theme={theme} />
-          : renderIcon(icon, 32, active, entry.name, theme)}
+          ? <StackedBuffIcon icon={icon} secondIcon={secondIcon} thirdIcon={entry.thirdIcon} active={active} name={entry.name} />
+          : renderIcon(icon, 32, active, entry.name)}
       </button>
     </HoverTooltip>
   );
@@ -179,8 +175,7 @@ export function BoolBuffTile({ entry, active, onToggle, theme, iconOverride, sec
  *  scouter/sacredSymbols.ts). Shared with the Scouter Simulator's Buffs tab. */
 /** `characterLevel` marks a symbol above the saved level with a warning (symbolUnlock.ts). It
  *  stays selectable, since that level can be a day behind. */
-export function MaxedSymbolTiles({ theme, selected, onToggle, characterLevel }: {
-  theme: AppTheme;
+export function MaxedSymbolTiles({ selected, onToggle, characterLevel }: {
   selected: Partial<Record<string, boolean>>;
   onToggle: (area: string) => void;
   characterLevel?: number;
@@ -190,23 +185,22 @@ export function MaxedSymbolTiles({ theme, selected, onToggle, characterLevel }: 
       {SACRED_SYMBOL_BOSSES.map((symbol) => {
         const active = selected[symbol.area] ?? false;
         const warning = symbolUnlockWarning(symbol.area, characterLevel);
-        const tileStyle = boolTileStyle(active, theme);
+        const tileStyle = boolTileStyle(active);
         return (
           <HoverTooltip
             key={symbol.area}
-            theme={theme}
             label={
               <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <span>{symbol.grand ? "Grand Sacred" : "Sacred"} Symbol:</span>
                 <span>{symbol.area} (Lv. 11)</span>
                 <span style={{ opacity: 0.7, color: theme.muted }}>+20% damage vs. {symbol.bossLabel}</span>
-                {warning && <span style={{ color: statusText(theme, "warning") }}>{warning}</span>}
+                {warning && <span style={{ color: statusText("warning") }}>{warning}</span>}
               </div>
             }
           >
             <button type="button" onClick={() => onToggle(symbol.area)} aria-label={`${symbol.area} symbol at Lv. 11`} aria-pressed={active}
-              style={warning ? { ...tileStyle, border: `1px dashed ${statusText(theme, "warning")}` } : tileStyle}>
-              {renderIcon({ kind: "item", id: symbol.itemId }, 32, active, symbol.area, theme)}
+              style={warning ? { ...tileStyle, border: `1px dashed ${statusText("warning")}` } : tileStyle}>
+              {renderIcon({ kind: "item", id: symbol.itemId }, 32, active, symbol.area)}
             </button>
           </HoverTooltip>
         );
@@ -217,12 +211,11 @@ export function MaxedSymbolTiles({ theme, selected, onToggle, characterLevel }: 
 
 // ── RenownCol ────────────────────────────────────────────────────────────────
 
-export function RenownCol({ shortLabel, fullLabel, value, onChange, theme }: {
+export function RenownCol({ shortLabel, fullLabel, value, onChange }: {
   shortLabel: string;
   fullLabel: string;
   value: string;
   onChange: (val: string) => void;
-  theme: AppTheme;
 }) {
   const active = (Number.parseInt(value || "0", 10) || 0) > 0;
   return (
@@ -240,7 +233,7 @@ export function RenownCol({ shortLabel, fullLabel, value, onChange, theme }: {
         placeholder="0"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={numericKeyDown}
-        style={renownInputStyle(theme, active)}
+        style={renownInputStyle(active)}
       />
     </div>
   );
@@ -249,7 +242,7 @@ export function RenownCol({ shortLabel, fullLabel, value, onChange, theme }: {
 // ── Main component ───────────────────────────────────────────────────────────
 
 export default function BuffsSetupStep({
-  theme, step, flowId, stepNumber, totalSteps, jobName = "", confirmedCharacterName, characterLevel, value, onChange, onBack, onNext, onFinish,
+  step, flowId, stepNumber, totalSteps, jobName = "", confirmedCharacterName, characterLevel, value, onChange, onBack, onNext, onFinish,
 }: BuffsSetupStepProps) {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
   const requiredStats = classData?.requiredStats ?? [];
@@ -319,7 +312,6 @@ export default function BuffsSetupStep({
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -332,17 +324,16 @@ export default function BuffsSetupStep({
 
         {/* Guild buffs — leveled */}
         <div>
-          <p style={sectionLabel(theme)}>Guild Buffs</p>
+          <p style={sectionLabel()}>Guild Buffs</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {GUILD_BUFFS.map((b) => (
               <LeveledIconTile
                 key={b.id}
-                icon={<BuffIconImage icon={{ kind: "skill", id: b.skillId }} name={b.name} theme={theme} size={32} />}
+                icon={<BuffIconImage icon={{ kind: "skill", id: b.skillId }} name={b.name} size={32} />}
                 name={b.name}
                 level={draft.guild[b.id] ?? ""}
                 max={GUILD_BUFF_MAX}
                 onLevel={(v) => setGuildLevel(b.id, v)}
-                theme={theme}
               />
             ))}
           </div>
@@ -350,7 +341,7 @@ export default function BuffsSetupStep({
 
         {/* All boolean buffs — single grid in catalog order */}
         <div>
-          <p style={sectionLabel(theme)}>Buffs</p>
+          <p style={sectionLabel()}>Buffs</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {ungroupedBools.slice(0, statPotionInsertIdx).map((b) => (
               <BoolBuffTile
@@ -360,25 +351,23 @@ export default function BuffsSetupStep({
                 onToggle={() => toggleBool(b.id)}
                 iconOverride={buffIconOverride(b.id, primaryStat, jobName)}
                 secondIconOverride={buffSecondIconOverride(b.id, jobName)}
-                label={boolBuffLabel(b.id, primaryStat, theme, jobName)}
+                label={boolBuffLabel(b.id, primaryStat, jobName)}
                 ariaLabel={b.id === "heroEcho" ? heroEchoName(jobName) : undefined}
-                theme={theme}
               />
             ))}
             {/* Advanced Stat Potion — always tier X (+30), tooltip lists all class stats */}
             <HoverTooltip
-              label={statPotionTooltip(theme, classMainStats.length > 0 ? classMainStats : [primaryStat])}
-              theme={theme}
+              label={statPotionTooltip(classMainStats.length > 0 ? classMainStats : [primaryStat])}
             >
               <button
                 type="button"
                 onClick={toggleStatPotion}
                 aria-label="Advanced Stat Potion (Tier X)"
                 aria-pressed={statPotionActive}
-                style={boolTileStyle(statPotionActive, theme)}
+                style={boolTileStyle(statPotionActive)}
               >
                 <div style={{ opacity: statPotionActive ? 1 : 0.32, filter: statPotionActive ? "none" : "grayscale(1)", lineHeight: 0, display: "flex" }}>
-                  <BuffIconImage icon={{ kind: "item", id: statPotionTier10.itemId }} name={statPotionTier10.name} theme={theme} size={32} />
+                  <BuffIconImage icon={{ kind: "item", id: statPotionTier10.itemId }} name={statPotionTier10.name} size={32} />
                 </div>
               </button>
             </HoverTooltip>
@@ -390,18 +379,17 @@ export default function BuffsSetupStep({
                 onToggle={() => toggleBool(b.id)}
                 iconOverride={buffIconOverride(b.id, primaryStat, jobName)}
                 secondIconOverride={buffSecondIconOverride(b.id, jobName)}
-                label={boolBuffLabel(b.id, primaryStat, theme, jobName)}
+                label={boolBuffLabel(b.id, primaryStat, jobName)}
                 ariaLabel={b.id === "heroEcho" ? heroEchoName(jobName) : undefined}
-                theme={theme}
               />
             ))}
             {([["A", BUFF_GROUP_A], ["B", BUFF_GROUP_B]] as const).flatMap(([groupId, groupSet]) => [
               <div key={`${groupId}-break`} style={{ flexBasis: "100%", height: 0 }} />,
               <div
                 key={groupId}
-                style={pickOneGroupStyle(theme)}
+                style={pickOneGroupStyle()}
               >
-                <span style={pickOneLabelStyle(theme)}>
+                <span style={pickOneLabelStyle()}>
                   pick one
                 </span>
                 {/* react-doctor-disable-next-line js-combine-iterations -- BOOL_BUFFS is a small fixed roster, extra pass is negligible per the rule's own FP criteria */}
@@ -411,8 +399,7 @@ export default function BuffsSetupStep({
                     entry={b}
                     active={draft.bools[b.id] ?? false}
                     onToggle={() => toggleBool(b.id)}
-                    label={boolBuffLabel(b.id, primaryStat, theme, jobName)}
-                    theme={theme}
+                    label={boolBuffLabel(b.id, primaryStat, jobName)}
                   />
                 ))}
               </div>
@@ -422,17 +409,17 @@ export default function BuffsSetupStep({
 
         {showMaxedSymbols && (
           <div>
-            <p style={sectionLabel(theme)}>Maxed Symbols</p>
-            <MaxedSymbolTiles theme={theme} characterLevel={characterLevel} selected={draft.symbols} onToggle={(area) => update({ symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
+            <p style={sectionLabel()}>Maxed Symbols</p>
+            <MaxedSymbolTiles characterLevel={characterLevel} selected={draft.symbols} onToggle={(area) => update({ symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
           </div>
         )}
 
         {/* Champion's Renown */}
         <div>
-          <p style={sectionLabel(theme)}>Champion&apos;s Renown</p>
+          <p style={sectionLabel()}>Champion&apos;s Renown</p>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ lineHeight: 0, flexShrink: 0, opacity: hasRenown ? 1 : 0.32, filter: hasRenown ? "none" : "grayscale(1)" }}>
-              <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" theme={theme} size={32} />
+              <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" size={32} />
             </div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               {RENOWN_STATS.map((r) => {
@@ -445,7 +432,6 @@ export default function BuffsSetupStep({
                   fullLabel={r.label}
                   value={draft.renown[r.id] ?? ""}
                   onChange={(v) => setRenown(r.id, v)}
-                  theme={theme}
                 />
                 );
               })}

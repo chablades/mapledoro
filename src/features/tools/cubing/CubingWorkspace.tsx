@@ -1,13 +1,11 @@
 "use client";
 
 import { useDeferredValue, useId, useMemo, useReducer, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { Field, Toggle } from "../shared-ui";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { formatCount, formatMesoFull, formatPct } from "../format";
-import { toolStyles } from "../tool-styles";
 import { resultsMessageStyle, resultsTableStyles, summaryRowStyle as summaryRowBase } from "../shared-styles";
 import { getProbability } from "./cubing-engine";
 import {
@@ -32,6 +30,7 @@ import {
   type QuantileResult,
   type TierStep,
 } from "./cubing-types";
+import { theme } from "../../../components/themes";
 
 // -- State --------------------------------------------------------------------
 
@@ -211,8 +210,7 @@ function resultsStatusText(outcome: Outcome, cubeLabel: string): string {
 
 // -- Results ------------------------------------------------------------------
 
-function SummaryRow({ theme, label, value, style }: {
-  theme: AppTheme;
+function SummaryRow({ label, value, style }: {
   label: string;
   value: string;
   style: CSSProperties;
@@ -225,8 +223,8 @@ function SummaryRow({ theme, label, value, style }: {
   );
 }
 
-function ResultsTable({ theme, rows, cubeLabel }: { theme: AppTheme; rows: ResultRow[]; cubeLabel: string }) {
-  const { headCell, rowHeadCell, valueCellFor } = resultsTableStyles(theme);
+function ResultsTable({ rows, cubeLabel }: { rows: ResultRow[]; cubeLabel: string }) {
+  const { headCell, rowHeadCell, valueCellFor } = resultsTableStyles();
 
   return (
     <div style={{ overflowX: "auto" }}>
@@ -260,13 +258,12 @@ function ResultsTable({ theme, rows, cubeLabel }: { theme: AppTheme; rows: Resul
   );
 }
 
-function ResultsBody({ theme, outcome, cubeLabel, summaryRowStyle }: {
-  theme: AppTheme;
+function ResultsBody({ outcome, cubeLabel, summaryRowStyle }: {
   outcome: Outcome;
   cubeLabel: string;
   summaryRowStyle: CSSProperties;
 }) {
-  const messageStyle = resultsMessageStyle(theme);
+  const messageStyle = resultsMessageStyle();
 
   if (outcome.status === "invalidLevel") {
     return (
@@ -298,7 +295,6 @@ function ResultsBody({ theme, outcome, cubeLabel, summaryRowStyle }: {
       {outcome.tierSteps.map((step) => (
         <SummaryRow
           key={`${step.from}-${step.to}`}
-          theme={theme}
           label={`${step.from} → ${step.to} per cube`}
           value={formatPct(step.probability * 100)}
           style={summaryRowStyle}
@@ -306,14 +302,13 @@ function ResultsBody({ theme, outcome, cubeLabel, summaryRowStyle }: {
       ))}
       {outcome.probability < 1 && (
         <SummaryRow
-          theme={theme}
           label="Desired stat per cube"
           value={formatPct(outcome.probability * 100)}
           style={summaryRowStyle}
         />
       )}
       <div style={{ marginTop: "1rem" }}>
-        <ResultsTable theme={theme} rows={outcome.rows} cubeLabel={cubeLabel} />
+        <ResultsTable rows={outcome.rows} cubeLabel={cubeLabel} />
       </div>
     </>
   );
@@ -321,7 +316,7 @@ function ResultsBody({ theme, outcome, cubeLabel, summaryRowStyle }: {
 
 // -- Main workspace -----------------------------------------------------------
 
-export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
+export default function CubingWorkspace() {
   const uid = useId();
   const [form, dispatch] = useReducer(formReducer, FORM_INIT);
   const { itemType, cubeType, currentTier, desiredTier, itemLevel, statType, desiredStat, dmt } = form;
@@ -356,17 +351,14 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
     }
     return groups;
   }, [statOptions]);
-
-  const styles = toolStyles(theme);
-  const labelStyle = styles.labelStyle;
   // Height pinned here, not on `.tool-select`: Chrome gives a <select> a taller
   // intrinsic line box than an <input>, and this form puts them side by side.
-  const controlStyle: CSSProperties = { ...styles.selectStyle, width: "100%", height: "35px" };
+  const controlStyle: CSSProperties = { background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "100%", height: "35px" };
 
-  const summaryRowStyle: CSSProperties = { ...summaryRowBase(theme), marginBottom: "0.5rem" };
+  const summaryRowStyle: CSSProperties = { ...summaryRowBase(), marginBottom: "0.5rem" };
 
   const hintStyle: CSSProperties = { margin: "4px 0 0", fontSize: "0.75rem", fontWeight: 600, color: theme.muted, lineHeight: 1.4 };
-  const errorStyle: CSSProperties = { ...hintStyle, fontWeight: 700, color: statusText(theme, "danger") };
+  const errorStyle: CSSProperties = { ...hintStyle, fontWeight: 700, color: statusText("danger") };
 
   const cubeLabel = CUBE_LABELS[deferred.cubeType];
 
@@ -392,16 +384,15 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
 
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Cubing Calculator"
           description="Expected cubes and meso to reach the tier and lines you want."
         />
 
-        <section className="fade-in panel-card" style={styles.sectionPanel}>
-          <h2 className="tool-panel-title" style={{ color: theme.text }}>Cube Settings</h2>
+        <section className="tool-panel fade-in panel-card">
+          <h2 className="tool-panel-title">Cube Settings</h2>
 
           <div className="cubing-fields" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
-            <Field label="Item Category" htmlFor={`${uid}-item-type`} style={labelStyle}>
+            <Field label="Item Category" htmlFor={`${uid}-item-type`}>
               <select
                 id={`${uid}-item-type`}
                 className="tool-select"
@@ -415,7 +406,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
               </select>
             </Field>
 
-            <Field label="Cube Type" htmlFor={`${uid}-cube-type`} style={labelStyle}>
+            <Field label="Cube Type" htmlFor={`${uid}-cube-type`}>
               <select
                 id={`${uid}-cube-type`}
                 className="tool-select"
@@ -429,7 +420,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
               </select>
             </Field>
 
-            <Field label="Item Level" htmlFor={levelId} style={labelStyle}>
+            <Field label="Item Level" htmlFor={levelId}>
               <input
                 id={levelId}
                 className="tool-input"
@@ -452,7 +443,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
               )}
             </Field>
 
-            <Field label="Current Tier" htmlFor={`${uid}-current-tier`} style={labelStyle}>
+            <Field label="Current Tier" htmlFor={`${uid}-current-tier`}>
               <select
                 id={`${uid}-current-tier`}
                 className="tool-select"
@@ -466,7 +457,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
               </select>
             </Field>
 
-            <Field label="Desired Tier" htmlFor={`${uid}-desired-tier`} style={labelStyle}>
+            <Field label="Desired Tier" htmlFor={`${uid}-desired-tier`}>
               <select
                 id={`${uid}-desired-tier`}
                 className="tool-select"
@@ -480,7 +471,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
               </select>
             </Field>
 
-            <Field label="Stat Type" htmlFor={`${uid}-stat-type`} style={labelStyle}>
+            <Field label="Stat Type" htmlFor={`${uid}-stat-type`}>
               <select
                 id={`${uid}-stat-type`}
                 className="tool-select"
@@ -497,7 +488,7 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
 
             {/* Its option labels are the longest in the form, and a native select
                 can neither wrap nor truncate them. Give it the full row. */}
-            <Field label="Desired Stat" htmlFor={statId} style={labelStyle} containerStyle={{ gridColumn: "1 / -1" }}>
+            <Field label="Desired Stat" htmlFor={statId} containerStyle={{ gridColumn: "1 / -1" }}>
               <select
                 id={statId}
                 className="tool-select"
@@ -526,7 +517,6 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
 
           <div className="cubing-toggle-row" style={{ marginTop: "16px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
             <Toggle
-              theme={theme}
               label="Double Miracle Time"
               checked={dmt}
               disabled={dmtHint != null}
@@ -537,12 +527,12 @@ export default function CubingWorkspace({ theme }: { theme: AppTheme }) {
           </div>
         </section>
 
-        <section className="fade-in panel-card" style={styles.sectionPanel}>
-          <h2 className="tool-panel-title" style={{ color: theme.text }}>Results</h2>
+        <section className="tool-panel fade-in panel-card">
+          <h2 className="tool-panel-title">Results</h2>
           <p className="sr-only" role="status">{resultsStatusText(outcome, cubeLabel)}</p>
           {/* No reserved height: the panel sizes to its content, so a message state
               stays compact instead of holding open space for a table that isn't there. */}
-          <ResultsBody theme={theme} outcome={outcome} cubeLabel={cubeLabel} summaryRowStyle={summaryRowStyle} />
+          <ResultsBody outcome={outcome} cubeLabel={cubeLabel} summaryRowStyle={summaryRowStyle} />
         </section>
       </div>
     </div>

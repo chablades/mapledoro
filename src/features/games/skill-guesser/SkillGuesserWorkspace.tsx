@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
-import { toolStyles } from "../../tools/tool-styles";
 import { EMPTY_RESULT, applyGuess } from "../dailyGame";
 import DailyGameWorkspace from "../DailyGameWorkspace";
 import { GuessControls } from "../GuessControls";
@@ -23,6 +21,7 @@ import {
   writeSkillGuesserResult,
   type GameMode,
 } from "./storage";
+import { theme } from "../../../components/themes";
 
 const BASE_PATH = "/games/skill-guesser";
 const GAME_NAME = "Mapledle";
@@ -50,13 +49,11 @@ const iconFrame: CSSProperties = {
 /* ------------------------------------------------------------------ */
 
 function ModeTabs({
-  theme,
   mode,
   hardUnlocked,
   hardCleared,
   onChange,
 }: {
-  theme: AppTheme;
   mode: GameMode;
   hardUnlocked: boolean;
   hardCleared: boolean;
@@ -110,11 +107,9 @@ function ModeTabs({
 /* ------------------------------------------------------------------ */
 
 function HintCards({
-  theme,
   puzzle,
   failedCount,
 }: {
-  theme: AppTheme;
   puzzle: SkillGuesserPuzzle;
   failedCount: number;
 }) {
@@ -158,9 +153,8 @@ function HintCards({
 /*  Single puzzle (owns both modes' results + the active mode)         */
 /* ------------------------------------------------------------------ */
 
-function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: number }) {
+function PuzzleView({ puzzleNumber }: { puzzleNumber: number }) {
   const puzzle = useMemo(() => getPuzzle(puzzleNumber), [puzzleNumber]);
-  const styles = toolStyles(theme);
   const [results, setResults] = useState(() => readPuzzleResults(puzzleNumber));
   const [mode, setMode] = useState<GameMode>("normal");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -206,7 +200,7 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 
   return (
     <>
-      <div className="fade-in panel-card" style={styles.sectionPanel}>
+      <div className="tool-panel fade-in panel-card">
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem", marginBottom: "1.1rem" }}>
           <div
             style={{ ...iconFrame, border: `1px solid ${theme.border}`, background: theme.timerBg }}
@@ -232,7 +226,6 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
             </div>
           )}
           <ModeTabs
-            theme={theme}
             mode={mode}
             hardUnlocked={hardUnlocked}
             hardCleared={skillNameRevealed}
@@ -243,7 +236,6 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
         {/* Keyed by mode so a half-typed search doesn't carry across answer pools. */}
         <GuessControls
           key={mode}
-          theme={theme}
           done={result.done}
           options={options}
           placeholder={mode === "hard" ? "Search skills…" : "Search classes…"}
@@ -254,14 +246,12 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
         />
 
         <div style={{ display: "grid", gap: "1.1rem" }}>
-          <GuessSlots theme={theme} guesses={result.guesses} answer={answer} maxGuesses={MAX_GUESSES} />
-          <HintCards theme={theme} puzzle={puzzle} failedCount={failedCount} />
+          <GuessSlots guesses={result.guesses} answer={answer} maxGuesses={MAX_GUESSES} />
+          <HintCards puzzle={puzzle} failedCount={failedCount} />
         </div>
       </div>
 
       <StatsPanel
-        theme={theme}
-        sectionPanel={styles.sectionPanel}
         label={`Your Stats — ${mode === "hard" ? "Hard" : "Normal"}`}
         stats={computeSkillGuesserStats(mode)}
         maxGuesses={MAX_GUESSES}
@@ -269,7 +259,6 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 
       {dialogOpen && (
         <ResultsDialog
-          theme={theme}
           gameName={GAME_NAME}
           basePath={BASE_PATH}
           puzzleNumber={puzzleNumber}
@@ -300,23 +289,20 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 /* ------------------------------------------------------------------ */
 
 export default function SkillGuesserWorkspace({
-  theme,
   urlPuzzle,
 }: {
-  theme: AppTheme;
   /** Archive route segment, absent on the daily route. */
   urlPuzzle?: string;
 }) {
   return (
     <DailyGameWorkspace
-      theme={theme}
       urlPuzzle={urlPuzzle}
       basePath={BASE_PATH}
       gameName={GAME_NAME}
       description={`Guess which class learns the daily skill in ${MAX_GUESSES} tries. Finish Normal Mode to unlock Hard Mode, and use the arrows to replay earlier days.`}
       clock={PUZZLE_CLOCK}
     >
-      {(puzzleNumber) => <PuzzleView key={puzzleNumber} theme={theme} puzzleNumber={puzzleNumber} />}
+      {(puzzleNumber) => <PuzzleView key={puzzleNumber} puzzleNumber={puzzleNumber} />}
     </DailyGameWorkspace>
   );
 }

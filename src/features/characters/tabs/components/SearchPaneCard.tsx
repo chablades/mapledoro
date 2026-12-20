@@ -18,7 +18,7 @@ interface SearchPaneCardProps {
 // delegation to its own pre-extracted screen component.
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) {
-  const { theme, shell, profile } = model;
+  const { shell, profile } = model;
   const searchCardRef = useRef<HTMLElement | null>(null);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
@@ -67,7 +67,7 @@ export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) 
           .filter(Boolean)
           .join(" ")}
         style={{
-          ...panelCardStyle(theme, "1.5rem"),
+          ...panelCardStyle("1.5rem"),
           visibility: shell.isDraftHydrated ? "visible" : "hidden",
         }}
       >
@@ -96,7 +96,6 @@ export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) 
 
       {showRemoveConfirm && profile.confirmedCharacter && (
         <ConfirmModal
-          theme={theme}
           title={`Remove ${profile.confirmedCharacter.characterName}?`}
           description="This removes the character and local setup data for this profile."
           warning="If you haven't exported it, this data cannot be recovered."

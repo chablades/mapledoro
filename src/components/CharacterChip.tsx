@@ -1,15 +1,13 @@
 import CharacterAvatar from "../features/characters/tabs/components/CharacterAvatar";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 interface CharacterChipProps {
-  theme: AppTheme;
   characterImgURL: string;
   characterName: string;
   subtitle: string;
 }
 
 export default function CharacterChip({
-  theme,
   characterImgURL,
   characterName,
   subtitle,

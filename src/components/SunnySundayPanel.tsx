@@ -2,7 +2,6 @@
 
 import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import Panel from "./Panel";
-import type { AppTheme } from "./themes";
 import { STATUS } from "./statusColors";
 import type { SunnySundayWeek, SunnySundayPayload } from "@/lib/sunnySunday";
 
@@ -27,6 +26,7 @@ async function fetchSunnySundays(signal: AbortSignal): Promise<SunnySundayWeek[]
   return data.weeks;
 }
 import { useMinuteClock } from "@/lib/useClock";
+import { theme } from "./themes";
 
 const activeBadgeStyle: CSSProperties = {
   marginLeft: "auto",
@@ -38,10 +38,6 @@ const activeBadgeStyle: CSSProperties = {
   borderRadius: "6px",
   letterSpacing: "0.05em",
 };
-
-interface SunnySundayPanelProps {
-  theme: AppTheme;
-}
 
 function getEventEnd(iso: string) {
   const start = new Date(iso);
@@ -67,7 +63,7 @@ function formatLocalDate(iso: string) {
   });
 }
 
-function EventDetailsList({ details, theme }: { details: string[]; theme: AppTheme }) {
+function EventDetailsList({ details }: { details: string[]; }) {
   const detailRowStyle: CSSProperties = {
     display: "flex",
     gap: "0.5rem",
@@ -93,12 +89,10 @@ function EventDetailsList({ details, theme }: { details: string[]; theme: AppThe
 
 function OtherWeeksAccordion({
   weeks,
-  theme,
   showOther,
   onToggle,
 }: {
   weeks: SunnySundayWeek[];
-  theme: AppTheme;
   showOther: boolean;
   onToggle: () => void;
 }) {
@@ -193,7 +187,6 @@ function headerStatus(loading: boolean, error: string | null, upcoming: SunnySun
 }
 
 function SunnySundayBody({
-  theme,
   loading,
   error,
   upcoming,
@@ -201,7 +194,6 @@ function SunnySundayBody({
   showOther,
   onToggle,
 }: {
-  theme: AppTheme;
   loading: boolean;
   error: string | null;
   upcoming: SunnySundayWeek | null;
@@ -235,13 +227,13 @@ function SunnySundayBody({
   }
   return (
     <>
-      <EventDetailsList details={upcoming.details} theme={theme} />
-      <OtherWeeksAccordion weeks={otherWeeks} theme={theme} showOther={showOther} onToggle={onToggle} />
+      <EventDetailsList details={upcoming.details} />
+      <OtherWeeksAccordion weeks={otherWeeks} showOther={showOther} onToggle={onToggle} />
     </>
   );
 }
 
-export default function SunnySundayPanel({ theme }: SunnySundayPanelProps) {
+export default function SunnySundayPanel() {
   const [{ weeks, loading, error }, dispatch] = useReducer(fetchReducer, { weeks: [], loading: true, error: null });
   const [showOther, setShowOther] = useState(false);
   const fetchedRef = useRef(false);
@@ -270,7 +262,7 @@ export default function SunnySundayPanel({ theme }: SunnySundayPanelProps) {
   const isActive = upcoming && now ? new Date(upcoming.dateISO) <= now && getEventEnd(upcoming.dateISO) > now : false;
 
   return (
-    <Panel theme={theme}>
+    <Panel>
       {/* Header */}
       <div className="panel-header" style={{ borderBottom: `1px solid ${theme.border}` }}>
         <span>☀️</span>
@@ -297,7 +289,6 @@ export default function SunnySundayPanel({ theme }: SunnySundayPanelProps) {
       </div>
 
       <SunnySundayBody
-        theme={theme}
         loading={loading}
         error={error}
         upcoming={upcoming}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
 /** Label sitting above a control. Typography comes from `.tool-field-label`;
  *  pass `style` for the dynamic muted color (e.g. `styles.labelStyle`).
@@ -36,7 +36,7 @@ export function Field({
 }
 
 /** Hairline between stacked blocks that share one panel. */
-export function PanelDivider({ theme }: { theme: AppTheme }) {
+export function PanelDivider() {
   return <div style={{ borderTop: `1px solid ${theme.border}`, margin: "1rem 0" }} />;
 }
 
@@ -51,14 +51,12 @@ const toggleBase: React.CSSProperties = {
 };
 
 export function Toggle({
-  theme,
   label,
   checked,
   onChange,
   disabled = false,
   style,
 }: {
-  theme: AppTheme;
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
@@ -95,13 +93,11 @@ export function Toggle({
 }
 
 export function PillGroup<T extends string>({
-  theme,
   options,
   value,
   onChange,
   wrap,
 }: {
-  theme: AppTheme;
   options: { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
@@ -225,7 +221,6 @@ const actionBtnBase: React.CSSProperties = {
 };
 
 export function ActionButton({
-  theme,
   label,
   onClick,
   type = "button",
@@ -233,7 +228,6 @@ export function ActionButton({
   fullWidth = false,
   style,
 }: {
-  theme: AppTheme;
   label: string;
   /** Omit for a `type="submit"` button inside a <form>; the form's onSubmit runs instead. */
   onClick?: () => void;

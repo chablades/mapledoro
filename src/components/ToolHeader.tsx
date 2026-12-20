@@ -1,13 +1,12 @@
 import Link from "next/link";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 interface ToolHeaderProps {
-  theme: AppTheme;
   title: string;
   description: string;
 }
 
-export function ToolHeader({ theme, title, description }: ToolHeaderProps) {
+export function ToolHeader({ title, description }: ToolHeaderProps) {
   return (
     <div className="tool-header">
       <Link href="/tools" className="tool-header-back" style={{ color: theme.accentText }}>

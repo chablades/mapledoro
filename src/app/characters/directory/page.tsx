@@ -14,13 +14,10 @@ function CharactersContent() {
   const initialAction = params.get("action") ?? undefined;
   return (
     <AppShell currentPath="/characters">
-      {({ theme }) => (
-        <CharactersWorkspace
-          theme={theme}
+      <CharactersWorkspace
           initialCharacterName={initialCharacterName}
           initialAction={initialAction}
         />
-      )}
     </AppShell>
   );
 }

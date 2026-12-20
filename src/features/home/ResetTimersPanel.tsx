@@ -3,9 +3,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import HoverTooltip from "../../components/HoverTooltip";
 import Panel from "../../components/Panel";
-import type { AppTheme } from "../../components/themes";
 import { formatCountdown, formatCountdownDays, getNextReset } from "../../lib/time";
 import { useClock } from "../../lib/useClock";
+import { theme } from "../../components/themes";
 
 const PLACEHOLDER_COUNTDOWN = "--:--:--";
 const WEEKLY_RESET_DAY = 4; // Thursday, UTC
@@ -172,7 +172,7 @@ function buildRows(now: Date | null): TimerRow[] {
 const rowTextStyle: CSSProperties = { minWidth: 0, flex: 1 };
 const scheduleStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 700 };
 
-function timerRowStyle(theme: AppTheme): CSSProperties {
+function timerRowStyle(): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -184,9 +184,9 @@ function timerRowStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function TimerRowCard({ theme, row }: { theme: AppTheme; row: TimerRow }) {
+function TimerRowCard({ row }: { row: TimerRow }) {
   return (
-    <div className="timer-row" style={timerRowStyle(theme)}>
+    <div className="timer-row" style={timerRowStyle()}>
       <div style={rowTextStyle}>
         {/* Ink on the name, muted on the schedule: three steps of hierarchy across the
             row (what resets, when it resets locally, how long that is). */}
@@ -206,16 +206,16 @@ const tooltipWrapStyle: CSSProperties = { display: "block" };
 
 /** Daily / weekly / event countdowns in one panel. Owns its own clock so a
  *  per-second tick re-renders these rows alone, not the whole dashboard. */
-export default function ResetTimersPanel({ theme }: { theme: AppTheme }) {
+export default function ResetTimersPanel() {
   const now = useClock();
   const rows = buildRows(now);
 
   return (
-    <Panel theme={theme} icon="⏱" title="Timers">
+    <Panel icon="⏱" title="Timers">
       <div className="timer-rows">
         {rows.map((row) => (
-          <HoverTooltip key={row.key} theme={theme} label={row.tooltip} style={tooltipWrapStyle}>
-            <TimerRowCard theme={theme} row={row} />
+          <HoverTooltip key={row.key} label={row.tooltip} style={tooltipWrapStyle}>
+            <TimerRowCard row={row} />
           </HoverTooltip>
         ))}
       </div>

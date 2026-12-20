@@ -1,8 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "./themes";
 import { resourceImageUrl } from "../lib/mapleResource";
+import { theme } from "./themes";
 
 // Familiar portrait shared by the character setup flow (picker rows, slot cards, read-only
 // profile cards) and Mystic Frontier (lineup slots, picker rows). Walks mob sprite, then own-id
@@ -15,7 +15,7 @@ import { resourceImageUrl } from "../lib/mapleResource";
 // are keyed by the familiar's own id, not mobId. These are the direct-sprite familiars
 // (spriteFrom: "familiar") with no real monster to borrow a mob sprite from.
 
-export function FamiliarCardSprite({ mobId, familiarId, cardId, name, size, theme, fill }: { mobId: string; familiarId: number | null; cardId: string; name: string; size: number; theme: AppTheme; fill?: boolean }) {
+export function FamiliarCardSprite({ mobId, familiarId, cardId, name, size, fill }: { mobId: string; familiarId: number | null; cardId: string; name: string; size: number; fill?: boolean }) {
   const sources = [
     resourceImageUrl("mob", mobId, "sprite.png"),
     ...(familiarId !== null ? [resourceImageUrl("familiar", String(familiarId), "sprite.png")] : []),

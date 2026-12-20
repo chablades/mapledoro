@@ -1,15 +1,15 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../components/themes";
 import { statusText } from "../../components/statusColors";
+import { theme } from "../../components/themes";
 
 // Shared "character card" chrome for the manually-populated trackers (Boss
 // Crystals, Dailies): one drag handle plus a delete / edit / mark-all cluster,
 // with a single icon set so the two tools read identically. The card body above
 // this stays tool-specific.
 
-function actionBtnStyle(theme: AppTheme, active = false): CSSProperties {
+function actionBtnStyle(active = false): CSSProperties {
   return {
     width: 28,
     height: 28,
@@ -52,7 +52,6 @@ function CheckAllIcon({ color }: { color: string }) {
 /** Delete / edit / mark-all cluster, shared so both trackers use one icon set.
  *  Reordering comes from the draggable card body, not from a separate handle. */
 export function CardActions({
-  theme,
   onDelete,
   onEdit,
   editTitle,
@@ -61,7 +60,6 @@ export function CardActions({
   toggleOnTitle,
   toggleOffTitle,
 }: {
-  theme: AppTheme;
   onDelete: () => void;
   onEdit: () => void;
   editTitle: string;
@@ -78,9 +76,9 @@ export function CardActions({
         onClick={onDelete}
         title="Remove character"
         aria-label="Remove character"
-        style={actionBtnStyle(theme)}
+        style={actionBtnStyle()}
       >
-        <RemoveIcon color={statusText(theme, "danger")} />
+        <RemoveIcon color={statusText("danger")} />
       </button>
       <button
         type="button"
@@ -88,7 +86,7 @@ export function CardActions({
         onClick={onEdit}
         title={editTitle}
         aria-label={editTitle}
-        style={actionBtnStyle(theme)}
+        style={actionBtnStyle()}
       >
         <EditIcon color={theme.muted} />
       </button>
@@ -99,7 +97,7 @@ export function CardActions({
         onClick={() => onToggleAll(!allDone)}
         title={allDone ? toggleOffTitle : toggleOnTitle}
         aria-label={allDone ? toggleOffTitle : toggleOnTitle}
-        style={actionBtnStyle(theme, allDone)}
+        style={actionBtnStyle(allDone)}
       >
         <CheckAllIcon color={allDone ? theme.accentText : theme.muted} />
       </button>

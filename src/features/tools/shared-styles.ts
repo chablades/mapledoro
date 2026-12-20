@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../components/themes";
+import { theme, lightDark } from "../../components/themes";
 
 /** Cells for the cubing/flaming results tables: light chrome, sentence-case
  *  header, no vertical rules. The `emphasis` variant is for the average row,
  *  the answer people came for; the percentile rows qualify it. */
-export function resultsTableStyles(theme: AppTheme): {
+export function resultsTableStyles(): {
   headCell: CSSProperties;
   rowHeadCell: CSSProperties;
   valueCell: CSSProperties;
@@ -43,14 +43,14 @@ export function resultsTableStyles(theme: AppTheme): {
 }
 
 /** Explanatory message inside a results panel (invalid input, nothing to do). */
-export function resultsMessageStyle(theme: AppTheme): CSSProperties {
+export function resultsMessageStyle(): CSSProperties {
   return { fontSize: "0.82rem", fontWeight: 600, color: theme.muted, margin: 0, lineHeight: 1.5 };
 }
 
 /** Tinted label/value row above a results table. A tinted region, not a
  *  bordered box: a card inside a card is always wrong. Callers add their own
  *  marginBottom. */
-export function summaryRowStyle(theme: AppTheme): CSSProperties {
+export function summaryRowStyle(): CSSProperties {
   return {
     display: "flex",
     justifyContent: "space-between",
@@ -63,7 +63,7 @@ export function summaryRowStyle(theme: AppTheme): CSSProperties {
 }
 
 /** Value under a `.tool-field-label` in a stat tile (mean cost, total mesos, …). */
-export function statValueStyle(theme: AppTheme): CSSProperties {
+export function statValueStyle(): CSSProperties {
   return { fontFamily: "var(--font-heading)", fontSize: "1.15rem", color: theme.text };
 }
 
@@ -80,13 +80,14 @@ export const toggleControlStyle: CSSProperties = {
 
 /** Drop shadow for a dropdown menu floating over the page. A black shadow does
  *  nothing on a near-black panel, so dark mode gets a deeper, larger one. */
-export function dropdownShadow(theme: AppTheme): string {
-  return theme.colorMode === "dark" ? "0 12px 28px rgba(0,0,0,0.55)" : "0 8px 24px rgba(0,0,0,0.18)";
+export function dropdownShadow(): string {
+  // Two layers, one visible per mode: light-dark() only switches colors, not offsets.
+  return `0 8px 24px ${lightDark("rgba(0,0,0,0.18)", "transparent")}, 0 12px 28px ${lightDark("transparent", "rgba(0,0,0,0.55)")}`;
 }
 
 /** Header cell for data tables (per-star breakdown, EXP table, drop log).
  *  Alignment is per-column, so callers set textAlign. */
-export function dataTableTh(theme: AppTheme): CSSProperties {
+export function dataTableTh(): CSSProperties {
   return {
     padding: "8px 12px",
     fontSize: "0.75rem",
@@ -99,7 +100,7 @@ export function dataTableTh(theme: AppTheme): CSSProperties {
 }
 
 /** Body cell paired with `dataTableTh`. */
-export function dataTableTd(theme: AppTheme): CSSProperties {
+export function dataTableTd(): CSSProperties {
   return {
     padding: "8px 12px",
     fontSize: "0.82rem",

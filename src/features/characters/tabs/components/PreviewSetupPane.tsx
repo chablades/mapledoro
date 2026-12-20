@@ -66,7 +66,6 @@ function getSetupPanelClassName(setup: PreviewPaneModel["setup"], isModeTransiti
 }
 
 function getSetupPanelInlineStyle(
-  theme: PreviewPaneModel["theme"],
   inCharacterDirectoryView: boolean,
   shouldShowDirectoryPanel: boolean,
   isProfileOverview: boolean,
@@ -78,7 +77,7 @@ function getSetupPanelInlineStyle(
     // The binder's spine fills flush to the card edges (see CharacterSetupFlow.styles.ts),
     // so it supplies its own inset via profile-binder-page's padding instead of relying on
     // the card's outer padding, which would leave a gap around the spine's background.
-    ...panelCardStyle(theme, isProfileOverview ? "0" : "1rem"),
+    ...panelCardStyle(isProfileOverview ? "0" : "1rem"),
     position: "relative" as const,
     opacity: inCharacterDirectoryView && !shouldShowDirectoryPanel ? 0 : 1,
     transform:
@@ -138,7 +137,7 @@ function useDirectoryRevealPhase(inCharacterDirectoryView: boolean, setup: Previ
 // flow. The reveal-phase timer sequencing is already split into useDirectoryRevealPhase above.
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function PreviewSetupPane({ model, actions }: PreviewSetupPaneProps) {
-  const { theme, setup, directory, preview } = model;
+  const { setup, directory, preview } = model;
   const [directorySortBy, setDirectorySortBy] = useState<DirectorySortBy>("name");
 
   // See StoredWorldFilter for what each variant means. Resolved (not raw) below, since
@@ -197,7 +196,6 @@ export default function PreviewSetupPane({ model, actions }: PreviewSetupPanePro
   );
   const setupPanelClassName = getSetupPanelClassName(setup, preview.isModeTransitioning);
   const setupPanelStyle = getSetupPanelInlineStyle(
-    theme,
     inCharacterDirectoryView,
     shouldShowDirectoryPanel,
     activeScreenId === "profile-overview",

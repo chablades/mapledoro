@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { STATUS, statusText } from "../../components/statusColors";
-import type { AppTheme } from "../../components/themes";
 import type { GuessStats } from "./dailyGame";
+import { theme } from "../../components/themes";
 
 const guessSlot: CSSProperties = {
   borderRadius: 10,
@@ -16,12 +16,10 @@ const guessSlot: CSSProperties = {
 
 /** One row per allowed guess, filled in as the player goes. */
 export function GuessSlots({
-  theme,
   guesses,
   answer,
   maxGuesses,
 }: {
-  theme: AppTheme;
   guesses: string[];
   answer: string;
   maxGuesses: number;
@@ -31,7 +29,7 @@ export function GuessSlots({
       {Array.from({ length: maxGuesses }, (_, i) => {
         const guess = guesses[i];
         const correct = guess === answer;
-        const verdict = statusText(theme, correct ? "success" : "danger");
+        const verdict = statusText(correct ? "success" : "danger");
         const filled: CSSProperties = guess
           ? { border: `1px solid ${verdict}`, background: theme.panel, color: theme.text }
           : { border: `1px dashed ${theme.border}`, background: theme.timerBg, color: theme.muted };
@@ -65,14 +63,10 @@ const distBar: CSSProperties = {
 
 /** Played / win rate / average guesses, plus a guess-count histogram once anything is played. */
 export function StatsPanel({
-  theme,
-  sectionPanel,
   label,
   stats,
   maxGuesses,
 }: {
-  theme: AppTheme;
-  sectionPanel: CSSProperties;
   label: string;
   stats: GuessStats;
   maxGuesses: number;
@@ -85,7 +79,7 @@ export function StatsPanel({
   ];
 
   return (
-    <div className="fade-in panel-card" style={sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       <div className="tool-field-label" style={{ color: theme.muted, marginBottom: "0.6rem" }}>
         {label}
       </div>

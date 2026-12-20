@@ -10,9 +10,10 @@ import HoverTooltip from "../../../../components/HoverTooltip";
 import { statusText } from "../../../../components/statusColors";
 import { characterExpPercent, isExpTrackingAvailable, resolveExpDelta, type ExpDelta } from "../../model/expProgress";
 import { BackLabel } from "../components/ArrowLabels";
+import { theme, lightDark } from "../../../../components/themes";
 
-function navBackButtonColorStyle(theme: SearchPaneModel["theme"]): CSSProperties {
-  const { border, background, color } = secondaryButtonStyle(theme);
+function navBackButtonColorStyle(): CSSProperties {
+  const { border, background, color } = secondaryButtonStyle();
   return { border, background, color };
 }
 
@@ -24,13 +25,11 @@ function formatFetchedAt(fetchedAt: number): string {
   return new Date(fetchedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-function genderSymbolColor(theme: SearchPaneModel["theme"], gender: "male" | "female"): string {
-  if (gender === "male") return theme.colorMode === "dark" ? "#3b7cff" : "#2563eb";
-  return theme.colorMode === "dark" ? "#eb3a84" : "#d82274";
+function genderSymbolColor(gender: "male" | "female"): string {
+  return gender === "male" ? lightDark("#2563eb", "#3b7cff") : lightDark("#d82274", "#eb3a84");
 }
 
 function profileRoleBadgeStyle(
-  theme: SearchPaneModel["theme"],
   role: ProfileRole,
 ) {
   if (role === "main") {
@@ -41,11 +40,7 @@ function profileRoleBadgeStyle(
     };
   }
   if (role === "champion") {
-    const { background, color } =
-      theme.colorMode === "dark"
-        ? { background: "#2a2008", color: "#f0c869" }
-        : { background: "#fff4df", color: "#8c5b16" };
-    return { background, border: "1px solid #d7a047", color };
+    return { background: lightDark("#fff4df", "#2a2008"), border: "1px solid #d7a047", color: lightDark("#8c5b16", "#f0c869") };
   }
   return {
     background: theme.panel,
@@ -64,9 +59,9 @@ const roleChipRowStyle: CSSProperties = {
   minHeight: "26px",
 };
 
-function roleChipStyle(theme: SearchPaneModel["theme"], role: ProfileRole): CSSProperties {
+function roleChipStyle(role: ProfileRole): CSSProperties {
   return {
-    ...profileRoleBadgeStyle(theme, role),
+    ...profileRoleBadgeStyle(role),
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -90,13 +85,13 @@ function getProfileRoleChips(
   return ["mule"];
 }
 
-function expDeltaTooltipLabel(theme: SearchPaneModel["theme"], delta: ExpDelta): ReactNode {
+function expDeltaTooltipLabel(delta: ExpDelta): ReactNode {
   const lost = delta.percentDelta < 0;
   const sign = delta.percentDelta > 0 ? "+" : "";
   const pct = `${sign}${delta.percentDelta.toFixed(3)}%`;
   return (
     <>
-      <span style={{ color: statusText(theme, lost ? "danger" : "success") }}>{pct}</span>
+      <span style={{ color: statusText(lost ? "danger" : "success") }}>{pct}</span>
       {delta.levelDelta > 0 && ` (+${delta.levelDelta} Lv)`}
     </>
   );
@@ -114,9 +109,8 @@ const genderMarriageIconRowStyle: CSSProperties = {
 };
 
 function GenderMarriageIcons({
-  theme, gender, married, partnerName,
+  gender, married, partnerName,
 }: {
-  theme: SearchPaneModel["theme"];
   gender: "male" | "female" | null;
   married: boolean;
   partnerName: string | null;
@@ -125,18 +119,18 @@ function GenderMarriageIcons({
   return (
     <span className="gender-marriage-icons" style={genderMarriageIconRowStyle}>
       {gender === "male" && (
-        <HoverTooltip theme={theme} label="Male">
-          <span aria-label="Male" style={{ color: genderSymbolColor(theme, "male"), fontSize: "1.02rem", lineHeight: 1 }}>♂</span>
+        <HoverTooltip label="Male">
+          <span aria-label="Male" style={{ color: genderSymbolColor("male"), fontSize: "1.02rem", lineHeight: 1 }}>♂</span>
         </HoverTooltip>
       )}
       {gender === "female" && (
-        <HoverTooltip theme={theme} label="Female">
-          <span aria-label="Female" style={{ color: genderSymbolColor(theme, "female"), fontSize: "1.02rem", lineHeight: 1 }}>♀</span>
+        <HoverTooltip label="Female">
+          <span aria-label="Female" style={{ color: genderSymbolColor("female"), fontSize: "1.02rem", lineHeight: 1 }}>♀</span>
         </HoverTooltip>
       )}
       {married && (
-        <HoverTooltip theme={theme} label={partnerName ? `Married to ${partnerName}` : "Married"}>
-          <span aria-label="Married" style={{ color: genderSymbolColor(theme, "female"), fontSize: "1.02rem", lineHeight: 1 }}>♥</span>
+        <HoverTooltip label={partnerName ? `Married to ${partnerName}` : "Married"}>
+          <span aria-label="Married" style={{ color: genderSymbolColor("female"), fontSize: "1.02rem", lineHeight: 1 }}>♥</span>
         </HoverTooltip>
       )}
     </span>
@@ -146,12 +140,12 @@ function GenderMarriageIcons({
 // Current EXP percent, decorated with a green up-arrow when there's been real progress
 // since the last snapshot. Hovering or focusing it reveals the delta, and any level-ups
 // crossed, rather than showing that number inline all the time.
-function ExpPercentIndicator({ theme, percent, delta }: { theme: SearchPaneModel["theme"]; percent: number; delta: ExpDelta | null }) {
+function ExpPercentIndicator({ percent, delta }: { percent: number; delta: ExpDelta | null }) {
   const lost = delta !== null && delta.percentDelta < 0;
   const content = (
     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
       {delta && (
-        <span aria-hidden="true" style={{ color: statusText(theme, lost ? "danger" : "success") }}>
+        <span aria-hidden="true" style={{ color: statusText(lost ? "danger" : "success") }}>
           {lost ? "▼" : "▲"}
         </span>
       )}
@@ -160,7 +154,7 @@ function ExpPercentIndicator({ theme, percent, delta }: { theme: SearchPaneModel
   );
   if (!delta) return content;
   return (
-    <HoverTooltip theme={theme} label={expDeltaTooltipLabel(theme, delta)}>
+    <HoverTooltip label={expDeltaTooltipLabel(delta)}>
       {content}
     </HoverTooltip>
   );
@@ -179,7 +173,7 @@ export default function CharacterProfileScreen({
   model,
   actions,
 }: CharacterProfileScreenProps) {
-  const { theme, shell, profile } = model;
+  const { shell, profile } = model;
   if (!profile.confirmedCharacter) return null;
   const roleChips = getProfileRoleChips(
     profile.isCurrentMainCharacter,
@@ -213,7 +207,7 @@ export default function CharacterProfileScreen({
             }
             className="char-profile-back-btn tap-target-44"
             style={{
-              ...navBackButtonColorStyle(theme),
+              ...navBackButtonColorStyle(),
               fontFamily: "inherit",
               cursor: "pointer",
               fontWeight: 800,
@@ -260,7 +254,6 @@ export default function CharacterProfileScreen({
             <span style={{ position: "relative" }}>
               {profile.confirmedCharacter.characterName}
               <GenderMarriageIcons
-                theme={theme}
                 gender={profile.currentCharacterGender}
                 married={profile.currentCharacterMarried === true}
                 partnerName={profile.currentCharacterPartnerName}
@@ -278,7 +271,6 @@ export default function CharacterProfileScreen({
           {isExpTrackingAvailable(profile.confirmedCharacter.level) && (
             <div style={{ margin: 0, width: "100%", fontSize: "0.85rem", color: theme.muted, fontWeight: 700, lineHeight: 1.3, display: "flex", justifyContent: "center" }}>
               <ExpPercentIndicator
-                theme={theme}
                 percent={characterExpPercent(profile.confirmedCharacter.level, profile.confirmedCharacter.exp)}
                 delta={expDelta}
               />
@@ -290,7 +282,7 @@ export default function CharacterProfileScreen({
                 <span
                   key={role}
                   className="profile-role-chip"
-                  style={roleChipStyle(theme, role)}
+                  style={roleChipStyle(role)}
                 >
                   {{ main: "Main", champion: "Champion", mule: "Mule" }[role]}
                 </span>
@@ -300,7 +292,7 @@ export default function CharacterProfileScreen({
           {!profile.isAddingCharacter && !profile.setupStepActive && (
             <p
               className="profile-updated-line"
-              style={{ margin: 0, marginTop: "0.2rem", width: "100%", textAlign: "center", fontSize: "0.78rem", color: isStale ? statusText(theme, "warning") : theme.muted, fontWeight: 700, lineHeight: 1.3 }}
+              style={{ margin: 0, marginTop: "0.2rem", width: "100%", textAlign: "center", fontSize: "0.78rem", color: isStale ? statusText("warning") : theme.muted, fontWeight: 700, lineHeight: 1.3 }}
             >
               {profile.isRefreshing && (
                 <RefreshSpinnerIcon
@@ -313,7 +305,7 @@ export default function CharacterProfileScreen({
               {showStaleWarningIcon && (
                 <WarningIcon
                   aria-label="Data outdated"
-                  color={statusText(theme, "warning")}
+                  color={statusText("warning")}
                   style={{ marginRight: "0.2rem", verticalAlign: "middle" }}
                 />
               )}

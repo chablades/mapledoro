@@ -5,7 +5,6 @@ import type { CSSProperties } from "react";
 import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils";
 import Image from "next/image";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { useMounted } from "../../../../lib/useMounted";
@@ -14,9 +13,9 @@ import { LINK_SKILLS, computeLinkSkillsFromRoster, linkSkillFloorsForCharacter, 
 import { LINK_SKILL_TO_SCOUTER_KEY } from "../../scouter/scouterLinkSkills";
 import SetupStepFrame from "./SetupStepFrame";
 import InfoTooltip, { type TooltipContent } from "./InfoTooltip";
+import { theme } from "../../../../components/themes";
 
 interface LinkSkillsEditorProps {
-  theme: AppTheme;
   jobName?: string;
   characterRoster?: StoredCharacterRecord[];
   confirmedWorldId?: number;
@@ -52,7 +51,7 @@ const MASTER_LEVEL_ROWS: { label: string; note: string }[] = [
   { label: "Master Lv. 3", note: "Character Lv. 210" },
 ];
 
-function masterLevelTooltip(theme: AppTheme): TooltipContent {
+function masterLevelTooltip(): TooltipContent {
   return {
     title: "Master Levels",
     description: (
@@ -86,7 +85,7 @@ function parseDraft(raw: string): LinkSkillsDraft {
 }
 
 // Exported for reuse by LegionPanel's Link Skills cards/chips.
-export function LinkSkillIcon({ iconId, name, theme, size = 32 }: { iconId: string; name: string; theme: AppTheme; size?: number }) {
+export function LinkSkillIcon({ iconId, name, size = 32 }: { iconId: string; name: string; size?: number }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   return (
@@ -141,7 +140,7 @@ const linkSkillMaxButtonStyle: CSSProperties = {
   transition: "outline-color 0.15s ease",
 };
 
-const linkLevelInputStyle = (theme: AppTheme): CSSProperties => ({
+const linkLevelInputStyle = (): CSSProperties => ({
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
   borderRadius: "6px",
@@ -185,13 +184,12 @@ const MAX_BTN_FLASH_MS = 180;
  *  setup-step-only concepts, a propagation source and a per-character floor, and stay
  *  undefined there. */
 export function LinkSkillRow({
-  skill, value, source, onUpdate, theme, fullWidth, min,
+  skill, value, source, onUpdate, fullWidth, min,
 }: {
   skill: LinkSkillDef;
   value: string;
   source?: string[];
   onUpdate: (id: LinkSkillId, val: string) => void;
-  theme: AppTheme;
   fullWidth?: boolean;
   min?: number;
 }) {
@@ -218,7 +216,7 @@ export function LinkSkillRow({
       background: theme.bg,
       ...(fullWidth ? { gridColumn: "1 / -1" } : {}),
     }}>
-      <HoverTooltip label={`Set to max (${skill.maxLevel})`} theme={theme} style={{ flexShrink: 0 }}>
+      <HoverTooltip label={`Set to max (${skill.maxLevel})`} style={{ flexShrink: 0 }}>
         <button
           type="button"
           className="link-skill-max-btn"
@@ -226,7 +224,7 @@ export function LinkSkillRow({
           onClick={handleMaxClick}
           style={flashing ? { ...linkSkillMaxButtonStyle, outline: `2px solid ${theme.accent}` } : linkSkillMaxButtonStyle}
         >
-          <LinkSkillIcon iconId={skill.iconId} name={skill.name} theme={theme} />
+          <LinkSkillIcon iconId={skill.iconId} name={skill.name} />
         </button>
       </HoverTooltip>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -266,7 +264,7 @@ export function LinkSkillRow({
             if (parsed > skill.maxLevel) onUpdate(skill.id, String(skill.maxLevel));
           }}
           onKeyDown={numericKeyDown}
-          style={linkLevelInputStyle(theme)}
+          style={linkLevelInputStyle()}
         />
         <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>/ {skill.maxLevel}</span>
       </div>
@@ -361,7 +359,7 @@ function seedSuggestion(
  *  what mastery the roster proves, never to overwrite this character's own saved choice of
  *  which links it has equipped. */
 function LinkSkillsEditor({
-  theme, jobName = "", value, onChange,
+  jobName = "", value, onChange,
   characterRoster = [], confirmedWorldId, confirmedCharacterName,
 }: LinkSkillsEditorProps) {
   const draft = parseDraft(value);
@@ -472,11 +470,11 @@ function LinkSkillsEditor({
       <div style={{ marginBottom: "0.8rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.35rem" }}>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>Where can I find this?</p>
-          <InfoTooltip content={WHERE_TOOLTIP} theme={theme} />
+          <InfoTooltip content={WHERE_TOOLTIP} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.5rem" }}>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>What do the levels mean?</p>
-          <InfoTooltip content={masterLevelTooltip(theme)} theme={theme} />
+          <InfoTooltip content={masterLevelTooltip()} />
         </div>
         <p style={{ margin: 0, fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>
           Only enter levels for the link skills equipped on this character&apos;s bossing setup, not every link skill on your account.
@@ -493,7 +491,6 @@ function LinkSkillsEditor({
             value={draft[skill.id] ?? ""}
             source={sources[skill.id]}
             onUpdate={handleUpdate}
-            theme={theme}
             min={floors[skill.id]}
           />
         ))}
@@ -504,7 +501,6 @@ function LinkSkillsEditor({
             value={draft[skill.id] ?? ""}
             source={sources[skill.id]}
             onUpdate={handleUpdate}
-            theme={theme}
             fullWidth
             min={floors[skill.id]}
           />
@@ -515,11 +511,10 @@ function LinkSkillsEditor({
 }
 
 export default function LinkSkillsSetupStep({
-  theme, step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
+  step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
 }: LinkSkillsSetupStepProps) {
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -528,7 +523,7 @@ export default function LinkSkillsSetupStep({
       onNext={onNext}
       onFinish={onFinish}
     >
-      <LinkSkillsEditor theme={theme} {...editorProps} />
+      <LinkSkillsEditor {...editorProps} />
     </SetupStepFrame>
   );
 }

@@ -9,7 +9,6 @@ import { searchAndRank } from "../../../../lib/searchMatch";
 import { isStrayClick } from "../../../../lib/inputUtils";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { NavChevron } from "../../DropdownChevron";
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
 import { readCharactersStore, selectCharacterByIgn, type StoredFamiliarSlot } from "../../model/charactersStore";
 import {
@@ -22,6 +21,7 @@ import { FamiliarCardSprite } from "../../../../components/FamiliarCardSprite";
 import SetupStepFrame from "./SetupStepFrame";
 import { CopyFromPreset } from "./CopyFromPreset";
 import { BackLabel } from "../../tabs/components/ArrowLabels";
+import { theme, alpha } from "../../../../components/themes";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -44,7 +44,6 @@ interface FamiliarsValue {
 }
 
 interface FamiliarsSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
@@ -183,29 +182,29 @@ const popoverVisualStyle: CSSProperties = {
 
 type TierColor = { bg: string; border: string; text: string };
 
-const clearRowStyle = (theme: AppTheme): CSSProperties => ({
+const clearRowStyle = (): CSSProperties => ({
   display: "block", width: "100%", padding: "0.3rem 0.6rem",
   background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
 });
 
-const lineOptionStyle = (theme: AppTheme, isHighlighted: boolean): CSSProperties => ({
+const lineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
   display: "block", width: "100%", padding: "0.3rem 0.5rem",
-  background: isHighlighted ? `${theme.accent}22` : "transparent",
+  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent",
   border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.text, textAlign: "left",
 });
 
-const tierBackButtonStyle = (theme: AppTheme): CSSProperties => ({
+const tierBackButtonStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 6,
   background: "transparent", border: "none", cursor: "pointer",
   color: theme.muted, fontFamily: "inherit", fontSize: "0.75rem",
   fontWeight: 700, padding: "0.1rem 0", marginBottom: 2,
 });
 
-const tierOptionStyle = (theme: AppTheme, c: TierColor, isHighlighted: boolean): CSSProperties => ({
+const tierOptionStyle = (c: TierColor, isHighlighted: boolean): CSSProperties => ({
   background: c.bg, border: `1px solid ${c.border}`, color: c.text,
   borderRadius: 6, padding: "0.3rem 0.6rem",
   fontWeight: 700, fontSize: "0.8rem", fontFamily: "inherit",
@@ -213,7 +212,7 @@ const tierOptionStyle = (theme: AppTheme, c: TierColor, isHighlighted: boolean):
   boxShadow: isHighlighted ? `0 0 0 2px ${theme.accent}` : "none",
 });
 
-const selectedFamiliarRowStyle = (theme: AppTheme): CSSProperties => ({
+const selectedFamiliarRowStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem", border: "none", borderBottom: `1px solid ${theme.border}`,
   background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left",
@@ -225,25 +224,25 @@ const tierBadgeStyle = (c: TierColor): CSSProperties => ({
   background: c.bg, border: `1px solid ${c.border}`, color: c.text,
 });
 
-const familiarOptionStyle = (theme: AppTheme, isHighlighted: boolean): CSSProperties => ({
+const familiarOptionStyle = (isHighlighted: boolean): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8,
   width: "100%", padding: "0.3rem 0.6rem",
-  background: isHighlighted ? `${theme.accent}22` : "transparent", border: "none",
+  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent", border: "none",
   borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
 });
 
-const badgeOptionStyle = (theme: AppTheme, isHighlighted: boolean): CSSProperties => ({
+const badgeOptionStyle = (isHighlighted: boolean): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 6,
   width: "100%", padding: "0.3rem 0.6rem",
-  background: isHighlighted ? `${theme.accent}22` : "transparent", border: "none",
+  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent", border: "none",
   borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   textAlign: "left",
   fontSize: "0.75rem", fontWeight: 600, color: theme.text,
 });
 
-const presetSquareStyle = (theme: AppTheme, active: boolean): CSSProperties => ({
+const presetSquareStyle = (active: boolean): CSSProperties => ({
   width: 32, height: 32, borderRadius: 7, padding: 0,
   border: `2px solid ${active ? theme.accent : theme.border}`,
   background: active ? theme.accent : "transparent",
@@ -260,7 +259,7 @@ const presetSquareStyle = (theme: AppTheme, active: boolean): CSSProperties => (
 // ~5.5% of the box (PENTAGON's own centroid, not the geometric center of its bounding box,
 // since the shape's point-up tip leaves the top third empty) so it reads as centered inside
 // the visible pentagon outline instead of the invisible square it's clipped from.
-function FamiliarBadgeImage({ badge, size, theme, style, pentagon }: { badge: string; size: number; theme: AppTheme; style?: CSSProperties; pentagon?: boolean }) {
+function FamiliarBadgeImage({ badge, size, style, pentagon }: { badge: string; size: number; style?: CSSProperties; pentagon?: boolean }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   return (
@@ -289,7 +288,7 @@ function FamiliarBadgeImage({ badge, size, theme, style, pentagon }: { badge: st
 
 // ── Line picker ───────────────────────────────────────────────────────────
 
-function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier, placeholder, theme, onChange }: {
+function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier, placeholder, onChange }: {
   id: string;
   openId: string | null;
   onToggle: () => void;
@@ -299,7 +298,6 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
   value: string;
   tier: FamiliarTier;
   placeholder: string;
-  theme: AppTheme;
   /** viaKeyboard distinguishes an Enter-driven pick from a mouse click. Only a keyboard
    *  pick may jump to the next card, since a mouse click means the cursor and attention are
    *  staying local, and teleporting the popover elsewhere would leave them hunting for it. */
@@ -400,7 +398,7 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
               type="button"
               className="tap-target-44"
               onClick={() => select("", false)}
-              style={clearRowStyle(theme)}
+              style={clearRowStyle()}
             >
               — Clear —
             </button>
@@ -424,8 +422,8 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => select(line, false)}
-                style={lineOptionStyle(theme, i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
+                style={lineOptionStyle(i === highlightedIndex)}
+                onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
               >
                 {line}
@@ -479,9 +477,8 @@ const slotCardBase: CSSProperties = {
   userSelect: "none",
 };
 
-function TierPickerView({ entry, theme, onBack, onSelect }: {
+function TierPickerView({ entry, onBack, onSelect }: {
   entry: FamiliarEntry;
-  theme: AppTheme;
   onBack: () => void;
   /** viaKeyboard distinguishes an Enter-driven pick from a mouse click. Only a keyboard
    *  pick jumps to Line 1, since a mouse click means the cursor is staying local. */
@@ -509,7 +506,7 @@ function TierPickerView({ entry, theme, onBack, onSelect }: {
         type="button"
         className="tap-target-44"
         onClick={onBack}
-        style={tierBackButtonStyle(theme)}
+        style={tierBackButtonStyle()}
       >
         <BackLabel>{getFamiliarDisplayLabel(entry)}</BackLabel>
       </button>
@@ -524,7 +521,7 @@ function TierPickerView({ entry, theme, onBack, onSelect }: {
             ref={itemRef(i)}
             type="button"
             onClick={() => onSelect(t, false)}
-            style={tierOptionStyle(theme, c, i === highlightedIndex)}
+            style={tierOptionStyle(c, i === highlightedIndex)}
           >
             {TIER_LABELS[t]}
           </button>
@@ -577,8 +574,7 @@ function useFamiliarSearchPicker({
 // function's props through an extra layer for no real gain in clarity.
 // react-doctor-disable-next-line no-high-complexity-react-function
 function FamiliarSlotCard({
-  slot, slotId, openId, query, pendingEntry, theme,
-  onOpen, onQueryChange, onSelect, onClear, onLineChange, onSetPending,
+  slot, slotId, openId, query, pendingEntry, onOpen, onQueryChange, onSelect, onClear, onLineChange, onSetPending,
   onTogglePicker, onClosePicker, onNextCard,
 }: {
   slot: FamiliarSlot;
@@ -586,7 +582,6 @@ function FamiliarSlotCard({
   openId: string | null;
   query: string;
   pendingEntry: FamiliarEntry | null;
-  theme: AppTheme;
   onOpen: () => void;
   onQueryChange: (q: string) => void;
   onSelect: (entry: FamiliarEntry, tier: FamiliarTier, viaKeyboard: boolean) => void;
@@ -666,8 +661,8 @@ function FamiliarSlotCard({
           <span style={{ fontSize: 24, color: theme.muted, lineHeight: 1, fontWeight: 300 }}>+</span>
         ) : (
           <>
-            <HoverTooltip label={displayName} theme={theme}>
-              <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE} theme={theme} />
+            <HoverTooltip label={displayName}>
+              <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE} />
             </HoverTooltip>
             {slot.tier && (
               <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 3, marginTop: 2 }}>
@@ -681,7 +676,6 @@ function FamiliarSlotCard({
                   value={slot.line1}
                   tier={slot.tier}
                   placeholder="Line 1…"
-                  theme={theme}
                   onChange={(v, viaKeyboard) => onLineChange("line1", v, viaKeyboard)}
                 />
                 <LinePicker
@@ -694,7 +688,6 @@ function FamiliarSlotCard({
                   value={slot.line2}
                   tier={slot.tier}
                   placeholder="Line 2…"
-                  theme={theme}
                   onChange={(v, viaKeyboard) => onLineChange("line2", v, viaKeyboard)}
                 />
               </div>
@@ -718,11 +711,11 @@ function FamiliarSlotCard({
                 const entry = FAMILIARS.find((f) => f.id === slot.familiarId);
                 if (entry) onSetPending(entry);
               }}
-              style={selectedFamiliarRowStyle(theme)}
-              onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
+              style={selectedFamiliarRowStyle()}
+              onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
-              <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={28} theme={theme} />
+              <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={28} />
               <div style={{ overflow: "hidden", flex: 1 }}>
                 <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: theme.muted }}>Currently Selected</p>
                 <p title={displayName} style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</p>
@@ -740,7 +733,7 @@ function FamiliarSlotCard({
               type="button"
               className="tap-target-44"
               onClick={onClear}
-              style={clearRowStyle(theme)}
+              style={clearRowStyle()}
             >
               — Clear slot —
             </button>
@@ -748,7 +741,6 @@ function FamiliarSlotCard({
           {pendingEntry ? (
             <TierPickerView
               entry={pendingEntry}
-              theme={theme}
               onBack={() => onSetPending(null)}
               onSelect={(tier, viaKeyboard) => { onSelect(pendingEntry, tier, viaKeyboard); }}
             />
@@ -780,11 +772,11 @@ function FamiliarSlotCard({
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onSetPending(entry); }}
                     title={getFamiliarDisplayLabel(entry)}
-                    style={familiarOptionStyle(theme, i === highlightedIndex)}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
+                    style={familiarOptionStyle(i === highlightedIndex)}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
                   >
-                    <FamiliarCardSprite mobId={entry.spriteMobId ?? entry.mobId} familiarId={entry.id} cardId={entry.cardId} name={getFamiliarDisplayLabel(entry)} size={FAM_LIST_SIZE} theme={theme} />
+                    <FamiliarCardSprite mobId={entry.spriteMobId ?? entry.mobId} familiarId={entry.id} cardId={entry.cardId} name={getFamiliarDisplayLabel(entry)} size={FAM_LIST_SIZE} />
                     <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {getFamiliarDisplayLabel(entry)}
                     </span>
@@ -802,18 +794,18 @@ function FamiliarSlotCard({
 
 // Wrapped in HoverTooltip (only once a line is actually set) so a truncated potential line
 // can still be read in full on hover/tap, matching the sprite/badge tooltips already on this card.
-function ReadOnlyLineChip({ value, theme }: { value: string; theme: AppTheme }) {
+function ReadOnlyLineChip({ value }: { value: string; }) {
   const chip = (
     <div style={{ ...lineSelectStyle, borderColor: theme.border, background: theme.bg, color: value ? theme.text : theme.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
       {value || "—"}
     </div>
   );
-  return value ? <HoverTooltip label={value} theme={theme}>{chip}</HoverTooltip> : chip;
+  return value ? <HoverTooltip label={value}>{chip}</HoverTooltip> : chip;
 }
 
 /** Read-only counterpart to FamiliarSlotCard for the profile Familiars bookmark. Same sprite
  *  and tier-border card with Line 1/Line 2 chips, no search picker or interactivity. */
-export function ReadOnlyFamiliarSlotCard({ slot, theme }: { slot: StoredFamiliarSlot; theme: AppTheme }) {
+export function ReadOnlyFamiliarSlotCard({ slot }: { slot: StoredFamiliarSlot; }) {
   const isEmpty = !slot.name;
   const displayName = slot.name.replace(/ Familiar$/i, "");
   const matchedEntry = FAMILIARS.find((f) => f.id === slot.familiarId);
@@ -841,13 +833,13 @@ export function ReadOnlyFamiliarSlotCard({ slot, theme }: { slot: StoredFamiliar
     // other's size. Absolute positioning sidesteps that, since inset: 0 sizes directly off
     // this div's real box however that box's size was determined.
     <div style={{ flex: 1, minHeight: 0, width: "100%", position: "relative" }}>
-      <HoverTooltip label={displayName} theme={theme} style={{ position: "absolute", inset: 0 }}>
-        <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE_READONLY} fill theme={theme} />
+      <HoverTooltip label={displayName} style={{ position: "absolute", inset: 0 }}>
+        <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE_READONLY} fill />
       </HoverTooltip>
     </div>
   ) : (
-    <HoverTooltip label={displayName} theme={theme}>
-      <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE_READONLY} theme={theme} />
+    <HoverTooltip label={displayName}>
+      <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={FAM_CARD_SIZE_READONLY} />
     </HoverTooltip>
   );
   return (
@@ -863,8 +855,8 @@ export function ReadOnlyFamiliarSlotCard({ slot, theme }: { slot: StoredFamiliar
             {sprite}
             {tier && (
               <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 3, marginTop: 2 }}>
-                <ReadOnlyLineChip value={slot.line1} theme={theme} />
-                <ReadOnlyLineChip value={slot.line2} theme={theme} />
+                <ReadOnlyLineChip value={slot.line1} />
+                <ReadOnlyLineChip value={slot.line2} />
               </div>
             )}
           </>
@@ -883,14 +875,13 @@ function filterBadges(query: string, excluded: ReadonlySet<string>): readonly st
 }
 
 function BadgeSlot({
-  badge, slotId, openId, query, theme, usedBadges,
+  badge, slotId, openId, query, usedBadges,
   onOpen, onQueryChange, onPick, onAdvance, onClear, onPrev, onNext, onClosePicker,
 }: {
   badge: string;
   slotId: string;
   openId: string | null;
   query: string;
-  theme: AppTheme;
   usedBadges: ReadonlySet<string>;
   onOpen: () => void;
   onQueryChange: (q: string) => void;
@@ -932,7 +923,7 @@ function BadgeSlot({
     navKeyDown(e);
   }
 
-  const emptyBg = isOpen ? theme.accent : `${theme.muted}28`;
+  const emptyBg = isOpen ? theme.accent : alpha(theme.muted, 0.16);
   const badgePickerStyle: CSSProperties = {
     ...popoverVisualStyle,
     position: "absolute",
@@ -955,7 +946,7 @@ function BadgeSlot({
       >
         <div style={{ width: outerSize, height: outerSize, clipPath: PENTAGON, background: emptyBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
           {badge ? (
-            <FamiliarBadgeImage badge={badge} size={outerSize} theme={theme} pentagon />
+            <FamiliarBadgeImage badge={badge} size={outerSize} pentagon />
           ) : (
             <span style={{ fontSize: 18, color: theme.muted, lineHeight: 1 }}>+</span>
           )}
@@ -971,7 +962,7 @@ function BadgeSlot({
         >
           {badge && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "0.4rem 0.6rem", borderBottom: `1px solid ${theme.border}` }}>
-              <FamiliarBadgeImage badge={badge} size={28} theme={theme} style={{ objectFit: "contain" }} />
+              <FamiliarBadgeImage badge={badge} size={28} style={{ objectFit: "contain" }} />
               <div style={{ overflow: "hidden", flex: 1 }}>
                 <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: theme.muted }}>Currently Selected</p>
                 <p title={badge} style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{badge}</p>
@@ -983,7 +974,7 @@ function BadgeSlot({
               type="button"
               className="tap-target-44"
               onClick={onClear}
-              style={clearRowStyle(theme)}
+              style={clearRowStyle()}
             >
               — Clear slot —
             </button>
@@ -1012,11 +1003,11 @@ function BadgeSlot({
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => { onPick(name); onAdvance(false); }}
-                style={badgeOptionStyle(theme, i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
+                style={badgeOptionStyle(i === highlightedIndex)}
+                onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
               >
-                <FamiliarBadgeImage badge={name} size={20} theme={theme} style={{ objectFit: "contain" }} />
+                <FamiliarBadgeImage badge={name} size={20} style={{ objectFit: "contain" }} />
                 {name}
               </button>
             ))}
@@ -1030,22 +1021,22 @@ function BadgeSlot({
 
 /** Read-only counterpart to BadgeSlot for the profile Familiars bookmark. Same pentagon
  *  tile, no picker or interactivity. */
-export function ReadOnlyBadgeSlot({ badge, theme }: { badge: string; theme: AppTheme }) {
+export function ReadOnlyBadgeSlot({ badge }: { badge: string; }) {
   const outerSize = BADGE_SIZE + BADGE_BORDER * 2;
   const pentagon = (
-    <div style={{ width: outerSize, height: outerSize, clipPath: PENTAGON, background: badge ? undefined : `${theme.muted}28` }}>
+    <div style={{ width: outerSize, height: outerSize, clipPath: PENTAGON, background: badge ? undefined : alpha(theme.muted, 0.16) }}>
       {badge && (
-        <FamiliarBadgeImage badge={badge} size={outerSize} theme={theme} pentagon />
+        <FamiliarBadgeImage badge={badge} size={outerSize} pentagon />
       )}
     </div>
   );
-  return badge ? <HoverTooltip label={badge} theme={theme}>{pentagon}</HoverTooltip> : pentagon;
+  return badge ? <HoverTooltip label={badge}>{pentagon}</HoverTooltip> : pentagon;
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
 
 export default function FamiliarsSetupStep({
-  theme, step, stepNumber, totalSteps, confirmedCharacterName, value, onChange, onBack, onNext, onFinish,
+  step, stepNumber, totalSteps, confirmedCharacterName, value, onChange, onBack, onNext, onFinish,
 }: FamiliarsSetupStepProps) {
   const [activePreset, setActivePreset] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -1122,7 +1113,6 @@ export default function FamiliarsSetupStep({
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -1140,14 +1130,14 @@ export default function FamiliarsSetupStep({
             type="button"
             className="tap-target-44"
             onClick={() => { setActivePreset(i); closePicker(); }}
-            style={presetSquareStyle(theme, i === activePreset)}
+            style={presetSquareStyle(i === activePreset)}
           >
             {i + 1}
           </button>
         ))}
       </div>
       <div style={{ marginBottom: "0.75rem" }}>
-        <CopyFromPreset theme={theme} count={PRESET_COUNT} active={activePreset} onCopy={copyPreset} onClear={clearPreset} />
+        <CopyFromPreset count={PRESET_COUNT} active={activePreset} onCopy={copyPreset} onClear={clearPreset} />
       </div>
 
       <div>
@@ -1171,7 +1161,6 @@ export default function FamiliarsSetupStep({
                 openId={openId}
                 query={openId === slotId ? pickerQuery : ""}
                 pendingEntry={openId === slotId ? pendingFamiliar : null}
-                theme={theme}
                 onOpen={() => openPicker(slotId)}
                 onQueryChange={setPickerQuery}
                 onSetPending={setPendingFamiliar}
@@ -1217,7 +1206,6 @@ export default function FamiliarsSetupStep({
                     slotId={slotId}
                     openId={openId}
                     query={openId === slotId ? pickerQuery : ""}
-                    theme={theme}
                     usedBadges={usedBadges}
                     onOpen={() => openPicker(slotId)}
                     onQueryChange={setPickerQuery}
@@ -1244,7 +1232,6 @@ export default function FamiliarsSetupStep({
                     slotId={slotId}
                     openId={openId}
                     query={openId === slotId ? pickerQuery : ""}
-                    theme={theme}
                     usedBadges={usedBadges}
                     onOpen={() => openPicker(slotId)}
                     onQueryChange={setPickerQuery}

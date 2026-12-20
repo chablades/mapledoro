@@ -1,9 +1,8 @@
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
 import SetupStepFrame from "./SetupStepFrame";
+import { theme } from "../../../../components/themes";
 
 interface GenderSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
@@ -15,7 +14,6 @@ interface GenderSetupStepProps {
 }
 
 function genderButtonStyle(
-  theme: AppTheme,
   active: boolean,
   accent: string,
 ) {
@@ -33,7 +31,6 @@ function genderButtonStyle(
 }
 
 export default function GenderSetupStep({
-  theme,
   step,
   stepNumber,
   totalSteps,
@@ -49,7 +46,6 @@ export default function GenderSetupStep({
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -62,14 +58,14 @@ export default function GenderSetupStep({
         <button
           type="button"
           onClick={() => onChange(isMale ? "" : "male")}
-          style={genderButtonStyle(theme, isMale, "#2563eb")}
+          style={genderButtonStyle(isMale, "#2563eb")}
         >
           Male
         </button>
         <button
           type="button"
           onClick={() => onChange(isFemale ? "" : "female")}
-          style={genderButtonStyle(theme, isFemale, "#db2777")}
+          style={genderButtonStyle(isFemale, "#db2777")}
         >
           Female
         </button>

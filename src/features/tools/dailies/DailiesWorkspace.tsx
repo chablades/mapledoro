@@ -1,6 +1,5 @@
 "use client";
 
-import type { AppTheme } from "../../../components/themes";
 import { STATUS, statusText } from "../../../components/statusColors";
 import { ToolHeader } from "../../../components/ToolHeader";
 import CharacterChip from "../../../components/CharacterChip";
@@ -30,12 +29,12 @@ import { AddCharacterCard } from "../AddCharacterCard";
 import { CardActions } from "../TrackerCard";
 import { ToolDialog } from "../ToolDialog";
 import { useCardReorder, type CardDragProps } from "../useCardReorder";
+import { theme } from "../../../components/themes";
 
 // -- Style helpers ------------------------------------------------------------
 
 // Colors only; shape comes from the shared `.tool-check-item` class.
 function checkboxItemStyle(
-  theme: AppTheme,
   checked: boolean,
 ): React.CSSProperties {
   return {
@@ -46,7 +45,6 @@ function checkboxItemStyle(
 }
 
 function counterBtnStyle(
-  theme: AppTheme,
   disabled: boolean,
 ): React.CSSProperties {
   return {
@@ -63,7 +61,7 @@ function counterBtnStyle(
 }
 
 // Colors only; shape comes from the `.tool-dialog-btn` class.
-function dialogCancelBtnStyle(theme: AppTheme): React.CSSProperties {
+function dialogCancelBtnStyle(): React.CSSProperties {
   return {
     border: `1px solid ${theme.border}`,
     background: theme.timerBg,
@@ -71,7 +69,7 @@ function dialogCancelBtnStyle(theme: AppTheme): React.CSSProperties {
   };
 }
 
-function accentBtnStyle(theme: AppTheme): React.CSSProperties {
+function accentBtnStyle(): React.CSSProperties {
   return {
     background: theme.accent,
     color: theme.accentOn,
@@ -82,18 +80,16 @@ function accentBtnStyle(theme: AppTheme): React.CSSProperties {
 // -- Small UI bits ------------------------------------------------------------
 
 function CheckboxItem({
-  theme,
   label,
   checked,
   onToggle,
 }: {
-  theme: AppTheme;
   label: string;
   checked: boolean;
   onToggle: () => void;
 }) {
   return (
-    <label className="tool-check-item" style={checkboxItemStyle(theme, checked)}>
+    <label className="tool-check-item" style={checkboxItemStyle(checked)}>
       <input
         type="checkbox"
         checked={checked}
@@ -113,14 +109,12 @@ function CheckboxItem({
 }
 
 function CounterRow({
-  theme,
   task,
   value,
   worldTotal,
   worldLabel,
   onChange,
 }: {
-  theme: AppTheme;
   task: CounterTask;
   value: number;
   worldTotal: number;
@@ -174,7 +168,7 @@ function CounterRow({
         type="button"
         onClick={() => onChange(value - 1)}
         disabled={value <= 0}
-        style={counterBtnStyle(theme, value <= 0)}
+        style={counterBtnStyle(value <= 0)}
         aria-label={`Decrement ${task.label}`}
       >
         −
@@ -195,7 +189,7 @@ function CounterRow({
         onClick={() => onChange(value + 1)}
         disabled={done}
         title={worldCapped ? "World cap reached" : undefined}
-        style={counterBtnStyle(theme, done)}
+        style={counterBtnStyle(done)}
         aria-label={`Increment ${task.label}`}
       >
         +
@@ -204,7 +198,7 @@ function CounterRow({
   );
 }
 
-function SectionHeader({ theme, label }: { theme: AppTheme; label: string }) {
+function SectionHeader({ label }: { label: string }) {
   return (
     <div className="section-label" style={{ color: theme.muted, marginTop: "0.8rem", marginBottom: "0.4rem" }}>
       {label}
@@ -213,12 +207,10 @@ function SectionHeader({ theme, label }: { theme: AppTheme; label: string }) {
 }
 
 function TaskGrid({
-  theme,
   tasks,
   values,
   onToggle,
 }: {
-  theme: AppTheme;
   tasks: DailyTask[];
   values: Record<string, boolean>;
   onToggle: (id: string) => void;
@@ -235,7 +227,6 @@ function TaskGrid({
       {tasks.map((t) => (
         <CheckboxItem
           key={t.id}
-          theme={theme}
           label={t.label}
           checked={!!values[t.id]}
           onToggle={() => onToggle(t.id)}
@@ -248,7 +239,6 @@ function TaskGrid({
 // -- Card sub-components ------------------------------------------------------
 
 function CardHeader({
-  theme,
   name,
   storeChar,
   worldLabel,
@@ -257,7 +247,6 @@ function CardHeader({
   onCheckAll,
   onEdit,
 }: {
-  theme: AppTheme;
   name: string;
   storeChar: StoredCharacterRecord | null;
   worldLabel: string | null;
@@ -283,13 +272,11 @@ function CardHeader({
         }}
       >
         <CharacterChip
-          theme={theme}
           characterImgURL={storeChar?.characterImgURL ?? ""}
           characterName={name}
           subtitle={subtitle}
         />
         <CardActions
-          theme={theme}
           onDelete={onDelete}
           onEdit={onEdit}
           editTitle="Edit tracked tasks"
@@ -332,7 +319,7 @@ function CardHeader({
           style={{
             fontSize: "0.75rem",
             fontWeight: 800,
-            color: complete ? statusText(theme, "success") : theme.muted,
+            color: complete ? statusText("success") : theme.muted,
             flexShrink: 0,
           }}
         >
@@ -344,7 +331,6 @@ function CardHeader({
 }
 
 function CardBody({
-  theme,
   cs,
   worldTotalFor,
   worldLabel,
@@ -352,7 +338,6 @@ function CardBody({
   onCounterChange,
   onEdit,
 }: {
-  theme: AppTheme;
   cs: CharDailyState;
   worldTotalFor: (counterId: string) => number;
   worldLabel: string | null;
@@ -372,7 +357,6 @@ function CardBody({
       >
         <div style={{ marginBottom: "0.75rem" }}>No tasks tracked yet.</div>
         <ActionButton
-          theme={theme}
           label="+ Add tasks"
           onClick={onEdit}
           style={{ padding: "0.5rem 1rem" }}
@@ -391,9 +375,8 @@ function CardBody({
     <>
       {arcaneTasks.length > 0 && (
         <>
-          <SectionHeader theme={theme} label="Arcane Symbols" />
+          <SectionHeader label="Arcane Symbols" />
           <TaskGrid
-            theme={theme}
             tasks={arcaneTasks}
             values={cs.arcane}
             onToggle={(id) => onToggle("arcane", id)}
@@ -402,9 +385,8 @@ function CardBody({
       )}
       {sacredTasks.length > 0 && (
         <>
-          <SectionHeader theme={theme} label="Sacred Symbols" />
+          <SectionHeader label="Sacred Symbols" />
           <TaskGrid
-            theme={theme}
             tasks={sacredTasks}
             values={cs.sacred}
             onToggle={(id) => onToggle("sacred", id)}
@@ -413,9 +395,8 @@ function CardBody({
       )}
       {bossTasks.length > 0 && (
         <>
-          <SectionHeader theme={theme} label="Daily Bosses" />
+          <SectionHeader label="Daily Bosses" />
           <TaskGrid
-            theme={theme}
             tasks={bossTasks}
             values={cs.bosses}
             onToggle={(id) => onToggle("bosses", id)}
@@ -424,10 +405,9 @@ function CardBody({
       )}
       {(activityTasks.length > 0 || contentTasks.length > 0) && (
         <>
-          <SectionHeader theme={theme} label="Daily Content" />
+          <SectionHeader label="Daily Content" />
           {activityTasks.length > 0 && (
             <TaskGrid
-              theme={theme}
               tasks={activityTasks}
               values={cs.activities}
               onToggle={(id) => onToggle("activities", id)}
@@ -445,7 +425,6 @@ function CardBody({
               {contentTasks.map((c) => (
                 <CounterRow
                   key={c.id}
-                  theme={theme}
                   task={c}
                   value={cs.counters[c.id] ?? 0}
                   worldTotal={worldTotalFor(c.id)}
@@ -464,7 +443,6 @@ function CardBody({
 // -- Selection dialog ---------------------------------------------------------
 
 function DialogSection({
-  theme,
   title,
   tasks,
   selected,
@@ -472,7 +450,6 @@ function DialogSection({
   onAll,
   onNone,
 }: {
-  theme: AppTheme;
   title: string;
   tasks: { id: string; label: string }[];
   selected: string[];
@@ -503,10 +480,10 @@ function DialogSection({
         >
           {title}
         </div>
-        <button type="button" onClick={onAll} style={dialogPillBtn(theme)}>
+        <button type="button" onClick={onAll} style={dialogPillBtn()}>
           All
         </button>
-        <button type="button" onClick={onNone} style={dialogPillBtn(theme)}>
+        <button type="button" onClick={onNone} style={dialogPillBtn()}>
           None
         </button>
       </div>
@@ -521,7 +498,6 @@ function DialogSection({
         {tasks.map((t) => (
           <CheckboxItem
             key={t.id}
-            theme={theme}
             label={t.label}
             checked={selSet.has(t.id)}
             onToggle={() => onToggle(t.id)}
@@ -532,7 +508,7 @@ function DialogSection({
   );
 }
 
-function dialogPillBtn(theme: AppTheme): React.CSSProperties {
+function dialogPillBtn(): React.CSSProperties {
   return {
     padding: "3px 10px",
     borderRadius: 6,
@@ -546,7 +522,6 @@ function dialogPillBtn(theme: AppTheme): React.CSSProperties {
 }
 
 function DailiesSelectionDialog({
-  theme,
   charName,
   mode,
   draft,
@@ -555,7 +530,6 @@ function DailiesSelectionDialog({
   onCancel,
   onConfirm,
 }: {
-  theme: AppTheme;
   charName: string;
   mode: "add" | "edit";
   draft: SelectedTasks;
@@ -583,7 +557,7 @@ function DailiesSelectionDialog({
           type="button"
           onClick={onBack}
           className="tool-dialog-btn"
-          style={{ ...dialogCancelBtnStyle(theme), marginRight: "auto" }}
+          style={{ ...dialogCancelBtnStyle(), marginRight: "auto" }}
         >
           Back
         </button>
@@ -592,7 +566,7 @@ function DailiesSelectionDialog({
         type="button"
         onClick={onCancel}
         className="tool-dialog-btn"
-        style={dialogCancelBtnStyle(theme)}
+        style={dialogCancelBtnStyle()}
       >
         Cancel
       </button>
@@ -600,7 +574,7 @@ function DailiesSelectionDialog({
         type="button"
         onClick={onConfirm}
         className="tool-dialog-btn"
-        style={accentBtnStyle(theme)}
+        style={accentBtnStyle()}
       >
         {mode === "add" ? "Add" : "Save"}
       </button>
@@ -609,7 +583,6 @@ function DailiesSelectionDialog({
 
   return (
     <ToolDialog
-      theme={theme}
       title={mode === "add" ? "Select Tasks" : "Edit Tracked Tasks"}
       description={
         <>
@@ -624,7 +597,6 @@ function DailiesSelectionDialog({
         style={{ overflowY: "auto", flex: 1, minHeight: 0, paddingRight: "0.25rem" }}
       >
         <DialogSection
-          theme={theme}
           title="Arcane Symbols"
           tasks={ARCANE_SYMBOL_QUESTS}
           selected={draft.arcane}
@@ -633,7 +605,6 @@ function DailiesSelectionDialog({
           onNone={() => setAll("arcane", [])}
         />
         <DialogSection
-          theme={theme}
           title="Sacred Symbols"
           tasks={SACRED_SYMBOL_QUESTS}
           selected={draft.sacred}
@@ -642,7 +613,6 @@ function DailiesSelectionDialog({
           onNone={() => setAll("sacred", [])}
         />
         <DialogSection
-          theme={theme}
           title="Daily Bosses"
           tasks={DAILY_BOSSES}
           selected={draft.bosses}
@@ -651,7 +621,6 @@ function DailiesSelectionDialog({
           onNone={() => setAll("bosses", [])}
         />
         <DialogSection
-          theme={theme}
           title="Daily Content"
           tasks={[...DAILY_ACTIVITIES, ...DAILY_CONTENT]}
           selected={[...draft.activities, ...draft.content]}
@@ -676,7 +645,6 @@ function DailiesSelectionDialog({
 // -- Main card ----------------------------------------------------------------
 
 function CharacterCard({
-  theme,
   name,
   storeChar,
   cs,
@@ -690,7 +658,6 @@ function CharacterCard({
   onEdit,
   onDelete,
 }: {
-  theme: AppTheme;
   name: string;
   storeChar: StoredCharacterRecord | null;
   cs: CharDailyState;
@@ -723,7 +690,6 @@ function CharacterCard({
       }}
     >
       <CardHeader
-        theme={theme}
         name={name}
         storeChar={storeChar}
         worldLabel={worldLabel}
@@ -733,7 +699,6 @@ function CharacterCard({
         onEdit={onEdit}
       />
       <CardBody
-        theme={theme}
         cs={cs}
         worldTotalFor={worldTotalFor}
         worldLabel={worldLabel}
@@ -747,7 +712,7 @@ function CharacterCard({
 
 // -- Workspace ----------------------------------------------------------------
 
-export default function DailiesWorkspace({ theme }: { theme: AppTheme }) {
+export default function DailiesWorkspace() {
   const {
     mounted,
     characters,
@@ -799,18 +764,16 @@ export default function DailiesWorkspace({ theme }: { theme: AppTheme }) {
       <div className="page-content">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <ToolHeader
-            theme={theme}
             title="Daily Tracker"
             description="Your daily checklist across every character. Resets at 00:00 UTC."
           />
 
-          <RemindersConfigBar theme={theme} />
+          <RemindersConfigBar />
 
           <div className="dailies-grid">
             {characters.map((char, index) => (
               <CharacterCard
                 key={char.name}
-                theme={theme}
                 name={char.name}
                 storeChar={getStoreChar(char.name)}
                 cs={char.state}
@@ -829,7 +792,7 @@ export default function DailiesWorkspace({ theme }: { theme: AppTheme }) {
             ))}
 
             {/* Add character card */}
-            <AddCharacterCard theme={theme} onClick={openAdd} />
+            <AddCharacterCard onClick={openAdd} />
           </div>
         </div>
       </div>
@@ -837,7 +800,6 @@ export default function DailiesWorkspace({ theme }: { theme: AppTheme }) {
       {/* Dialogs */}
       {dialog?.type === "add-name" && (
         <AddCharacterNameDialog
-          theme={theme}
           picker={namePicker}
           onNext={proceedToTasks}
           onClose={closeDialog}
@@ -847,7 +809,6 @@ export default function DailiesWorkspace({ theme }: { theme: AppTheme }) {
       {(dialog?.type === "add-tasks" || dialog?.type === "edit") && (
         <DailiesSelectionDialog
           key={dialogCharName}
-          theme={theme}
           charName={dialogCharName}
           mode={dialog.type === "add-tasks" ? "add" : "edit"}
           draft={draft}

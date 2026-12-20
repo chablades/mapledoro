@@ -4,16 +4,14 @@
   Characters feature orchestrator.
   Owns tab selection and composes each tab content module.
 */
-import type { AppTheme } from "../../components/themes";
 import CharacterSetupFlow from "./tabs/CharacterSetupFlow";
 
 interface CharactersWorkspaceProps {
-  theme: AppTheme;
   initialCharacterName?: string;
   initialAction?: string;
 }
 
-export default function CharactersWorkspace({ theme, initialCharacterName, initialAction }: CharactersWorkspaceProps) {
+export default function CharactersWorkspace({ initialCharacterName, initialAction }: CharactersWorkspaceProps) {
   return (
     <section
       style={{
@@ -23,7 +21,7 @@ export default function CharactersWorkspace({ theme, initialCharacterName, initi
         flexDirection: "column",
       }}
     >
-      <CharacterSetupFlow theme={theme} initialCharacterName={initialCharacterName} initialAction={initialAction} />
+      <CharacterSetupFlow initialCharacterName={initialCharacterName} initialAction={initialAction} />
     </section>
   );
 }

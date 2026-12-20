@@ -2,14 +2,14 @@
 
 import { useState, type CSSProperties } from "react";
 import ModalShell from "../../../../components/ModalShell";
-import { dialogBtnColors, dialogPrimaryBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 import type { StoredCharacterRecord } from "../../model/charactersStore";
 import { toCharacterKey } from "../../model/characterKeys";
 import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { CHARACTERS_COPY } from "../content";
 import CharacterAvatar from "../components/CharacterAvatar";
 
-function rowStyle(theme: AppTheme, active: boolean): CSSProperties {
+function rowStyle(active: boolean): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -26,12 +26,10 @@ function rowStyle(theme: AppTheme, active: boolean): CSSProperties {
 }
 
 export default function ChampionSwapDialog({
-  theme,
   champions,
   onClose,
   onConfirm,
 }: {
-  theme: AppTheme;
   champions: StoredCharacterRecord[];
   onClose: () => void;
   onConfirm: (swapOutKey: string) => void;
@@ -40,7 +38,6 @@ export default function ChampionSwapDialog({
 
   return (
     <ModalShell
-      theme={theme}
       ariaLabel="Choose a champion to swap out"
       onClose={onClose}
       style={{ width: "min(420px, 100%)", maxHeight: "85vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
@@ -63,7 +60,7 @@ export default function ChampionSwapDialog({
               type="button"
               aria-pressed={selectedKey === key}
               onClick={() => setSelectedKey(key)}
-              style={rowStyle(theme, selectedKey === key)}
+              style={rowStyle(selectedKey === key)}
             >
               <CharacterAvatar
                 src={champion.characterImgURL}
@@ -84,15 +81,15 @@ export default function ChampionSwapDialog({
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.55rem", padding: "0.8rem 1.1rem", borderTop: `1px solid ${theme.border}` }}>
-        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn" style={dialogBtnColors(theme)}>
+        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn">
           {CHARACTERS_COPY.championSwap.cancelButton}
         </button>
         <button
           type="button"
           disabled={!selectedKey}
           onClick={() => selectedKey && onConfirm(selectedKey)}
-          className="tool-btn tool-dialog-btn"
-          style={{ ...dialogPrimaryBtnColors(theme), opacity: selectedKey ? 1 : 0.5, cursor: selectedKey ? "pointer" : "not-allowed" }}
+          className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
+          style={{ opacity: selectedKey ? 1 : 0.5, cursor: selectedKey ? "pointer" : "not-allowed" }}
         >
           {CHARACTERS_COPY.championSwap.confirmButton}
         </button>

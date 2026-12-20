@@ -6,7 +6,6 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import HoverTooltip from "../../../components/HoverTooltip";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { bossSplashUrl } from "../../../lib/mapleResource";
 import { PillGroup } from "../../tools/shared-ui";
@@ -18,6 +17,7 @@ import { formatFigure } from "../scouter/scouterFormat";
 import { CHARACTERS_COPY } from "../tabs/content";
 import { formatPartyPercent, isRelevantForParty, type BossRegion, type PartyTile } from "./partyBoard";
 import type { PartyMember } from "./usePartyMembers";
+import { theme } from "../../../components/themes";
 
 const COPY = CHARACTERS_COPY.partyScouter;
 
@@ -55,12 +55,12 @@ function defaultTile(group: BossGroup): PartyTile {
 }
 
 // The same tag colours as a character's own Boss Clear, where Party Min is purple too.
-function tagColor(theme: AppTheme, tier: ClearColorTier): string {
-  if (tier === "green") return statusText(theme, "success");
-  if (tier === "blue") return statusText(theme, "info");
-  if (tier === "red") return statusText(theme, "danger");
-  if (tier === "orange") return statusText(theme, "critical");
-  if (tier === "purple") return statusText(theme, "severe");
+function tagColor(tier: ClearColorTier): string {
+  if (tier === "green") return statusText("success");
+  if (tier === "blue") return statusText("info");
+  if (tier === "red") return statusText("danger");
+  if (tier === "orange") return statusText("critical");
+  if (tier === "purple") return statusText("severe");
   return theme.muted;
 }
 
@@ -98,13 +98,13 @@ function BossArt({ boss, iconId, className, sizes }: { boss: string; iconId: str
 
 /** A boss in the strip: its art and name, with a bar in the colour of the hardest difficulty this
  *  party clears (none when it clears nothing). */
-function BossThumb({ theme, group, selected, onSelect }: { theme: AppTheme; group: BossGroup; selected: boolean; onSelect: () => void }) {
+function BossThumb({ group, selected, onSelect }: { group: BossGroup; selected: boolean; onSelect: () => void }) {
   const best = group.tiles.findLast(clears);
   return (
     <button type="button" className="party-thumb" aria-pressed={selected} onClick={onSelect}>
       <BossArt boss={group.boss} iconId={group.iconId} className="party-thumb-art" sizes="160px" />
       <b>{group.displayName}</b>
-      {best && <span className="party-thumb-bar" style={{ background: tagColor(theme, best.result.colorTier) }} />}
+      {best && <span className="party-thumb-bar" style={{ background: tagColor(best.result.colorTier) }} />}
     </button>
   );
 }
@@ -121,15 +121,14 @@ function Strip({ tile, members }: { tile: PartyTile; members: PartyMember[] }) {
   );
 }
 
-function DifficultyTab({ theme, tile, members, selected, onSelect }: {
-  theme: AppTheme; tile: PartyTile; members: PartyMember[]; selected: boolean; onSelect: () => void;
+function DifficultyTab({ tile, members, selected, onSelect }: { tile: PartyTile; members: PartyMember[]; selected: boolean; onSelect: () => void;
 }) {
   const { entry, result } = tile;
   return (
     <button type="button" role="tab" aria-selected={selected} className={`party-diff${result.cannotEnter ? " is-blocked" : ""}`} onClick={onSelect}>
       <span className="party-diff-name">{entry.difficulty}</span>
       <strong>{formatPartyPercent(result.clearRate)}</strong>
-      <span className="party-tag" style={{ color: tagColor(theme, result.colorTier) }}>{tagText(tile)}</span>
+      <span className="party-tag" style={{ color: tagColor(result.colorTier) }}>{tagText(tile)}</span>
       <Strip tile={tile} members={members} />
     </button>
   );
@@ -150,8 +149,8 @@ const figure = (value: number | string) => (typeof value === "number" ? formatFi
 /** What the boss's requirements cost this member: their total Final Damage loss beside their
  *  name, the reasons (member vs boss, the same figures as the profile's Spotlight) on hover or
  *  tap. Or that they can't go in at all. */
-function MemberLosses({ theme, share }: { theme: AppTheme; share: PartyMemberShare }) {
-  const color = statusText(theme, "warning");
+function MemberLosses({ share }: { share: PartyMemberShare }) {
+  const color = statusText("warning");
   if (share.cannotEnter) return <span className="party-loss" style={{ color }}>{COPY.underLevel}</span>;
   const { combinedLossPercent, lines } = lossBreakdown(share.solo);
   const shortfalls = lines.filter((l) => l.lossPercent !== null);
@@ -168,7 +167,7 @@ function MemberLosses({ theme, share }: { theme: AppTheme; share: PartyMemberSha
     </span>
   );
   return (
-    <HoverTooltip theme={theme} label={table} className="party-loss">
+    <HoverTooltip label={table} className="party-loss">
       <span className="party-loss-figure" style={{ color }}>−{Math.round(combinedLossPercent)}% FD</span>
     </HoverTooltip>
   );
@@ -176,7 +175,7 @@ function MemberLosses({ theme, share }: { theme: AppTheme; share: PartyMemberSha
 
 /** Who carries the chosen difficulty: each member's share, their losses, the total and the
  *  Adjusted party HEXA. */
-function Breakdown({ theme, tile, members }: { theme: AppTheme; tile: PartyTile; members: PartyMember[] }) {
+function Breakdown({ tile, members }: { tile: PartyTile; members: PartyMember[] }) {
   const { result } = tile;
   // Bars share one scale, the strongest member's share, so the longest bar is full.
   const top = Math.max(...result.members.map((m) => m.clearRate), 0.0001);
@@ -190,7 +189,7 @@ function Breakdown({ theme, tile, members }: { theme: AppTheme; tile: PartyTile;
             <div className="party-share-line">
               <span className="party-share-name">
                 <span>{member.record.characterName}</span>
-                <MemberLosses theme={theme} share={share} />
+                <MemberLosses share={share} />
               </span>
               <span>{formatPartyPercent(share.clearRate)}</span>
             </div>
@@ -211,8 +210,7 @@ function Breakdown({ theme, tile, members }: { theme: AppTheme; tile: PartyTile;
 }
 
 /** The picked boss: its art large, its difficulties as tabs, and the chosen one's breakdown. */
-function BossHero({ theme, group, tile, members, onSelectTile }: {
-  theme: AppTheme; group: BossGroup; tile: PartyTile; members: PartyMember[]; onSelectTile: (id: string) => void;
+function BossHero({ group, tile, members, onSelectTile }: { group: BossGroup; tile: PartyTile; members: PartyMember[]; onSelectTile: (id: string) => void;
 }) {
   return (
     <section className="party-hero">
@@ -222,10 +220,10 @@ function BossHero({ theme, group, tile, members, onSelectTile }: {
         <p className="party-facts">{bossFacts(tile)}</p>
         <div className="party-diffs" role="tablist" aria-label={group.displayName}>
           {group.tiles.map((t) => (
-            <DifficultyTab key={t.id} theme={theme} tile={t} members={members} selected={t.id === tile.id} onSelect={() => onSelectTile(t.id)} />
+            <DifficultyTab key={t.id} tile={t} members={members} selected={t.id === tile.id} onSelect={() => onSelectTile(t.id)} />
           ))}
         </div>
-        <Breakdown theme={theme} tile={tile} members={members} />
+        <Breakdown tile={tile} members={members} />
       </div>
     </section>
   );
@@ -240,8 +238,7 @@ function levelBlocker(tiles: PartyTile[], members: PartyMember[]): PartyMember |
 
 /** When Relevant leaves nothing (typically a low-level member keeping the party out of every boss
  *  the rest haven't outgrown), says who and offers the ways out. */
-function NothingRelevant({ theme, tiles, members, onSitOut, onShowAll }: {
-  theme: AppTheme; tiles: PartyTile[]; members: PartyMember[]; onSitOut: (key: string) => void; onShowAll: () => void;
+function NothingRelevant({ tiles, members, onSitOut, onShowAll }: { tiles: PartyTile[]; members: PartyMember[]; onSitOut: (key: string) => void; onShowAll: () => void;
 }) {
   const blocker = levelBlocker(tiles, members);
   return (
@@ -269,8 +266,7 @@ function groupsFor(filter: Filter, tiles: PartyTile[]): BossGroup[] {
   return groups.filter((g) => g.tiles[0].region === filter);
 }
 
-export default function PartyBossBoard({ theme, tiles, members, onSitOut }: {
-  theme: AppTheme; tiles: PartyTile[]; members: PartyMember[]; onSitOut: (key: string) => void;
+export default function PartyBossBoard({ tiles, members, onSitOut }: { tiles: PartyTile[]; members: PartyMember[]; onSitOut: (key: string) => void;
 }) {
   const [filter, setFilter] = useState<Filter>("relevant");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -282,29 +278,28 @@ export default function PartyBossBoard({ theme, tiles, members, onSitOut }: {
     <section className="party-panel party-board">
       <div className="party-panel-head">
         <h2>{COPY.bossClearTitle}</h2>
-        <PillGroup theme={theme} options={FILTER_OPTIONS} value={filter} onChange={setFilter} wrap />
+        <PillGroup options={FILTER_OPTIONS} value={filter} onChange={setFilter} wrap />
       </div>
       {groups.length === 0 ? (
-        <NothingRelevant theme={theme} tiles={tiles} members={members} onSitOut={onSitOut} onShowAll={() => setFilter("grandis")} />
+        <NothingRelevant tiles={tiles} members={members} onSitOut={onSitOut} onShowAll={() => setFilter("grandis")} />
       ) : (
         <>
           <div className="party-thumbs">
             {groups.map((group) => (
               <BossThumb
                 key={group.boss}
-                theme={theme}
                 group={group}
                 selected={group === picked}
                 onSelect={() => setSelectedId(defaultTile(group).id)}
               />
             ))}
           </div>
-          {picked && tile && <BossHero theme={theme} group={picked} tile={tile} members={members} onSelectTile={setSelectedId} />}
+          {picked && tile && <BossHero group={picked} tile={tile} members={members} onSelectTile={setSelectedId} />}
         </>
       )}
       <div className="party-foot">
         <p className="party-note">{COPY.caveat}</p>
-        <BossThresholdsNote theme={theme} />
+        <BossThresholdsNote />
       </div>
     </section>
   );

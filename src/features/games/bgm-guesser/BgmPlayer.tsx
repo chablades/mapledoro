@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { bgmTrackUrl } from "../../../lib/mapleResource";
+import { theme } from "../../../components/themes";
 
 /*
   Audio player for the daily track. Everything is driven by the <audio> element's
@@ -52,11 +52,9 @@ function formatTime(seconds: number): string {
 }
 
 export default function BgmPlayer({
-  theme,
   group,
   track,
 }: {
-  theme: AppTheme;
   group: string;
   track: string;
 }) {

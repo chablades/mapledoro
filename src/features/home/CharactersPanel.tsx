@@ -7,10 +7,10 @@ import CharacterChip from "../../components/CharacterChip";
 import HoverTooltip from "../../components/HoverTooltip";
 import Panel from "../../components/Panel";
 import { ItemIcon } from "../../components/ResourceImage";
-import type { AppTheme } from "../../components/themes";
 import type { StoredCharacterRecord } from "../characters/model/charactersStore";
 import { WORLD_NAMES } from "../characters/model/constants";
 import { useCardReorder } from "../tools/useCardReorder";
+import { theme } from "../../components/themes";
 
 // -- Character tracker quick-launch icons --------------------------------------
 interface TrackerLink {
@@ -37,7 +37,7 @@ const TRACKER_LINKS: TrackerLink[] = [
   },
 ];
 
-function TrackerIcons({ theme, char }: { theme: AppTheme; char: StoredCharacterRecord }) {
+function TrackerIcons({ char }: { char: StoredCharacterRecord }) {
   const iconBtnStyle: CSSProperties = {
     width: 34,
     height: 34,
@@ -89,17 +89,14 @@ const charRowLinkStyle: CSSProperties = {
 };
 
 function CharacterRow({
-  theme,
   char,
   reordering,
 }: {
-  theme: AppTheme;
   char: StoredCharacterRecord;
   reordering: boolean;
 }) {
   const chip = (
     <CharacterChip
-      theme={theme}
       characterImgURL={char.characterImgURL}
       characterName={char.characterName}
       subtitle={`Lv. ${char.level} ${char.jobName}`}
@@ -114,7 +111,7 @@ function CharacterRow({
           {chip}
         </Link>
       )}
-      {!reordering && <TrackerIcons theme={theme} char={char} />}
+      {!reordering && <TrackerIcons char={char} />}
       <div
         className="char-row-world"
         style={{
@@ -133,7 +130,7 @@ function CharacterRow({
   );
 }
 
-function reorderButtonStyle(theme: AppTheme): CSSProperties {
+function reorderButtonStyle(): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -149,7 +146,7 @@ function reorderButtonStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function doneButtonStyle(theme: AppTheme): CSSProperties {
+function doneButtonStyle(): CSSProperties {
   return {
     padding: "0.25rem 0.75rem",
     borderRadius: 8,
@@ -171,8 +168,7 @@ function ReorderIcon() {
   );
 }
 
-export default function CharactersPanel({ theme, characters, onReorder }: {
-  theme: AppTheme;
+export default function CharactersPanel({ characters, onReorder }: {
   characters: StoredCharacterRecord[];
   onReorder: (from: number, to: number) => void;
 }) {
@@ -189,12 +185,12 @@ export default function CharactersPanel({ theme, characters, onReorder }: {
         </Link>
       )}
       {characters.length > 1 && <div style={{ marginLeft: "auto" }}>{reordering ? (
-        <button type="button" onClick={() => setReordering(false)} style={doneButtonStyle(theme)}>
+        <button type="button" onClick={() => setReordering(false)} style={doneButtonStyle()}>
           Done
         </button>
       ) : (
-        <HoverTooltip label="Reorder characters" theme={theme}>
-          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} style={reorderButtonStyle(theme)}>
+        <HoverTooltip label="Reorder characters">
+          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} style={reorderButtonStyle()}>
             <ReorderIcon />
           </button>
         </HoverTooltip>
@@ -244,7 +240,6 @@ export default function CharactersPanel({ theme, characters, onReorder }: {
 
   return (
     <Panel
-      theme={theme}
       icon="⭐"
       title="My Characters"
       headerRight={headerRight}
@@ -273,10 +268,10 @@ export default function CharactersPanel({ theme, characters, onReorder }: {
                   opacity: isDragging(index) ? 0.4 : 1,
                 }}
               >
-                <CharacterRow theme={theme} char={char} reordering />
+                <CharacterRow char={char} reordering />
               </div>
             ) : (
-              <CharacterRow key={char.characterName.toLowerCase()} theme={theme} char={char} reordering={false} />
+              <CharacterRow key={char.characterName.toLowerCase()} char={char} reordering={false} />
             ))}
           </div>
           {reordering ? (

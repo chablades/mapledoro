@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import type { AppTheme } from "../../components/themes";
 import { useMounted } from "../../lib/useMounted";
 import type { PuzzleClock } from "./dailyGame";
 import { usePuzzleRoute } from "./usePuzzleRoute";
+import { theme } from "../../components/themes";
 
 /* Puzzles roll over at 00:00 UTC, so the date label is formatted in UTC too. */
 const PUZZLE_DATE_FMT = new Intl.DateTimeFormat(undefined, {
@@ -30,7 +30,6 @@ const dateLabelStyle: CSSProperties = {
  * puzzle number so each day re-reads its own results.
  */
 export default function DailyGameWorkspace({
-  theme,
   urlPuzzle,
   basePath,
   gameName,
@@ -38,7 +37,6 @@ export default function DailyGameWorkspace({
   clock,
   children,
 }: {
-  theme: AppTheme;
   /** Archive route segment, absent on the daily route. */
   urlPuzzle?: string;
   basePath: string;

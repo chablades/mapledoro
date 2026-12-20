@@ -1,7 +1,7 @@
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
+
 
 interface SegmentedToggleProps<T extends string> {
-  theme: AppTheme;
   options: readonly T[];
   value: T;
   labels: Record<T, string>;
@@ -12,9 +12,8 @@ interface SegmentedToggleProps<T extends string> {
    *  replaces a whole panel rather than restyling what's already on screen, so
    *  a screen reader can follow the switch to what actually changed. */
   ariaControls?: string;
-  /** Panel chrome around the track. Omit to render the bare track for
-   *  embedding in an existing panel or row. */
-  sectionPanel?: React.CSSProperties;
+  /** Wraps the toggle in its own tool panel. Without it the bare track renders. */
+  panel?: boolean;
   /** Extra styles on the track itself (margins / flex sizing in bare mode). */
   trackStyle?: React.CSSProperties;
   btnClassName?: string;
@@ -30,13 +29,12 @@ interface SegmentedToggleProps<T extends string> {
 }
 
 export function SegmentedToggle<T extends string>({
-  theme,
   options,
   value,
   labels,
   ariaLabel,
   ariaControls,
-  sectionPanel,
+  panel,
   trackStyle,
   btnClassName,
   disabled,
@@ -79,10 +77,10 @@ export function SegmentedToggle<T extends string>({
     </div>
   );
 
-  if (!sectionPanel) return track;
+  if (!panel) return track;
 
   return (
-    <div className="fade-in panel-card" style={sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       {track}
     </div>
   );

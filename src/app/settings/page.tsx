@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import AppShell from "../../components/AppShell";
-import type { AppTheme } from "../../components/themes";
-import { ACCENT_THEMES, dialogBtnColors, dialogPrimaryBtnColors } from "../../components/themes";
+import { ACCENT_THEMES, THEME_KEYS, theme } from "../../components/themes";
 import { useTheme } from "../../components/ThemeContext";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SegmentedToggle } from "../../components/SegmentedToggle";
@@ -191,7 +190,7 @@ const COMPARE_COPY = {
   },
 } as const;
 
-function ComparisonColumn({ theme, title, count, time }: { theme: AppTheme; title: string; count: string; time: string }) {
+function ComparisonColumn({ title, count, time }: { title: string; count: string; time: string }) {
   const columnStyle: CSSProperties = {
     border: `1px solid ${theme.border}`,
     background: theme.bg,
@@ -219,14 +218,12 @@ function ComparisonColumn({ theme, title, count, time }: { theme: AppTheme; titl
 
 /** What the write adds, what it drops, and how to read the timestamps. */
 function ComparisonNotes({
-  theme,
   copy,
   gained,
   lost,
   backupReadable,
   interpretation,
 }: {
-  theme: AppTheme;
   copy: (typeof COMPARE_COPY)[CompareMode];
   gained: string[];
   lost: string[];
@@ -238,12 +235,12 @@ function ComparisonNotes({
   return (
     <>
       {gained.length > 0 && (
-        <p style={{ ...diffStyle, color: statusText(theme, "success") }}>
+        <p style={{ ...diffStyle, color: statusText("success") }}>
           + {copy.gainedLabel}: {nameList(gained)}
         </p>
       )}
       {lost.length > 0 && (
-        <p style={{ ...diffStyle, color: statusText(theme, "danger") }}>
+        <p style={{ ...diffStyle, color: statusText("danger") }}>
           − {copy.lostLabel}: {nameList(lost)}
         </p>
       )}
@@ -262,14 +259,12 @@ function localTimeLabel(mode: CompareMode, lastSyncedAt: number | null): string 
 }
 
 function BackupCompareModal({
-  theme,
   mode,
   comparison,
   lastSyncedAt,
   onConfirm,
   onCancel,
 }: {
-  theme: AppTheme;
   mode: CompareMode;
   comparison: BackupComparison;
   lastSyncedAt: number | null;
@@ -289,7 +284,6 @@ function BackupCompareModal({
 
   return (
     <ModalShell
-      theme={theme}
       ariaLabel={copy.title}
       onClose={onCancel}
       style={{ width: "min(480px, calc(100vw - 2rem))", padding: "1rem" }}
@@ -298,20 +292,17 @@ function BackupCompareModal({
         <p style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>{copy.title}</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
           <ComparisonColumn
-            theme={theme}
             title="This browser"
             count={countCharacters(comparison.localNames.length)}
             time={localTimeLabel(mode, lastSyncedAt)}
           />
           <ComparisonColumn
-            theme={theme}
             title={copy.backupTitle}
             count={comparison.backupNames === null ? "Characters unreadable" : countCharacters(comparison.backupNames.length)}
             time={comparison.savedAt === null ? "Save time unknown" : `Saved ${formatSyncTime(comparison.savedAt)}`}
           />
         </div>
         <ComparisonNotes
-          theme={theme}
           copy={copy}
           gained={gained}
           lost={lost}
@@ -324,12 +315,12 @@ function BackupCompareModal({
             display: "flex",
             alignItems: "center",
             gap: "0.4rem",
-            color: statusText(theme, "warning"),
+            color: statusText("warning"),
             fontSize: "0.86rem",
             fontWeight: 800,
           }}
         >
-          <WarningIcon color={statusText(theme, "warning")} />
+          <WarningIcon color={statusText("warning")} />
           {copy.warning}
         </p>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.55rem" }}>
@@ -337,7 +328,6 @@ function BackupCompareModal({
             type="button"
             onClick={onCancel}
             className="tool-btn tool-dialog-btn"
-            style={dialogBtnColors(theme)}
           >
             Cancel
           </button>
@@ -351,7 +341,7 @@ function BackupCompareModal({
             style={
               mode !== "backup" || lost.length > 0
                 ? { background: STATUS.danger.fill, border: `1px solid ${STATUS.danger.fill}`, color: STATUS.danger.on }
-                : dialogPrimaryBtnColors(theme)
+                : { color: theme.accentText, background: theme.accentSoft, borderColor: theme.accent }
             }
           >
             {copy.confirmLabel}
@@ -366,14 +356,10 @@ function BackupCompareModal({
    the privacy constraints). Backs up and restores the same payload as the file
    export/import above, so the two paths can never drift apart. */
 function DriveSyncPanel({
-  theme,
   panelStyle,
-  labelStyle,
   descStyle,
 }: {
-  theme: AppTheme;
   panelStyle: CSSProperties;
-  labelStyle: CSSProperties;
   descStyle: CSSProperties;
 }) {
   const mounted = useMounted();
@@ -475,7 +461,7 @@ function DriveSyncPanel({
   // Same destructive pill as ConfirmButton's trigger (red ink on a neutral
   // surface, 20% alpha outline); a plain button here because the confirm dialog
   // opens after the download-and-compare, not before.
-  const dangerInk = statusText(theme, "danger");
+  const dangerInk = statusText("danger");
   const restorePillStyle: CSSProperties = {
     padding: "0.5rem 1rem",
     fontSize: "0.82rem",
@@ -489,7 +475,7 @@ function DriveSyncPanel({
   return (
     <div className="fade-in panel-card settings-row-panel" style={panelStyle}>
       <div style={{ maxWidth: 460 }}>
-        <p style={labelStyle}>Google Drive backup</p>
+        <p style={{ color: theme.muted }}>Google Drive backup</p>
         <p style={descStyle}>
           Back up your data to your Google Drive and restore it on another device.
         </p>
@@ -507,8 +493,8 @@ function DriveSyncPanel({
                   type="button"
                   onClick={handleBackup}
                   disabled={busy}
-                  className="tool-btn tool-dialog-btn"
-                  style={{ ...dialogPrimaryBtnColors(theme), ...busyStyle }}
+                  className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
+                  style={{ ...busyStyle }}
                 >
                   Back up
                 </button>
@@ -526,7 +512,7 @@ function DriveSyncPanel({
                   onClick={handleDisconnect}
                   disabled={busy}
                   className="tool-btn tool-dialog-btn"
-                  style={{ ...dialogBtnColors(theme), ...busyStyle }}
+                  style={{ ...busyStyle }}
                 >
                   Disconnect
                 </button>
@@ -536,8 +522,8 @@ function DriveSyncPanel({
                 type="button"
                 onClick={handleConnect}
                 disabled={busy}
-                className="tool-btn tool-dialog-btn"
-                style={{ ...dialogPrimaryBtnColors(theme), ...busyStyle }}
+                className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
+                style={{ ...busyStyle }}
               >
                 Connect Google Drive
               </button>
@@ -554,7 +540,6 @@ function DriveSyncPanel({
       </div>
       {pending && (
         <BackupCompareModal
-          theme={theme}
           mode={pending.mode}
           comparison={pending.comparison}
           lastSyncedAt={sync.lastSyncedAt}
@@ -566,7 +551,7 @@ function DriveSyncPanel({
   );
 }
 
-function SettingsContent({ theme }: { theme: AppTheme }) {
+function SettingsContent() {
   const { themeKey, setThemeKey, colorMode, setColorMode } = useTheme();
   const [importStatus, setImportStatus] = useState<string | null>(null);
   // A parsed backup file awaiting confirmation, shown in the same comparison dialog as a
@@ -674,7 +659,6 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
             <p style={descStyle}>Switch between light and dark mode.</p>
           </div>
           <SegmentedToggle
-            theme={theme}
             options={COLOR_MODES}
             value={colorMode}
             labels={COLOR_MODE_LABELS}
@@ -709,7 +693,7 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
                   background: theme.accent,
                 }}
               />
-              <span>{ACCENT_THEMES[themeKey]?.name ?? "Default"}</span>
+              <span>{ACCENT_THEMES[themeKey].name}</span>
               <svg className="settings-dropdown-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
                 <path
                   d="M1 1L5 5L9 1"
@@ -728,7 +712,8 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
                   border: `1px solid ${theme.border}`,
                 }}
               >
-                {Object.entries(ACCENT_THEMES).map(([key, accent]) => {
+                {THEME_KEYS.map((key) => {
+                  const accent = ACCENT_THEMES[key];
                   const active = themeKey === key;
                   return (
                     <button
@@ -773,8 +758,7 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
               <button
                 type="button"
                 onClick={exportData}
-                className="tool-btn tool-dialog-btn"
-                style={dialogPrimaryBtnColors(theme)}
+                className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
               >
                 Export data
               </button>
@@ -782,7 +766,6 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="tool-btn tool-dialog-btn"
-                style={dialogBtnColors(theme)}
               >
                 Import data
               </button>
@@ -803,7 +786,6 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
           </div>
           {pendingImport && (
             <BackupCompareModal
-              theme={theme}
               mode="import"
               comparison={pendingImport.comparison}
               lastSyncedAt={null}
@@ -816,9 +798,7 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
         {/* Google Drive backup, only in deployments with an OAuth client ID configured */}
         {driveSyncConfigured && (
           <DriveSyncPanel
-            theme={theme}
             panelStyle={panelStyle}
-            labelStyle={labelStyle}
             descStyle={descStyle}
           />
         )}
@@ -835,7 +815,6 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
             </p>
           </div>
           <ConfirmButton
-            theme={theme}
             label="Reset all data"
             style={{ padding: "0.5rem 1rem", fontSize: "0.82rem", borderRadius: "10px" }}
             title="Reset all data?"
@@ -852,7 +831,7 @@ function SettingsContent({ theme }: { theme: AppTheme }) {
 export default function SettingsPage() {
   return (
     <AppShell currentPath="/settings">
-      {({ theme }) => <SettingsContent theme={theme} />}
+      <SettingsContent />
     </AppShell>
   );
 }

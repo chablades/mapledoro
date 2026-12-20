@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState, type CSSProperties, type SubmitEvent } from "react";
-import type { AppTheme } from "../../components/themes";
 import { statusText } from "../../components/statusColors";
 import { useMounted } from "../../lib/useMounted";
 import { WORLD_NAMES } from "../characters/model/constants";
@@ -11,13 +10,14 @@ import {
   type StoredCharacterRecord,
 } from "../characters/model/charactersStore";
 import { ActionButton, Field } from "../tools/shared-ui";
-import { toolStyles } from "../tools/tool-styles";
 import {
   BUG_REPORT_LIMITS,
   BUG_REPORT_PAGE_GROUPS,
   BUG_REPORT_PAGE_LABELS,
   type BugReportPayload,
 } from "./bugReportContract";
+import { theme } from "../../components/themes";
+import { useThemePalette } from "../../components/ThemeContext";
 
 const NO_CHARACTER = "";
 
@@ -48,7 +48,7 @@ function emptyDraft(page: string): Draft {
   return { page, characterName: NO_CHARACTER, happened: "", expected: "", steps: "" };
 }
 
-function toPayload(draft: Draft, character: StoredCharacterRecord | null, theme: AppTheme): BugReportPayload {
+function toPayload(draft: Draft, character: StoredCharacterRecord | null, themeLabel: string): BugReportPayload {
   return {
     page: draft.page,
     character: character
@@ -64,7 +64,7 @@ function toPayload(draft: Draft, character: StoredCharacterRecord | null, theme:
     steps: draft.steps,
     meta: {
       viewport: `${window.innerWidth}x${window.innerHeight}`,
-      theme: `${theme.name} ${theme.colorMode}`,
+      theme: themeLabel,
     },
     nickname: "",
   };
@@ -120,7 +120,7 @@ const honeypotStyle: CSSProperties = {
   overflow: "hidden",
 };
 
-export default function BugReportWorkspace({ theme }: { theme: AppTheme }) {
+export default function BugReportWorkspace() {
   const mounted = useMounted();
   return (
     <div className="page-content">
@@ -131,7 +131,7 @@ export default function BugReportWorkspace({ theme }: { theme: AppTheme }) {
         <div className="page-subtitle" style={{ color: theme.muted }}>
           Something broken or acting strange? Tell us and it goes straight to the dev team.
         </div>
-        {mounted && <BugReportForm theme={theme} />}
+        {mounted && <BugReportForm />}
       </div>
     </div>
   );
@@ -139,8 +139,8 @@ export default function BugReportWorkspace({ theme }: { theme: AppTheme }) {
 
 /** Mounted only after hydration, so the lazy initializers can read the URL
  *  and localStorage without a server/client mismatch. */
-function BugReportForm({ theme }: { theme: AppTheme }) {
-  const styles = toolStyles(theme);
+function BugReportForm() {
+  const palette = useThemePalette();
   const ids = useId();
   const happenedRef = useRef<HTMLTextAreaElement>(null);
   const [characters] = useState<StoredCharacterRecord[]>(() => selectCharactersList(readCharactersStore()));
@@ -162,7 +162,7 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
     const form = event.currentTarget;
     const honeypot = (form.elements.namedItem("nickname") as HTMLInputElement | null)?.value ?? "";
     setStatus({ kind: "sending" });
-    const payload = { ...toPayload(draft, character, theme), nickname: honeypot };
+    const payload = { ...toPayload(draft, character, `${palette.name} ${palette.colorMode}`), nickname: honeypot };
     const result = await sendReport(payload);
     setStatus(result.ok ? { kind: "sent" } : { kind: "error", message: result.message });
   };
@@ -184,7 +184,6 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
           Bug has been submitted. If it turns out to be a bug, it will be addressed shortly.
         </p>
         <ActionButton
-          theme={theme}
           label="Send another report"
           onClick={() => {
             setDraft(emptyDraft(draft.page));
@@ -196,18 +195,18 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
   }
 
   const sending = status.kind === "sending";
-  const textareaStyle: CSSProperties = { ...styles.inputStyle };
+  const textareaStyle: CSSProperties = { background: theme.timerBg, borderColor: theme.border, color: theme.text };
 
   return (
     <form className="fade-in panel-card" style={panelStyle} onSubmit={handleSubmit} noValidate>
       <style>{`.bug-report-textarea::placeholder { color: ${theme.muted}; opacity: 1; }`}</style>
 
       <div style={controlGridStyle}>
-        <Field label="Page or tool" htmlFor={`${ids}-page`} style={styles.labelStyle}>
+        <Field label="Page or tool" htmlFor={`${ids}-page`}>
           <select
             id={`${ids}-page`}
             className="tool-select"
-            style={{ ...styles.selectStyle, ...fullWidthControl }}
+            style={{ ...fullWidthControl }}
             value={draft.page}
             onChange={(e) => update("page", e.target.value)}
           >
@@ -221,11 +220,11 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
           </select>
         </Field>
 
-        <Field label="Character (optional)" htmlFor={`${ids}-character`} style={styles.labelStyle}>
+        <Field label="Character (optional)" htmlFor={`${ids}-character`}>
           <select
             id={`${ids}-character`}
             className="tool-select"
-            style={{ ...styles.selectStyle, ...fullWidthControl }}
+            style={{ ...fullWidthControl }}
             value={draft.characterName}
             onChange={(e) => update("characterName", e.target.value)}
             disabled={characters.length === 0}
@@ -242,7 +241,7 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
         </Field>
       </div>
 
-      <Field label="What happened" htmlFor={`${ids}-happened`} style={styles.labelStyle} containerStyle={stackedFieldStyle}>
+      <Field label="What happened" htmlFor={`${ids}-happened`} containerStyle={stackedFieldStyle}>
         <textarea
           ref={happenedRef}
           id={`${ids}-happened`}
@@ -257,7 +256,7 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
         />
       </Field>
 
-      <Field label="What you expected (optional)" htmlFor={`${ids}-expected`} style={styles.labelStyle} containerStyle={stackedFieldStyle}>
+      <Field label="What you expected (optional)" htmlFor={`${ids}-expected`} containerStyle={stackedFieldStyle}>
         <textarea
           id={`${ids}-expected`}
           className="tool-textarea bug-report-textarea"
@@ -269,7 +268,7 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
         />
       </Field>
 
-      <Field label="Steps to reproduce (optional)" htmlFor={`${ids}-steps`} style={styles.labelStyle} containerStyle={stackedFieldStyle}>
+      <Field label="Steps to reproduce (optional)" htmlFor={`${ids}-steps`} containerStyle={stackedFieldStyle}>
         <textarea
           id={`${ids}-steps`}
           className="tool-textarea bug-report-textarea"
@@ -287,12 +286,12 @@ function BugReportForm({ theme }: { theme: AppTheme }) {
       </div>
 
       {status.kind === "error" && (
-        <p role="alert" style={{ ...helperTextBase, margin: "0 0 0.9rem", color: statusText(theme, "danger") }}>
+        <p role="alert" style={{ ...helperTextBase, margin: "0 0 0.9rem", color: statusText("danger") }}>
           {status.message}
         </p>
       )}
 
-      <ActionButton theme={theme} type="submit" label={sending ? "Sending…" : "Send report"} disabled={sending} style={{ minWidth: 140 }} />
+      <ActionButton type="submit" label={sending ? "Sending…" : "Send report"} disabled={sending} style={{ minWidth: 140 }} />
 
       <p style={{ ...helperTextBase, color: theme.muted }}>
         Your browser version, screen size and the page you picked are sent along with the report.

@@ -3,7 +3,6 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import type { AppTheme } from "../../components/themes";
 import { useMounted } from "../../lib/useMounted";
 import { writeGlobalTool } from "../tools/globalToolsStore";
 import CustomizeToolsDialog from "./CustomizeToolsDialog";
@@ -16,6 +15,7 @@ import {
   type QuickLink,
 } from "./quickTools";
 import { ToolIcon } from "./ToolIcon";
+import { theme } from "../../components/themes";
 
 const QUICK_TOOL_BY_HREF = new Map<string, QuickLink>(ALL_QUICK_TOOLS.map((t) => [t.href, t]));
 
@@ -31,7 +31,6 @@ const iconWrapStyle: CSSProperties = {
 /** Dashboard section: header row (title, optional customize button, "All X →"
  *  link) above a grid of link cards. Used for both Tools and Guides. */
 export function QuickLinkGrid({
-  theme,
   title,
   allHref,
   allLabel,
@@ -40,7 +39,6 @@ export function QuickLinkGrid({
   columns,
   onCustomize,
 }: {
-  theme: AppTheme;
   title: string;
   allHref: Route;
   allLabel: string;
@@ -122,7 +120,7 @@ export function QuickLinkGrid({
 }
 
 /** The customizable Tools section: persisted 5-tool selection + edit dialog. */
-export function QuickToolsGrid({ theme }: { theme: AppTheme }) {
+export function QuickToolsGrid() {
   const mounted = useMounted();
   const [override, setOverride] = useState<string[] | null>(null);
   const [editing, setEditing] = useState(false);
@@ -150,7 +148,6 @@ export function QuickToolsGrid({ theme }: { theme: AppTheme }) {
   return (
     <>
       <QuickLinkGrid
-        theme={theme}
         title="Tools"
         allHref="/tools"
         allLabel="All tools →"
@@ -161,7 +158,6 @@ export function QuickToolsGrid({ theme }: { theme: AppTheme }) {
       />
       {editing && (
         <CustomizeToolsDialog
-          theme={theme}
           current={selectedHrefs}
           onClose={() => setEditing(false)}
           onSave={handleSave}

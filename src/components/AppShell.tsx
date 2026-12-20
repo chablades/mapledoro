@@ -6,7 +6,7 @@ import Link from "next/link";
 import AppTopNav from "./AppTopNav";
 import { NAV_LINKS } from "./nav-links";
 import ScrollToTopButton from "./ScrollToTopButton";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 import { useTheme } from "./ThemeContext";
 
 const FOOTER_LINKS: { label: string; href: Route }[] = [
@@ -27,11 +27,11 @@ function footerHref(href: Route, currentPath: string): Route {
 
 interface AppShellProps {
   currentPath: string;
-  children: (args: { theme: AppTheme }) => ReactNode;
+  children: ReactNode;
 }
 
 export default function AppShell({ currentPath, children }: AppShellProps) {
-  const { theme, colorMode, setColorMode } = useTheme();
+  const { colorMode, setColorMode } = useTheme();
 
   return (
     <div
@@ -55,14 +55,13 @@ export default function AppShell({ currentPath, children }: AppShellProps) {
 
       <AppTopNav
         currentPath={currentPath}
-        theme={theme}
         navLinks={NAV_LINKS}
         colorMode={colorMode}
         onColorModeChange={setColorMode}
       />
 
       <main id="main-content" className="page-shell">
-        {children({ theme })}
+        {children}
       </main>
 
       <footer
@@ -127,7 +126,7 @@ export default function AppShell({ currentPath, children }: AppShellProps) {
         </div>
       </footer>
 
-      <ScrollToTopButton theme={theme} />
+      <ScrollToTopButton />
     </div>
   );
 }

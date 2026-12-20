@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ConfirmButton } from "../../../components/ConfirmButton";
@@ -30,6 +29,7 @@ import {
   type ErdaLinkProgress,
   type ErdaLinkStep,
 } from "./erda-link";
+import { theme } from "../../../components/themes";
 
 // Item ids (manifests/v269/item.json): Sol Erda, Sol Erda Fragment
 const SOL_ERDA_ITEM_ID = "05066300";
@@ -62,13 +62,11 @@ const statRowStyle: CSSProperties = {
 };
 
 function StatRow({
-  theme,
   icon,
   label,
   spent,
   total,
 }: {
-  theme: AppTheme;
   icon?: React.ReactNode;
   label: string;
   spent: string;
@@ -87,12 +85,10 @@ function StatRow({
 }
 
 export function ErdaLinkSummary({
-  theme,
   classKey,
   levels,
   onReset,
 }: {
-  theme: AppTheme;
   classKey: ErdaLinkClassKey;
   levels: ErdaLinkLevels;
   onReset: () => void;
@@ -112,11 +108,10 @@ export function ErdaLinkSummary({
           gap: "6px",
         }}
       >
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>
           Erda Link Progress
         </h2>
         <ConfirmButton
-          theme={theme}
           label="Reset"
           title="Reset Erda Link levels?"
           message="This sets every Erda Link stone back to untouched. Your selected class stays."
@@ -133,28 +128,25 @@ export function ErdaLinkSummary({
         }}
       >
         <StatRow
-          theme={theme}
           icon={<ItemIcon id={SOL_ERDA_ITEM_ID} size={28} alt="" />}
           label="Sol Erda spent"
           spent={fmtNum(spent.erda)}
           total={fmtNum(total.erda)}
         />
         <StatRow
-          theme={theme}
           icon={<ItemIcon id={SOL_ERDA_FRAGMENT_ITEM_ID} size={28} alt="" />}
           label="Fragments spent"
           spent={fmtFrags(spent.frags)}
           total={fmtFrags(total.frags)}
         />
         <StatRow
-          theme={theme}
           label="FD gained"
           spent={fmtFd(spent.fd)}
           total={fmtFd(total.fd)}
         />
       </div>
 
-      <ProgressBar pct={pct} theme={theme} label="Erda Link guide progress" />
+      <ProgressBar pct={pct} label="Erda Link guide progress" />
       <div
         style={{
           display: "flex",
@@ -231,12 +223,12 @@ const KIND_CAPTION: Record<ErdaLinkNode["kind"], string> = {
   lock: "",
 };
 
-function frameColor(theme: AppTheme, kind: ErdaLinkNode["kind"]): string {
+function frameColor(kind: ErdaLinkNode["kind"]): string {
   switch (kind) {
     case "rush":
-      return statusText(theme, "success");
+      return statusText("success");
     case "boost":
-      return statusText(theme, "danger");
+      return statusText("danger");
     case "lock":
       return theme.muted;
     default:
@@ -274,10 +266,10 @@ const badgeBase: CSSProperties = {
 /** The stone's own art: the in-game greyed `iconDisabled` until it's activated. Fruits of
  *  Mastery's disabled art isn't actually grey (it's the blue orb), so that one gets the tint
  *  here. */
-function StoneIcon({ node, active, level, size, theme }: { node: ErdaLinkNode; active: boolean; level: number; size: number; theme: AppTheme }) {
+function StoneIcon({ node, active, level, size }: { node: ErdaLinkNode; active: boolean; level: number; size: number; }) {
   // Shinestones have no stone art of their own: the slot itself changes with the level.
-  if (node.kind === "shinestone") return <SkillIcon iconId="" iconUrl={erdaLinkShinestoneUrl(level)} name={node.label} theme={theme} size={size} />;
-  const icon = <SkillIcon iconId="" iconUrl={node.icon ? erdaLinkIconUrl(node.icon, active) : undefined} name={node.label} theme={theme} size={size} />;
+  if (node.kind === "shinestone") return <SkillIcon iconId="" iconUrl={erdaLinkShinestoneUrl(level)} name={node.label} size={size} />;
+  const icon = <SkillIcon iconId="" iconUrl={node.icon ? erdaLinkIconUrl(node.icon, active) : undefined} name={node.label} size={size} />;
   if (node.icon == null) return icon;
   const tint = !active && erdaLinkDisabledArtNeedsTint(node.icon);
   // Source pixels scale by size/32 (the icons' native canvas).
@@ -292,10 +284,10 @@ function StoneIcon({ node, active, level, size, theme }: { node: ErdaLinkNode; a
   );
 }
 
-function NodeGlyph({ node, active, level, theme }: { node: ErdaLinkNode; active: boolean; level: number; theme: AppTheme }) {
+function NodeGlyph({ node, active, level }: { node: ErdaLinkNode; active: boolean; level: number; }) {
   // A stone with no art on the host shows its initial, the same fallback the HEXA tracker uses.
   if (node.icon || node.kind === "boost" || node.kind === "shinestone") {
-    return <StoneIcon node={node} active={active} level={level} size={NODE - 6} theme={theme} />;
+    return <StoneIcon node={node} active={active} level={level} size={NODE - 6} />;
   }
   return (
     <span aria-hidden="true" style={{ fontSize: "0.9rem", fontWeight: 800, color: node.kind === "core" ? theme.accentOn : theme.muted }}>
@@ -312,7 +304,6 @@ function isDimmed(node: ErdaLinkNode, active: boolean, isNext: boolean): boolean
 
 function treeNodeStyle(
   node: ErdaLinkNode,
-  theme: AppTheme,
   { active, isNext, isSelected, inert, frame }: { active: boolean; isNext: boolean; isSelected: boolean; inert: boolean; frame: string },
 ): CSSProperties {
   const { x, y } = nodeCenter(node);
@@ -339,22 +330,20 @@ function treeNodeStyle(
 function TreeNode({
   node,
   level,
-  theme,
   isNext,
   isSelected,
   onClick,
 }: {
   node: ErdaLinkNode;
   level: number;
-  theme: AppTheme;
   isNext: boolean;
   isSelected: boolean;
   onClick: () => void;
 }) {
   const inert = node.kind === "core" || node.kind === "lock";
   const active = inert || level > node.minLevel || (node.kind !== "rush" && node.kind !== "boost" && level > 0);
-  const frame = frameColor(theme, node.kind);
-  const style = treeNodeStyle(node, theme, { active, isNext, isSelected, inert, frame });
+  const frame = frameColor(node.kind);
+  const style = treeNodeStyle(node, { active, isNext, isSelected, inert, frame });
   const showBadge = !inert && level > 0;
   const badge = node.maxLevel === 1 ? "✓" : String(level);
   const nextSuffix = isNext ? " (next)" : "";
@@ -366,7 +355,7 @@ function TreeNode({
   if (inert) {
     return (
       <div style={style} title={title}>
-        <NodeGlyph node={node} active level={level} theme={theme} />
+        <NodeGlyph node={node} active level={level} />
       </div>
     );
   }
@@ -381,7 +370,7 @@ function TreeNode({
       onClick={onClick}
     >
       <span style={{ display: "inline-flex", opacity: isDimmed(node, active, isNext) ? 0.45 : 1 }}>
-        <NodeGlyph node={node} active={active} level={level} theme={theme} />
+        <NodeGlyph node={node} active={active} level={level} />
       </span>
       {badgeEl}
     </button>
@@ -389,14 +378,12 @@ function TreeNode({
 }
 
 function ErdaLinkTree({
-  theme,
   classKey,
   levels,
   nextKey,
   selectedKey,
   onSelect,
 }: {
-  theme: AppTheme;
   classKey: ErdaLinkClassKey;
   levels: ErdaLinkLevels;
   nextKey: string | null;
@@ -455,7 +442,6 @@ function ErdaLinkTree({
             key={node.key}
             node={node}
             level={erdaLinkLevel(levels, node)}
-            theme={theme}
             isNext={node.key === nextKey}
             isSelected={node.key === selectedKey}
             onClick={() => onSelect(node)}
@@ -468,7 +454,7 @@ function ErdaLinkTree({
 
 // ── Next upgrade + selected stone ────────────────────────────────────────────
 
-function StepCosts({ step, theme }: { step: ErdaLinkStep; theme: AppTheme }) {
+function StepCosts({ step }: { step: ErdaLinkStep; }) {
   return (
     <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
       <span style={{ color: theme.accentText, fontWeight: 800 }}>{fmtNum(step.erda)}</span>
@@ -482,12 +468,10 @@ function StepCosts({ step, theme }: { step: ErdaLinkStep; theme: AppTheme }) {
 }
 
 function NextUpgrade({
-  theme,
   progress,
   byKey,
   onApply,
 }: {
-  theme: AppTheme;
   progress: ErdaLinkProgress;
   byKey: Map<string, ErdaLinkNode>;
   onApply: (step: ErdaLinkStep) => void;
@@ -505,15 +489,15 @@ function NextUpgrade({
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-        {node && <StoneIcon node={node} active level={next.level} size={44} theme={theme} />}
+        {node && <StoneIcon node={node} active level={next.level} size={44} />}
         <div style={{ flex: 1, minWidth: 180 }}>
           <div style={{ fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>
             {node?.label ?? next.key}
             <span style={{ color: theme.muted, fontWeight: 700 }}> {node?.maxLevel === 1 ? "unlock" : `to Lv. ${next.level}`}</span>
           </div>
-          <StepCosts step={next} theme={theme} />
+          <StepCosts step={next} />
         </div>
-        <ActionButton theme={theme} label="Mark done" onClick={() => onApply(next)} />
+        <ActionButton label="Mark done" onClick={() => onApply(next)} />
       </div>
       {upcoming.length > 1 && (
         <div style={{ marginTop: "10px" }}>
@@ -536,18 +520,14 @@ function NextUpgrade({
 }
 
 function SelectedStone({
-  theme,
   node,
   level,
   progress,
-  inputStyle,
   onLevel,
 }: {
-  theme: AppTheme;
   node: ErdaLinkNode;
   level: number;
   progress: ErdaLinkProgress;
-  inputStyle: CSSProperties;
   onLevel: (level: number) => void;
 }) {
   const step = nextErdaLinkStepFor(progress, node.key);
@@ -560,7 +540,7 @@ function SelectedStone({
         {" · next in guide: "}
         {node.maxLevel === 1 ? "unlock" : `Lv. ${step.level}`}
         {", "}
-        <StepCosts step={step} theme={theme} />
+        <StepCosts step={step} />
       </>
     );
   } else if (inGuide) {
@@ -568,7 +548,7 @@ function SelectedStone({
   }
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-      <StoneIcon node={node} active={level > node.minLevel} level={level} size={44} theme={theme} />
+      <StoneIcon node={node} active={level > node.minLevel} level={level} size={44} />
       <div style={{ flex: 1, minWidth: 180 }}>
         <div style={{ fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>{node.label}</div>
         <div style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
@@ -577,7 +557,7 @@ function SelectedStone({
         </div>
       </div>
       {node.maxLevel === 1 ? (
-        <Toggle theme={theme} label="Unlocked" checked={level >= 1} onChange={(v) => onLevel(v ? 1 : 0)} />
+        <Toggle label="Unlocked" checked={level >= 1} onChange={(v) => onLevel(v ? 1 : 0)} />
       ) : (
         <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", fontWeight: 700, color: theme.muted }} htmlFor={inputId}>
           Level
@@ -588,7 +568,7 @@ function SelectedStone({
             max={node.maxLevel}
             integer
             onCommit={onLevel}
-            style={{ ...inputStyle, width: 64, textAlign: "center" }}
+            style={{ width: 64, textAlign: "center" }}
           />
           <span>/ {node.maxLevel}</span>
         </label>
@@ -600,19 +580,13 @@ function SelectedStone({
 // ── Tracker body ─────────────────────────────────────────────────────────────
 
 export function ErdaLinkTracker({
-  theme,
   classKey,
   levels,
-  sectionPanel,
-  inputStyle,
   onLevel,
   onLevels,
 }: {
-  theme: AppTheme;
   classKey: ErdaLinkClassKey;
   levels: ErdaLinkLevels;
-  sectionPanel: CSSProperties;
-  inputStyle: CSSProperties;
   onLevel: (key: string, level: number) => void;
   onLevels: (next: ErdaLinkLevels) => void;
 }) {
@@ -634,20 +608,19 @@ export function ErdaLinkTracker({
 
   return (
     <>
-      <section className="fade-in panel-card" style={sectionPanel}>
-        <h2 className="tool-panel-title" style={{ color: theme.text }}>Next Upgrade</h2>
-        <NextUpgrade theme={theme} progress={progress} byKey={byKey} onApply={applyStep} />
+      <section className="tool-panel fade-in panel-card">
+        <h2 className="tool-panel-title">Next Upgrade</h2>
+        <NextUpgrade progress={progress} byKey={byKey} onApply={applyStep} />
       </section>
 
-      <section className="fade-in panel-card" style={sectionPanel}>
+      <section className="tool-panel fade-in panel-card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "6px" }}>
-          <h2 className="tool-panel-title" style={{ color: theme.text }}>Erda Link</h2>
+          <h2 className="tool-panel-title">Erda Link</h2>
           <span style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
             Click the glowing stone to mark it done, or any stone to set its level.
           </span>
         </div>
         <ErdaLinkTree
-          theme={theme}
           classKey={classKey}
           levels={levels}
           nextKey={nextStep?.key ?? null}
@@ -656,13 +629,11 @@ export function ErdaLinkTracker({
         />
         {selected && (
           <>
-            <PanelDivider theme={theme} />
+            <PanelDivider />
             <SelectedStone
-              theme={theme}
               node={selected}
               level={erdaLinkLevel(levels, selected)}
               progress={progress}
-              inputStyle={inputStyle}
               onLevel={(v) => onLevel(selected.key, v)}
             />
           </>

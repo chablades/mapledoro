@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import type { AppTheme } from "../../../components/themes";
 import HoverTooltip from "../../../components/HoverTooltip";
 import { clampNumber } from "../../../lib/inputUtils";
 import { critRateToCritDmg } from "../../tools/stat-optimizer/scouter-class-data";
@@ -14,6 +13,7 @@ import {
   formatEfficiencyValue, meterPosition, resolveEfficiencyStatLabels,
   type DetailEfficiencyRow, type EfficiencyStatLabels, type EfficiencyUnitId, type MainEfficiencyRow,
 } from "./statEfficiency";
+import { theme } from "../../../components/themes";
 
 const EDIT_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
 
@@ -41,12 +41,11 @@ const twoColumnStyle: CSSProperties = {
   display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, alignItems: "start",
 };
 
-function boxStyle(theme: AppTheme): CSSProperties {
+function boxStyle(): CSSProperties {
   return { border: `1px solid ${theme.border}`, borderRadius: 10, overflow: "hidden" };
 }
 
-function Section({ theme, heading, caption, children }: {
-  theme: AppTheme; heading: string; caption: string; children: ReactNode;
+function Section({ heading, caption, children }: { heading: string; caption: string; children: ReactNode;
 }) {
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -88,7 +87,7 @@ const answerCellStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, w
 /** The band marking where a typical character's value sits: the middle 30% of the track when
  *  either extreme is a lopsided build, the right half when the scale simply runs bad-to-good.
  *  Reversed rows already flipped their position, so "right" stays right either way. */
-function emphasisBandStyle(row: MainEfficiencyRow, theme: AppTheme): CSSProperties {
+function emphasisBandStyle(row: MainEfficiencyRow): CSSProperties {
   const centered = row.emphasis === "center";
   return {
     position: "absolute", top: 0, height: "100%", borderRadius: 999,
@@ -97,17 +96,16 @@ function emphasisBandStyle(row: MainEfficiencyRow, theme: AppTheme): CSSProperti
   };
 }
 
-function ComparisonRow({ theme, row, isLast }: { theme: AppTheme; row: MainEfficiencyRow; isLast: boolean }) {
+function ComparisonRow({ row, isLast }: { row: MainEfficiencyRow; isLast: boolean }) {
   return (
     <HoverTooltip
-      theme={theme}
       label={row.hint}
       style={{ display: "grid", gridColumn: "1 / -1", gridTemplateColumns: "subgrid" }}
     >
       <div style={{ ...comparisonRowStyle, borderBottom: isLast ? "none" : `1px solid ${theme.border}` }}>
         <span style={{ ...sourceCellStyle, color: theme.text }}>{row.source}</span>
         <span className="stat-efficiency-meter" style={{ ...meterTrackStyle, background: theme.timerBg }}>
-          <span style={emphasisBandStyle(row, theme)} />
+          <span style={emphasisBandStyle(row)} />
           <span style={{ ...meterDotStyle, left: `${meterPosition(row)}%`, background: theme.panel, border: `2px solid ${theme.accent}` }} />
         </span>
         <span style={{ ...answerCellStyle, color: theme.text }}>
@@ -118,18 +116,17 @@ function ComparisonRow({ theme, row, isLast }: { theme: AppTheme; row: MainEffic
   );
 }
 
-function ComparisonColumn({ theme, rows }: { theme: AppTheme; rows: MainEfficiencyRow[] }) {
+function ComparisonColumn({ rows }: { rows: MainEfficiencyRow[] }) {
   return (
-    <div className="stat-efficiency-comparisons" style={{ ...boxStyle(theme), ...comparisonGridStyle }}>
+    <div className="stat-efficiency-comparisons" style={{ ...boxStyle(), ...comparisonGridStyle }}>
       {rows.map((row, i) => (
-        <ComparisonRow key={row.id} theme={theme} row={row} isLast={i === rows.length - 1} />
+        <ComparisonRow key={row.id} row={row} isLast={i === rows.length - 1} />
       ))}
     </div>
   );
 }
 
-function ComparisonList({ theme, labels, level, eff }: {
-  theme: AppTheme; labels: EfficiencyStatLabels; level: number; eff: ScouterSpecEfficiency;
+function ComparisonList({ labels, level, eff }: { labels: EfficiencyStatLabels; level: number; eff: ScouterSpecEfficiency;
 }) {
   const rows = useMemo(() => computeMainEfficiencies(eff, level, labels), [eff, level, labels]);
   // Reads down the left column then down the right, so scouter's own ordering (which groups
@@ -137,15 +134,15 @@ function ComparisonList({ theme, labels, level, eff }: {
   const half = Math.ceil(rows.length / 2);
   return (
     <div className="stat-efficiency-columns" style={twoColumnStyle}>
-      <ComparisonColumn theme={theme} rows={rows.slice(0, half)} />
-      <ComparisonColumn theme={theme} rows={rows.slice(half)} />
+      <ComparisonColumn rows={rows.slice(0, half)} />
+      <ComparisonColumn rows={rows.slice(half)} />
     </div>
   );
 }
 
 // ── Per stat ───────────────────────────────────────────────────────────────────
 
-function cellStyle(theme: AppTheme, isLast: boolean): CSSProperties {
+function cellStyle(isLast: boolean): CSSProperties {
   return { padding: "5px 9px", borderBottom: isLast ? "none" : `1px solid ${theme.border}`, fontSize: "0.75rem", color: theme.text, lineHeight: 1.3 };
 }
 
@@ -178,8 +175,7 @@ const perStatTableStyle: CSSProperties = { width: "100%", borderCollapse: "colla
  *  wiped before it could ever become a real negative number. Draft string state (same pattern
  *  as ToolNumberInput) holds the in-progress text so a trailing "-" survives on screen; the
  *  Worth column still updates live off the same keystroke via onCommit's clamped parse. */
-function AmountInput({ theme, label, amount, style, onCommit }: {
-  theme: AppTheme; label: string; amount: number; style: CSSProperties; onCommit: (value: number) => void;
+function AmountInput({ label, amount, style, onCommit }: { label: string; amount: number; style: CSSProperties; onCommit: (value: number) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
@@ -204,24 +200,22 @@ function AmountInput({ theme, label, amount, style, onCommit }: {
 }
 
 interface PerStatColumnProps {
-  theme: AppTheme;
   eff: ScouterSpecEfficiency;
   rows: DetailEfficiencyRow[];
   unit: EfficiencyUnitId;
   amounts: Record<string, number>;
   onAmount: (id: string, value: number) => void;
-  inputStyle: CSSProperties;
 }
 
-function PerStatColumn({ theme, eff, rows, unit, amounts, onAmount, inputStyle }: PerStatColumnProps) {
+function PerStatColumn({ eff, rows, unit, amounts, onAmount }: PerStatColumnProps) {
   // Four cell styles per column rather than one built per cell: this table re-renders on every
   // keystroke in an Amount box, and only the last row differs (it drops the divider).
-  const cell = cellStyle(theme, false);
-  const lastCell = cellStyle(theme, true);
+  const cell = cellStyle(false);
+  const lastCell = cellStyle(true);
   const worthCell = { ...cell, ...worthCellStyle };
   const lastWorthCell = { ...lastCell, ...worthCellStyle };
   return (
-    <div style={boxStyle(theme)}>
+    <div style={boxStyle()}>
       <table style={perStatTableStyle}>
         <thead>
           <tr style={{ background: theme.timerBg }}>
@@ -239,10 +233,9 @@ function PerStatColumn({ theme, eff, rows, unit, amounts, onAmount, inputStyle }
                 <td style={isLast ? lastCell : cell}>{row.label}</td>
                 <td style={isLast ? lastCell : cell}>
                   <AmountInput
-                    theme={theme}
                     label={row.label}
                     amount={amount}
-                    style={inputStyle}
+                    style={{ background: theme.timerBg, borderColor: theme.border, color: theme.text }}
                     onCommit={(value) => onAmount(row.id, value)}
                   />
                 </td>
@@ -258,8 +251,7 @@ function PerStatColumn({ theme, eff, rows, unit, amounts, onAmount, inputStyle }
   );
 }
 
-function PerStatTable({ theme, labels, eff, critRateToDmg }: {
-  theme: AppTheme; labels: EfficiencyStatLabels; eff: ScouterSpecEfficiency; critRateToDmg: number;
+function PerStatTable({ labels, eff, critRateToDmg }: { labels: EfficiencyStatLabels; eff: ScouterSpecEfficiency; critRateToDmg: number;
 }) {
   const rows = useMemo(
     () => detailEfficiencyRows(eff, labels, critRateToDmg),
@@ -280,15 +272,15 @@ function PerStatTable({ theme, labels, eff, critRateToDmg }: {
   // Same statInputStyle every setup step's own inputs use, as in StatsSetupStep.tsx, with
   // narrowed padding and font-size for this table's tighter column. Everything else, meaning
   // border, radius and focus outline base, stays the shared style rather than tools/'s.
-  const amountInputStyle: CSSProperties = { ...statInputStyle(theme), padding: "1px 5px", fontSize: "0.75rem" };
-  const columnProps = { theme, eff, unit, amounts, onAmount: setAmount, inputStyle: amountInputStyle };
+  const amountInputStyle: CSSProperties = { ...statInputStyle(), padding: "1px 5px", fontSize: "0.75rem" };
+  const columnProps = { eff, unit, amounts, onAmount: setAmount, inputStyle: amountInputStyle };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <label style={{ ...unitLabelStyle, color: theme.muted }}>
         Show as
         <select
-          style={{ ...statInputStyle(theme), cursor: "pointer", flex: 1, maxWidth: 180, width: undefined }}
+          style={{ ...statInputStyle(), cursor: "pointer", flex: 1, maxWidth: 180, width: undefined }}
           value={unit}
           onChange={(e) => setUnit(e.target.value as EfficiencyUnitId)}
         >
@@ -309,8 +301,7 @@ function PerStatTable({ theme, labels, eff, critRateToDmg }: {
  *  come from the cached /api/calc/dmg result, and refreshing them only happens via the Scouter
  *  figure on Overview (manual-refresh-only by design, see useScouterResult). The per-stat
  *  table's amount boxes are a scratchpad on top of those numbers, not character data. */
-export default function StatEfficiencyPanel({ theme, character, eff }: {
-  theme: AppTheme; character: StoredCharacterRecord; eff: ScouterSpecEfficiency;
+export default function StatEfficiencyPanel({ character, eff }: { character: StoredCharacterRecord; eff: ScouterSpecEfficiency;
 }) {
   // Both sections name the same stats, so they resolve them once here rather than each
   // running the class lookup off the same jobName.
@@ -324,18 +315,16 @@ export default function StatEfficiencyPanel({ theme, character, eff }: {
   return (
     <div className="stat-efficiency-panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Section
-        theme={theme}
         heading="Comparisons"
         caption="What a typical potential line is worth to you, measured against another stat. The marker shows where you sit in the range most characters land in."
       >
-        <ComparisonList theme={theme} labels={labels} level={character.level} eff={eff} />
+        <ComparisonList labels={labels} level={character.level} eff={eff} />
       </Section>
       <Section
-        theme={theme}
         heading="Per Stat"
         caption="What each stat is worth at the amount shown, re-expressed in whichever unit you pick. Type a different amount to price a bigger or smaller line."
       >
-        <PerStatTable theme={theme} labels={labels} eff={eff} critRateToDmg={critRateToDmg} />
+        <PerStatTable labels={labels} eff={eff} critRateToDmg={critRateToDmg} />
       </Section>
     </div>
   );

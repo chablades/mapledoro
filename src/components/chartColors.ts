@@ -1,4 +1,4 @@
-import type { AppTheme, ColorMode } from "./themes";
+import type { ColorMode } from "./themes";
 
 // Categorical chart-series colors, split per color mode like the accent and
 // status tokens: a series color has to read as a fill on the panel surface, and
@@ -40,8 +40,9 @@ function hashKey(key: string): number {
   return Math.abs(h);
 }
 
-/** Stable categorical color for a chart series, keyed by identity, per color mode. */
-export function chartSeriesColor(theme: AppTheme, key: string): string {
-  const palette = CHART_SERIES[theme.colorMode];
+/** Stable categorical color for a chart series, keyed by identity, per color mode.
+ *  A real hex, since charts draw to a canvas. */
+export function chartSeriesColor(colorMode: ColorMode, key: string): string {
+  const palette = CHART_SERIES[colorMode];
   return palette[hashKey(key) % palette.length];
 }

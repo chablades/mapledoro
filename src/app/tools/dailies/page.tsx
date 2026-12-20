@@ -6,7 +6,7 @@ import DailiesWorkspace from "../../../features/tools/dailies/DailiesWorkspace";
 export default function DailiesPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <DailiesWorkspace theme={theme} />}
+      <DailiesWorkspace />
     </AppShell>
   );
 }

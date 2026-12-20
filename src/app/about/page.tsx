@@ -1,9 +1,9 @@
 "use client";
 
 import AppShell from "../../components/AppShell";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
-function AboutContent({ theme }: { theme: AppTheme }) {
+function AboutContent() {
   return (
     <div className="page-content">
       <div className="page-container">
@@ -53,7 +53,7 @@ function AboutContent({ theme }: { theme: AppTheme }) {
 export default function AboutPage() {
   return (
     <AppShell currentPath="/about">
-      {({ theme }) => <AboutContent theme={theme} />}
+      <AboutContent />
     </AppShell>
   );
 }

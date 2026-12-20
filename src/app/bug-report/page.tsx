@@ -6,7 +6,7 @@ import BugReportWorkspace from "../../features/bug-report/BugReportWorkspace";
 export default function BugReportPage() {
   return (
     <AppShell currentPath="/bug-report">
-      {({ theme }) => <BugReportWorkspace theme={theme} />}
+      <BugReportWorkspace />
     </AppShell>
   );
 }

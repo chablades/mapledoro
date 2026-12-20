@@ -4,7 +4,6 @@
 // bosses it can clear together.
 
 import { useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { WORLD_NAMES } from "../model/constants";
 import type { StoredCharacterRecord } from "../model/charactersStore";
@@ -19,6 +18,7 @@ import PartyStage from "./PartyStage";
 import { partyBoard } from "./partyBoard";
 import { partyStyles } from "./partyStyles";
 import { memberKey, usePartyMembers, type PartyMember } from "./usePartyMembers";
+import { theme } from "../../../components/themes";
 
 const COPY = CHARACTERS_COPY.partyScouter;
 
@@ -36,7 +36,7 @@ function mixedWorlds(members: PartyMember[]): string | null {
   return [...counts].map(([id, n]) => `${WORLD_NAMES[id] ?? `World ${id}`} (${n})`).join(", ");
 }
 
-export default function PartyScouterWorkspace({ theme }: { theme: AppTheme }) {
+export default function PartyScouterWorkspace() {
   const party = usePartyMembers();
   const [picking, setPicking] = useState(false);
   const board = partyBoard(party.members);
@@ -65,28 +65,28 @@ export default function PartyScouterWorkspace({ theme }: { theme: AppTheme }) {
       <style>{partyStyles}</style>
       <div className="page-container">
         <div className="party-head">
-          <BackToHubLink theme={theme} />
+          <BackToHubLink />
           <div>
             <h1 className="page-title" style={{ color: theme.text, margin: "0 0 0.25rem" }}>{COPY.title}</h1>
             <p className="page-subtitle" style={{ color: theme.muted, margin: 0 }}>{COPY.subtitle}</p>
           </div>
         </div>
         <div className="fade-in">
-          <ScouterEngineNotice theme={theme} style={{ marginBottom: 12 }} />
+          <ScouterEngineNotice style={{ marginBottom: 12 }} />
           <PartyStage members={party.members} onToggle={party.toggle} onRemove={party.remove} onAdd={() => setPicking(true)} />
           {worlds && (
-            <p role="status" className="party-worlds" style={{ color: statusText(theme, "warning") }}>
+            <p role="status" className="party-worlds" style={{ color: statusText("warning") }}>
               <b>{COPY.mixedWorldsTitle}</b> {worlds}. {COPY.mixedWorldsNote}
             </p>
           )}
           {board.kind === "ready" ? (
-            <PartyBossBoard theme={theme} tiles={board.tiles} members={board.members} onSitOut={party.toggle} />
+            <PartyBossBoard tiles={board.tiles} members={board.members} onSitOut={party.toggle} />
           ) : (
             <p className="party-panel party-empty" style={{ marginTop: 14 }}>{boardMessage(board.kind)}</p>
           )}
         </div>
       </div>
-      {picking && <PartyPicker theme={theme} inParty={party.inParty} onPick={pick} onClose={() => setPicking(false)} />}
+      {picking && <PartyPicker inParty={party.inParty} onPick={pick} onClose={() => setPicking(false)} />}
     </div>
   );
 }

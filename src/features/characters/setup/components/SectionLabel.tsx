@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 
 // Shared by every editable-node-list section, meaning V Matrix, HEXA Matrix and the Scouter
 // Simulator's HEXA tab. It renders a label, optionally with Clear and Max All controls above a
@@ -12,8 +12,7 @@ import type { AppTheme } from "../../../../components/themes";
 // sectionBtnStyle expands the click target via negative-margin padding, which the Simulator's
 // tighter flex layout can't use without compressing its tiles (see hexaSectionBtnStyle's own
 // comment), so each caller keeps its own tuned style.
-export default function SectionLabel({ theme, label, onMaxAll, onClear, btnStyle }: {
-  theme: AppTheme;
+export default function SectionLabel({ label, onMaxAll, onClear, btnStyle }: {
   label: string;
   onMaxAll?: () => void;
   onClear?: () => void;

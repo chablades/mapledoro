@@ -9,7 +9,7 @@ import StarForceWorkspace from "../../../features/tools/star-force/StarForceWork
 export default function StarForcePage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <StarForceWorkspace theme={theme} />}
+      <StarForceWorkspace />
     </AppShell>
   );
 }

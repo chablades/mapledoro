@@ -51,7 +51,7 @@ import BossClearGrid, { type ScouterBookmarkView } from "../../scouter/BossClear
 import StatEfficiencyPanel from "../../scouter/StatEfficiencyPanel";
 import { useScouterSimulator, type ScouterSimulatorController } from "../../scouter/useScouterSimulator";
 import ScouterSimulatorDialog from "../../scouter/ScouterSimulatorDialog";
-import { dialogBtnColors } from "../../../../components/themes";
+import { theme, alpha } from "../../../../components/themes";
 import type { ScouterResultEntry } from "../../scouter/scouterResult";
 import { BOSS_CLEAR_GROUPS, resolveBossDisplayName } from "../../scouter/bossGrouping";
 import InfoTooltip, { type TooltipContent } from "../../setup/components/InfoTooltip";
@@ -71,11 +71,11 @@ import {
 } from "../../setup/data/equipmentStepDraft";
 import { ARCANE_AREAS, SACRED_AREAS, GRAND_SACRED_AREAS, type SymbolArea } from "../../../tools/symbols/symbol-data";
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
+import { useThemePalette } from "../../../../components/ThemeContext";
 
 /** What the binder reads from the page model: the full PreviewPaneModel satisfies it, and the
  *  read-only viewer (features/characters/viewer) builds just this much. */
 export interface ProfileScreenModel {
-  theme: PreviewPaneModel["theme"];
   profile: { confirmedCharacter: StoredCharacterRecord | null };
   setup: Pick<PreviewPaneModel["setup"], "isUiLocked" | "isDeleteTransitioning" | "lastActiveBookmarkId" | "lastActiveBookmarkSubView">;
 }
@@ -97,8 +97,6 @@ interface CharacterProfileOverviewScreenProps {
 
 /** True inside the viewer, where the character shown is a card rather than the player's own. */
 const ProfileReadOnlyContext = createContext(false);
-
-type Theme = PreviewPaneModel["theme"];
 type BookmarkId = "overview" | "gender_marriage" | Exclude<SetupStepId, "gender" | "marriage" | "maplescouter_import" | "link_skills" | "legion_artifacts" | "buffs" | "oz_rings"> | "exp" | "scouter" | "efficiency" | "setup";
 
 interface BookmarkDef {
@@ -124,7 +122,7 @@ const ALL_BOOKMARKS: BookmarkDef[] = [
 
 const GENDER_LABELS: Record<"male" | "female", string> = { male: "Male", female: "Female" };
 
-function pencilButtonStyle(theme: Theme): CSSProperties {
+function pencilButtonStyle(): CSSProperties {
   return {
     display: "flex", alignItems: "center", justifyContent: "center",
     width: 26, height: 26, flexShrink: 0,
@@ -163,21 +161,21 @@ interface EditMenuItem {
   onSelect: () => void;
 }
 
-const editMenuStyle = (theme: Theme): CSSProperties => ({
+const editMenuStyle = (): CSSProperties => ({
   position: "absolute", top: "calc(100% + 4px)", right: 0, zIndex: 50,
   display: "flex", flexDirection: "column", minWidth: 140, padding: 4,
   background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 10,
   boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
 });
 
-const editMenuItemStyle = (theme: Theme): CSSProperties => ({
+const editMenuItemStyle = (): CSSProperties => ({
   border: "none", background: "none", padding: "6px 10px", borderRadius: 6, textAlign: "left",
   fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 700, color: theme.text, cursor: "pointer",
 });
 
 /** The pencil for a bookmark whose inputs come from several setup steps: it opens a menu of them
  *  instead of one step. Closes when focus leaves it or on Escape. */
-function EditMenuButton({ theme, label, items, disabled }: { theme: Theme; label: string; items: EditMenuItem[]; disabled: boolean }) {
+function EditMenuButton({ label, items, disabled }: { label: string; items: EditMenuItem[]; disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const readOnly = useContext(ProfileReadOnlyContext);
   if (readOnly) return null;
@@ -188,7 +186,7 @@ function EditMenuButton({ theme, label, items, disabled }: { theme: Theme; label
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
     >
-      <HoverTooltip label={`Edit ${label}`} theme={theme}>
+      <HoverTooltip label={`Edit ${label}`}>
         <button
           type="button"
           className="tap-target-44"
@@ -196,21 +194,21 @@ function EditMenuButton({ theme, label, items, disabled }: { theme: Theme; label
           aria-expanded={open}
           disabled={disabled}
           onClick={() => setOpen((o) => !o)}
-          style={pencilButtonStyle(theme)}
+          style={pencilButtonStyle()}
         >
           <PencilIcon />
         </button>
       </HoverTooltip>
       {open && (
-        <div role="menu" style={editMenuStyle(theme)}>
+        <div role="menu" style={editMenuStyle()}>
           {items.map((item) => (
             <button
               key={item.label}
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); item.onSelect(); }}
-              style={editMenuItemStyle(theme)}
-              onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}18`; }}
+              style={editMenuItemStyle()}
+              onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
             >
               {item.label}
@@ -222,8 +220,7 @@ function EditMenuButton({ theme, label, items, disabled }: { theme: Theme; label
   );
 }
 
-function BookmarkPageHeader({ theme, label, onEdit, disabled, extraAction, editMenu }: {
-  theme: Theme; label: string; onEdit: (() => void) | null; disabled: boolean; extraAction?: ReactNode;
+function BookmarkPageHeader({ label, onEdit, disabled, extraAction, editMenu }: { label: string; onEdit: (() => void) | null; disabled: boolean; extraAction?: ReactNode;
   /** In place of onEdit, a pencil that opens a menu of setup steps. */
   editMenu?: EditMenuItem[];
 }) {
@@ -234,16 +231,16 @@ function BookmarkPageHeader({ theme, label, onEdit, disabled, extraAction, editM
         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>{label}</h3>
         {extraAction}
       </div>
-      {editMenu && <EditMenuButton theme={theme} label={label} items={editMenu} disabled={disabled} />}
+      {editMenu && <EditMenuButton label={label} items={editMenu} disabled={disabled} />}
       {!readOnly && !editMenu && onEdit !== null && (
-        <HoverTooltip label={`Edit ${label}`} theme={theme}>
+        <HoverTooltip label={`Edit ${label}`}>
           <button
             type="button"
             className="tap-target-44"
             aria-label={`Edit ${label}`}
             disabled={disabled}
             onClick={onEdit}
-            style={pencilButtonStyle(theme)}
+            style={pencilButtonStyle()}
           >
             <PencilIcon />
           </button>
@@ -329,7 +326,7 @@ function RankIcon({ size = 56 }: { size?: number }) {
 // as a resolveDisplayJobName output that does not exactly match the map's keys. That case
 // shows the class's initial rather than a broken image, the same fallback the character-guides
 // page uses for this lookup.
-function ClassPortrait({ className, theme, size = 72 }: { className: string; theme: Theme; size?: number }) {
+function ClassPortrait({ className, size = 72 }: { className: string; size?: number }) {
   const url = classPortraitUrl(className);
   if (!url) {
     return <span style={{ fontSize: size * 0.4, fontWeight: 800, color: theme.accentText }}>{className.charAt(0)}</span>;
@@ -348,7 +345,7 @@ const biographyRowWrapperStyle: CSSProperties = {
 // padding they read as proper cards rather than small buttons.
 const biographyBlockMinHeight = 200;
 
-function biographyBlockStyle(theme: Theme, filled: boolean): CSSProperties {
+function biographyBlockStyle(filled: boolean): CSSProperties {
   return {
     position: "relative",
     flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10,
@@ -363,21 +360,20 @@ function biographyBlockStyle(theme: Theme, filled: boolean): CSSProperties {
 // pencilButtonStyle and PencilIcon are reused here. Only the pencil is clickable rather than
 // the whole card, so label and caption text such as a partner's name stays plain selectable
 // text instead of being swallowed by one large button that treats any tap as edit.
-function BiographyBlock({ theme, icon, label, caption, filled, onClick, disabled }: {
-  theme: Theme; icon: ReactNode; label: string; caption: string; filled: boolean; onClick: () => void; disabled: boolean;
+function BiographyBlock({ icon, label, caption, filled, onClick, disabled }: { icon: ReactNode; label: string; caption: string; filled: boolean; onClick: () => void; disabled: boolean;
 }) {
   const readOnly = useContext(ProfileReadOnlyContext);
   return (
-    <div style={biographyBlockStyle(theme, filled)}>
+    <div style={biographyBlockStyle(filled)}>
       {!readOnly && (
-      <HoverTooltip label={`Edit ${label}`} theme={theme} style={{ position: "absolute", top: 8, right: 8 }}>
+      <HoverTooltip label={`Edit ${label}`} style={{ position: "absolute", top: 8, right: 8 }}>
         <button
           type="button"
           className="tap-target-44"
           aria-label={`Edit ${label}`}
           disabled={disabled}
           onClick={onClick}
-          style={pencilButtonStyle(theme)}
+          style={pencilButtonStyle()}
         >
           <PencilIcon />
         </button>
@@ -408,7 +404,7 @@ function bioTraitGridStyle(): CSSProperties {
   return { display: "grid", gridTemplateColumns: "auto 1px auto 1px auto", columnGap: 20, rowGap: 6, justifyContent: "center", alignItems: "center" };
 }
 
-function bioTraitDividerStyle(theme: Theme, column: number): CSSProperties {
+function bioTraitDividerStyle(column: number): CSSProperties {
   return { gridColumn: column, gridRow: "1 / span 3", width: 1, background: theme.border };
 }
 
@@ -416,8 +412,7 @@ function bioTraitDividerStyle(theme: Theme, column: number): CSSProperties {
 // with no background or border of its own, just an icon, label and value per trait. Renders as
 // 3 grid children, one per row, rather than a wrapping div, so its row heights are shared with
 // its sibling columns. See bioTraitGridStyle.
-function BioTraitStat({ theme, icon, label, value, column }: {
-  theme: Theme; icon: ReactNode; label: string; value: string; column: number;
+function BioTraitStat({ icon, label, value, column }: { icon: ReactNode; label: string; value: string; column: number;
 }) {
   return (
     <>
@@ -443,8 +438,7 @@ function resolveGenderCaption(genderOverride: "male" | "female" | "none" | null 
 // Zero real control flow: independent value derivations (gender/marriage lock state, captions,
 // labels) feeding one flat JSX return, no if/loop/early-return.
 // react-doctor-disable-next-line no-high-complexity-react-function
-function BiographyPanel({ theme, character, onEditStep, disabled }: {
-  theme: Theme; character: StoredCharacterRecord | null; onEditStep: (flowId: SetupFlowId) => void; disabled: boolean;
+function BiographyPanel({ character, onEditStep, disabled }: { character: StoredCharacterRecord | null; onEditStep: (flowId: SetupFlowId) => void; disabled: boolean;
 }) {
   const overrides = character ? getClassSetupOverrides(character.jobName) : null;
   // Both cards always show, since a class-level lock is a permanent state worth displaying
@@ -470,7 +464,6 @@ function BiographyPanel({ theme, character, onEditStep, disabled }: {
     <div style={biographyRowWrapperStyle}>
       <div style={{ display: "flex", gap: 14, width: "100%", maxWidth: 520 }}>
         <BiographyBlock
-          theme={theme}
           filled={Boolean(gender) || overrides?.gender === "none"}
           icon={gender ? <GenderIcon gender={gender} /> : <GenderPlaceholderIcon />}
           label="Gender"
@@ -479,7 +472,6 @@ function BiographyPanel({ theme, character, onEditStep, disabled }: {
           disabled={disabled || genderLocked}
         />
         <BiographyBlock
-          theme={theme}
           filled={hasMarriage}
           icon={hasMarriage && marriage ? <MarriageIcon married={Boolean(marriage.isMarried)} /> : <PartnerPlaceholderIcon />}
           label="Partner"
@@ -491,14 +483,14 @@ function BiographyPanel({ theme, character, onEditStep, disabled }: {
       <div style={{ borderTop: `1px solid ${theme.border}`, width: "100%", maxWidth: 520 }} />
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", maxWidth: 520 }}>
         <div style={classPortraitFadeStyle}>
-          <ClassPortrait className={className} theme={theme} size={240} />
+          <ClassPortrait className={className} size={240} />
         </div>
         <div style={{ ...bioTraitGridStyle(), marginTop: -8 }}>
-          <BioTraitStat theme={theme} icon={<WorldIcon worldName={worldName} size={30} />} label="World" value={worldName} column={1} />
-          <div style={bioTraitDividerStyle(theme, 2)} />
-          <BioTraitStat theme={theme} icon={<RankIcon size={30} />} label="Server Rank" value={rankLabel} column={3} />
-          <div style={bioTraitDividerStyle(theme, 4)} />
-          <BioTraitStat theme={theme} icon={<TrackedSinceIcon size={30} />} label="Tracked Since" value={trackedSinceLabel} column={5} />
+          <BioTraitStat icon={<WorldIcon worldName={worldName} size={30} />} label="World" value={worldName} column={1} />
+          <div style={bioTraitDividerStyle(2)} />
+          <BioTraitStat icon={<RankIcon size={30} />} label="Server Rank" value={rankLabel} column={3} />
+          <div style={bioTraitDividerStyle(4)} />
+          <BioTraitStat icon={<TrackedSinceIcon size={30} />} label="Tracked Since" value={trackedSinceLabel} column={5} />
         </div>
       </div>
     </div>
@@ -529,7 +521,7 @@ function BreakableValue({ value }: { value: string }) {
   );
 }
 
-function SummaryRow({ label, value, theme, locked }: { label: string; value: string; theme: Theme; locked?: boolean }) {
+function SummaryRow({ label, value, locked }: { label: string; value: string; locked?: boolean }) {
   return (
     <div className="summary-row" style={{ padding: "6px 0", borderBottom: `1px solid ${theme.border}`, opacity: locked ? 0.55 : 1 }}>
       <span style={{ fontSize: 12, color: theme.muted }}>{label}</span>
@@ -540,7 +532,7 @@ function SummaryRow({ label, value, theme, locked }: { label: string; value: str
   );
 }
 
-function wseSlotButtonStyle(theme: Theme, filled: boolean): CSSProperties {
+function wseSlotButtonStyle(filled: boolean): CSSProperties {
   return {
     width: 44, height: 44, borderRadius: 8, border: `1px solid ${theme.border}`, background: theme.bg,
     display: "flex", alignItems: "center", justifyContent: "center", opacity: filled ? 1 : 0.4, flexShrink: 0,
@@ -552,13 +544,13 @@ function wseSlotButtonStyle(theme: Theme, filled: boolean): CSSProperties {
 // fit one tight row rather than three bordered label and name boxes. An empty slot shows the
 // label's first letter rather than an empty placeholder square, since three identical grey
 // boxes gave no clue what they were without hovering each one.
-function WseSlot({ label, item, theme, onNavigate }: {
-  label: string; item: StoredEquipmentItem | null | undefined; theme: Theme; onNavigate: () => void;
+function WseSlot({ label, item, onNavigate }: {
+  label: string; item: StoredEquipmentItem | null | undefined; onNavigate: () => void;
 }) {
   const name = item?.name;
   return (
-    <HoverTooltip label={name ? `${label}: ${name}` : `${label}: not set up`} theme={theme}>
-      <button type="button" onClick={onNavigate} style={wseSlotButtonStyle(theme, Boolean(item))}>
+    <HoverTooltip label={name ? `${label}: ${name}` : `${label}: not set up`}>
+      <button type="button" onClick={onNavigate} style={wseSlotButtonStyle(Boolean(item))}>
         {item?.id ? <ItemIcon id={item.id} size={36} /> : <span style={{ fontSize: 12, fontWeight: 800, color: theme.muted }}>{label[0]}</span>}
       </button>
     </HoverTooltip>
@@ -606,7 +598,7 @@ function readSymbolLevels(charName: string | undefined): Record<string, SymbolSt
 
 // Pre-mount fallback for ScouterFigure (scouter/ScouterFigure.tsx) while `mounted` and
 // `character` are not ready, rendering the label with a placeholder value.
-function OverviewFigure({ label, value, theme }: { label: string; value: string; theme: Theme }) {
+function OverviewFigure({ label, value }: { label: string; value: string; }) {
   return (
     <div>
       <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: theme.muted, marginBottom: 2 }}>{label}</div>
@@ -615,7 +607,7 @@ function OverviewFigure({ label, value, theme }: { label: string; value: string;
   );
 }
 
-function overviewGroupHeaderRowStyle(theme: Theme): CSSProperties {
+function overviewGroupHeaderRowStyle(): CSSProperties {
   return { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, marginBottom: 12, borderBottom: `1px solid ${theme.border}` };
 }
 
@@ -625,7 +617,7 @@ function overviewGroupHeaderRowStyle(theme: Theme): CSSProperties {
 // Fredoka against the body's Nunito, as LegionPanel, BossCard and CharacterDirectoryScreen do)
 // separates a section title from data by typeface rather than size alone, so it competes with
 // neither neighbor.
-function overviewGroupHeaderButtonStyle(theme: Theme): CSSProperties {
+function overviewGroupHeaderButtonStyle(): CSSProperties {
   return {
     display: "flex", alignItems: "center", gap: 4,
     background: "none", border: "none", padding: 0, font: "inherit", textAlign: "inherit", cursor: "pointer",
@@ -633,7 +625,7 @@ function overviewGroupHeaderButtonStyle(theme: Theme): CSSProperties {
   };
 }
 
-function overviewToolLinkStyle(theme: Theme): CSSProperties {
+function overviewToolLinkStyle(): CSSProperties {
   return { display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, flexShrink: 0, color: theme.muted };
 }
 
@@ -654,7 +646,7 @@ function overviewToolHref(base: Route, charName: string | undefined): Route | un
   return charName ? `${base}?character=${encodeURIComponent(charName)}` : undefined;
 }
 
-function optimizeToolLinkStyle(theme: Theme): CSSProperties {
+function optimizeToolLinkStyle(): CSSProperties {
   return { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: theme.accentText, textDecoration: "none" };
 }
 
@@ -664,7 +656,7 @@ function optimizeToolLinkStyle(theme: Theme): CSSProperties {
  *  every other tool link in this file. `marginTop` is caller-supplied because the two
  *  sub-views stack up to it differently: HEXA's StatBlock sections carry their own bottom
  *  spacing where Hyper Stat's flat row list does not. */
-function OptimizeToolLink({ theme, charName, mode, label, marginTop }: { theme: Theme; charName: string | undefined; mode: "hexa" | null; label: string; marginTop: number }) {
+function OptimizeToolLink({ charName, mode, label, marginTop }: { charName: string | undefined; mode: "hexa" | null; label: string; marginTop: number }) {
   // A viewed character isn't in the directory, so the tool would have nothing to load.
   const readOnly = useContext(ProfileReadOnlyContext);
   if (!charName || readOnly) return null;
@@ -673,7 +665,7 @@ function OptimizeToolLink({ theme, charName, mode, label, marginTop }: { theme: 
     : `/tools/stat-optimizer?character=${encodeURIComponent(charName)}`;
   return (
     <div style={{ textAlign: "center", marginTop }}>
-      <Link href={href} style={optimizeToolLinkStyle(theme)}>
+      <Link href={href} style={optimizeToolLinkStyle()}>
         {label}
         <OverviewToolLinkIcon />
       </Link>
@@ -694,22 +686,22 @@ function OptimizeToolLink({ theme, charName, mode, label, marginTop }: { theme: 
 // convention (useApplyCharacterQueryParam) so the tool opens pre-loaded, and toolLabel is the
 // tool's own name from its /tools card, such as "HEXA Skill Tracker", which likewise does not
 // always match the section label.
-function OverviewGroupHeader({ label, theme, onNavigate, bookmarkLabel, toolHref, toolLabel }: {
-  label: string; theme: Theme; onNavigate: () => void; bookmarkLabel: string; toolHref?: Route; toolLabel?: string;
+function OverviewGroupHeader({ label, onNavigate, bookmarkLabel, toolHref, toolLabel }: {
+  label: string; onNavigate: () => void; bookmarkLabel: string; toolHref?: Route; toolLabel?: string;
 }) {
   // Read-only profiles (View a Character) skip the tool link, like OptimizeToolLink.
   const readOnly = useContext(ProfileReadOnlyContext);
   return (
-    <div style={overviewGroupHeaderRowStyle(theme)}>
-      <HoverTooltip label={`View in ${bookmarkLabel} bookmark`} theme={theme}>
-        <button type="button" onClick={onNavigate} style={overviewGroupHeaderButtonStyle(theme)}>
+    <div style={overviewGroupHeaderRowStyle()}>
+      <HoverTooltip label={`View in ${bookmarkLabel} bookmark`}>
+        <button type="button" onClick={onNavigate} style={overviewGroupHeaderButtonStyle()}>
           {label}
           <NavChevron direction="next" size={15} />
         </button>
       </HoverTooltip>
       {toolHref && !readOnly && (
-        <HoverTooltip label={`Open in ${toolLabel ?? label}`} theme={theme}>
-          <Link href={toolHref} aria-label={`Open in ${toolLabel ?? label}`} style={overviewToolLinkStyle(theme)}>
+        <HoverTooltip label={`Open in ${toolLabel ?? label}`}>
+          <Link href={toolHref} aria-label={`Open in ${toolLabel ?? label}`} style={overviewToolLinkStyle()}>
             <OverviewToolLinkIcon />
           </Link>
         </HoverTooltip>
@@ -718,7 +710,7 @@ function OverviewGroupHeader({ label, theme, onNavigate, bookmarkLabel, toolHref
   );
 }
 
-function overviewSubLabelStyle(theme: Theme): CSSProperties {
+function overviewSubLabelStyle(): CSSProperties {
   return { fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: theme.muted, marginBottom: 8 };
 }
 
@@ -751,8 +743,7 @@ const ALL_MAIN_STAT_IDS: RawStatId[] = ["str", "dex", "int", "luk"];
 // sections below these do not depend on 6th job. Deliberately not a link to the Stats bookmark
 // like the other Overview sections, because these numbers are the kind someone drag-selects
 // and pastes elsewhere, and wrapping them in a button would fire navigation on that click.
-function OverviewKeyStatsSection({ theme, character, classData }: {
-  theme: Theme; character: StoredCharacterRecord | null; classData: ClassSkillData | undefined;
+function OverviewKeyStatsSection({ character, classData }: { character: StoredCharacterRecord | null; classData: ClassSkillData | undefined;
 }) {
   const s = character?.stats;
   const familiarBonus = familiarStatBonuses(character?.familiars);
@@ -781,8 +772,7 @@ function OverviewKeyStatsSection({ theme, character, classData }: {
 // StatBlock panel or preset toggle to match the plainer 6th job section look. Always reads the
 // node's own activePreset rather than letting the user switch, since Overview is a glance
 // rather than an editor.
-function OverviewHexaStatSection({ theme, character, classData, hexaStatNodes, onNavigateToBookmark }: {
-  theme: Theme; character: StoredCharacterRecord | null; classData: ClassSkillData | undefined; hexaStatNodes: HexaStatNode[] | null;
+function OverviewHexaStatSection({ character, classData, hexaStatNodes, onNavigateToBookmark }: { character: StoredCharacterRecord | null; classData: ClassSkillData | undefined; hexaStatNodes: HexaStatNode[] | null;
   onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const level = character?.level ?? 0;
@@ -797,25 +787,25 @@ function OverviewHexaStatSection({ theme, character, classData, hexaStatNodes, o
 
   return (
     <div>
-      <OverviewGroupHeader label="HEXA Stat" theme={theme} onNavigate={() => onNavigateToBookmark("hexa_matrix", "stat")} bookmarkLabel="HEXA" />
+      <OverviewGroupHeader label="HEXA Stat" onNavigate={() => onNavigateToBookmark("hexa_matrix", "stat")} bookmarkLabel="HEXA" />
       <div style={{ display: "flex", gap: "0.4rem", marginBottom: 14 }}>
         {HEXA_STAT_NODE_LABELS.map((label, i) => unlocked[i] && (
           <button key={label} type="button" className="tap-target-44" onClick={() => setActiveSlot(i)}
-            aria-label={label} aria-pressed={activeSlot === i} style={hexaStatNodeTabStyle(theme, activeSlot === i)}>
-            <HexaStatNodeIcon id={HEXA_STAT_NODE_ICON_IDS[i]} slot={i + 1} theme={theme} size={36} disabled={isHexaStatNodeEmpty(nodes[i])} />
+            aria-label={label} aria-pressed={activeSlot === i} style={hexaStatNodeTabStyle(activeSlot === i)}>
+            <HexaStatNodeIcon id={HEXA_STAT_NODE_ICON_IDS[i]} slot={i + 1} size={36} disabled={isHexaStatNodeEmpty(nodes[i])} />
           </button>
         ))}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <div style={overviewSubLabelStyle(theme)}>Main Stat</div>
-          <HexaStatLine entry={slot.main} isPrimary={true} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
+          <div style={overviewSubLabelStyle()}>Main Stat</div>
+          <HexaStatLine entry={slot.main} isPrimary={true} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
         </div>
         <div>
-          <div style={overviewSubLabelStyle(theme)}>Alternative Stats</div>
+          <div style={overviewSubLabelStyle()}>Alternative Stats</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <HexaStatLine entry={slot.alt[0]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
-            <HexaStatLine entry={slot.alt[1]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
+            <HexaStatLine entry={slot.alt[0]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
+            <HexaStatLine entry={slot.alt[1]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
           </div>
         </div>
       </div>
@@ -836,10 +826,10 @@ const overviewLevelBadgeStyle: CSSProperties = {
   fontSize: 12, fontWeight: 800, color: "#fff", background: "rgba(0,0,0,0.6)", borderRadius: 4, lineHeight: 1.5,
 };
 
-function OverviewLevelTile({ icon, name, level, theme }: { icon: ReactNode; name: string; level: number; theme: Theme }) {
+function OverviewLevelTile({ icon, name, level }: { icon: ReactNode; name: string; level: number; }) {
   const active = level > 0;
   return (
-    <HoverTooltip label={name} theme={theme}>
+    <HoverTooltip label={name}>
       <div style={{
         position: "relative", width: OVERVIEW_TILE_SIZE, height: OVERVIEW_TILE_SIZE, flexShrink: 0,
         borderRadius: 8, border: `1px solid ${active ? theme.accent : theme.border}`, background: theme.bg,
@@ -853,54 +843,52 @@ function OverviewLevelTile({ icon, name, level, theme }: { icon: ReactNode; name
   );
 }
 
-function OverviewHexaTile({ skill, level, theme }: { skill: HexaSkillDef; level: number; theme: Theme }) {
+function OverviewHexaTile({ skill, level }: { skill: HexaSkillDef; level: number; }) {
   return (
     <OverviewLevelTile
-      icon={<HexaSkillTileIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} theme={theme} size={OVERVIEW_TILE_SIZE - 10} />}
+      icon={<HexaSkillTileIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} size={OVERVIEW_TILE_SIZE - 10} />}
       name={skill.name}
       level={level}
-      theme={theme}
     />
   );
 }
 
-function OverviewHexaTileGroup({ label, skills, levels, theme }: {
-  label: string; skills: HexaSkillDef[]; levels: number[]; theme: Theme;
+function OverviewHexaTileGroup({ label, skills, levels }: {
+  label: string; skills: HexaSkillDef[]; levels: number[];
 }) {
   if (skills.length === 0) return null;
   return (
     <div>
-      <div style={overviewSubLabelStyle(theme)}>{label}</div>
+      <div style={overviewSubLabelStyle()}>{label}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {skills.map((skill, i) => (
-          <OverviewHexaTile key={skill.name} skill={skill} level={levels[i] ?? 0} theme={theme} />
+          <OverviewHexaTile key={skill.name} skill={skill} level={levels[i] ?? 0} />
         ))}
       </div>
     </div>
   );
 }
 
-function OverviewVMatrixTile({ id, name, level, theme }: { id: string; name: string; level: number; theme: Theme }) {
+function OverviewVMatrixTile({ id, name, level }: { id: string; name: string; level: number; }) {
   return (
     <OverviewLevelTile
-      icon={<VMatrixNodeIcon id={id} name={name} theme={theme} size={OVERVIEW_TILE_SIZE - 10} />}
+      icon={<VMatrixNodeIcon id={id} name={name} size={OVERVIEW_TILE_SIZE - 10} />}
       name={name}
       level={level}
-      theme={theme}
     />
   );
 }
 
-function OverviewVMatrixTileGroup({ label, nodes, levels, theme }: {
-  label: string; nodes: VMatrixNode[]; levels: Record<string, number>; theme: Theme;
+function OverviewVMatrixTileGroup({ label, nodes, levels }: {
+  label: string; nodes: VMatrixNode[]; levels: Record<string, number>;
 }) {
   if (nodes.length === 0) return null;
   return (
     <div>
-      <div style={overviewSubLabelStyle(theme)}>{label}</div>
+      <div style={overviewSubLabelStyle()}>{label}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {nodes.map(([id, name]) => (
-          <OverviewVMatrixTile key={name} id={id} name={name} level={levels[name] ?? 0} theme={theme} />
+          <OverviewVMatrixTile key={name} id={id} name={name} level={levels[name] ?? 0} />
         ))}
       </div>
     </div>
@@ -911,25 +899,24 @@ function OverviewVMatrixTileGroup({ label, nodes, levels, theme }: {
 // under-200/legacy, which have nothing here) but aren't 260 yet, so this fills the same slot
 // OverviewHexaStatSection/OverviewHexaSkillsSection occupy for a 260+ character, instead of
 // showing a blank "Not Available" notice for a whole 60-level range that has real data.
-function OverviewVMatrixSection({ theme, character, onNavigateToBookmark }: {
-  theme: Theme; character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewVMatrixSection({ character, onNavigateToBookmark }: { character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const classId = character ? getClassDataByNexonJobName(character.jobName)?.id : undefined;
   const { catalog, loadFailed } = useVMatrixCatalog(classId);
   const levels = character?.vMatrix?.levels ?? {};
 
   if (!classId || loadFailed) {
-    return <GatedFeatureNotice theme={theme} title="Not Available" description="Not available for this class." />;
+    return <GatedFeatureNotice title="Not Available" description="Not available for this class." />;
   }
   if (!catalog) return null;
 
   return (
     <div>
-      <OverviewGroupHeader label="V Matrix" theme={theme} onNavigate={() => onNavigateToBookmark("v_matrix")} bookmarkLabel="V Matrix" />
+      <OverviewGroupHeader label="V Matrix" onNavigate={() => onNavigateToBookmark("v_matrix")} bookmarkLabel="V Matrix" />
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <OverviewVMatrixTileGroup label="Job" nodes={catalog.job} levels={levels} theme={theme} />
-        <OverviewVMatrixTileGroup label="Boost" nodes={catalog.boost} levels={levels} theme={theme} />
-        <OverviewVMatrixTileGroup label="Common" nodes={catalog.common} levels={levels} theme={theme} />
+        <OverviewVMatrixTileGroup label="Job" nodes={catalog.job} levels={levels} />
+        <OverviewVMatrixTileGroup label="Boost" nodes={catalog.boost} levels={levels} />
+        <OverviewVMatrixTileGroup label="Common" nodes={catalog.common} levels={levels} />
       </div>
     </div>
   );
@@ -944,16 +931,16 @@ function OverviewVMatrixSection({ theme, character, onNavigateToBookmark }: {
 // Matrix tiles give an unleveled node. Unlike those, the tooltip also names the unlock level,
 // since a fresh Lv 200 player has no other way to learn a locked area exists or when they
 // will get it.
-function OverviewSymbolTile({ area, level, locked, theme }: { area: SymbolArea; level: number; locked: boolean; theme: Theme }) {
+function OverviewSymbolTile({ area, level, locked }: { area: SymbolArea; level: number; locked: boolean; }) {
   const name = locked ? `${area.name} (unlocks at Lv. ${area.requiredLevel})` : area.name;
-  return <OverviewLevelTile icon={<ItemIcon id={area.itemId} size={OVERVIEW_TILE_SIZE - 10} />} name={name} level={level} theme={theme} />;
+  return <OverviewLevelTile icon={<ItemIcon id={area.itemId} size={OVERVIEW_TILE_SIZE - 10} />} name={name} level={level} />;
 }
 
 // A row of tiles for one symbol group, Arcane, Sacred or Grand Sacred. Extracted so
 // OverviewSymbolSection can stack several groups once Sacred unlocks at 260, the same layering
 // the Equipment bookmark's SymbolAreaGroup already does for this data.
-function OverviewSymbolAreaRow({ areas, symbolLevels, characterLevel, theme }: {
-  areas: SymbolArea[]; symbolLevels: Record<string, SymbolState> | null; characterLevel: number | undefined; theme: Theme;
+function OverviewSymbolAreaRow({ areas, symbolLevels, characterLevel }: {
+  areas: SymbolArea[]; symbolLevels: Record<string, SymbolState> | null; characterLevel: number | undefined;
 }) {
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -962,7 +949,7 @@ function OverviewSymbolAreaRow({ areas, symbolLevels, characterLevel, theme }: {
         // behind, see symbolUnlock.ts) still shows.
         const level = symbolAreaLevel(symbolLevels, area);
         const locked = characterLevel !== undefined && characterLevel < area.requiredLevel && level < 1;
-        return <OverviewSymbolTile key={area.name} area={area} level={level} locked={locked} theme={theme} />;
+        return <OverviewSymbolTile key={area.name} area={area} level={level} locked={locked} />;
       })}
     </div>
   );
@@ -972,8 +959,7 @@ function OverviewSymbolAreaRow({ areas, symbolLevels, characterLevel, theme }: {
 // table in the characters CLAUDE.md, Arcane unlocks at 200 and Sacred at 260, both excluded
 // for legacy classes. So this section grows a second tile row, and a third for Grand Sacred,
 // as a character reaches those points, instead of swapping Arcane out.
-function OverviewSymbolSection({ theme, symbolLevels, characterLevel, isLegacy, charName, onNavigateToBookmark }: {
-  theme: Theme; symbolLevels: Record<string, SymbolState> | null; characterLevel: number | undefined; isLegacy: boolean | undefined; charName: string | undefined;
+function OverviewSymbolSection({ symbolLevels, characterLevel, isLegacy, charName, onNavigateToBookmark }: { symbolLevels: Record<string, SymbolState> | null; characterLevel: number | undefined; isLegacy: boolean | undefined; charName: string | undefined;
   onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   // Also once any Sacred Symbol has a level, which a character can fill in before Nexon's daily
@@ -984,18 +970,17 @@ function OverviewSymbolSection({ theme, symbolLevels, characterLevel, isLegacy, 
     <div>
       <OverviewGroupHeader
         label="Symbols"
-        theme={theme}
         onNavigate={() => onNavigateToBookmark("equipment", "titles")}
         bookmarkLabel="Gear"
         toolHref={overviewToolHref("/tools/symbols", charName)}
         toolLabel="Symbol Tracker"
       />
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <OverviewSymbolAreaRow areas={ARCANE_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} theme={theme} />
+        <OverviewSymbolAreaRow areas={ARCANE_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} />
         {showSacred && (
           <>
-            <OverviewSymbolAreaRow areas={SACRED_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} theme={theme} />
-            <OverviewSymbolAreaRow areas={GRAND_SACRED_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} theme={theme} />
+            <OverviewSymbolAreaRow areas={SACRED_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} />
+            <OverviewSymbolAreaRow areas={GRAND_SACRED_AREAS} symbolLevels={symbolLevels} characterLevel={characterLevel} />
           </>
         )}
       </div>
@@ -1007,8 +992,7 @@ function OverviewSymbolSection({ theme, symbolLevels, characterLevel, isLegacy, 
 // between. More compact than a flat chip row, and it keeps Skill and Mastery paired with their
 // own Common and Boost rather than putting all four in one undifferentiated grid. HEXA Stat
 // has its own section in OverviewHexaStatSection rather than being squeezed in here.
-function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, onNavigateToBookmark }: {
-  theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels; charName: string | undefined;
+function OverviewHexaSkillsSection({ hexaClassDef, hexaLevels, charName, onNavigateToBookmark }: { hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels; charName: string | undefined;
   onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
@@ -1020,7 +1004,6 @@ function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, 
     <div>
       <OverviewGroupHeader
         label="HEXA Skills"
-        theme={theme}
         onNavigate={() => onNavigateToBookmark("hexa_matrix", "skills")}
         bookmarkLabel="HEXA"
         toolHref={overviewToolHref("/tools/hexa-skills", charName)}
@@ -1028,13 +1011,13 @@ function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, 
       />
       <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "1.2rem" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <OverviewHexaTileGroup label="Skill" skills={skillNodes} levels={skillLevels} theme={theme} />
-          <OverviewHexaTileGroup label="Common" skills={commonSkillsFor(hexaClassDef?.className ?? null)} levels={hexaLevels.common ?? []} theme={theme} />
+          <OverviewHexaTileGroup label="Skill" skills={skillNodes} levels={skillLevels} />
+          <OverviewHexaTileGroup label="Common" skills={commonSkillsFor(hexaClassDef?.className ?? null)} levels={hexaLevels.common ?? []} />
         </div>
         <div style={{ width: 1, background: theme.border }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <OverviewHexaTileGroup label="Mastery" skills={masteryNodes} levels={hexaLevels.mastery ?? []} theme={theme} />
-          <OverviewHexaTileGroup label="Boost" skills={boostNodes} levels={hexaLevels.enhancement ?? []} theme={theme} />
+          <OverviewHexaTileGroup label="Mastery" skills={masteryNodes} levels={hexaLevels.mastery ?? []} />
+          <OverviewHexaTileGroup label="Boost" skills={boostNodes} levels={hexaLevels.enhancement ?? []} />
         </div>
       </div>
     </div>
@@ -1045,27 +1028,26 @@ function OverviewHexaSkillsSection({ theme, hexaClassDef, hexaLevels, charName, 
 // build. Shows the entire grid, armor and accessories, rather than the curated 7-piece armor
 // set tried first. Weapon, Secondary and Emblem have their own row up top, so
 // CENTER_BOTTOM_SLOTS is not repeated here.
-function OverviewGearSection({ theme, equipGrid, ozLevels, onNavigateToBookmark }: {
-  theme: Theme; equipGrid: SlotMap; ozLevels: OzRingLevels | undefined; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewGearSection({ equipGrid, ozLevels, onNavigateToBookmark }: { equipGrid: SlotMap; ozLevels: OzRingLevels | undefined; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const skillHost = skillRingHost(equipGrid);
   return (
     <div>
-      <OverviewGroupHeader label="Gear" theme={theme} onNavigate={() => onNavigateToBookmark("equipment", "gear")} bookmarkLabel="Gear" />
+      <OverviewGroupHeader label="Gear" onNavigate={() => onNavigateToBookmark("equipment", "gear")} bookmarkLabel="Gear" />
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div>
-          <div style={overviewSubLabelStyle(theme)}>Armor</div>
+          <div style={overviewSubLabelStyle()}>Armor</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {[...COL6_SLOTS, ...COL7_SLOTS].map((slotKey) => (
-              <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} theme={theme} />
+              <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} />
             ))}
           </div>
         </div>
         <div>
-          <div style={overviewSubLabelStyle(theme)}>Accessories</div>
+          <div style={overviewSubLabelStyle()}>Accessories</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {[...COL1_SLOTS, ...COL2_SLOTS].map((slotKey) => (
-              <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} theme={theme} skillRing={slotKey === skillHost ? equipGrid.skillRing ?? null : undefined} ozLevels={ozLevels} />
+              <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} skillRing={slotKey === skillHost ? equipGrid.skillRing ?? null : undefined} ozLevels={ozLevels} />
             ))}
           </div>
         </div>
@@ -1082,7 +1064,7 @@ const OVERVIEW_FAMILIAR_TILE_SIZE = 96;
 // There is no numeric level to overlay, since a familiar's tier is not a 1 to 30 progress
 // number the way HEXA and V Matrix nodes are, so the tier shows as the tile's border color
 // instead, using the same FAMILIAR_TIER_COLORS as the Familiars bookmark's card border.
-function OverviewFamiliarTile({ slot, theme }: { slot: StoredFamiliarSlot; theme: Theme }) {
+function OverviewFamiliarTile({ slot }: { slot: StoredFamiliarSlot; }) {
   const filled = Boolean(slot.name);
   const matchedEntry = FAMILIARS.find((f) => f.id === slot.familiarId);
   const cardId = matchedEntry?.cardId ?? "";
@@ -1104,14 +1086,14 @@ function OverviewFamiliarTile({ slot, theme }: { slot: StoredFamiliarSlot; theme
     </>
   ) : "Empty";
   return (
-    <HoverTooltip label={tooltipLabel} theme={theme}>
+    <HoverTooltip label={tooltipLabel}>
       <div style={{
         width: OVERVIEW_FAMILIAR_TILE_SIZE, height: OVERVIEW_FAMILIAR_TILE_SIZE, flexShrink: 0,
         borderRadius: 8, border: `1px solid ${tier ? FAMILIAR_TIER_COLORS[tier].border : theme.border}`, background: theme.bg,
         display: "flex", alignItems: "center", justifyContent: "center", opacity: filled ? 1 : 0.4,
       }}>
         {filled ? (
-          <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={OVERVIEW_FAMILIAR_TILE_SIZE - 16} theme={theme} />
+          <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={OVERVIEW_FAMILIAR_TILE_SIZE - 16} />
         ) : (
           <span style={{ fontSize: 12, fontWeight: 800, color: theme.muted }}>?</span>
         )}
@@ -1120,19 +1102,18 @@ function OverviewFamiliarTile({ slot, theme }: { slot: StoredFamiliarSlot; theme
   );
 }
 
-function OverviewFamiliarsSection({ theme, character, onNavigateToBookmark }: {
-  theme: Theme; character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewFamiliarsSection({ character, onNavigateToBookmark }: { character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const data = character?.familiars;
   const preset = data?.presets?.[data.activePreset];
   const familiars = preset?.familiars ?? EMPTY_FAMILIAR_SLOTS;
   return (
     <div>
-      <OverviewGroupHeader label="Familiars" theme={theme} onNavigate={() => onNavigateToBookmark("familiars")} bookmarkLabel="Familiars" />
+      <OverviewGroupHeader label="Familiars" onNavigate={() => onNavigateToBookmark("familiars")} bookmarkLabel="Familiars" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {familiars.map((slot, i) => (
           // react-doctor-disable-next-line no-array-index-as-key
-          <OverviewFamiliarTile key={i} slot={slot} theme={theme} />
+          <OverviewFamiliarTile key={i} slot={slot} />
         ))}
       </div>
     </div>
@@ -1142,18 +1123,17 @@ function OverviewFamiliarsSection({ theme, character, onNavigateToBookmark }: {
 // The same AbilityGradeChip and IALineChip as AbilityView, but always reads the character's
 // activePreset rather than offering a tab switcher, on the same glance-not-editor reasoning as
 // OverviewHexaStatSection.
-function OverviewInnerAbilitySection({ theme, innerAbility, onNavigateToBookmark }: {
-  theme: Theme; innerAbility: StoredInnerAbility | undefined; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewInnerAbilitySection({ innerAbility, onNavigateToBookmark }: { innerAbility: StoredInnerAbility | undefined; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const preset = innerAbility?.presets?.[innerAbility?.activePreset ?? 0];
   const grade = preset?.lines?.[0]?.tier ?? "";
   return (
     <div>
-      <OverviewGroupHeader label="Inner Ability" theme={theme} onNavigate={() => onNavigateToBookmark("stats", "ability")} bookmarkLabel="Stats" />
+      <OverviewGroupHeader label="Inner Ability" onNavigate={() => onNavigateToBookmark("stats", "ability")} bookmarkLabel="Stats" />
       <div style={{ display: "flex", flexDirection: "column", gap: 6, maxWidth: 360 }}>
-        <AbilityGradeChip grade={grade} theme={theme} />
+        <AbilityGradeChip grade={grade} />
         {[0, 1, 2].map((i) => (
-          <IALineChip key={i} line={preset?.lines?.[i] ?? { tier: "", value: "" }} grade={grade} theme={theme} />
+          <IALineChip key={i} line={preset?.lines?.[i] ?? { tier: "", value: "" }} grade={grade} />
         ))}
       </div>
     </div>
@@ -1164,15 +1144,14 @@ function OverviewInnerAbilitySection({ theme, innerAbility, onNavigateToBookmark
 // bookmark's interactive chart. `windowExpHistory` and `ExpGainBarChart` are defined further
 // down alongside the ExpBookmark they were built for; both are plain function declarations, so
 // hoisting makes the reference here safe.
-function OverviewExpBarSection({ theme, character, onNavigateToBookmark }: {
-  theme: Theme; character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewExpBarSection({ character, onNavigateToBookmark }: { character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const expWindow = windowExpHistory(character?.expHistory ?? [], 7);
   return (
     <div>
-      <OverviewGroupHeader label="Daily EXP" theme={theme} onNavigate={() => onNavigateToBookmark("exp")} bookmarkLabel="EXP" />
+      <OverviewGroupHeader label="Daily EXP" onNavigate={() => onNavigateToBookmark("exp")} bookmarkLabel="EXP" />
       {expWindow.entries.length >= 2 ? (
-        <ExpGainBarChart theme={theme} entries={expWindow.entries} anchor={expWindow.anchor} />
+        <ExpGainBarChart entries={expWindow.entries} anchor={expWindow.anchor} />
       ) : (
         <p style={{ margin: 0, fontSize: "0.78rem", color: theme.muted }}>Not enough data yet.</p>
       )}
@@ -1180,15 +1159,14 @@ function OverviewExpBarSection({ theme, character, onNavigateToBookmark }: {
   );
 }
 
-function OverviewExpLevelSection({ theme, character, onNavigateToBookmark }: {
-  theme: Theme; character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
+function OverviewExpLevelSection({ character, onNavigateToBookmark }: { character: StoredCharacterRecord | null; onNavigateToBookmark: (id: BookmarkId, subView?: string) => void;
 }) {
   const expWindow = windowExpHistory(character?.expHistory ?? [], 7);
   return (
     <div>
-      <OverviewGroupHeader label="Level Progress" theme={theme} onNavigate={() => onNavigateToBookmark("exp")} bookmarkLabel="EXP" />
+      <OverviewGroupHeader label="Level Progress" onNavigate={() => onNavigateToBookmark("exp")} bookmarkLabel="EXP" />
       {expWindow.entries.length >= 2 ? (
-        <ExpChart theme={theme} entries={expWindow.entries} anchor={expWindow.anchor} />
+        <ExpChart entries={expWindow.entries} anchor={expWindow.anchor} />
       ) : (
         <p style={{ margin: 0, fontSize: "0.78rem", color: theme.muted }}>Not enough data yet.</p>
       )}
@@ -1281,7 +1259,6 @@ function CustomizeLayoutIcon() {
 }
 
 interface OverviewSectionRenderCtx {
-  theme: Theme;
   character: StoredCharacterRecord | null;
   classData: ClassSkillData | undefined;
   hexaClassDef: ReturnType<typeof resolveHexaClassDef>;
@@ -1294,12 +1271,11 @@ interface OverviewSectionRenderCtx {
 }
 
 function renderOverviewSection(id: OverviewSectionId, ctx: OverviewSectionRenderCtx): ReactNode {
-  const { theme, character, classData, hexaClassDef, hexaLevels, hexaStatNodes, symbolLevels, charName, draftEquipGrid, onNavigateToBookmark } = ctx;
+  const { character, classData, hexaClassDef, hexaLevels, hexaStatNodes, symbolLevels, charName, draftEquipGrid, onNavigateToBookmark } = ctx;
   switch (id) {
     case "arcaneSymbols":
       return (
         <OverviewSymbolSection
-          theme={theme}
           symbolLevels={symbolLevels}
           characterLevel={character?.level}
           isLegacy={classData?.isLegacy}
@@ -1308,21 +1284,21 @@ function renderOverviewSection(id: OverviewSectionId, ctx: OverviewSectionRender
         />
       );
     case "hexaStat":
-      return <OverviewHexaStatSection theme={theme} character={character} classData={classData} hexaStatNodes={hexaStatNodes} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewHexaStatSection character={character} classData={classData} hexaStatNodes={hexaStatNodes} onNavigateToBookmark={onNavigateToBookmark} />;
     case "hexaSkills":
-      return <OverviewHexaSkillsSection theme={theme} hexaClassDef={hexaClassDef} hexaLevels={hexaLevels ?? EMPTY_HEXA_LEVELS} charName={charName} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewHexaSkillsSection hexaClassDef={hexaClassDef} hexaLevels={hexaLevels ?? EMPTY_HEXA_LEVELS} charName={charName} onNavigateToBookmark={onNavigateToBookmark} />;
     case "vMatrix":
-      return <OverviewVMatrixSection theme={theme} character={character} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewVMatrixSection character={character} onNavigateToBookmark={onNavigateToBookmark} />;
     case "gear":
-      return <OverviewGearSection theme={theme} equipGrid={draftEquipGrid} ozLevels={character?.scouter?.ozRings?.levels} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewGearSection equipGrid={draftEquipGrid} ozLevels={character?.scouter?.ozRings?.levels} onNavigateToBookmark={onNavigateToBookmark} />;
     case "familiars":
-      return <OverviewFamiliarsSection theme={theme} character={character} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewFamiliarsSection character={character} onNavigateToBookmark={onNavigateToBookmark} />;
     case "innerAbility":
-      return <OverviewInnerAbilitySection theme={theme} innerAbility={character?.stats?.innerAbility} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewInnerAbilitySection innerAbility={character?.stats?.innerAbility} onNavigateToBookmark={onNavigateToBookmark} />;
     case "expBar":
-      return <OverviewExpBarSection theme={theme} character={character} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewExpBarSection character={character} onNavigateToBookmark={onNavigateToBookmark} />;
     case "expLevel":
-      return <OverviewExpLevelSection theme={theme} character={character} onNavigateToBookmark={onNavigateToBookmark} />;
+      return <OverviewExpLevelSection character={character} onNavigateToBookmark={onNavigateToBookmark} />;
   }
 }
 
@@ -1361,7 +1337,7 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
   scouterSimulator: ScouterSimulatorController;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean) => void;
 }) {
-  const { theme, profile } = model;
+  const { profile } = model;
   const character = profile.confirmedCharacter;
   const equip = character?.equipment;
   const equipGrid = equip?.presets?.[equip.activePreset] ?? equip?.presets?.[0];
@@ -1407,19 +1383,19 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
     .filter((id) => isOverviewSectionEligible(id, character, classData, hasHexa, hasVMatrix));
   const eligibleSections = OVERVIEW_SECTION_DEFS.filter(({ id }) => isOverviewSectionEligible(id, character, classData, hasHexa, hasVMatrix));
   const eligibleAnchors = OVERVIEW_ANCHORS.filter((a) => a.sections.every((id) => isOverviewSectionEligible(id, character, classData, hasHexa, hasVMatrix)));
-  const renderCtx: OverviewSectionRenderCtx = { theme, character, classData, hexaClassDef, hexaLevels, hexaStatNodes, symbolLevels, charName, draftEquipGrid, onNavigateToBookmark };
+  const renderCtx: OverviewSectionRenderCtx = { character, classData, hexaClassDef, hexaLevels, hexaStatNodes, symbolLevels, charName, draftEquipGrid, onNavigateToBookmark };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, flex: 1 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>Overview</h3>
         {!readOnly && (
-        <HoverTooltip label="Customize Layout" theme={theme}>
+        <HoverTooltip label="Customize Layout">
           <button
             type="button"
             aria-label="Customize Layout"
             onClick={() => setCustomizing(true)}
-            style={pencilButtonStyle(theme)}
+            style={pencilButtonStyle()}
           >
             <CustomizeLayoutIcon />
           </button>
@@ -1431,23 +1407,22 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
           screen instead of the last one being cut off. */}
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "10px 16px" }}>
         {mounted && character
-          ? <ScouterFigure character={character} theme={theme} simulator={scouterSimulator}
-              editAction={<EditMenuButton theme={theme} label="Scouter" items={scouterEditMenu(character, onEditStep)} disabled={model.setup.isUiLocked} />} />
-          : <OverviewFigure label="Scouter" value="—" theme={theme} />}
+          ? <ScouterFigure character={character} simulator={scouterSimulator}
+              editAction={<EditMenuButton label="Scouter" items={scouterEditMenu(character, onEditStep)} disabled={model.setup.isUiLocked} />} />
+          : <OverviewFigure label="Scouter" value="—" />}
         <div style={{ display: "flex", gap: 6 }}>
-          <WseSlot label="Weapon" item={equipGrid?.weapon} theme={theme} onNavigate={() => onNavigateToGearSlot("weapon")} />
-          <WseSlot label="Secondary" item={equipGrid?.secondary} theme={theme} onNavigate={() => onNavigateToGearSlot("secondary")} />
-          <WseSlot label="Emblem" item={equipGrid?.emblem} theme={theme} onNavigate={() => onNavigateToGearSlot("emblem")} />
+          <WseSlot label="Weapon" item={equipGrid?.weapon} onNavigate={() => onNavigateToGearSlot("weapon")} />
+          <WseSlot label="Secondary" item={equipGrid?.secondary} onNavigate={() => onNavigateToGearSlot("secondary")} />
+          <WseSlot label="Emblem" item={equipGrid?.emblem} onNavigate={() => onNavigateToGearSlot("emblem")} />
         </div>
       </div>
 
-      <OverviewKeyStatsSection theme={theme} character={character} classData={classData} />
+      <OverviewKeyStatsSection character={character} classData={classData} />
 
       {effectiveSections.map((id) => <Fragment key={id}>{renderOverviewSection(id, renderCtx)}</Fragment>)}
 
       {customizing && (
         <CustomizeOverviewDialog
-          theme={theme}
           eligibleSections={eligibleSections}
           anchors={eligibleAnchors}
           maxAddons={MAX_OVERVIEW_ADDONS}
@@ -1569,12 +1544,12 @@ const statBlockLabelStyle: CSSProperties = { fontSize: 12, fontWeight: 700, text
 
 // Nested content panel (DESIGN.md: 14px radius, theme.panel on theme.bg) so each group of
 // stats reads as its own block instead of blurring into the per-row underlines below it.
-function StatBlock({ label, theme, children, info }: { label: string; theme: Theme; children: ReactNode; info?: TooltipContent }) {
+function StatBlock({ label, children, info }: { label: string; children: ReactNode; info?: TooltipContent }) {
   return (
     <div style={{ background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: "12px 14px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: 10 }}>
         <div style={{ ...statBlockLabelStyle, margin: 0, color: theme.muted }}>{label}</div>
-        {info && <InfoTooltip content={info} theme={theme} />}
+        {info && <InfoTooltip content={info} />}
       </div>
       {children}
     </div>
@@ -1656,8 +1631,8 @@ function statsBookmarkHeaderLabel(view: StatsView, defaultLabel: string): string
   return defaultLabel;
 }
 
-function StatsActionBar({ view, theme, onSelect }: { view: StatsView; theme: Theme; onSelect: (v: StatsView) => void }) {
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle(theme, "8px 0"), width: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+function StatsActionBar({ view, onSelect }: { view: StatsView; onSelect: (v: StatsView) => void }) {
+  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
@@ -1672,7 +1647,7 @@ function StatsActionBar({ view, theme, onSelect }: { view: StatsView; theme: The
   );
 }
 
-function presetTabButtonStyle(theme: Theme, on: boolean): CSSProperties {
+function presetTabButtonStyle(on: boolean): CSSProperties {
   return {
     position: "relative",
     border: `1px solid ${on ? theme.accent : theme.border}`,
@@ -1685,9 +1660,8 @@ function presetTabButtonStyle(theme: Theme, on: boolean): CSSProperties {
 }
 
 function PresetTabs({
-  theme, active, activePreset, onSelect, onSetActive, count = 3, end,
-}: {
-  theme: Theme; active: number; activePreset: number; onSelect: (n: number) => void; onSetActive: ((presetIndex: number) => void) | null; count?: number;
+  active, activePreset, onSelect, onSetActive, count = 3, end,
+}: { active: number; activePreset: number; onSelect: (n: number) => void; onSetActive: ((presetIndex: number) => void) | null; count?: number;
   /** Pinned to the right end of the preset row. */
   end?: ReactNode;
 }) {
@@ -1708,7 +1682,7 @@ function PresetTabs({
                 className="tap-target-44"
                 onClick={() => onSelect(i)}
                 title={i === activePreset ? `Preset ${i + 1} (active in-game)` : `Preset ${i + 1}`}
-                style={presetTabButtonStyle(theme, on)}
+                style={presetTabButtonStyle(on)}
               >
                 {i + 1}
                 {i === activePreset && (
@@ -1716,7 +1690,7 @@ function PresetTabs({
                     aria-hidden="true"
                     style={{
                       position: "absolute", top: -3, right: -3, width: 9, height: 9, borderRadius: 999,
-                      background: statusText(theme, "success"), border: `1.5px solid ${theme.bg}`,
+                      background: statusText("success"), border: `1.5px solid ${theme.bg}`,
                     }}
                   />
                 )}
@@ -1727,7 +1701,7 @@ function PresetTabs({
         {end && <div style={{ marginLeft: "auto" }}>{end}</div>}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: isPreviewingActive ? statusText(theme, "success") : theme.muted }}>
+        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: isPreviewingActive ? statusText("success") : theme.muted }}>
           Preset {activePreset + 1} is active in-game
         </span>
         {/* Always rendered (never unmounted) so its space stays reserved — unmounting on
@@ -1742,7 +1716,7 @@ function PresetTabs({
             tabIndex={isPreviewingActive ? -1 : 0}
             aria-hidden={isPreviewingActive}
             onClick={() => onSetActive(active)}
-            style={{ ...successButtonStyle(theme, "0.2rem 0.5rem"), visibility: isPreviewingActive ? "hidden" : undefined }}
+            style={{ ...successButtonStyle("0.2rem 0.5rem"), visibility: isPreviewingActive ? "hidden" : undefined }}
           >
             Set preset {active + 1} as active
           </button>
@@ -1770,9 +1744,8 @@ function hyperStatCellDisplay(cat: HyperStatCategoryDef, presetValue: number | u
 }
 
 function HyperStatView({
-  theme, hyperStat, onSetActivePreset, eligible, arcaneEligible, arcaneLockedLabel, charName,
-}: {
-  theme: Theme; hyperStat: StoredHyperStat | undefined; onSetActivePreset: ((presetIndex: number) => void) | null; eligible: boolean; arcaneEligible: boolean; arcaneLockedLabel: string; charName: string | undefined;
+  hyperStat, onSetActivePreset, eligible, arcaneEligible, arcaneLockedLabel, charName,
+}: { hyperStat: StoredHyperStat | undefined; onSetActivePreset: ((presetIndex: number) => void) | null; eligible: boolean; arcaneEligible: boolean; arcaneLockedLabel: string; charName: string | undefined;
 }) {
   const activePreset = hyperStat?.activePreset ?? 0;
   const [presetIdx, setPresetIdx] = useState(activePreset);
@@ -1786,26 +1759,26 @@ function HyperStatView({
   const cols = [HYPER_STAT_CATEGORIES.slice(0, half), HYPER_STAT_CATEGORIES.slice(half)];
   return (
     <div>
-      <PresetTabs theme={theme} active={presetIdx} activePreset={activePreset} onSelect={setPresetIdx} onSetActive={hyperStat ? onSetActivePreset : null} />
+      <PresetTabs active={presetIdx} activePreset={activePreset} onSelect={setPresetIdx} onSetActive={hyperStat ? onSetActivePreset : null} />
       <div style={{ display: "flex", gap: 16, marginTop: 10 }}>
         {cols.map((col, i) => (
           // react-doctor-disable-next-line no-array-index-as-key
           <div key={i} style={{ flex: 1, minWidth: 0 }}>
             {col.map((cat) => {
               const cell = hyperStatCellDisplay(cat, preset?.[cat.id], arcaneEligible, arcaneLockedLabel);
-              return <SummaryRow key={cat.id} label={cat.label} value={cell.value} theme={theme} locked={cell.locked} />;
+              return <SummaryRow key={cat.id} label={cat.label} value={cell.value} locked={cell.locked} />;
             })}
           </div>
         ))}
       </div>
-      <OptimizeToolLink theme={theme} charName={charName} mode={null} label="Optimize Hyper Stats" marginTop={16} />
+      <OptimizeToolLink charName={charName} mode={null} label="Optimize Hyper Stats" marginTop={16} />
     </div>
   );
 }
 
 // Mirrors InnerAbilitySetupStep's iaGradeButtonStyle/iaLineBarStyle so the profile's
 // read-only view matches the setup step's selector visual, minus the interactive affordances.
-const iaGradeChipStyle = (theme: Theme, c: { border: string } | null): CSSProperties => ({
+const iaGradeChipStyle = (c: { border: string } | null): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.5rem 0.7rem", borderRadius: 8,
   border: `1px solid ${c ? c.border : theme.border}`,
@@ -1814,7 +1787,7 @@ const iaGradeChipStyle = (theme: Theme, c: { border: string } | null): CSSProper
   fontFamily: "inherit", fontWeight: 800, fontSize: "0.9rem", textAlign: "left",
 });
 
-const iaLineChipStyle = (theme: Theme, c: { border: string } | null, grade: StoredIATier | ""): CSSProperties => ({
+const iaLineChipStyle = (c: { border: string } | null, grade: StoredIATier | ""): CSSProperties => ({
   display: "block", width: "100%", padding: "0.5rem 0.7rem", borderRadius: 8,
   border: c ? `1px solid ${c.border}` : `1px dashed ${theme.border}`,
   background: c ? c.border : theme.bg,
@@ -1824,10 +1797,10 @@ const iaLineChipStyle = (theme: Theme, c: { border: string } | null, grade: Stor
   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
 });
 
-function AbilityGradeChip({ grade, theme }: { grade: StoredIATier | ""; theme: Theme }) {
+function AbilityGradeChip({ grade }: { grade: StoredIATier | ""; }) {
   const c = grade ? IA_TIER_COLORS[grade] : null;
   return (
-    <div style={iaGradeChipStyle(theme, c)}>
+    <div style={iaGradeChipStyle(c)}>
       <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
         <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z" />
       </svg>
@@ -1836,15 +1809,14 @@ function AbilityGradeChip({ grade, theme }: { grade: StoredIATier | ""; theme: T
   );
 }
 
-function IALineChip({ line, grade, theme }: { line: { tier: StoredIATier; value: string }; grade: StoredIATier | ""; theme: Theme }) {
+function IALineChip({ line, grade }: { line: { tier: StoredIATier; value: string }; grade: StoredIATier | ""; }) {
   const c = line.tier ? IA_TIER_COLORS[line.tier] : null;
-  return <div style={iaLineChipStyle(theme, c, grade)}>{line.value || "Unset"}</div>;
+  return <div style={iaLineChipStyle(c, grade)}>{line.value || "Unset"}</div>;
 }
 
 function AbilityView({
-  theme, innerAbility, onSetActivePreset,
-}: {
-  theme: Theme; innerAbility: StoredInnerAbility | undefined; onSetActivePreset: ((presetIndex: number) => void) | null;
+  innerAbility, onSetActivePreset,
+}: { innerAbility: StoredInnerAbility | undefined; onSetActivePreset: ((presetIndex: number) => void) | null;
 }) {
   const activePreset = innerAbility?.activePreset ?? 0;
   const [presetIdx, setPresetIdx] = useState(activePreset);
@@ -1852,11 +1824,11 @@ function AbilityView({
   const grade = preset?.lines?.[0]?.tier ?? "";
   return (
     <div>
-      <PresetTabs theme={theme} active={presetIdx} activePreset={activePreset} onSelect={setPresetIdx} onSetActive={innerAbility ? onSetActivePreset : null} />
+      <PresetTabs active={presetIdx} activePreset={activePreset} onSelect={setPresetIdx} onSetActive={innerAbility ? onSetActivePreset : null} />
       <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10, maxWidth: 360 }}>
-        <AbilityGradeChip grade={grade} theme={theme} />
+        <AbilityGradeChip grade={grade} />
         {[0, 1, 2].map((i) => (
-          <IALineChip key={i} line={preset?.lines?.[i] ?? { tier: "", value: "" }} grade={grade} theme={theme} />
+          <IALineChip key={i} line={preset?.lines?.[i] ?? { tier: "", value: "" }} grade={grade} />
         ))}
       </div>
     </div>
@@ -1868,9 +1840,8 @@ function AbilityView({
 // 3-view grid stack. The high count of rows drives the complexity score, not real branching.
 // react-doctor-disable-next-line no-high-complexity-react-function
 function StatsBookmark({
-  theme, character, view, onViewChange, onSetActivePreset,
-}: {
-  theme: Theme; character: StoredCharacterRecord | null; view: StatsView; onViewChange: (v: StatsView) => void;
+  character, view, onViewChange, onSetActivePreset,
+}: { character: StoredCharacterRecord | null; view: StatsView; onViewChange: (v: StatsView) => void;
   onSetActivePreset: (field: "hyperStat" | "innerAbility", presetIndex: number) => void;
 }) {
   const s = character?.stats;
@@ -1939,26 +1910,26 @@ function StatsBookmark({
     <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
       <div style={{ display: "grid" }}>
         <div className={`bookmark-subview${view === "stats" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "stats" ? "visible" : "hidden", display: "flex", flexDirection: "column", gap: 12 }}>
-          <StatBlock label="Basic Stats" theme={theme} info={BASIC_STATS_INFO}>
+          <StatBlock label="Basic Stats" info={BASIC_STATS_INFO}>
             <div style={statGridStyle}>
               {primaryCells.map((c) => (
                 c.label === null
                   ? <span key="empty" />
-                  : <SummaryRow key={c.label} label={c.label} value={c.value} theme={theme} />
+                  : <SummaryRow key={c.label} label={c.label} value={c.value} />
               ))}
             </div>
           </StatBlock>
-          <StatBlock label="Combat Stats" theme={theme} info={combatStatsInfo(classId)}>
+          <StatBlock label="Combat Stats" info={combatStatsInfo(classId)}>
             <div style={statGridStyle}>
               {combatCells.map((c) => (
-                <SummaryRow key={c.label} label={c.label} value={c.value} theme={theme} />
+                <SummaryRow key={c.label} label={c.label} value={c.value} />
               ))}
             </div>
           </StatBlock>
-          <StatBlock label="Symbols" theme={theme}>
+          <StatBlock label="Symbols">
             <div style={statGridStyle}>
               {powerCells.map((c) => (
-                <SummaryRow key={c.label} label={c.label} value={c.value} theme={theme} locked={c.locked} />
+                <SummaryRow key={c.label} label={c.label} value={c.value} locked={c.locked} />
               ))}
             </div>
           </StatBlock>
@@ -1966,7 +1937,6 @@ function StatsBookmark({
         <div className={`bookmark-subview${view === "hyperStat" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "hyperStat" ? "visible" : "hidden" }}>
           <HyperStatView
             key={character?.characterName}
-            theme={theme}
             hyperStat={s?.hyperStat}
             eligible={isHyperStatEligible(character?.level)}
             arcaneEligible={showArcanePower}
@@ -1978,14 +1948,13 @@ function StatsBookmark({
         <div className={`bookmark-subview${view === "ability" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "ability" ? "visible" : "hidden" }}>
           <AbilityView
             key={character?.characterName}
-            theme={theme}
             innerAbility={s?.innerAbility}
             onSetActivePreset={(presetIndex) => onSetActivePreset("innerAbility", presetIndex)}
           />
         </div>
       </div>
       <div className="bookmark-page-nav" style={{ paddingTop: 14, marginTop: "auto" }}>
-        <StatsActionBar view={view} theme={theme} onSelect={onViewChange} />
+        <StatsActionBar view={view} onSelect={onViewChange} />
       </div>
     </div>
   );
@@ -2000,12 +1969,12 @@ function equipmentBookmarkHeaderLabel(view: EquipmentBookmarkView, defaultLabel:
   return defaultLabel;
 }
 
-function EquipmentActionBar({ view, theme, onSelect }: { view: EquipmentBookmarkView; theme: Theme; onSelect: (v: EquipmentBookmarkView) => void }) {
+function EquipmentActionBar({ view, onSelect }: { view: EquipmentBookmarkView; onSelect: (v: EquipmentBookmarkView) => void }) {
   // height: "100%" + the parent row's default stretch alignment keeps both buttons equal
   // height even when one label (e.g. "Titles, Totems & Symbols") wraps to 2 lines and its
   // sibling doesn't. The label is its own <span> (not a bare text node beside the arrow)
   // so it wraps as a normal flex item instead of the arrow drifting to the edge.
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle(theme, "8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
@@ -2041,7 +2010,7 @@ function EquipmentActionBar({ view, theme, onSelect }: { view: EquipmentBookmark
   );
 }
 
-function BookmarkSectionLabel({ label, theme }: { label: string; theme: Theme }) {
+function BookmarkSectionLabel({ label }: { label: string; }) {
   return (
     <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted }}>
       {label}
@@ -2049,12 +2018,12 @@ function BookmarkSectionLabel({ label, theme }: { label: string; theme: Theme })
   );
 }
 
-function ReadOnlySlotColumn({ slots, grid, theme, ozLevels, character }: { slots: SlotKey[]; grid: SlotMap; theme: Theme; ozLevels?: OzRingLevels; character?: StoredCharacterRecord | null }) {
+function ReadOnlySlotColumn({ slots, grid, ozLevels, character }: { slots: SlotKey[]; grid: SlotMap; ozLevels?: OzRingLevels; character?: StoredCharacterRecord | null }) {
   const host = skillRingHost(grid);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4, flexShrink: 0 }}>
       {slots.map((slot) => (
-        <ReadOnlySlotTile key={slot} slotKey={slot} item={grid[slot]} theme={theme} skillRing={slot === host ? grid.skillRing ?? null : undefined} ozLevels={ozLevels} character={character ?? undefined} />
+        <ReadOnlySlotTile key={slot} slotKey={slot} item={grid[slot]} skillRing={slot === host ? grid.skillRing ?? null : undefined} ozLevels={ozLevels} character={character ?? undefined} />
       ))}
     </div>
   );
@@ -2065,7 +2034,7 @@ const SYMBOL_VIEW_TABS: { key: SymbolViewTab; label: string }[] = [
   { key: "sacred", label: "Sacred" },
 ];
 
-function symbolTabButtonStyle(theme: Theme, active: boolean): CSSProperties {
+function symbolTabButtonStyle(active: boolean): CSSProperties {
   return {
     border: `1px solid ${active ? theme.accent : theme.border}`,
     borderRadius: 8,
@@ -2087,18 +2056,18 @@ function symbolAreaLevel(levels: Record<string, SymbolState> | null, area: Symbo
 // Grand Sacred at 290 while only Sacred-eligible. Hiding either would read as missing rather
 // than not yet unlocked. Legacy is handled a level up in SymbolLevelsDisplay, so this runs
 // only for non-legacy characters.
-function SymbolAreaGroup({ label, areas, levels, loadImages, characterLevel, theme }: {
-  label: string; areas: SymbolArea[]; levels: Record<string, SymbolState> | null; loadImages: boolean; characterLevel: number | undefined; theme: Theme;
+function SymbolAreaGroup({ label, areas, levels, loadImages, characterLevel }: {
+  label: string; areas: SymbolArea[]; levels: Record<string, SymbolState> | null; loadImages: boolean; characterLevel: number | undefined;
 }) {
   return (
     <div>
-      <BookmarkSectionLabel label={label} theme={theme} />
+      <BookmarkSectionLabel label={label} />
       <div style={{ display: "grid", gridTemplateColumns: `repeat(3, ${SYMBOL_TILE_SIZE}px)`, gap: 4 }}>
         {areas.map((area) => {
           // Locked only while empty, as in OverviewSymbolAreaRow.
           const level = symbolAreaLevel(levels, area);
           const locked = characterLevel !== undefined && characterLevel < area.requiredLevel && level < 1;
-          return <ReadOnlySymbolTile key={area.name} area={area} level={level} locked={locked} loadImage={loadImages} theme={theme} />;
+          return <ReadOnlySymbolTile key={area.name} area={area} level={level} locked={locked} loadImage={loadImages} />;
         })}
       </div>
     </div>
@@ -2106,9 +2075,8 @@ function SymbolAreaGroup({ label, areas, levels, loadImages, characterLevel, the
 }
 
 function SymbolLevelsDisplay({
-  theme, levels, loadImages, characterLevel, isLegacy, activeTab, onTabChange,
+  levels, loadImages, characterLevel, isLegacy, activeTab, onTabChange,
 }: {
-  theme: Theme;
   levels: Record<string, SymbolState> | null;
   loadImages: boolean;
   characterLevel: number | undefined;
@@ -2126,17 +2094,17 @@ function SymbolLevelsDisplay({
     <div>
       <div style={{ display: "flex", gap: 4, marginBottom: "0.6rem" }}>
         {SYMBOL_VIEW_TABS.map((tab) => (
-          <button key={tab.key} type="button" onClick={() => onTabChange(tab.key)} style={symbolTabButtonStyle(theme, tab.key === activeTab)}>
+          <button key={tab.key} type="button" onClick={() => onTabChange(tab.key)} style={symbolTabButtonStyle(tab.key === activeTab)}>
             {tab.label}
           </button>
         ))}
       </div>
       {activeTab === "arcane" ? (
-        <SymbolAreaGroup label="Arcane" areas={ARCANE_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} theme={theme} />
+        <SymbolAreaGroup label="Arcane" areas={ARCANE_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          <SymbolAreaGroup label="Sacred" areas={SACRED_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} theme={theme} />
-          <SymbolAreaGroup label="Grand Sacred" areas={GRAND_SACRED_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} theme={theme} />
+          <SymbolAreaGroup label="Sacred" areas={SACRED_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} />
+          <SymbolAreaGroup label="Grand Sacred" areas={GRAND_SACRED_AREAS} levels={levels} loadImages={loadImages} characterLevel={characterLevel} />
         </div>
       )}
     </div>
@@ -2144,9 +2112,8 @@ function SymbolLevelsDisplay({
 }
 
 function TitlesView({
-  theme, equip, symbolLevels, loadSymbolImages, characterLevel, isLegacy, symbolTab, onSymbolTabChange, character,
+  equip, symbolLevels, loadSymbolImages, characterLevel, isLegacy, symbolTab, onSymbolTabChange, character,
 }: {
-  theme: Theme;
   equip: StoredCharacterEquipment | undefined;
   /** The wearer, for a flamed totem's flame score. */
   character?: StoredCharacterRecord;
@@ -2160,21 +2127,20 @@ function TitlesView({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
       <div>
-        <BookmarkSectionLabel label="Title" theme={theme} />
-        <ReadOnlySlotTile slotKey="title" item={toDraftItem(equip?.title ?? null)} theme={theme} />
+        <BookmarkSectionLabel label="Title" />
+        <ReadOnlySlotTile slotKey="title" item={toDraftItem(equip?.title ?? null)} />
       </div>
       <div>
-        <BookmarkSectionLabel label="Totems" theme={theme} />
+        <BookmarkSectionLabel label="Totems" />
         <div style={{ display: "flex", gap: 4 }}>
           {(["totem1", "totem2", "totem3"] as const).map((slotKey, i) => (
-            <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={toDraftItem(equip?.totems?.[i] ?? null)} theme={theme} character={character} />
+            <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={toDraftItem(equip?.totems?.[i] ?? null)} character={character} />
           ))}
         </div>
       </div>
       <div>
-        <BookmarkSectionLabel label="Symbols" theme={theme} />
+        <BookmarkSectionLabel label="Symbols" />
         <SymbolLevelsDisplay
-          theme={theme}
           levels={symbolLevels}
           loadImages={loadSymbolImages}
           characterLevel={characterLevel}
@@ -2193,15 +2159,15 @@ const GEAR_PET_TRIPLES: readonly [SlotKey, SlotKey, string][] = [
   ["pet3", "petEquip3", "Pet 3"],
 ];
 
-function PetsView({ theme, equip }: { theme: Theme; equip: StoredCharacterEquipment | undefined }) {
+function PetsView({ equip }: { equip: StoredCharacterEquipment | undefined }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
       {GEAR_PET_TRIPLES.map(([petKey, equipKey, label], i) => (
         <div key={petKey}>
-          <BookmarkSectionLabel label={label} theme={theme} />
+          <BookmarkSectionLabel label={label} />
           <div style={{ display: "flex", gap: 4 }}>
-            <ReadOnlySlotTile slotKey={petKey} item={toDraftItem(equip?.pets?.[i] ?? null)} theme={theme} />
-            <ReadOnlySlotTile slotKey={equipKey} item={toDraftItem(equip?.petEquips?.[i] ?? null)} theme={theme} />
+            <ReadOnlySlotTile slotKey={petKey} item={toDraftItem(equip?.pets?.[i] ?? null)} />
+            <ReadOnlySlotTile slotKey={equipKey} item={toDraftItem(equip?.petEquips?.[i] ?? null)} />
           </div>
         </div>
       ))}
@@ -2214,9 +2180,8 @@ function PetsView({ theme, equip }: { theme: Theme; equip: StoredCharacterEquipm
 // 3-view grid stack matching StatsBookmark's own pattern.
 // react-doctor-disable-next-line no-high-complexity-react-function
 function EquipmentBookmark({
-  theme, character, view, onViewChange, onSetActivePreset, highlightSlotKey, onHighlightSlotConsumed,
-}: {
-  theme: Theme; character: StoredCharacterRecord | null; view: EquipmentBookmarkView; onViewChange: (v: EquipmentBookmarkView) => void;
+  character, view, onViewChange, onSetActivePreset, highlightSlotKey, onHighlightSlotConsumed,
+}: { character: StoredCharacterRecord | null; view: EquipmentBookmarkView; onViewChange: (v: EquipmentBookmarkView) => void;
   onSetActivePreset: (presetIndex: number) => void;
   highlightSlotKey?: SlotKey | null;
   onHighlightSlotConsumed?: () => void;
@@ -2293,11 +2258,10 @@ function EquipmentBookmark({
     <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
       <div style={{ display: "grid" }}>
         <div className={`bookmark-subview${view === "gear" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "gear" ? "visible" : "hidden", display: "flex", flexDirection: "column", gap: 10 }}>
-          <PresetTabs
-            theme={theme} active={presetIdx} activePreset={activePresetStored} onSelect={setPresetIdx} onSetActive={equip ? onSetActivePreset : null}
+          <PresetTabs active={presetIdx} activePreset={activePresetStored} onSelect={setPresetIdx} onSetActive={equip ? onSetActivePreset : null}
             // How the gear tooltips show flames, like the game's Bonus Stats switch; only once this
             // preset has a flame to show. Shared with the Enhancements window's switch.
-            end={gridHasFlames && <DetailsSwitch theme={theme} flameLabel on={flameDetails} onToggle={() => setFlameDetails(!flameDetails)} />}
+            end={gridHasFlames && <DetailsSwitch flameLabel on={flameDetails} onToggle={() => setFlameDetails(!flameDetails)} />}
           />
           {/* Same container-query carousel as EquipmentSetupStep's EquipmentGridSubstep — kicks
               in once the panel itself (not the viewport) narrows past ~520px, reusing the same
@@ -2321,32 +2285,31 @@ function EquipmentBookmark({
             </p>
             <div className={`eq-page-${mobileGridPage}`}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
-                <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle(theme)}><NavChevron direction="prev" /></button>
+                <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle()}><NavChevron direction="prev" /></button>
                 <div style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
                   <div className="eq-section eq-section-0" style={{ gap: 4, flexShrink: 0 }}>
-                    <ReadOnlySlotColumn slots={COL1_SLOTS} grid={activeGrid} theme={theme} ozLevels={character?.scouter?.ozRings?.levels} character={character} />
-                    <ReadOnlySlotColumn slots={COL2_SLOTS} grid={activeGrid} theme={theme} character={character} />
+                    <ReadOnlySlotColumn slots={COL1_SLOTS} grid={activeGrid} ozLevels={character?.scouter?.ozRings?.levels} character={character} />
+                    <ReadOnlySlotColumn slots={COL2_SLOTS} grid={activeGrid} character={character} />
                   </div>
                   <div className="eq-section eq-section-1" style={{ flexDirection: "column", justifyContent: "flex-end", gap: 4, flexShrink: 0, width: CENTER_WIDTH }}>
                     <div style={{ display: "flex", gap: 4 }}>
                       {CENTER_BOTTOM_SLOTS.map((slot) => (
-                        <ReadOnlySlotTile key={slot} slotKey={slot} item={activeGrid[slot]} theme={theme} character={character ?? undefined} />
+                        <ReadOnlySlotTile key={slot} slotKey={slot} item={activeGrid[slot]} character={character ?? undefined} />
                       ))}
                     </div>
                   </div>
                   <div className="eq-section eq-section-2" style={{ gap: 4, flexShrink: 0 }}>
-                    <ReadOnlySlotColumn slots={COL6_SLOTS} grid={activeGrid} theme={theme} character={character} />
-                    <ReadOnlySlotColumn slots={COL7_SLOTS} grid={activeGrid} theme={theme} character={character} />
+                    <ReadOnlySlotColumn slots={COL6_SLOTS} grid={activeGrid} character={character} />
+                    <ReadOnlySlotColumn slots={COL7_SLOTS} grid={activeGrid} character={character} />
                   </div>
                 </div>
-                <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle(theme)}><NavChevron direction="next" /></button>
+                <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle()}><NavChevron direction="next" /></button>
               </div>
             </div>
           </div>
         </div>
         <div className={`bookmark-subview${view === "titles" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "titles" ? "visible" : "hidden" }}>
           <TitlesView
-            theme={theme}
             equip={visitedViews.has("titles") ? equip : undefined}
             symbolLevels={visitedViews.has("titles") ? symbolLevels : null}
             loadSymbolImages={visitedViews.has("titles")}
@@ -2358,11 +2321,11 @@ function EquipmentBookmark({
           />
         </div>
         <div className={`bookmark-subview${view === "pets" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "pets" ? "visible" : "hidden" }}>
-          <PetsView theme={theme} equip={visitedViews.has("pets") ? equip : undefined} />
+          <PetsView equip={visitedViews.has("pets") ? equip : undefined} />
         </div>
       </div>
       <div className="bookmark-page-nav" style={{ paddingTop: 14, marginTop: "auto" }}>
-        <EquipmentActionBar view={view} theme={theme} onSelect={onViewChange} />
+        <EquipmentActionBar view={view} onSelect={onViewChange} />
       </div>
     </div>
   );
@@ -2377,9 +2340,8 @@ const EMPTY_FAMILIAR_BADGES: string[] = Array(8).fill("");
 // shows empty dashed cards and pentagons when nothing is set up, so the edit pencil is always
 // available rather than gated behind a separate "Set up" button.
 function FamiliarsBookmark({
-  theme, character, onSetActivePreset,
-}: {
-  theme: Theme; character: StoredCharacterRecord | null; onSetActivePreset: (presetIndex: number) => void;
+  character, onSetActivePreset,
+}: { character: StoredCharacterRecord | null; onSetActivePreset: (presetIndex: number) => void;
 }) {
   const data = character?.familiars;
   const activePresetStored = data?.activePreset ?? 0;
@@ -2394,11 +2356,11 @@ function FamiliarsBookmark({
           bundled into required setup, so a character can exist with no saved familiars data
           at all. onSetActivePreset (see useCharacterSetupController) builds an empty shell
           on demand, so this works even before the step has ever been visited. */}
-      <PresetTabs theme={theme} active={presetIdx} activePreset={activePresetStored} onSelect={setPresetIdx} onSetActive={character ? onSetActivePreset : null} count={FAMILIAR_PRESET_COUNT} />
+      <PresetTabs active={presetIdx} activePreset={activePresetStored} onSelect={setPresetIdx} onSetActive={character ? onSetActivePreset : null} count={FAMILIAR_PRESET_COUNT} />
       <div style={{ display: "flex", gap: 8 }}>
         {familiars.map((slot, i) => (
           // react-doctor-disable-next-line no-array-index-as-key
-          <ReadOnlyFamiliarSlotCard key={i} slot={slot} theme={theme} />
+          <ReadOnlyFamiliarSlotCard key={i} slot={slot} />
         ))}
       </div>
       <div>
@@ -2409,13 +2371,13 @@ function FamiliarsBookmark({
           <div className="familiar-badge-row" style={{ display: "flex", gap: 8 }}>
             {badges.slice(0, 4).map((badge, i) => (
               // react-doctor-disable-next-line no-array-index-as-key
-              <ReadOnlyBadgeSlot key={i} badge={badge} theme={theme} />
+              <ReadOnlyBadgeSlot key={i} badge={badge} />
             ))}
           </div>
           <div className="familiar-badge-row familiar-badge-row-offset" style={{ display: "flex", gap: 8, marginLeft: badgeRowOffset }}>
             {badges.slice(4).map((badge, i) => (
               // react-doctor-disable-next-line no-array-index-as-key
-              <ReadOnlyBadgeSlot key={i} badge={badge} theme={theme} />
+              <ReadOnlyBadgeSlot key={i} badge={badge} />
             ))}
           </div>
         </div>
@@ -2426,15 +2388,15 @@ function FamiliarsBookmark({
 
 // Reuses StatBlock (DESIGN.md: 14px radius, theme.panel on theme.bg) so each node group reads
 // as its own boxed section, matching the in-game V Matrix panel's per-category framing.
-function VMatrixNodeSection({ label, nodes, levels, theme }: {
-  label: string; nodes: VMatrixNode[]; levels: Record<string, number>; theme: Theme;
+function VMatrixNodeSection({ label, nodes, levels }: {
+  label: string; nodes: VMatrixNode[]; levels: Record<string, number>;
 }) {
   if (nodes.length === 0) return null;
   return (
-    <StatBlock label={label} theme={theme}>
+    <StatBlock label={label}>
       <div className="vmatrix-grid" style={{ display: "grid", gap: "0.4rem" }}>
         {nodes.map(([id, name, max]) => (
-          <ReadOnlyLeveledIconTile key={name} icon={<VMatrixNodeIcon id={id} name={name} theme={theme} size={32} />} name={name} level={levels[name] ?? 0} max={max} theme={theme} />
+          <ReadOnlyLeveledIconTile key={name} icon={<VMatrixNodeIcon id={id} name={name} size={32} />} name={name} level={levels[name] ?? 0} max={max} />
         ))}
       </div>
     </StatBlock>
@@ -2450,7 +2412,7 @@ function LockIcon({ size = 36 }: { size?: number }) {
   );
 }
 
-function gatedFeatureNoticeStyle(theme: Theme): CSSProperties {
+function gatedFeatureNoticeStyle(): CSSProperties {
   return {
     flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8,
     padding: "2.75rem 1.5rem", borderRadius: 14, background: theme.bg,
@@ -2461,9 +2423,9 @@ function gatedFeatureNoticeStyle(theme: Theme): CSSProperties {
 // Mirrors the Bio bookmark's own empty-state language (dashed border + centered icon/label/
 // caption) rather than a bare line of text under the header, so an entirely-gated bookmark
 // still reads as a deliberate, full-size state instead of an empty panel with a stray caption.
-function GatedFeatureNotice({ theme, title, description, action }: { theme: Theme; title: string; description: string; action?: ReactNode }) {
+function GatedFeatureNotice({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
-    <div style={gatedFeatureNoticeStyle(theme)}>
+    <div style={gatedFeatureNoticeStyle()}>
       <div style={{ color: theme.muted }}><LockIcon /></div>
       <div style={{ fontSize: 14, fontWeight: 800, color: theme.text }}>{title}</div>
       <div style={{ fontSize: 13, color: theme.muted, maxWidth: 280, whiteSpace: "pre-line" }}>{description}</div>
@@ -2492,7 +2454,7 @@ function resolveVMatrixNotice(hasVMatrix: boolean, legacy: boolean): string | nu
 // Reuses VMatrixSetupStep's own catalog fetch (same classId → same node grid), read-only, so
 // the bookmark always shows the same node layout the setup step does: all-zero dimmed tiles
 // when nothing's set up yet, leveled tiles once it is, instead of the old bare summary line.
-function VMatrixBookmark({ theme, character }: { theme: Theme; character: StoredCharacterRecord | null }) {
+function VMatrixBookmark({ character }: { character: StoredCharacterRecord | null }) {
   const legacy = character ? isLegacyClass(character.jobName) : false;
   const hasVMatrix = isVMatrixAvailable(character);
   const notice = resolveVMatrixNotice(hasVMatrix, legacy);
@@ -2501,10 +2463,10 @@ function VMatrixBookmark({ theme, character }: { theme: Theme; character: Stored
   const levels = character?.vMatrix?.levels ?? {};
 
   if (notice !== null) {
-    return <GatedFeatureNotice theme={theme} title="Not Available" description={notice} />;
+    return <GatedFeatureNotice title="Not Available" description={notice} />;
   }
   if (!classId || loadFailed) {
-    return <GatedFeatureNotice theme={theme} title="Not Available" description="Not available for this class." />;
+    return <GatedFeatureNotice title="Not Available" description="Not available for this class." />;
   }
   if (!catalog) return null;
 
@@ -2520,9 +2482,9 @@ function VMatrixBookmark({ theme, character }: { theme: Theme; character: Stored
           .vmatrix-grid { grid-template-columns: repeat(auto-fill, 68px); }
         }
       `}</style>
-      <VMatrixNodeSection label="Job Nodes" nodes={catalog.job} levels={levels} theme={theme} />
-      <VMatrixNodeSection label="Boost Nodes" nodes={catalog.boost} levels={levels} theme={theme} />
-      <VMatrixNodeSection label="Common Nodes" nodes={catalog.common} levels={levels} theme={theme} />
+      <VMatrixNodeSection label="Job Nodes" nodes={catalog.job} levels={levels} />
+      <VMatrixNodeSection label="Boost Nodes" nodes={catalog.boost} levels={levels} />
+      <VMatrixNodeSection label="Common Nodes" nodes={catalog.common} levels={levels} />
     </div>
   );
 }
@@ -2541,8 +2503,8 @@ function hexaMatrixBookmarkHeaderLabel(view: HexaBookmarkView, defaultLabel: str
   return view === "stat" ? "HEXA Stat" : defaultLabel;
 }
 
-function HexaActionBar({ view, theme, onSelect }: { view: HexaBookmarkView; theme: Theme; onSelect: (v: HexaBookmarkView) => void }) {
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle(theme, "8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+function HexaActionBar({ view, onSelect }: { view: HexaBookmarkView; onSelect: (v: HexaBookmarkView) => void }) {
+  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
@@ -2602,7 +2564,7 @@ function hexaStatLockedNodesCaption(unlocked: boolean[]): string {
   return parts.length > 0 ? `${parts.join(", ")}.` : "";
 }
 
-function hexaStatNodeTabStyle(theme: Theme, isActive: boolean): CSSProperties {
+function hexaStatNodeTabStyle(isActive: boolean): CSSProperties {
   return {
     display: "flex", alignItems: "center", justifyContent: "center",
     border: `2px solid ${isActive ? theme.accent : theme.border}`, borderRadius: 8, padding: 3,
@@ -2617,7 +2579,7 @@ function hexaStatLineLabel(type: string, mainStatLabel: string, attackLabel: str
 }
 
 // Mirrors HexaMatrixSetupStep's own StatProgressBar (10 filled/unfilled segments), read-only.
-function HexaStatProgressBar({ level, theme }: { level: number; theme: Theme }) {
+function HexaStatProgressBar({ level }: { level: number; }) {
   return (
     <div style={{ display: "flex", gap: 2 }}>
       {Array.from({ length: HEXA_STAT_ENTRY_MAX_LEVEL }, (_, i) => (
@@ -2631,9 +2593,9 @@ function HexaStatProgressBar({ level, theme }: { level: number; theme: Theme }) 
 // Mirrors HexaMatrixSetupStep's own HexaStatRow layout (stat name + accent-colored bonus on
 // the left, level on the right, with a segmented progress bar below) instead of a single
 // flattened string.
-function HexaStatLine({ entry, isPrimary, classId, mainStatLabel, attackLabel, theme }: {
+function HexaStatLine({ entry, isPrimary, classId, mainStatLabel, attackLabel }: {
   entry: HexaStatEntry; isPrimary: boolean; classId: string | undefined;
-  mainStatLabel: string; attackLabel: string; theme: Theme;
+  mainStatLabel: string; attackLabel: string;
 }) {
   const hasValue = Boolean(entry.type);
   const bonus = hasValue ? getHexaStatBonus(entry.type, entry.level, isPrimary, classId) : "";
@@ -2648,7 +2610,7 @@ function HexaStatLine({ entry, isPrimary, classId, mainStatLabel, attackLabel, t
         </div>
         <span style={{ fontSize: 12, fontWeight: 700, color: theme.muted, flexShrink: 0 }}>Lv {entry.level}</span>
       </div>
-      <HexaStatProgressBar level={entry.level} theme={theme} />
+      <HexaStatProgressBar level={entry.level} />
     </div>
   );
 }
@@ -2658,8 +2620,7 @@ function HexaStatLine({ entry, isPrimary, classId, mainStatLabel, attackLabel, t
 // usual 3) Stats/Equipment already use to preview + correct which preset is really active
 // in-game, and the same Main Stat/Alt rows below. Each node has its own independent preset
 // pair, so presetIdx resets to that node's real activePreset on every node switch.
-function HexaStatBookmarkView({ theme, character, classData, hexaStatNodes, onSetActivePreset }: {
-  theme: Theme; character: StoredCharacterRecord | null; classData: ClassSkillData | undefined;
+function HexaStatBookmarkView({ character, classData, hexaStatNodes, onSetActivePreset }: { character: StoredCharacterRecord | null; classData: ClassSkillData | undefined;
   hexaStatNodes: HexaStatNode[] | null; onSetActivePreset: (nodeIndex: number, presetIndex: number) => void;
 }) {
   const level = character?.level ?? 0;
@@ -2686,8 +2647,8 @@ function HexaStatBookmarkView({ theme, character, classData, hexaStatNodes, onSe
         <div style={{ display: "flex", gap: "0.4rem" }}>
           {HEXA_STAT_NODE_LABELS.map((label, i) => unlocked[i] && (
             <button key={label} type="button" className="tap-target-44" onClick={() => selectNode(i)}
-              aria-label={label} aria-pressed={activeSlot === i} style={hexaStatNodeTabStyle(theme, activeSlot === i)}>
-              <HexaStatNodeIcon id={HEXA_STAT_NODE_ICON_IDS[i]} slot={i + 1} theme={theme} size={36} disabled={isHexaStatNodeEmpty(nodes[i])} />
+              aria-label={label} aria-pressed={activeSlot === i} style={hexaStatNodeTabStyle(activeSlot === i)}>
+              <HexaStatNodeIcon id={HEXA_STAT_NODE_ICON_IDS[i]} slot={i + 1} size={36} disabled={isHexaStatNodeEmpty(nodes[i])} />
             </button>
           ))}
         </div>
@@ -2699,7 +2660,6 @@ function HexaStatBookmarkView({ theme, character, classData, hexaStatNodes, onSe
           (see useCharacterSetupController) builds an empty node shell on demand, so this works
           even before the substep has ever been visited. */}
       <PresetTabs
-        theme={theme}
         active={presetIdx}
         activePreset={activeNode.activePreset}
         onSelect={setPresetIdx}
@@ -2708,17 +2668,17 @@ function HexaStatBookmarkView({ theme, character, classData, hexaStatNodes, onSe
       />
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
-        <StatBlock label="Main Stat" theme={theme}>
-          <HexaStatLine entry={slot.main} isPrimary={true} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
+        <StatBlock label="Main Stat">
+          <HexaStatLine entry={slot.main} isPrimary={true} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
         </StatBlock>
-        <StatBlock label="Alternative Stats" theme={theme}>
+        <StatBlock label="Alternative Stats">
           <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-            <HexaStatLine entry={slot.alt[0]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
-            <HexaStatLine entry={slot.alt[1]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} theme={theme} />
+            <HexaStatLine entry={slot.alt[0]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
+            <HexaStatLine entry={slot.alt[1]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
           </div>
         </StatBlock>
       </div>
-      <OptimizeToolLink theme={theme} charName={character?.characterName} mode="hexa" label="Optimize HEXA Stat" marginTop={0} />
+      <OptimizeToolLink charName={character?.characterName} mode="hexa" label="Optimize HEXA Stat" marginTop={0} />
     </div>
   );
 }
@@ -2734,21 +2694,20 @@ function hexaMasteryNodeToSkillDef(node: HexaMasteryNode): HexaSkillDef {
 // The same StatBlock and grid treatment as VMatrixNodeSection: one tile per real node, with no
 // padding for slots the class does not have. Matches both VMatrixBookmark and the setup step's
 // substep, neither of which model reserved future slots.
-function HexaSkillNodeSection({ label, skills, levels, theme }: {
-  label: string; skills: HexaSkillDef[]; levels: number[]; theme: Theme;
+function HexaSkillNodeSection({ label, skills, levels }: {
+  label: string; skills: HexaSkillDef[]; levels: number[];
 }) {
   if (skills.length === 0) return null;
   return (
-    <StatBlock label={label} theme={theme}>
+    <StatBlock label={label}>
       <div className="hexa-skill-grid" style={{ display: "grid", gap: "0.4rem" }}>
         {skills.map((skill, i) => (
           <ReadOnlyLeveledIconTile
             key={skill.name}
-            icon={<HexaSkillTileIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} theme={theme} size={32} />}
+            icon={<HexaSkillTileIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} size={32} />}
             name={skill.name}
             level={levels[i] ?? 0}
             max={HEXA_SKILL_MAX_LEVEL}
-            theme={theme}
           />
         ))}
       </div>
@@ -2758,8 +2717,7 @@ function HexaSkillNodeSection({ label, skills, levels, theme }: {
 
 // Reuses VMatrixBookmark's own card-grid look (StatBlock sections of ReadOnlyLeveledIconTile),
 // so HEXA Skills reads as the same established pattern instead of the old multicolor flat grid.
-function HexaSkillsBookmarkView({ theme, hexaClassDef, hexaLevels }: {
-  theme: Theme; hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels;
+function HexaSkillsBookmarkView({ hexaClassDef, hexaLevels }: { hexaClassDef: ReturnType<typeof resolveHexaClassDef>; hexaLevels: HexaSkillLevels;
 }) {
   const skillNodes: HexaSkillDef[] = [hexaClassDef?.origin, hexaClassDef?.ascent, hexaClassDef?.skill3].filter((s): s is HexaSkillDef => Boolean(s));
   const skillLevels = [hexaLevels.origin ?? 0, hexaLevels.ascent ?? 0, hexaLevels.skill3 ?? 0];
@@ -2775,16 +2733,15 @@ function HexaSkillsBookmarkView({ theme, hexaClassDef, hexaLevels }: {
           .hexa-skill-grid { grid-template-columns: repeat(auto-fill, 68px); }
         }
       `}</style>
-      <HexaSkillNodeSection label="Skill Nodes" skills={skillNodes} levels={skillLevels} theme={theme} />
-      <HexaSkillNodeSection label="Mastery Nodes" skills={masteryNodes} levels={hexaLevels.mastery ?? []} theme={theme} />
-      <HexaSkillNodeSection label="Boost Nodes" skills={boostNodes} levels={hexaLevels.enhancement ?? []} theme={theme} />
-      <HexaSkillNodeSection label="Common Nodes" skills={commonSkillsFor(hexaClassDef?.className ?? null)} levels={hexaLevels.common ?? []} theme={theme} />
+      <HexaSkillNodeSection label="Skill Nodes" skills={skillNodes} levels={skillLevels} />
+      <HexaSkillNodeSection label="Mastery Nodes" skills={masteryNodes} levels={hexaLevels.mastery ?? []} />
+      <HexaSkillNodeSection label="Boost Nodes" skills={boostNodes} levels={hexaLevels.enhancement ?? []} />
+      <HexaSkillNodeSection label="Common Nodes" skills={commonSkillsFor(hexaClassDef?.className ?? null)} levels={hexaLevels.common ?? []} />
     </div>
   );
 }
 
-function HexaMatrixBookmark({ theme, character, view, onViewChange, onSetActivePreset }: {
-  theme: Theme; character: StoredCharacterRecord | null; view: HexaBookmarkView; onViewChange: (v: HexaBookmarkView) => void;
+function HexaMatrixBookmark({ character, view, onViewChange, onSetActivePreset }: { character: StoredCharacterRecord | null; view: HexaBookmarkView; onViewChange: (v: HexaBookmarkView) => void;
   onSetActivePreset: (nodeIndex: number, presetIndex: number) => void;
 }) {
   const hexaLevels = useSavedHexaLevels(character);
@@ -2797,7 +2754,7 @@ function HexaMatrixBookmark({ theme, character, view, onViewChange, onSetActiveP
   const hexaNotice = resolveHexaNotice(hasHexa, character ? isLegacyClass(character.jobName) : false);
 
   if (hexaNotice !== null) {
-    return <GatedFeatureNotice theme={theme} title="Not Available" description={hexaNotice} />;
+    return <GatedFeatureNotice title="Not Available" description={hexaNotice} />;
   }
 
   // The 2 views stack in one grid cell, both present with only one visible, so the row
@@ -2808,14 +2765,14 @@ function HexaMatrixBookmark({ theme, character, view, onViewChange, onSetActiveP
     <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
       <div style={{ display: "grid" }}>
         <div className={`bookmark-subview${view === "skills" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "skills" ? "visible" : "hidden" }}>
-          <HexaSkillsBookmarkView theme={theme} hexaClassDef={hexaClassDef} hexaLevels={hexaLevels ?? EMPTY_HEXA_LEVELS} />
+          <HexaSkillsBookmarkView hexaClassDef={hexaClassDef} hexaLevels={hexaLevels ?? EMPTY_HEXA_LEVELS} />
         </div>
         <div className={`bookmark-subview${view === "stat" ? " bookmark-subview-active" : ""}`} style={{ gridArea: "1 / 1", visibility: view === "stat" ? "visible" : "hidden" }}>
-          <HexaStatBookmarkView theme={theme} character={character} classData={classData} hexaStatNodes={hexaStatNodes} onSetActivePreset={onSetActivePreset} />
+          <HexaStatBookmarkView character={character} classData={classData} hexaStatNodes={hexaStatNodes} onSetActivePreset={onSetActivePreset} />
         </div>
       </div>
       <div className="bookmark-page-nav" style={{ paddingTop: 14, marginTop: "auto" }}>
-        <HexaActionBar view={view} theme={theme} onSelect={onViewChange} />
+        <HexaActionBar view={view} onSelect={onViewChange} />
       </div>
     </div>
   );
@@ -2967,8 +2924,9 @@ function useDismissChartTooltipOnOutsideTap<TType extends ChartType>(chartRef: R
   }, [chartRef]);
 }
 
-function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
+function ExpChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
   const Line = useLazyChart()?.Line;
+  const palette = useThemePalette();
   const chartRef = useRef<Chart<"line"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 
@@ -2977,14 +2935,14 @@ function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistor
   const data: ChartData<"line"> = useMemo(() => ({
     datasets: [{
       data: points,
-      borderColor: theme.accent,
-      backgroundColor: `${theme.accent}33`,
+      borderColor: palette.accent,
+      backgroundColor: `${palette.accent}33`,
       fill: true,
       tension: 0,
       pointRadius: 3,
-      pointBackgroundColor: theme.accent,
+      pointBackgroundColor: palette.accent,
     }],
-  }), [points, theme.accent]);
+  }), [points, palette.accent]);
 
   const options: ChartOptions<"line"> = useMemo(() => ({
     responsive: true,
@@ -2998,10 +2956,10 @@ function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistor
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: theme.panel,
-        titleColor: theme.text,
-        bodyColor: theme.text,
-        borderColor: theme.border,
+        backgroundColor: palette.panel,
+        titleColor: palette.text,
+        bodyColor: palette.text,
+        borderColor: palette.border,
         borderWidth: 1,
         callbacks: {
           title: (items: TooltipItem<"line">[]) => new Date((items[0].raw as ExpChartPoint).x).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }),
@@ -3031,7 +2989,7 @@ function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistor
           axis.ticks = indices.map((i) => ({ value: points[i].x }));
         },
         ticks: {
-          color: theme.muted,
+          color: palette.muted,
           maxRotation: 0,
           callback: (value) => new Date(value as number).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }),
         },
@@ -3044,17 +3002,17 @@ function ExpChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistor
         // axis style, rounded to a whole percent because sub-percent precision is not
         // meaningful as an axis label. The tooltip carries the exact figure.
         ticks: {
-          color: theme.muted,
+          color: palette.muted,
           callback: (value) => {
             const v = Number(value);
             const level = Math.floor(v);
             return `${level} ${Math.round((v - level) * 100)}%`;
           },
         },
-        grid: { color: theme.border },
+        grid: { color: palette.border },
       },
     },
-  }), [theme.panel, theme.text, theme.border, theme.muted, points]);
+  }), [palette.panel, palette.text, palette.border, palette.muted, points]);
 
   return (
     <div style={{ height: 220 }} role="img" aria-label={`Line chart: EXP percent over time across ${points.length} data points.`}>
@@ -3096,8 +3054,9 @@ function formatSignedExp(n: number): string {
   return n < 0 ? `-${formatExpCompact(-n).toUpperCase()}` : formatExpCompact(n).toUpperCase();
 }
 
-function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
+function ExpGainBarChart({ entries, anchor }: { entries: ExpHistoryEntry[]; anchor: ExpHistoryEntry | null }) {
   const Bar = useLazyChart()?.Bar;
+  const palette = useThemePalette();
   const chartRef = useRef<Chart<"bar"> | null>(null);
   useDismissChartTooltipOnOutsideTap(chartRef);
 
@@ -3117,7 +3076,7 @@ function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: Ex
       const { ctx, chartArea } = chart;
       ctx.save();
       ctx.font = "700 10px 'Nunito', sans-serif";
-      ctx.fillStyle = theme.muted;
+      ctx.fillStyle = palette.muted;
       ctx.textBaseline = "bottom";
       const edgePad = 4;
       // Same staleness guard as the old line-chart label plugin: meta.data can briefly lag
@@ -3142,18 +3101,18 @@ function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: Ex
       });
       ctx.restore();
     },
-  }), [points, theme.muted]);
+  }), [points, palette.muted]);
 
   const data: ChartData<"bar"> = useMemo(() => ({
     labels: points.map((p) => p.label),
     datasets: [{
       data: points.map((p) => p.expGained),
-      backgroundColor: theme.accent,
+      backgroundColor: palette.accent,
       borderRadius: 3,
       categoryPercentage: 0.8,
       barPercentage: 0.8,
     }],
-  }), [points, theme.accent]);
+  }), [points, palette.accent]);
 
   const options: ChartOptions<"bar"> = useMemo(() => ({
     responsive: true,
@@ -3166,10 +3125,10 @@ function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: Ex
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: theme.panel,
-        titleColor: theme.text,
-        bodyColor: theme.text,
-        borderColor: theme.border,
+        backgroundColor: palette.panel,
+        titleColor: palette.text,
+        bodyColor: palette.text,
+        borderColor: palette.border,
         borderWidth: 1,
         callbacks: {
           title: (items: TooltipItem<"bar">[]) => points[items[0].dataIndex]?.label ?? "",
@@ -3190,16 +3149,16 @@ function ExpGainBarChart({ theme, entries, anchor }: { theme: Theme; entries: Ex
           const indices = pickTickIndices(points.length, axis.width);
           axis.ticks = indices.map((value) => ({ value }));
         },
-        ticks: { color: theme.muted, maxRotation: 0, autoSkip: false },
+        ticks: { color: palette.muted, maxRotation: 0, autoSkip: false },
         grid: { display: false },
       },
       y: {
         beginAtZero: true,
-        ticks: { color: theme.muted, callback: (value) => formatSignedExp(Number(value)) },
-        grid: { color: theme.border },
+        ticks: { color: palette.muted, callback: (value) => formatSignedExp(Number(value)) },
+        grid: { color: palette.border },
       },
     },
-  }), [points, theme.panel, theme.text, theme.border, theme.muted]);
+  }), [points, palette.panel, palette.text, palette.border, palette.muted]);
 
   return (
     <div style={{ height: 160 }} role="img" aria-label={`Bar chart: daily EXP gained across ${points.length} days.`}>
@@ -3228,10 +3187,10 @@ function windowExpHistory(entries: ExpHistoryEntry[], days: number): ExpHistoryW
 
 // Read-only, auto-populated from every refresh and setup-flow lookup (see
 // appendExpHistoryEntry in charactersStore.ts), so no edit pencil, like Overview and Setup.
-function ExpBookmark({ theme, character }: { theme: Theme; character: StoredCharacterRecord | null }) {
+function ExpBookmark({ character }: { character: StoredCharacterRecord | null }) {
   const [range, setRange] = useState<ExpRangeDays>("7");
   const notice = resolveExpNotice(character);
-  if (notice !== null) return <GatedFeatureNotice theme={theme} title="Not Available" description={notice} />;
+  if (notice !== null) return <GatedFeatureNotice title="Not Available" description={notice} />;
   if (!character) return null;
 
   const expWindow = windowExpHistory(character.expHistory ?? [], Number(range));
@@ -3240,24 +3199,24 @@ function ExpBookmark({ theme, character }: { theme: Theme; character: StoredChar
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <StatBlock label="Current Progress" theme={theme}>
+      <StatBlock label="Current Progress">
         <div style={{ display: "flex", alignItems: "baseline", gap: "0.6rem" }}>
           <span style={{ fontSize: "1.6rem", fontWeight: 800, color: theme.text }}>{percent.toFixed(3)}%</span>
-          {delta && <ExpDeltaBadge theme={theme} delta={delta} fontSize="0.85rem" />}
+          {delta && <ExpDeltaBadge delta={delta} fontSize="0.85rem" />}
         </div>
         <div style={{ fontSize: "0.75rem", color: theme.muted, marginTop: 4 }}>Level {character.level}</div>
       </StatBlock>
-      <StatBlock label="EXP Over Time" theme={theme} info={EXP_OVER_TIME_INFO}>
+      <StatBlock label="EXP Over Time" info={EXP_OVER_TIME_INFO}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
           <p style={{ margin: 0, fontSize: "0.75rem", color: theme.muted }}>Progress since the start of this range.</p>
-          <PillGroup theme={theme} options={EXP_RANGE_OPTIONS} value={range} onChange={setRange} />
+          <PillGroup options={EXP_RANGE_OPTIONS} value={range} onChange={setRange} />
         </div>
         {expWindow.entries.length >= 2 ? (
           <>
             <p style={{ margin: "0 0 0.5rem", fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>Daily EXP</p>
-            <ExpGainBarChart theme={theme} entries={expWindow.entries} anchor={expWindow.anchor} />
+            <ExpGainBarChart entries={expWindow.entries} anchor={expWindow.anchor} />
             <p style={{ margin: "1rem 0 0.5rem", fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>Level Progress</p>
-            <ExpChart theme={theme} entries={expWindow.entries} anchor={expWindow.anchor} />
+            <ExpChart entries={expWindow.entries} anchor={expWindow.anchor} />
           </>
         ) : (
           <p style={{ margin: 0, fontSize: "0.8rem", color: theme.muted, textAlign: "center", padding: "2rem 0" }}>
@@ -3276,7 +3235,7 @@ const SCOUTER_ERROR_REASON_TEXT: Record<ScouterErrorReason, string> = {
   network: "Couldn't load the Scouter data. Check your connection and reload the page.",
 };
 
-function ScouterBookmarkNotice({ theme, children }: { theme: Theme; children: ReactNode }) {
+function ScouterBookmarkNotice({ children }: { children: ReactNode }) {
   return <p style={{ margin: 0, fontSize: "0.8rem", color: theme.muted, textAlign: "center", padding: "2rem 0" }}>{children}</p>;
 }
 
@@ -3314,21 +3273,20 @@ function scouterEditMenu(
  *  incomplete, engine data loading, calculation failed) plus the engine notice banner, kept in one
  *  place so Scouter and Stat Efficiency cannot drift apart. Also owns this bookmark's page header.
  *  The result always matches the character's current data, so there is no refresh step. */
-function ScouterResultGate({ theme, character, label, disabled, onEditStep, children }: {
-  theme: Theme; character: StoredCharacterRecord; label: string; disabled: boolean;
+function ScouterResultGate({ character, label, disabled, onEditStep, children }: { character: StoredCharacterRecord; label: string; disabled: boolean;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
   children: (entry: ScouterResultEntry) => ReactNode;
 }) {
   const status = useScouterResult(character);
   const readOnly = useContext(ProfileReadOnlyContext);
   const editMenu = status.kind === "unsupported" ? undefined : scouterEditMenu(character, onEditStep);
-  const header = <BookmarkPageHeader theme={theme} label={label} onEdit={null} disabled={disabled} editMenu={editMenu} />;
+  const header = <BookmarkPageHeader label={label} onEdit={null} disabled={disabled} editMenu={editMenu} />;
 
   if (status.kind === "unsupported") {
     return (
       <>
         {header}
-        <GatedFeatureNotice theme={theme} title="Not Available" description="Scouter doesn't support this class yet." />
+        <GatedFeatureNotice title="Not Available" description="Scouter doesn't support this class yet." />
       </>
     );
   }
@@ -3343,14 +3301,13 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
       <>
         {header}
         <GatedFeatureNotice
-          theme={theme}
           title="Not Available"
           description={readOnly ? standaloneGapText(status.gap) : "Fill out MapleScouter Setup\nbefore viewing this."}
           action={readOnly ? undefined : (
             <button
               type="button"
               className="tool-dialog-btn"
-              style={scouterGapButtonStyle(theme)}
+              style={scouterGapButtonStyle()}
               onClick={() => onEditStep("maplescouter_setup")}
             >
               Go to MapleScouter Setup
@@ -3364,7 +3321,7 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
     return (
       <>
         {header}
-        <ScouterBookmarkNotice theme={theme}>Calculating…</ScouterBookmarkNotice>
+        <ScouterBookmarkNotice>Calculating…</ScouterBookmarkNotice>
       </>
     );
   }
@@ -3372,7 +3329,7 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
     return (
       <>
         {header}
-        <ScouterBookmarkNotice theme={theme}>
+        <ScouterBookmarkNotice>
           {SCOUTER_ERROR_REASON_TEXT[status.reason]}
           {status.detail && <><br />{status.detail}</>}
         </ScouterBookmarkNotice>
@@ -3384,8 +3341,8 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
     <>
       {header}
       <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 10 }}>
-        <ScouterEngineNotice theme={theme} />
-        {status.entry.node3Uncounted && <ScouterInfoNote theme={theme}>3rd Node isn&apos;t counted yet for this class, so your HEXA may read a bit low.</ScouterInfoNote>}
+        <ScouterEngineNotice />
+        {status.entry.node3Uncounted && <ScouterInfoNote>3rd Node isn&apos;t counted yet for this class, so your HEXA may read a bit low.</ScouterInfoNote>}
         {children(status.entry)}
       </div>
     </>
@@ -3401,8 +3358,7 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
 // action-bar nav was removed: its forward direction duplicated clicking a boss banner or using
 // the Quick View dropdown, and the back-only button left over did not earn a dedicated row, so
 // it moved into BossSpotlight's header.
-function ScouterBookmark({ theme, character, label, disabled, view, onViewChange, selectedBossIndex, onSelectedBossIndexChange, onEditStep, scouterSimulator }: {
-  theme: Theme; character: StoredCharacterRecord; label: string; disabled: boolean; view: ScouterBookmarkView; onViewChange: (v: ScouterBookmarkView) => void;
+function ScouterBookmark({ character, label, disabled, view, onViewChange, selectedBossIndex, onSelectedBossIndexChange, onEditStep, scouterSimulator }: { character: StoredCharacterRecord; label: string; disabled: boolean; view: ScouterBookmarkView; onViewChange: (v: ScouterBookmarkView) => void;
   selectedBossIndex: number; onSelectedBossIndexChange: (i: number) => void;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
   scouterSimulator: ScouterSimulatorController;
@@ -3410,12 +3366,11 @@ function ScouterBookmark({ theme, character, label, disabled, view, onViewChange
   const [simulatorDialogOpen, setSimulatorDialogOpen] = useState(false);
   const simulated = scouterSimulator.active;
   return (
-    <ScouterResultGate theme={theme} character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
+    <ScouterResultGate character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
       {(entry) => (
         <>
-          <SimulatedValuesMarker theme={theme} visible={simulated !== null} onReset={scouterSimulator.reset} />
+          <SimulatedValuesMarker visible={simulated !== null} onReset={scouterSimulator.reset} />
           <BossClearGrid
-            theme={theme}
             character={character}
             entry={simulated?.entry ?? entry}
             realEntry={simulated ? entry : undefined}
@@ -3432,7 +3387,6 @@ function ScouterBookmark({ theme, character, label, disabled, view, onViewChange
           />
           {simulatorDialogOpen && (
             <ScouterSimulatorDialog
-              theme={theme}
               character={character}
               applying={scouterSimulator.applying}
               previousOverrides={simulated?.overrides ?? null}
@@ -3451,11 +3405,11 @@ function ScouterBookmark({ theme, character, label, disabled, view, onViewChange
   );
 }
 
-function simulatedValuesMarkerStyle(theme: Theme): CSSProperties {
+function simulatedValuesMarkerStyle(): CSSProperties {
   return {
     display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
     padding: "0.5rem 0.7rem", borderRadius: 10, marginBottom: 10,
-    background: `${theme.accent}15`, border: `1px solid ${theme.accent}`,
+    background: alpha(theme.accent, 0.08), border: `1px solid ${theme.accent}`,
   };
 }
 
@@ -3465,14 +3419,14 @@ function simulatedValuesMarkerStyle(theme: Theme): CSSProperties {
  *  to real without reopening the popup. The launcher that opens the popup lives in
  *  BossClearGrid's Quick View filter row, the slot the old Full HEXA toggle occupied. Renders
  *  nothing when no simulation is active. */
-function SimulatedValuesMarker({ theme, visible, onReset }: { theme: Theme; visible: boolean; onReset: () => void }) {
+function SimulatedValuesMarker({ visible, onReset }: { visible: boolean; onReset: () => void }) {
   if (!visible) return null;
   return (
-    <div style={simulatedValuesMarkerStyle(theme)}>
+    <div style={simulatedValuesMarkerStyle()}>
       <span style={{ fontSize: "0.8rem", fontWeight: 700, color: theme.accentText }}>
         Showing simulated values
       </span>
-      <button type="button" onClick={onReset} className="tool-btn tool-dialog-btn" style={{ ...dialogBtnColors(theme), padding: "4px 10px", fontSize: "0.75rem" }}>
+      <button type="button" onClick={onReset} className="tool-btn tool-dialog-btn" style={{ padding: "4px 10px", fontSize: "0.75rem" }}>
         Reset
       </button>
     </div>
@@ -3488,16 +3442,15 @@ function SimulatedValuesMarker({ theme, visible, onReset }: { theme: Theme; visi
 // figures are all present in that same entry. Keyed by character so the table's typed amounts
 // and unit choice do not carry onto the next one, the same guard EquipmentBookmark's key
 // provides.
-function StatEfficiencyBookmark({ theme, character, label, disabled, onEditStep }: {
-  theme: Theme; character: StoredCharacterRecord; label: string; disabled: boolean;
+function StatEfficiencyBookmark({ character, label, disabled, onEditStep }: { character: StoredCharacterRecord; label: string; disabled: boolean;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
 }) {
   return (
-    <ScouterResultGate theme={theme} character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
+    <ScouterResultGate character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
       {(entry) => (entry.specEfficiency ? (
-        <StatEfficiencyPanel key={character.characterName} theme={theme} character={character} eff={entry.specEfficiency} />
+        <StatEfficiencyPanel key={character.characterName} character={character} eff={entry.specEfficiency} />
       ) : (
-        <ScouterBookmarkNotice theme={theme}>
+        <ScouterBookmarkNotice>
           MapleScouter didn&apos;t return efficiency numbers for this result. Refresh your Scouter figure to try again.
         </ScouterBookmarkNotice>
       ))}
@@ -3506,7 +3459,6 @@ function StatEfficiencyBookmark({ theme, character, label, disabled, onEditStep 
 }
 
 function SetupBookmark({ model, actions }: { model: PreviewPaneModel; actions: PreviewPaneActions }) {
-  const { theme } = model;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <p style={{ margin: 0, fontSize: 12, color: theme.muted, fontWeight: 700 }}>
@@ -3517,7 +3469,7 @@ function SetupBookmark({ model, actions }: { model: PreviewPaneModel; actions: P
   );
 }
 
-function scouterGapButtonStyle(theme: Theme): CSSProperties {
+function scouterGapButtonStyle(): CSSProperties {
   return {
     marginTop: 4,
     background: theme.accent,
@@ -3572,7 +3524,7 @@ function BookmarkPageBody({
   highlightSlotKey: SlotKey | null;
   onHighlightSlotConsumed: () => void;
 }) {
-  const { theme, profile, setup } = model;
+  const { profile, setup } = model;
   const character = profile.confirmedCharacter;
   const [statsView, setStatsView] = useState<StatsView>(() => {
     const remembered = setup.lastActiveBookmarkSubView;
@@ -3606,7 +3558,7 @@ function BookmarkPageBody({
     const setupBookmarkActions: PreviewPaneActions = { ...setupTab.actions, startOptionalFlow: onEditStep };
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
         <SetupBookmark model={setupTab.model} actions={setupBookmarkActions} />
       </>
     );
@@ -3618,8 +3570,8 @@ function BookmarkPageBody({
   if (active.id === "gender_marriage") {
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
-        <BiographyPanel theme={theme} character={character} onEditStep={onEditStep} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
+        <BiographyPanel character={character} onEditStep={onEditStep} disabled={setup.isUiLocked} />
       </>
     );
   }
@@ -3634,9 +3586,8 @@ function BookmarkPageBody({
     const statsHeaderLabel = statsBookmarkHeaderLabel(statsView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={statsHeaderLabel} onEdit={editStats} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={statsHeaderLabel} onEdit={editStats} disabled={setup.isUiLocked} />
         <StatsBookmark
-          theme={theme}
           character={character}
           view={statsView}
           onViewChange={setStatsView}
@@ -3654,10 +3605,9 @@ function BookmarkPageBody({
     const equipmentHeaderLabel = equipmentBookmarkHeaderLabel(equipmentView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={equipmentHeaderLabel} onEdit={editEquipment} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={equipmentHeaderLabel} onEdit={editEquipment} disabled={setup.isUiLocked} />
         <EquipmentBookmark
           key={character?.characterName}
-          theme={theme}
           character={character}
           view={equipmentView}
           onViewChange={setEquipmentView}
@@ -3675,8 +3625,8 @@ function BookmarkPageBody({
   if (active.id === "v_matrix") {
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={isVMatrixAvailable(character) ? onEdit : null} disabled={setup.isUiLocked} />
-        <VMatrixBookmark theme={theme} character={character} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={isVMatrixAvailable(character) ? onEdit : null} disabled={setup.isUiLocked} />
+        <VMatrixBookmark character={character} />
       </>
     );
   }
@@ -3691,8 +3641,8 @@ function BookmarkPageBody({
     const hexaHeaderLabel = hexaMatrixBookmarkHeaderLabel(hexaView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={hexaHeaderLabel} onEdit={hexaAvailable ? editHexa : null} disabled={setup.isUiLocked} />
-        <HexaMatrixBookmark theme={theme} character={character} view={hexaView} onViewChange={setHexaView} onSetActivePreset={actions.setHexaStatActivePreset} />
+        <BookmarkPageHeader label={hexaHeaderLabel} onEdit={hexaAvailable ? editHexa : null} disabled={setup.isUiLocked} />
+        <HexaMatrixBookmark character={character} view={hexaView} onViewChange={setHexaView} onSetActivePreset={actions.setHexaStatActivePreset} />
       </>
     );
   }
@@ -3703,8 +3653,8 @@ function BookmarkPageBody({
   if (active.id === "familiars") {
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={onEdit} disabled={setup.isUiLocked} />
-        <FamiliarsBookmark theme={theme} character={character} onSetActivePreset={actions.setFamiliarsActivePreset} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={onEdit} disabled={setup.isUiLocked} />
+        <FamiliarsBookmark character={character} onSetActivePreset={actions.setFamiliarsActivePreset} />
       </>
     );
   }
@@ -3714,8 +3664,8 @@ function BookmarkPageBody({
   if (active.id === "exp") {
     return (
       <>
-        <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
-        <ExpBookmark theme={theme} character={character} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
+        <ExpBookmark character={character} />
       </>
     );
   }
@@ -3728,11 +3678,10 @@ function BookmarkPageBody({
     const scouterSpotlightBoss = resolveBossDisplayName(BOSS_CLEAR_GROUPS, scouterSelectedBossIndex);
     const scouterHeaderLabel = scouterBookmarkHeaderLabel(scouterView, active.pageLabel, scouterSpotlightBoss);
     if (!character) {
-      return <BookmarkPageHeader theme={theme} label={scouterHeaderLabel} onEdit={null} disabled={setup.isUiLocked} />;
+      return <BookmarkPageHeader label={scouterHeaderLabel} onEdit={null} disabled={setup.isUiLocked} />;
     }
     return (
       <ScouterBookmark
-        theme={theme}
         character={character}
         label={scouterHeaderLabel}
         disabled={setup.isUiLocked}
@@ -3748,9 +3697,9 @@ function BookmarkPageBody({
 
   if (active.id === "efficiency") {
     if (!character) {
-      return <BookmarkPageHeader theme={theme} label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />;
+      return <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />;
     }
-    return <StatEfficiencyBookmark theme={theme} character={character} label={active.pageLabel} disabled={setup.isUiLocked} onEditStep={onEditStep} />;
+    return <StatEfficiencyBookmark character={character} label={active.pageLabel} disabled={setup.isUiLocked} onEditStep={onEditStep} />;
   }
 
   // Every BookmarkId is handled by an explicit branch above; TS can't prove that
@@ -3759,9 +3708,8 @@ function BookmarkPageBody({
 }
 
 function BookmarkSpine({
-  theme, bookmarks, activeId, onSelect, charName,
+  bookmarks, activeId, onSelect, charName,
 }: {
-  theme: Theme;
   bookmarks: BookmarkDef[];
   activeId: BookmarkId;
   onSelect: (id: BookmarkId) => void;
@@ -3822,7 +3770,7 @@ function BookmarkSpine({
             onClick={() => onSelect(b.id)}
             onKeyDown={(e) => handleKeyDown(e, i)}
             style={{
-              background: active ? `${theme.accent}18` : "transparent",
+              background: active ? alpha(theme.accent, 0.09) : "transparent",
               color: active ? theme.accentText : theme.muted,
               gap: 6,
             }}
@@ -3839,7 +3787,7 @@ function BookmarkSpine({
         return (
           <div key={b.id} className="profile-bookmark-pinned-group">
             <div className="profile-bookmark-divider" />
-            <ExportMenuButton theme={theme} charName={charName} icon={<ExportTabIcon />} className="profile-bookmark-tab tap-target-44" />
+            <ExportMenuButton charName={charName} icon={<ExportTabIcon />} className="profile-bookmark-tab tap-target-44" />
             {tab}
           </div>
         );
@@ -3855,7 +3803,7 @@ export default function CharacterProfileOverviewScreen({
   actions,
   setupTab,
 }: CharacterProfileOverviewScreenProps) {
-  const { theme, profile } = model;
+  const { profile } = model;
   const character = profile.confirmedCharacter;
   const readOnly = !setupTab;
 
@@ -3930,7 +3878,7 @@ export default function CharacterProfileOverviewScreen({
           />
         </div>
       </div>
-      <BookmarkSpine theme={theme} bookmarks={bookmarks} activeId={active.id} onSelect={setActiveId} charName={character?.characterName} />
+      <BookmarkSpine bookmarks={bookmarks} activeId={active.id} onSelect={setActiveId} charName={character?.characterName} />
     </div>
     </ProfileReadOnlyContext>
   );

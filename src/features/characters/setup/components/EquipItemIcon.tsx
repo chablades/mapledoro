@@ -2,16 +2,15 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../../components/themes";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
+import { theme } from "../../../../components/themes";
 
 // A missing/failed icon falls back to the item's name-initial (mirrors VMatrixNodeIcon's
 // treatment) instead of a stray broken-image glyph. `revealed` mirrors ItemIcon's own prop
 // (androids' actual-appearance variant vs. their pre-equip egg icon).
-export default function EquipItemIcon({ id, name, theme, size, revealed }: {
+export default function EquipItemIcon({ id, name, size, revealed }: {
   id: string;
   name: string;
-  theme: AppTheme;
   size: number;
   revealed?: boolean;
 }) {

@@ -6,10 +6,10 @@
 */
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import type { StoredCharacterEquipment, StoredEquipmentItem, StoredEquipmentPreset } from "../../model/charactersStore";
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import type { StoredFlameLine } from "./flameData";
+import { theme, alpha } from "../../../../components/themes";
 
 export type SlotKey =
   | "ring1" | "ring2" | "ring3" | "ring4" | "skillRing"
@@ -216,11 +216,11 @@ export const COL6_SLOTS: SlotKey[] = ["hat", "top", "bottom", "shoulder", "andro
 export const COL7_SLOTS: SlotKey[] = ["cape", "glove", "shoe", "medal", "heart", "badge"];
 export const CENTER_BOTTOM_SLOTS: SlotKey[] = ["weapon", "secondary", "emblem"];
 
-export const slotCellStyle = (theme: AppTheme, isActive: boolean): CSSProperties => ({
+export const slotCellStyle = (isActive: boolean): CSSProperties => ({
   width: SLOT_SIZE, height: SLOT_SIZE,
   border: `1px solid ${isActive ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: isActive ? `${theme.accent}15` : theme.bg,
+  background: isActive ? alpha(theme.accent, 0.08) : theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
   gap: 2, cursor: "pointer",
   outline: "2px solid transparent", outlineOffset: 2,
@@ -232,7 +232,7 @@ export const slotCellStyle = (theme: AppTheme, isActive: boolean): CSSProperties
 // No display here: globals.css hides the carousel arrows by default and the grid's narrow-width
 // container query shows them as flex. An inline display would beat that rule and show them on
 // wide screens too.
-export const navBtnStyle = (theme: AppTheme): CSSProperties => ({
+export const navBtnStyle = (): CSSProperties => ({
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
   background: theme.bg,

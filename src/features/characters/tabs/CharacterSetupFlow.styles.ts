@@ -1,7 +1,7 @@
-import type { AppTheme } from "../../../components/themes";
 import { CHARACTERS_TRANSITION_MS } from "./useSetupFlowTransitions";
+import { theme } from "../../../components/themes";
 
-export function getCharacterSetupFlowStyles(theme: AppTheme) {
+export function getCharacterSetupFlowStyles() {
       return `
         @keyframes char-spin {
           from { transform: rotate(0deg); }

@@ -3,11 +3,9 @@
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import ModalShell from "../../../components/ModalShell";
-import type { AppTheme } from "../../../components/themes";
 import type { StoredCharacterRecord } from "../../characters/model/charactersStore";
 import { CharacterPickerRow } from "../CharacterPickerRow";
 import { localDateStr } from "../date";
-import { toolStyles } from "../tool-styles";
 import { ItemIcon } from "./pitched-boss-ui";
 import {
   DROP_CATEGORIES,
@@ -15,6 +13,7 @@ import {
   DROP_ITEMS_BY_ID,
 } from "./pitched-items";
 import { SearchableSelect } from "../SearchableSelect";
+import { theme } from "../../../components/themes";
 
 export interface LogDropPayload {
   character: StoredCharacterRecord;
@@ -28,17 +27,17 @@ export interface LogDropPayload {
 /*  Shared styles                                                      */
 /* ------------------------------------------------------------------ */
 
-function fieldStyle(theme: AppTheme): CSSProperties {
+function fieldStyle(): CSSProperties {
   // Shared input colors + context sizing; static settings come from `.tool-input`.
   return {
-    ...toolStyles(theme).inputStyle,
+    background: theme.timerBg, borderColor: theme.border, color: theme.text,
     width: "100%",
     height: 38,
     boxSizing: "border-box",
   };
 }
 
-function labelStyle(theme: AppTheme): CSSProperties {
+function labelStyle(): CSSProperties {
   return { color: theme.muted };
 }
 
@@ -47,12 +46,10 @@ function labelStyle(theme: AppTheme): CSSProperties {
 /* ------------------------------------------------------------------ */
 
 function CharacterPicker({
-  theme,
   characters,
   value,
   onChange,
 }: {
-  theme: AppTheme;
   characters: StoredCharacterRecord[];
   value: StoredCharacterRecord | null;
   onChange: (character: StoredCharacterRecord) => void;
@@ -71,7 +68,6 @@ function CharacterPicker({
       {characters.map((c) => (
         <CharacterPickerRow
           key={c.characterName}
-          theme={theme}
           character={c}
           selected={value === c}
           onSelect={() => onChange(c)}
@@ -86,11 +82,9 @@ function CharacterPicker({
 /* ------------------------------------------------------------------ */
 
 function ItemPicker({
-  theme,
   value,
   onChange,
 }: {
-  theme: AppTheme;
   value: string;
   onChange: (itemId: string) => void;
 }) {
@@ -111,14 +105,12 @@ function ItemPicker({
 
   return (
     <SearchableSelect
-      theme={theme}
       sections={sections}
       selectedLabel={selected?.name ?? null}
       getKey={(item) => item.id}
       onSelect={(item) => onChange(item.id)}
       ariaLabel="Item dropped"
       placeholder="Search items..."
-      inputStyle={fieldStyle(theme)}
       menuMaxHeight={260}
       emptyLabel="No items found"
       search={search}
@@ -139,12 +131,10 @@ function ItemPicker({
 /* ------------------------------------------------------------------ */
 
 export default function LogDropDialog({
-  theme,
   characters,
   onClose,
   onSubmit,
 }: {
-  theme: AppTheme;
   characters: StoredCharacterRecord[];
   onClose: () => void;
   onSubmit: (payload: LogDropPayload) => void;
@@ -155,8 +145,6 @@ export default function LogDropDialog({
   const [date, setDate] = useState(localDateStr);
   const [note, setNote] = useState("");
 
-  const styles = toolStyles(theme);
-
   const ready = character !== null && itemId !== "" && channel !== "" && date !== "";
 
   function handleSubmit() {
@@ -166,7 +154,6 @@ export default function LogDropDialog({
 
   return (
     <ModalShell
-      theme={theme}
       ariaLabel="Log a drop"
       onClose={onClose}
       style={{
@@ -200,9 +187,8 @@ export default function LogDropDialog({
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem" }}>
           {/* Character column */}
           <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-            <span className="tool-field-label" style={labelStyle(theme)}>Character</span>
+            <span className="tool-field-label" style={labelStyle()}>Character</span>
             <CharacterPicker
-              theme={theme}
               characters={characters}
               value={character}
               onChange={setCharacter}
@@ -212,13 +198,13 @@ export default function LogDropDialog({
           {/* Drop details column */}
           <div style={{ flex: "1 1 260px", minWidth: 260, display: "flex", flexDirection: "column", gap: "0.85rem" }}>
             <div>
-              <span className="tool-field-label" style={labelStyle(theme)}>Item Dropped</span>
-              <ItemPicker theme={theme} value={itemId} onChange={setItemId} />
+              <span className="tool-field-label" style={labelStyle()}>Item Dropped</span>
+              <ItemPicker value={itemId} onChange={setItemId} />
             </div>
 
             <div style={{ display: "flex", gap: "0.75rem" }}>
               <label style={{ flex: "0 0 90px" }}>
-                <span className="tool-field-label" style={labelStyle(theme)}>Channel</span>
+                <span className="tool-field-label" style={labelStyle()}>Channel</span>
                 <input
                   type="number"
                   min={1}
@@ -228,30 +214,30 @@ export default function LogDropDialog({
                   onChange={(e) => setChannel(e.target.value)}
                   placeholder="1"
                   className="tool-input"
-                  style={fieldStyle(theme)}
+                  style={fieldStyle()}
                 />
               </label>
               <label style={{ flex: 1 }}>
-                <span className="tool-field-label" style={labelStyle(theme)}>Date</span>
+                <span className="tool-field-label" style={labelStyle()}>Date</span>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="tool-input"
-                  style={fieldStyle(theme)}
+                  style={fieldStyle()}
                 />
               </label>
             </div>
 
             <label>
-              <span className="tool-field-label" style={labelStyle(theme)}>Note (optional)</span>
+              <span className="tool-field-label" style={labelStyle()}>Note (optional)</span>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. next in line, sold for…"
                 className="tool-input"
-                style={fieldStyle(theme)}
+                style={fieldStyle()}
               />
             </label>
           </div>
@@ -262,17 +248,15 @@ export default function LogDropDialog({
             type="button"
             className="tool-btn tool-dialog-btn"
             onClick={onClose}
-            style={styles.dialogBtnStyle}
           >
             Cancel
           </button>
           <button
             type="button"
-            className="tool-btn tool-dialog-btn"
+            className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
             onClick={handleSubmit}
             disabled={!ready}
             style={{
-              ...styles.dialogPrimaryBtnStyle,
               opacity: ready ? 1 : 0.5,
               cursor: ready ? "pointer" : "not-allowed",
             }}

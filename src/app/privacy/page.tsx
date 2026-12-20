@@ -2,18 +2,18 @@
 
 import AppShell from "../../components/AppShell";
 import LegalPageLayout, { LegalSection } from "../../components/LegalPageLayout";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
-function PrivacyContent({ theme }: { theme: AppTheme }) {
+function PrivacyContent() {
   return (
-    <LegalPageLayout theme={theme} title="Privacy Policy" lastUpdated="December 20, 2026">
-      <LegalSection theme={theme} title="Summary">
+    <LegalPageLayout title="Privacy Policy" lastUpdated="December 20, 2026">
+      <LegalSection title="Summary">
         MapleDoro does not collect personal information. There are no
         accounts and no tracking cookies. Everything you enter is stored
         in your own browser via localStorage and never leaves your device.
       </LegalSection>
 
-      <LegalSection theme={theme} title="Analytics">
+      <LegalSection title="Analytics">
         MapleDoro uses{" "}
         <a
           href="https://vercel.com/docs/analytics"
@@ -42,7 +42,7 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         .
       </LegalSection>
 
-      <LegalSection theme={theme} title="What we store locally">
+      <LegalSection title="What we store locally">
         Data you enter (characters, boss crystal progress, symbol
         tracking, pitched boss drops, theme preference) is saved to your
         browser&apos;s localStorage. This data stays on your device. You
@@ -50,7 +50,7 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         browser data.
       </LegalSection>
 
-      <LegalSection theme={theme} title="Server-side caching">
+      <LegalSection title="Server-side caching">
         To keep the site fast, MapleDoro&apos;s server caches publicly
         available data such as character lookups (from the MapleStory
         Rankings API), patch notes (from the Nexon CDN), and Sunny Sunday
@@ -59,7 +59,7 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         you as an individual.
       </LegalSection>
 
-      <LegalSection theme={theme} title="Third-party services">
+      <LegalSection title="Third-party services">
         When you view character portraits, patch notes, or event
         information, your browser may fetch images and content directly
         from third-party domains including the Nexon CDN and MapleStory
@@ -71,7 +71,7 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         sent.
       </LegalSection>
 
-      <LegalSection theme={theme} title="No tracking, no advertising">
+      <LegalSection title="No tracking, no advertising">
         MapleDoro does not use Google Analytics, Facebook Pixel, or any
         advertising network. We do not sell, rent, or share any data
         about you. The only analytics service in use is Vercel Analytics,
@@ -79,13 +79,13 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         described above.
       </LegalSection>
 
-      <LegalSection theme={theme} title="Children">
+      <LegalSection title="Children">
         MapleDoro is intended for a general audience and does not
         knowingly collect information from anyone, including children
         under the age of 13.
       </LegalSection>
 
-      <LegalSection theme={theme} title="Changes to this policy">
+      <LegalSection title="Changes to this policy">
         If this policy is updated, the &quot;Last updated&quot; date at
         the top of this page will change. Material changes will be noted
         in the project changelog.
@@ -97,7 +97,7 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
 export default function PrivacyPage() {
   return (
     <AppShell currentPath="/privacy">
-      {({ theme }) => <PrivacyContent theme={theme} />}
+      <PrivacyContent />
     </AppShell>
   );
 }

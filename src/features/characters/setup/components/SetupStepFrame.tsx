@@ -1,11 +1,11 @@
 import { useContext, useEffect, type CSSProperties } from "react";
 import type { ReactNode } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { SaveAndFinishContext } from "./saveAndFinishContext";
 import { BackLabel } from "../../tabs/components/ArrowLabels";
+import { theme } from "../../../../components/themes";
 
 /** The muted text-link style shared by the Back button and a "quiet" Next button. */
-function quietLinkStyle(theme: AppTheme): CSSProperties {
+function quietLinkStyle(): CSSProperties {
   return {
     border: "none",
     background: "none",
@@ -19,15 +19,14 @@ function quietLinkStyle(theme: AppTheme): CSSProperties {
 }
 
 /** A muted text-link button (Back, or a quiet Skip) that brightens to `theme.text` on hover. */
-function QuietButton({ theme, label, onClick, className }: {
-  theme: AppTheme; label: ReactNode; onClick: () => void; className?: string;
+function QuietButton({ label, onClick, className }: { label: ReactNode; onClick: () => void; className?: string;
 }) {
   return (
     <button
       type="button"
       className={className}
       onClick={onClick}
-      style={quietLinkStyle(theme)}
+      style={quietLinkStyle()}
       onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
       onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
     >
@@ -37,8 +36,7 @@ function QuietButton({ theme, label, onClick, className }: {
 }
 
 /** The row of progress pips for a step split across multiple substeps. */
-function SubstepPips({ theme, substepIndex, substepCount }: {
-  theme: AppTheme; substepIndex: number; substepCount: number;
+function SubstepPips({ substepIndex, substepCount }: { substepIndex: number; substepCount: number;
 }) {
   return (
     <div
@@ -63,11 +61,10 @@ function SubstepPips({ theme, substepIndex, substepCount }: {
 
 /** The step's forward button: accent-filled by default, or a quiet text link when the
  *  variant is "quiet" and it isn't disabled (a Skip that shouldn't out-shout the step body). */
-function NextButton({ theme, label, quiet, disabled, onClick }: {
-  theme: AppTheme; label: string; quiet: boolean; disabled: boolean | undefined; onClick: () => void;
+function NextButton({ label, quiet, disabled, onClick }: { label: string; quiet: boolean; disabled: boolean | undefined; onClick: () => void;
 }) {
   if (quiet && !disabled) {
-    return <QuietButton theme={theme} label={label} onClick={onClick} />;
+    return <QuietButton label={label} onClick={onClick} />;
   }
   return (
     <button
@@ -92,7 +89,6 @@ function NextButton({ theme, label, quiet, disabled, onClick }: {
 }
 
 interface SetupStepFrameProps {
-  theme: AppTheme;
   stepLabel: string;
   stepNumber: number;
   totalSteps: number;
@@ -121,7 +117,6 @@ interface SetupStepFrameProps {
 }
 
 export default function SetupStepFrame({
-  theme,
   stepLabel,
   stepNumber,
   totalSteps,
@@ -152,7 +147,7 @@ export default function SetupStepFrame({
   return (
     <>
       {substepCount > 1 && (
-        <SubstepPips theme={theme} substepIndex={substepIndex} substepCount={substepCount} />
+        <SubstepPips substepIndex={substepIndex} substepCount={substepCount} />
       )}
       <h2
         style={{
@@ -187,15 +182,14 @@ export default function SetupStepFrame({
           marginTop: "0.9rem",
         }}
       >
-        <QuietButton theme={theme} label={backLabel} onClick={onBack} className="tap-target-44" />
+        <QuietButton label={backLabel} onClick={onBack} className="tap-target-44" />
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
           {/* Not beside a quiet Next (a skippable step's "Skip this step"), where two muted
               links would read alike; the jump menu still offers it there. */}
           {saveAndFinish && !isLastStep && !nextDisabled && nextVariant !== "quiet" && (
-            <QuietButton theme={theme} label="Save & finish" onClick={saveAndFinish} className="tap-target-44" />
+            <QuietButton label="Save & finish" onClick={saveAndFinish} className="tap-target-44" />
           )}
           <NextButton
-            theme={theme}
             label={nextButtonLabel}
             quiet={nextVariant === "quiet"}
             disabled={nextDisabled}

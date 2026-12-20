@@ -2,7 +2,7 @@
 
 import { useId, useMemo } from "react";
 import type { ChartOptions } from "chart.js";
-import { alpha, type AppTheme } from "../../../components/themes";
+import { alpha, theme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ToolHeader } from "../../../components/ToolHeader";
@@ -10,7 +10,6 @@ import { ItemIcon } from "../../../components/ResourceImage";
 import { CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
 import { SegmentedToggle } from "../../../components/SegmentedToggle";
 import { ProgressBar } from "../../../components/ProgressBar";
-import { toolStyles } from "../tool-styles";
 import { PanelDivider, ToolNumberInput } from "../shared-ui";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { utcDateStr } from "../date";
@@ -28,6 +27,7 @@ import {
   type SymbolState,
   type SymbolStats,
 } from "./useSymbolState";
+import { useThemePalette } from "../../../components/ThemeContext";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -76,19 +76,17 @@ function SymbolCardHeader({
   days,
   isMaxed,
   isLocked,
-  theme,
 }: {
   area: SymbolArea;
   days: number;
   isMaxed: boolean;
   isLocked: boolean;
-  theme: AppTheme;
 }) {
   // `accentOn` on an accent fill, `accentText` on the soft tint. Bright accents
   // (Ludibrium, Juno) take dark ink, so neither can be a hardcoded white.
   let badgeColor: string;
   if (isMaxed) badgeColor = theme.accentOn;
-  else if (days === Infinity) badgeColor = statusText(theme, "danger");
+  else if (days === Infinity) badgeColor = statusText("danger");
   else badgeColor = theme.accentText;
 
   const daysBadgeStyle: React.CSSProperties = {
@@ -172,8 +170,6 @@ function SymbolLevelControls({
   disabled,
   maxLevel,
   levelMax,
-  inputStyle,
-  theme,
   updateSymbol,
 }: {
   area: SymbolArea;
@@ -182,8 +178,6 @@ function SymbolLevelControls({
   disabled: boolean;
   maxLevel: number;
   levelMax: number;
-  inputStyle: React.CSSProperties;
-  theme: AppTheme;
   updateSymbol: (areaName: string, patch: Partial<SymbolState>) => void;
 }) {
   const uid = useId();
@@ -197,7 +191,7 @@ function SymbolLevelControls({
     marginBottom: "3px",
   };
   const compactInput: React.CSSProperties = {
-    ...inputStyle,
+    background: theme.timerBg, borderColor: theme.border, color: theme.text,
     textAlign: "center",
     padding: "4px 6px",
     fontSize: "0.75rem",
@@ -280,8 +274,6 @@ function SymbolIncomeControls({
   disabled,
   isSacred,
   dailyMax,
-  inputStyle,
-  theme,
   updateSymbol,
 }: {
   area: SymbolArea;
@@ -289,8 +281,6 @@ function SymbolIncomeControls({
   disabled: boolean;
   isSacred: boolean;
   dailyMax: number;
-  inputStyle: React.CSSProperties;
-  theme: AppTheme;
   updateSymbol: (areaName: string, patch: Partial<SymbolState>) => void;
 }) {
   const dailyId = useId();
@@ -331,7 +321,6 @@ function SymbolIncomeControls({
           onKeyDown={replaceZeroOnDigit}
           onCommit={(v) => updateSymbol(area.name, { daily: v })}
           style={{
-            ...inputStyle,
             width: "52px",
             textAlign: "center",
             padding: "3px 4px",
@@ -378,18 +367,16 @@ function AreaStatus({
   days,
   isLocked,
   isMaxed,
-  theme,
 }: {
   area: SymbolArea;
   days: number;
   isLocked: boolean;
   isMaxed: boolean;
-  theme: AppTheme;
 }) {
   if (isLocked) return <span>Requires Lv. {area.requiredLevel}</span>;
   if (isMaxed) return null;
   if (days === Infinity) {
-    return <span style={{ color: statusText(theme, "danger"), fontWeight: 800 }}>No income set</span>;
+    return <span style={{ color: statusText("danger"), fontWeight: 800 }}>No income set</span>;
   }
   return <span style={{ color: theme.accentText, fontWeight: 800 }}>{addDays(days)}</span>;
 }
@@ -405,8 +392,6 @@ function SymbolCard({
   type,
   maxLevel,
   totalForOneArea,
-  inputStyle,
-  theme,
   updateSymbol,
 }: {
   area: SymbolArea;
@@ -419,8 +404,6 @@ function SymbolCard({
   type: SymbolType;
   maxLevel: number;
   totalForOneArea: number;
-  inputStyle: React.CSSProperties;
-  theme: AppTheme;
   updateSymbol: (areaName: string, patch: Partial<SymbolState>) => void;
 }) {
   const levelPct = levelProgressPct(isMaxed, state.current, levelMax);
@@ -469,7 +452,6 @@ function SymbolCard({
         days={days}
         isMaxed={isMaxed}
         isLocked={isLocked}
-        theme={theme}
       />
 
       <SymbolLevelControls
@@ -479,8 +461,6 @@ function SymbolCard({
         disabled={isLocked}
         maxLevel={maxLevel}
         levelMax={levelMax}
-        inputStyle={inputStyle}
-        theme={theme}
         updateSymbol={updateSymbol}
       />
 
@@ -515,15 +495,13 @@ function SymbolCard({
         disabled={isLocked || isMaxed}
         isSacred={isSacred}
         dailyMax={dailyMax}
-        inputStyle={inputStyle}
-        theme={theme}
         updateSymbol={updateSymbol}
       />
 
       {/* Overall area progress + completion */}
       <div style={areaProgressStyle}>
         <span>{areaPct.toFixed(1)}% complete</span>
-        <AreaStatus area={area} days={days} isLocked={isLocked} isMaxed={isMaxed} theme={theme} />
+        <AreaStatus area={area} days={days} isLocked={isLocked} isMaxed={isMaxed} />
       </div>
     </div>
   );
@@ -532,10 +510,8 @@ function SymbolCard({
 // -- Overall Progress Panel ---------------------------------------------------
 
 function OverallProgressPanel({
-  theme,
   stats,
 }: {
-  theme: AppTheme;
   stats: SymbolStats;
 }) {
   const { noneUnlocked, totalConsumed, totalSymbolsNeeded, overallPct } = stats;
@@ -550,7 +526,7 @@ function OverallProgressPanel({
           marginBottom: "8px",
         }}
       >
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>Overall Progress</h2>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>Overall Progress</h2>
         <div
           style={{
             fontSize: "0.75rem",
@@ -563,7 +539,7 @@ function OverallProgressPanel({
             : `${totalConsumed.toLocaleString()} / ${totalSymbolsNeeded.toLocaleString()} symbols`}
         </div>
       </div>
-      <ProgressBar pct={overallPct} theme={theme} label="Overall symbol progress" />
+      <ProgressBar pct={overallPct} label="Overall symbol progress" />
       <div
         style={{
           display: "flex",
@@ -584,12 +560,8 @@ function OverallProgressPanel({
 // -- Completion Summary Panel -------------------------------------------------
 
 function CompletionSummaryPanel({
-  theme,
-  sectionPanel,
   stats,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
   stats: SymbolStats;
 }) {
   const { unlocked, noneUnlocked, anyInfinite } = stats;
@@ -597,10 +569,10 @@ function CompletionSummaryPanel({
 
   return (
     <div
-      className="fade-in panel-card"
-      style={{ ...sectionPanel, marginBottom: "1.25rem" }}
+      className="tool-panel fade-in panel-card"
+      style={{ marginBottom: "1.25rem" }}
     >
-      <h2 className="tool-panel-title" style={{ marginBottom: "1rem", color: theme.text }}>
+      <h2 className="tool-panel-title" style={{ marginBottom: "1rem" }}>
         Completion Summary
       </h2>
 
@@ -668,7 +640,7 @@ function CompletionSummaryPanel({
                 </span>
                 <span
                   style={{
-                    color: days === Infinity ? statusText(theme, "danger") : theme.accentText,
+                    color: days === Infinity ? statusText("danger") : theme.accentText,
                     fontWeight: 800,
                   }}
                 >
@@ -698,7 +670,7 @@ function CompletionSummaryPanel({
               style={{
                 fontFamily: "var(--font-heading)",
                 fontSize: "1rem",
-                color: anyInfinite ? statusText(theme, "danger") : theme.accentText,
+                color: anyInfinite ? statusText("danger") : theme.accentText,
               }}
             >
               {allMaxedByText(stats)}
@@ -749,21 +721,18 @@ function computeLevelDays(
 }
 
 function CompletionTimelineChart({
-  theme,
-  sectionPanel,
   stats,
   growth,
   maxLevel,
   type,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
   stats: SymbolStats;
   growth: number[];
   maxLevel: number;
   type: SymbolType;
 }) {
   const Line = useLazyChart()?.Line;
+  const palette = useThemePalette();
 
   const series: { name: string; points: ReturnType<typeof computeLevelDays> }[] = [];
   for (const p of stats.unlocked) {
@@ -773,13 +742,13 @@ function CompletionTimelineChart({
   }
 
   const maxDay = Math.max(...series.flatMap((s) => s.points.map((p) => p.day)), 1);
-  const palette = TIMELINE_COLORS[theme.colorMode];
+  const seriesColors = TIMELINE_COLORS[palette.colorMode];
 
   const datasets = series.map((s, i) => ({
     label: s.name,
     data: s.points.map((p) => ({ x: p.day, y: p.level })),
-    borderColor: palette[i % palette.length],
-    backgroundColor: palette[i % palette.length],
+    borderColor: seriesColors[i % seriesColors.length],
+    backgroundColor: seriesColors[i % seriesColors.length],
     tension: 0.2,
     pointRadius: 3,
     pointHoverRadius: 5,
@@ -795,7 +764,7 @@ function CompletionTimelineChart({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: "bottom" as const, labels: { color: theme.muted, font: { size: 12, weight: 600 as const } } },
+      legend: { position: "bottom" as const, labels: { color: palette.muted, font: { size: 12, weight: 600 as const } } },
       tooltip: {
         callbacks: {
           title: (items) => {
@@ -813,34 +782,33 @@ function CompletionTimelineChart({
         min: 0,
         max: maxDay,
         ticks: {
-          color: theme.muted,
+          color: palette.muted,
           maxTicksLimit: 6,
           callback: (value: number | string) => {
             const d = typeof value === "string" ? parseFloat(value) : value;
             return d === 0 ? "Today" : addDays(d);
           },
         },
-        grid: { color: theme.border },
-        title: { display: true, text: "Date", color: theme.muted, font: { size: 12 } },
+        grid: { color: palette.border },
+        title: { display: true, text: "Date", color: palette.muted, font: { size: 12 } },
       },
       y: {
         min: 1,
         max: maxLevel,
-        ticks: { color: theme.muted, stepSize: maxLevel <= 12 ? 1 : 2 },
-        grid: { color: theme.border },
-        title: { display: true, text: "Level", color: theme.muted, font: { size: 12 } },
+        ticks: { color: palette.muted, stepSize: maxLevel <= 12 ? 1 : 2 },
+        grid: { color: palette.border },
+        title: { display: true, text: "Level", color: palette.muted, font: { size: 12 } },
       },
     },
-  }), [theme.muted, theme.border, maxDay, maxLevel]);
+  }), [palette.muted, palette.border, maxDay, maxLevel]);
 
   if (series.length === 0) return null;
 
   return (
-    <section className="fade-in panel-card" style={{ ...sectionPanel, marginBottom: "1.25rem" }}>
+    <section className="tool-panel fade-in panel-card" style={{ marginBottom: "1.25rem" }}>
       <h2
         className="tool-panel-title"
         style={{
-          color: theme.text,
           marginBottom: "1rem",
           paddingBottom: "0.8rem",
           borderBottom: `1px solid ${theme.border}`,
@@ -857,7 +825,7 @@ function CompletionTimelineChart({
 
 // -- Main Component -----------------------------------------------------------
 
-export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
+export default function SymbolWorkspace() {
   const {
     mounted,
     characters,
@@ -871,8 +839,6 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
     resetAll,
     stats,
   } = useSymbolState();
-
-  const styles = toolStyles(theme);
 
   if (!mounted) return null;
 
@@ -888,14 +854,13 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
       <div className="page-content">
         <div className="tool-container">
           <ToolHeader
-            theme={theme}
             title="Symbol Tracker"
             description="Arcane and Sacred progress, with a daily projection to max."
           />
 
           {/* Character + type toggle + overall progress share one panel to keep
               the page header area short. */}
-          <div className="fade-in panel-card" style={styles.sectionPanel}>
+          <div className="tool-panel fade-in panel-card">
             <div
               className="sym-controls"
               style={{
@@ -906,14 +871,11 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
               }}
             >
               <CharacterSyncPanel
-                theme={theme}
                 characters={characters}
                 selectedCharName={selectedCharName}
                 onCharChange={handleCharChange}
-                inputStyle={styles.inputStyle}
               />
               <SegmentedToggle
-                theme={theme}
                 options={["arcane", "sacred"] as const}
                 value={type}
                 labels={{ arcane: "Arcane Symbols", sacred: "Sacred Symbols" }}
@@ -923,12 +885,12 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
                 onChange={switchType}
               />
             </div>
-            <PanelDivider theme={theme} />
-            <OverallProgressPanel theme={theme} stats={stats} />
+            <PanelDivider />
+            <OverallProgressPanel stats={stats} />
           </div>
 
           {/* Symbol Cards */}
-          <section className="fade-in panel-card" style={styles.sectionPanel}>
+          <section className="tool-panel fade-in panel-card">
             <div
               style={{
                 display: "flex",
@@ -938,12 +900,11 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
                 marginBottom: "1rem",
               }}
             >
-              <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+              <h2 className="tool-panel-title" style={{ margin: 0 }}>
                 {type === "arcane" ? "Arcane River" : "Grandis"} Symbols
               </h2>
               <div style={{ marginLeft: "auto" }}>
                 <ConfirmButton
-                  theme={theme}
                   label="Reset"
                   title="Reset symbols?"
                   message={`This resets every ${type === "arcane" ? "Arcane" : "Sacred"} Symbol's level and count back to defaults.`}
@@ -966,17 +927,15 @@ export default function SymbolWorkspace({ theme }: { theme: AppTheme }) {
                   type={type}
                   maxLevel={maxLevel}
                   totalForOneArea={stats.totalForOneArea}
-                  inputStyle={styles.inputStyle}
-                  theme={theme}
                   updateSymbol={updateSymbol}
                 />
               ))}
             </div>
           </section>
 
-          <CompletionSummaryPanel theme={theme} sectionPanel={styles.sectionPanel} stats={stats} />
+          <CompletionSummaryPanel stats={stats} />
 
-          <CompletionTimelineChart theme={theme} sectionPanel={styles.sectionPanel} stats={stats} growth={growth} maxLevel={maxLevel} type={type} />
+          <CompletionTimelineChart stats={stats} growth={growth} maxLevel={maxLevel} type={type} />
         </div>
       </div>
     </>

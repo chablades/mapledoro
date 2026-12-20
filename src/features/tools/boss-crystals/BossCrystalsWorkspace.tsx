@@ -3,7 +3,6 @@
 import { useMounted } from "../../../lib/useMounted";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { STATUS, statusText } from "../../../components/statusColors";
 import { ToolHeader } from "../../../components/ToolHeader";
 import {
@@ -19,7 +18,6 @@ import {
   type CharacterProgress,
   checkBg,
 } from "./boss-crystals-types";
-import { toolStyles } from "../tool-styles";
 import { statValueStyle } from "../shared-styles";
 import { useBossCrystalsState } from "./useBossCrystalsState";
 import { AddCharacterNameDialog } from "../AddCharacterNameDialog";
@@ -29,11 +27,12 @@ import { ToolDialog } from "../ToolDialog";
 import { useCardReorder, type CardDragProps } from "../useCardReorder";
 import { Z } from "../zIndex";
 import { ConfirmButton } from "../../../components/ConfirmButton";
+import { theme, lightDark } from "../../../components/themes";
 
 // -- Style helpers ------------------------------------------------------------
 
 // 64px card-header avatar fallback (picker rows use CharacterPickerRow).
-function bcAvatarFallbackStyle(theme: AppTheme): CSSProperties {
+function bcAvatarFallbackStyle(): CSSProperties {
   return {
     width: 64,
     height: 64,
@@ -50,7 +49,7 @@ function bcAvatarFallbackStyle(theme: AppTheme): CSSProperties {
 }
 
 // Colors only; static settings come from the `.tool-input` class.
-function bcPresetBtnStyle(theme: AppTheme): CSSProperties {
+function bcPresetBtnStyle(): CSSProperties {
   return {
     padding: "5px 12px",
     borderRadius: "8px",
@@ -62,20 +61,20 @@ function bcPresetBtnStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function bcClearPresetBtnStyle(theme: AppTheme): CSSProperties {
+function bcClearPresetBtnStyle(): CSSProperties {
   return {
     marginLeft: "auto",
     padding: "5px 12px",
     borderRadius: "8px",
     fontSize: "0.75rem",
     fontWeight: 800,
-    color: statusText(theme, "danger"),
+    color: statusText("danger"),
     background: "transparent",
     border: `1px solid ${STATUS.danger.fill}33`,
   };
 }
 
-function bcSummaryBarStyle(theme: AppTheme): CSSProperties {
+function bcSummaryBarStyle(): CSSProperties {
   return {
     position: "sticky",
     top: 0,
@@ -93,9 +92,9 @@ function bcSummaryBarStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function bcControlsPanelStyle(theme: AppTheme): CSSProperties {
+function bcControlsPanelStyle(): CSSProperties {
   return {
-    ...toolStyles(theme).sectionPanel,
+    background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem",
     display: "flex",
     flexWrap: "wrap",
     gap: "0.75rem",
@@ -105,7 +104,7 @@ function bcControlsPanelStyle(theme: AppTheme): CSSProperties {
 
 // Colors from theme; compact sizing is context-specific (kept inline). Border,
 // radius, font-family and cursor come from the `.tool-select` class.
-function bcPartySizeSelectStyle(theme: AppTheme): CSSProperties {
+function bcPartySizeSelectStyle(): CSSProperties {
   return {
     background: theme.timerBg,
     borderColor: theme.border,
@@ -117,7 +116,7 @@ function bcPartySizeSelectStyle(theme: AppTheme): CSSProperties {
 
 // Footer summary under the boss list: per-character crystals/mesos on the left,
 // the world's running 180-cap total pushed to the right.
-function bcDialogPreviewRowStyle(theme: AppTheme): CSSProperties {
+function bcDialogPreviewRowStyle(): CSSProperties {
   return {
     display: "flex",
     alignItems: "baseline",
@@ -153,7 +152,7 @@ const bcCardCheckboxBase: CSSProperties = {
   transition: "background 0.15s, border-color 0.15s",
 };
 
-function bcSummaryLabelStyle(theme: AppTheme): CSSProperties {
+function bcSummaryLabelStyle(): CSSProperties {
   return {
     fontFamily: "var(--font-heading)",
     fontSize: "0.9rem",
@@ -161,11 +160,11 @@ function bcSummaryLabelStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function bcSummaryValueStyle(theme: AppTheme): CSSProperties {
-  return { ...statValueStyle(theme), color: theme.accentText };
+function bcSummaryValueStyle(): CSSProperties {
+  return { ...statValueStyle(), color: theme.accentText };
 }
 
-function bcBossGroupLabelStyle(theme: AppTheme): CSSProperties {
+function bcBossGroupLabelStyle(): CSSProperties {
   return {
     fontSize: "0.75rem",
     fontWeight: 800,
@@ -179,7 +178,6 @@ function bcBossGroupLabelStyle(theme: AppTheme): CSSProperties {
 // -- Sub-components -----------------------------------------------------------
 
 function CharacterCard({
-  theme,
   char,
   income,
   serverMult,
@@ -191,7 +189,6 @@ function CharacterCard({
   onToggleCleared,
   onSetAllCleared,
 }: {
-  theme: AppTheme;
   char: CharacterEntry;
   income: CharacterProgress;
   serverMult: number;
@@ -212,10 +209,7 @@ function CharacterCard({
   const subtitleRowStyle: CSSProperties = {
     fontSize: "0.82rem",
     fontWeight: 700,
-    color:
-      theme.colorMode === "dark"
-        ? `color-mix(in srgb, ${theme.muted}, ${theme.text})`
-        : theme.muted,
+    color: lightDark(theme.muted, `color-mix(in srgb, ${theme.muted}, ${theme.text})`),
     whiteSpace: "nowrap",
     lineHeight: 1.4,
   };
@@ -257,7 +251,7 @@ function CharacterCard({
             }}
           />
         ) : (
-          <div style={bcAvatarFallbackStyle(theme)}>
+          <div style={bcAvatarFallbackStyle()}>
             {char.name.charAt(0).toUpperCase()}
           </div>
         )}
@@ -280,7 +274,6 @@ function CharacterCard({
               {char.name}
             </div>
             <CardActions
-              theme={theme}
               onDelete={onDelete}
               onEdit={onEdit}
               editTitle="Edit bosses"
@@ -397,7 +390,6 @@ function CharacterCard({
 }
 
 function BossSelectionDialog({
-  theme,
   title,
   serverMult,
   bosses,
@@ -413,7 +405,6 @@ function BossSelectionDialog({
   onCancel,
   onConfirm,
 }: {
-  theme: AppTheme;
   title: string;
   serverMult: number;
   bosses: BossRow[];
@@ -430,7 +421,6 @@ function BossSelectionDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const styles = toolStyles(theme);
 
   const footer = (
     <>
@@ -439,7 +429,7 @@ function BossSelectionDialog({
           type="button"
           className="tool-btn tool-dialog-btn"
           onClick={onBack}
-          style={{ ...styles.dialogBtnStyle, marginRight: "auto" }}
+          style={{ marginRight: "auto" }}
         >
           Back
         </button>
@@ -448,15 +438,13 @@ function BossSelectionDialog({
         type="button"
         className="tool-btn tool-dialog-btn"
         onClick={onCancel}
-        style={styles.dialogBtnStyle}
       >
         Cancel
       </button>
       <button
         type="button"
-        className="tool-btn tool-dialog-btn"
+        className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
         onClick={onConfirm}
-        style={styles.dialogPrimaryBtnStyle}
       >
         {confirmLabel}
       </button>
@@ -464,7 +452,7 @@ function BossSelectionDialog({
   );
 
   return (
-    <ToolDialog theme={theme} title={title} onClose={onCancel} footer={footer}>
+    <ToolDialog title={title} onClose={onCancel} footer={footer}>
       {/* Presets */}
       <div
         className="bc-presets"
@@ -495,7 +483,7 @@ function BossSelectionDialog({
             type="button"
             className="btn-reset bc-btn bc-preset-btn"
             onClick={() => onPreset(p.key)}
-            style={bcPresetBtnStyle(theme)}
+            style={bcPresetBtnStyle()}
           >
             {p.label}
           </button>
@@ -504,7 +492,7 @@ function BossSelectionDialog({
           type="button"
           className="btn-reset bc-btn bc-preset-btn bc-preset-clear"
           onClick={() => onPreset("")}
-          style={bcClearPresetBtnStyle(theme)}
+          style={bcClearPresetBtnStyle()}
         >
           Clear
         </button>
@@ -518,7 +506,7 @@ function BossSelectionDialog({
         {BOSS_GROUPS.map((group) => (
           <div key={group.label}>
             {group.bossIndices.length > 1 && (
-              <div style={bcBossGroupLabelStyle(theme)}>
+              <div style={bcBossGroupLabelStyle()}>
                 {group.label}
               </div>
             )}
@@ -605,7 +593,7 @@ function BossSelectionDialog({
                       value={row.partySize}
                       onChange={(e) => onPartyChange(bi, parseInt(e.target.value))}
                       className="tool-select"
-                      style={bcPartySizeSelectStyle(theme)}
+                      style={bcPartySizeSelectStyle()}
                     >
                       {Array.from({ length: maxParty }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
@@ -622,7 +610,7 @@ function BossSelectionDialog({
       </div>
 
       {/* Preview */}
-      <div className="bc-dialog-preview" style={bcDialogPreviewRowStyle(theme)}>
+      <div className="bc-dialog-preview" style={bcDialogPreviewRowStyle()}>
         <span>
           <span
             style={{
@@ -641,7 +629,7 @@ function BossSelectionDialog({
           {"World: "}
           <span
             style={{
-              color: worldCrystals > 180 ? statusText(theme, "danger") : theme.accentText,
+              color: worldCrystals > 180 ? statusText("danger") : theme.accentText,
             }}
           >
             {worldCrystals}
@@ -656,18 +644,16 @@ function BossSelectionDialog({
 // -- Extracted Sections -------------------------------------------------------
 
 function BossCrystalsControls({
-  theme,
   server,
   setServer,
   onClear,
 }: {
-  theme: AppTheme;
   server: string;
   setServer: (s: string) => void;
   onClear: () => void;
 }) {
   return (
-    <div className="fade-in panel-card bc-controls" style={bcControlsPanelStyle(theme)}>
+    <div className="fade-in panel-card bc-controls" style={bcControlsPanelStyle()}>
       <div
         className="bc-server-group"
         style={{
@@ -701,7 +687,6 @@ function BossCrystalsControls({
       </div>
       <div className="bc-actions" style={{ marginLeft: "auto", display: "flex", gap: "0.5rem" }}>
         <ConfirmButton
-          theme={theme}
           label="Clear"
           title="Wipe all bosses?"
           message="This removes every character and their tracked bosses. This can't be undone."
@@ -716,14 +701,12 @@ function BossCrystalsControls({
 }
 
 function BossCrystalsSummary({
-  theme,
   totalWeeklyMeso,
   totalMonthlyMeso,
   totalCrystals,
   clearedMeso,
   clearedCrystals,
 }: {
-  theme: AppTheme;
   totalWeeklyMeso: number;
   totalMonthlyMeso: number;
   totalCrystals: number;
@@ -733,11 +716,11 @@ function BossCrystalsSummary({
   const allCleared = totalCrystals > 0 && clearedCrystals >= totalCrystals;
   const overCap = totalCrystals > 180;
   return (
-    <div className="fade-in bc-summary" style={bcSummaryBarStyle(theme)}>
+    <div className="fade-in bc-summary" style={bcSummaryBarStyle()}>
       <div className="bc-weekly" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
         <div className="bc-summary-headline" style={{ display: "flex", alignItems: "baseline", gap: "6px", flexWrap: "wrap" }}>
-          <span style={bcSummaryLabelStyle(theme)}>Weekly:</span>
-          <span className="bc-summary-value" style={bcSummaryValueStyle(theme)}>{formatMesoFull(totalWeeklyMeso)} mesos</span>
+          <span style={bcSummaryLabelStyle()}>Weekly:</span>
+          <span className="bc-summary-value" style={bcSummaryValueStyle()}>{formatMesoFull(totalWeeklyMeso)} mesos</span>
           {totalMonthlyMeso > 0 && (
             <span style={{ fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
               + {formatMesoFull(totalMonthlyMeso)} mesos (monthly)
@@ -753,7 +736,7 @@ function BossCrystalsSummary({
             fontSize: "0.75rem",
             fontWeight: 800,
             whiteSpace: "nowrap",
-            color: overCap ? statusText(theme, "danger") : theme.accentText,
+            color: overCap ? statusText("danger") : theme.accentText,
           }}
         >
           {totalCrystals} / 180 crystals
@@ -762,8 +745,8 @@ function BossCrystalsSummary({
       {clearedCrystals > 0 && (
         <div className="bc-progress" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div className="bc-summary-headline" style={{ display: "flex", alignItems: "baseline", gap: "6px", flexWrap: "wrap" }}>
-            <span style={bcSummaryLabelStyle(theme)}>Weekly Progress:</span>
-            <span className="bc-summary-value" style={bcSummaryValueStyle(theme)}>{formatMesoFull(clearedMeso)} mesos</span>
+            <span style={bcSummaryLabelStyle()}>Weekly Progress:</span>
+            <span className="bc-summary-value" style={bcSummaryValueStyle()}>{formatMesoFull(clearedMeso)} mesos</span>
           </div>
           <div
             className="bc-pill"
@@ -785,13 +768,13 @@ function BossCrystalsSummary({
   );
 }
 
-function BossCrystalsEmptyState({ theme, server }: { theme: AppTheme; server: string }) {
+function BossCrystalsEmptyState({ server }: { server: string }) {
   return (
     <div
-      className="fade-in panel-card"
-      style={{ ...toolStyles(theme).sectionPanel, padding: "1.5rem", textAlign: "center" }}
+      className="tool-panel fade-in panel-card"
+      style={{ padding: "1.5rem", textAlign: "center" }}
     >
-      <h2 className="tool-panel-title" style={{ marginBottom: "0.35rem", color: theme.text }}>
+      <h2 className="tool-panel-title" style={{ marginBottom: "0.35rem" }}>
         No {server === "heroic" ? "Heroic" : "Interactive"} characters yet
       </h2>
       <div style={{ fontSize: "0.82rem", color: theme.muted, fontWeight: 600 }}>
@@ -803,7 +786,7 @@ function BossCrystalsEmptyState({ theme, server }: { theme: AppTheme; server: st
 
 // -- Main Component -----------------------------------------------------------
 
-export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
+export default function BossCrystalsWorkspace() {
   const mounted = useMounted();
 
   const {
@@ -868,13 +851,11 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
       <div className="page-content">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <ToolHeader
-            theme={theme}
             title="Boss Crystal Tracker"
             description="Weekly crystal income, per character and in total."
           />
 
           <BossCrystalsControls
-            theme={theme}
             server={server}
             setServer={setServer}
             onClear={clearData}
@@ -882,7 +863,6 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
 
           {visibleCharacters.length > 0 ? (
             <BossCrystalsSummary
-              theme={theme}
               totalWeeklyMeso={totalWeeklyMeso}
               totalMonthlyMeso={totalMonthlyMeso}
               totalCrystals={totalCrystals}
@@ -890,7 +870,7 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
               clearedCrystals={clearedCrystals}
             />
           ) : (
-            <BossCrystalsEmptyState theme={theme} server={server} />
+            <BossCrystalsEmptyState server={server} />
           )}
 
           {/* Card grid */}
@@ -905,7 +885,6 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
             {visibleCharacters.map(({ char, index, income }) => (
               <CharacterCard
                 key={char.name}
-                theme={theme}
                 char={char}
                 income={income}
                 serverMult={serverMult}
@@ -920,7 +899,7 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
             ))}
 
             {/* Add character card */}
-            <AddCharacterCard key={server} theme={theme} onClick={openAdd} />
+            <AddCharacterCard key={server} onClick={openAdd} />
           </div>
         </div>
       </div>
@@ -928,7 +907,6 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
       {/* Dialogs */}
       {dialog?.type === "add-name" && (
         <AddCharacterNameDialog
-          theme={theme}
           picker={namePicker}
           onNext={proceedToBosses}
           onClose={closeDialog}
@@ -937,7 +915,6 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
 
       {showBossDialog && (
         <BossSelectionDialog
-          theme={theme}
           title={dialogTitle}
           serverMult={serverMult}
           bosses={dialogBosses}

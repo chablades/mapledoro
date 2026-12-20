@@ -6,13 +6,13 @@ import { usePickerCoords } from "../../../../lib/usePickerCoords";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import { isStrayClick } from "../../../../lib/inputUtils";
-import type { AppTheme } from "../../../../components/themes";
 import {
   IA_TIER_LABELS, IA_TIER_ORDER, allowedLineTiers, getLinesForIATier, normalizeIA,
   type IADraft, type IAFull, type IALineFull, type IAPresetFull, type IATier,
 } from "../data/innerAbilityData";
 import { TIER_COLORS as IA_TIER_COLORS } from "../data/familiarsData";
 import { PresetBar } from "./PresetBar";
+import { theme, alpha } from "../../../../components/themes";
 
 const PRESET_COUNT = 3;
 
@@ -42,13 +42,13 @@ const IA_POPOVER_SHELL: CSSProperties = {
   ...iaPopoverVisualStyle, position: "absolute", top: 0, left: 0, width: IA_PICKER_WIDTH, zIndex: 310,
 };
 
-const pickerClearRowStyle = (theme: AppTheme): CSSProperties => ({
+const pickerClearRowStyle = (): CSSProperties => ({
   display: "block", width: "100%", padding: "0.35rem 0.5rem", background: "transparent",
   border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
   fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 700, color: theme.muted, textAlign: "left",
 });
 
-const iaGradeButtonStyle = (theme: AppTheme, c: SwatchColor | null): CSSProperties => ({
+const iaGradeButtonStyle = (c: SwatchColor | null): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.5rem 0.7rem", borderRadius: 8,
   border: `1px solid ${c ? c.border : theme.border}`,
@@ -64,20 +64,20 @@ function iaGradeOptionBackground(tc: SwatchColor, active: boolean, isHighlighted
   return "transparent";
 }
 
-const iaGradeOptionStyle = (theme: AppTheme, tc: SwatchColor, active: boolean, isHighlighted: boolean): CSSProperties => ({
+const iaGradeOptionStyle = (tc: SwatchColor, active: boolean, isHighlighted: boolean): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "0.45rem 0.6rem",
   background: iaGradeOptionBackground(tc, active, isHighlighted), color: active ? "#fff" : theme.text,
   border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
   fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem", textAlign: "left",
 });
 
-const iaLineOptionStyle = (theme: AppTheme, isHighlighted: boolean): CSSProperties => ({
-  display: "block", width: "100%", padding: "0.3rem 0.5rem", background: isHighlighted ? `${theme.accent}22` : "transparent",
+const iaLineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
+  display: "block", width: "100%", padding: "0.3rem 0.5rem", background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent",
   border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
   fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 600, color: theme.text, textAlign: "left",
 });
 
-const iaLineBarStyle = (theme: AppTheme, c: SwatchColor | null, grade: IATier | ""): CSSProperties => ({
+const iaLineBarStyle = (c: SwatchColor | null, grade: IATier | ""): CSSProperties => ({
   display: "block", width: "100%", padding: "0.5rem 0.7rem", borderRadius: 8,
   border: c ? `1px solid ${c.border}` : `1px dashed ${theme.border}`,
   background: c ? c.border : theme.bg,
@@ -87,7 +87,7 @@ const iaLineBarStyle = (theme: AppTheme, c: SwatchColor | null, grade: IATier | 
   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
 });
 
-const iaTierToggleStyle = (theme: AppTheme, tc: SwatchColor, active: boolean): CSSProperties => ({
+const iaTierToggleStyle = (tc: SwatchColor, active: boolean): CSSProperties => ({
   flex: 1, padding: "0.3rem", borderRadius: 6,
   border: `1px solid ${active ? tc.border : theme.border}`,
   background: active ? tc.border : theme.bg, color: active ? "#fff" : theme.muted,
@@ -95,10 +95,9 @@ const iaTierToggleStyle = (theme: AppTheme, tc: SwatchColor, active: boolean): C
 });
 
 /** Colored grade banner ("Legendary Ability") that opens a 4-tier grade selector. */
-function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClear, onNext }: {
+function IAGradeHeader({ grade, openId, onToggle, onClose, onPick, onClear, onNext }: {
   grade: IATier | "";
   openId: string | null;
-  theme: AppTheme;
   onToggle: () => void;
   onClose: () => void;
   /** viaKeyboard distinguishes an Enter-driven pick from a mouse click. Only a keyboard
@@ -141,7 +140,7 @@ function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClea
         onKeyDown={handleTriggerKeyDown}
         onMouseEnter={(e) => { e.currentTarget.style.borderColor = theme.accent; if (!c) e.currentTarget.style.background = theme.panel; }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = c ? c.border : theme.border; if (!c) e.currentTarget.style.background = theme.bg; }}
-        style={iaGradeButtonStyle(theme, c)}
+        style={iaGradeButtonStyle(c)}
       >
         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
           <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z" />
@@ -156,7 +155,7 @@ function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClea
         <div role="presentation" ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ ...IA_POPOVER_SHELL, background: theme.panel, border: `1px solid ${theme.accent}` }}>
           {grade && (
-            <button type="button" onClick={() => { onClear(); onClose(); }} style={pickerClearRowStyle(theme)}>
+            <button type="button" onClick={() => { onClear(); onClose(); }} style={pickerClearRowStyle()}>
               — Clear —
             </button>
           )}
@@ -165,7 +164,7 @@ function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClea
             const active = grade === t;
             return (
               <button key={t} ref={itemRef(i)} type="button" onClick={() => onPick(t, false)}
-                style={iaGradeOptionStyle(theme, tc, active, i === highlightedIndex)}
+                style={iaGradeOptionStyle(tc, active, i === highlightedIndex)}
                 onMouseEnter={(e) => { if (!active) { e.currentTarget.style.background = tc.border; e.currentTarget.style.color = "#fff"; } }}
                 onMouseLeave={(e) => { if (!active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = theme.text; } }}>
                 <span style={{ width: 10, height: 10, borderRadius: 3, background: tc.border, flexShrink: 0 }} />
@@ -181,10 +180,9 @@ function IAGradeHeader({ grade, openId, theme, onToggle, onClose, onPick, onClea
 }
 
 /** Search + value list for a line's chosen tier. Mounts when the line popover opens. */
-function IALineOptions({ tier, currentValue, theme, onPick, onClose, onPrev, onNext }: {
+function IALineOptions({ tier, currentValue, onPick, onClose, onPrev, onNext }: {
   tier: IATier;
   currentValue: string;
-  theme: AppTheme;
   /** viaKeyboard distinguishes an Enter-driven pick from a mouse click. Only a keyboard pick
    *  jumps to the next line, since a mouse click means the cursor is staying local. Always
    *  false for a clear, by Backspace or the Clear button, which never jumps. */
@@ -222,7 +220,7 @@ function IALineOptions({ tier, currentValue, theme, onPick, onClose, onPrev, onN
     <>
       {currentValue && (
         <button type="button" onClick={() => onPick("", false)}
-          style={pickerClearRowStyle(theme)}>
+          style={pickerClearRowStyle()}>
           — Clear —
         </button>
       )}
@@ -234,8 +232,8 @@ function IALineOptions({ tier, currentValue, theme, onPick, onClose, onPrev, onN
       <div style={{ maxHeight: 200, overflowY: "auto" }}>
         {filtered.map((line, i) => (
           <button key={line} ref={itemRef(i)} type="button" onClick={() => onPick(line, false)}
-            style={iaLineOptionStyle(theme, i === highlightedIndex)}
-            onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
+            style={iaLineOptionStyle(i === highlightedIndex)}
+            onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
             onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
             {line}
           </button>
@@ -249,12 +247,11 @@ function IALineOptions({ tier, currentValue, theme, onPick, onClose, onPrev, onN
 }
 
 /** One colored line bar (tier color + value), opening a popover to pick its tier (≤ grade) and value. */
-function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onSetTier, onPick, onPrev, onNext }: {
+function IALineBar({ lineIdx, line, grade, openId, onToggle, onClose, onSetTier, onPick, onPrev, onNext }: {
   lineIdx: number;
   line: IALineFull;
   grade: IATier | "";
   openId: string | null;
-  theme: AppTheme;
   onToggle: () => void;
   onClose: () => void;
   onSetTier: (tier: IATier) => void;
@@ -277,7 +274,7 @@ function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onS
   return (
     <div ref={wrapperRef} style={{ position: "relative" }}>
       <button type="button" disabled={!grade} onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } onToggle(); }}
-        title={label} style={iaLineBarStyle(theme, c, grade)}>
+        title={label} style={iaLineBarStyle(c, grade)}>
         {label}
       </button>
       {isOpen && grade && typeof document !== "undefined" && createPortal(
@@ -290,7 +287,7 @@ function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onS
                 const active = line.tier === t;
                 return (
                   <button key={t} type="button" className="tap-target-44" onClick={() => onSetTier(t)}
-                    style={iaTierToggleStyle(theme, tc, active)}>
+                    style={iaTierToggleStyle(tc, active)}>
                     {IA_TIER_LABELS[t]}
                   </button>
                 );
@@ -298,7 +295,7 @@ function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onS
             </div>
           )}
           {tier ? (
-            <IALineOptions tier={tier} currentValue={line.value} theme={theme}
+            <IALineOptions tier={tier} currentValue={line.value}
               onPick={(v, viaKeyboard) => onPick(tier, v, viaKeyboard)} onClose={onClose}
               onPrev={onPrev} onNext={onNext} />
           ) : (
@@ -316,10 +313,9 @@ function IALineBar({ lineIdx, line, grade, openId, theme, onToggle, onClose, onS
 // opening a portal popover. Owns its own "which popover is open" state and closes it
 // on an outside click, scoped to its own zone ref (popovers stop propagation).
 
-export default function InnerAbilitySetupStep({ draft, onUpdate, theme, showActivePresetHint }: {
+export default function InnerAbilitySetupStep({ draft, onUpdate, showActivePresetHint }: {
   draft: IADraft | undefined;
   onUpdate: (next: IADraft) => void;
-  theme: AppTheme;
   /** Shows a hint that the active preset can be set later from the profile. True only during
    *  first-time full setup, and false when opened from a profile bookmark's edit pencil, where
    *  the profile's own "Set preset X as active" control is already right there. */
@@ -418,7 +414,7 @@ export default function InnerAbilitySetupStep({ draft, onUpdate, theme, showActi
 
   return (
     <div ref={zoneRef} style={{ maxWidth: 360, display: "flex", flexDirection: "column", gap: 6 }}>
-      <PresetBar theme={theme} count={PRESET_COUNT} active={ia.activePreset} onSwitch={setPreset} onCopy={copyPreset} onClear={clearGrade} />
+      <PresetBar count={PRESET_COUNT} active={ia.activePreset} onSwitch={setPreset} onCopy={copyPreset} onClear={clearGrade} />
       {showActivePresetHint && (
         <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
           Preset 1 is set as active by default. If you boss on a different preset, change that afterward from your profile.
@@ -427,7 +423,6 @@ export default function InnerAbilitySetupStep({ draft, onUpdate, theme, showActi
       <IAGradeHeader
         grade={ia.presets[ia.activePreset].lines[0].tier}
         openId={openId}
-        theme={theme}
         onToggle={() => toggle("ia-grade")}
         onClose={() => setOpenId(null)}
         onPick={handleGradePick}
@@ -442,7 +437,6 @@ export default function InnerAbilitySetupStep({ draft, onUpdate, theme, showActi
           line={line}
           grade={ia.presets[ia.activePreset].lines[0].tier}
           openId={openId}
-          theme={theme}
           onToggle={() => toggle(`ia-line-${i}`)}
           onClose={() => setOpenId(null)}
           onSetTier={(t) => setLine(i, { tier: t, value: "" })}

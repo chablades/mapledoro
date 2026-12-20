@@ -4,17 +4,17 @@ import { type CSSProperties, use, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import AppShell from "../../../../components/AppShell";
-import type { AppTheme } from "../../../../components/themes";
 import { findClassBySlug, highlightNumbers } from "../classData";
 import { CLASS_RESOURCES } from "../classResources";
 import type { ClassResource } from "../classResources";
 import { HEXA_IMAGES } from "../hexaData";
 import { CLASS_CONFIGS } from "../guide-data";
 import { ClassGuide } from "../ClassGuide";
+import { theme } from "../../../../components/themes";
 
 /* ── Extracted styles ─────────────────────────────────────── */
 
-function heroPortraitStyle(theme: AppTheme): CSSProperties {
+function heroPortraitStyle(): CSSProperties {
   return {
     width: "140px",
     minWidth: "140px",
@@ -40,7 +40,7 @@ const zoomTriggerStyle: CSSProperties = {
   cursor: "zoom-in",
 };
 
-function zoomImageStyle(theme: AppTheme): CSSProperties {
+function zoomImageStyle(): CSSProperties {
   return {
     display: "block",
     width: "100%",
@@ -50,7 +50,7 @@ function zoomImageStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function collapsibleButtonStyle(theme: AppTheme): CSSProperties {
+function collapsibleButtonStyle(): CSSProperties {
   return {
     width: "100%",
     display: "flex",
@@ -66,7 +66,7 @@ function collapsibleButtonStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function wipPlaceholderStyle(theme: AppTheme): CSSProperties {
+function wipPlaceholderStyle(): CSSProperties {
   return {
     width: "100%",
     minHeight: "200px",
@@ -105,7 +105,7 @@ const zoomedImageStyle: CSSProperties = {
   borderRadius: "8px",
 };
 
-function serverToggleStyle(theme: AppTheme, active: boolean, withLeftBorder?: boolean): CSSProperties {
+function serverToggleStyle(active: boolean, withLeftBorder?: boolean): CSSProperties {
   return {
     padding: "0.3rem 0.7rem",
     fontSize: "0.78rem",
@@ -136,7 +136,7 @@ function resourceLinkStyle(color: string): CSSProperties {
   };
 }
 
-function attributionStyle(theme: AppTheme): CSSProperties {
+function attributionStyle(): CSSProperties {
   return {
     fontSize: "0.75rem",
     color: theme.muted,
@@ -147,15 +147,13 @@ function attributionStyle(theme: AppTheme): CSSProperties {
 }
 
 function ClassGuideContent({
-  theme,
   slug,
 }: {
-  theme: AppTheme;
   slug: string;
 }) {
   const guideConfig = CLASS_CONFIGS[slug];
   if (guideConfig) {
-    return <ClassGuide config={guideConfig} theme={theme} />;
+    return <ClassGuide config={guideConfig} />;
   }
 
   const cls = findClassBySlug(slug);
@@ -229,7 +227,7 @@ function ClassGuideContent({
           }}
         >
           <div
-            style={heroPortraitStyle(theme)}
+            style={heroPortraitStyle()}
           >
             {cls.portrait ? (
               <Image
@@ -396,13 +394,13 @@ function ClassGuideContent({
             </div>
           </div>
 
-          <InfographicPanel className={cls.name} theme={theme} />
+          <InfographicPanel className={cls.name} />
 
-          <HexaGuidePanel className={cls.name} theme={theme} />
+          <HexaGuidePanel className={cls.name} />
 
-          <ResourcesPanel className={cls.name} theme={theme} />
+          <ResourcesPanel className={cls.name} />
 
-          <div style={attributionStyle(theme)}>
+          <div style={attributionStyle()}>
             Class images and data sourced from{" "}
             <a
               href="https://maplestory.nexon.net"
@@ -436,7 +434,7 @@ const RESOURCE_TYPE_LABELS: Record<ClassResource["type"], string> = {
   other: "Link",
 };
 
-function InfographicPanel({ className, theme }: { className: string; theme: AppTheme }) {
+function InfographicPanel({ className }: { className: string; }) {
   const [open, setOpen] = useState(true);
   const [zoomed, setZoomed] = useState(false);
   const resources = CLASS_RESOURCES[className];
@@ -454,7 +452,7 @@ function InfographicPanel({ className, theme }: { className: string; theme: AppT
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        style={collapsibleButtonStyle(theme)}
+        style={collapsibleButtonStyle()}
       >
         Class Infographic
         <span
@@ -479,11 +477,11 @@ function InfographicPanel({ className, theme }: { className: string; theme: AppT
                 width={900}
                 height={1200}
                 sizes="(max-width: 900px) 100vw, 900px"
-                style={zoomImageStyle(theme)}
+                style={zoomImageStyle()}
               />
             </button>
           ) : (
-            <div style={wipPlaceholderStyle(theme)}>
+            <div style={wipPlaceholderStyle()}>
               <span>Work in Progress</span>
               <span style={{ fontStyle: "normal", fontSize: "0.78rem" }}>
                 Check the class document or class Discord in Community Resources below for the latest infographics
@@ -517,7 +515,7 @@ function InfographicPanel({ className, theme }: { className: string; theme: AppT
 
 type HexaServer = "heroic" | "interactive";
 
-function HexaGuidePanel({ className, theme }: { className: string; theme: AppTheme }) {
+function HexaGuidePanel({ className }: { className: string; }) {
   const [server, setServer] = useState<HexaServer>("heroic");
   const [zoomed, setZoomed] = useState(false);
   const hexa = HEXA_IMAGES[className];
@@ -559,14 +557,14 @@ function HexaGuidePanel({ className, theme }: { className: string; theme: AppThe
           <button
             type="button"
             onClick={() => setServer("heroic")}
-            style={serverToggleStyle(theme, server === "heroic")}
+            style={serverToggleStyle(server === "heroic")}
           >
             Heroic
           </button>
           <button
             type="button"
             onClick={() => setServer("interactive")}
-            style={serverToggleStyle(theme, server === "interactive", true)}
+            style={serverToggleStyle(server === "interactive", true)}
           >
             Interactive
           </button>
@@ -580,11 +578,11 @@ function HexaGuidePanel({ className, theme }: { className: string; theme: AppThe
             width={900}
             height={1200}
             sizes="(max-width: 900px) 100vw, 900px"
-            style={zoomImageStyle(theme)}
+            style={zoomImageStyle()}
           />
         </button>
       ) : (
-        <div style={wipPlaceholderStyle(theme)}>
+        <div style={wipPlaceholderStyle()}>
           <span>Work in Progress</span>
           <span style={{ fontStyle: "normal", fontSize: "0.78rem" }}>
             Check the class document or class Discord in Community Resources below for the latest HEXA guides
@@ -614,7 +612,7 @@ function HexaGuidePanel({ className, theme }: { className: string; theme: AppThe
   );
 }
 
-function ResourcesPanel({ className, theme }: { className: string; theme: AppTheme }) {
+function ResourcesPanel({ className }: { className: string; }) {
   const resources = CLASS_RESOURCES[className]?.filter((r) => r.type !== "infographic");
   if (!resources || resources.length === 0) return null;
   return (
@@ -674,7 +672,7 @@ export default function ClassGuidePage({
   const { className } = use(params);
   return (
     <AppShell currentPath="/guides">
-      {({ theme }) => <ClassGuideContent theme={theme} slug={className} />}
+      <ClassGuideContent slug={className} />
     </AppShell>
   );
 }

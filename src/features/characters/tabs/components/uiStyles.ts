@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
+import { theme } from "../../../../components/themes";
 
-export function panelCardStyle(theme: AppTheme, padding: string): CSSProperties {
+export function panelCardStyle(padding: string): CSSProperties {
   return {
     background: theme.panel,
     border: `1px solid ${theme.border}`,
@@ -22,11 +22,11 @@ export function titleStyle(): CSSProperties {
   };
 }
 
-export function subtitleStyle(theme: AppTheme): CSSProperties {
+export function subtitleStyle(): CSSProperties {
   return { color: theme.muted, fontSize: "0.95rem", fontWeight: 600, margin: 0 };
 }
 
-export function primaryButtonStyle(theme: AppTheme, padding = "0.65rem 0.9rem"): CSSProperties {
+export function primaryButtonStyle(padding = "0.65rem 0.9rem"): CSSProperties {
   return {
     border: "none",
     borderRadius: "10px",
@@ -40,7 +40,7 @@ export function primaryButtonStyle(theme: AppTheme, padding = "0.65rem 0.9rem"):
   };
 }
 
-export function secondaryButtonStyle(theme: AppTheme, padding = "0.65rem 0.9rem"): CSSProperties {
+export function secondaryButtonStyle(padding = "0.65rem 0.9rem"): CSSProperties {
   return {
     border: `1px solid ${theme.border}`,
     borderRadius: "10px",
@@ -54,8 +54,8 @@ export function secondaryButtonStyle(theme: AppTheme, padding = "0.65rem 0.9rem"
   };
 }
 
-export function dangerButtonStyle(theme: AppTheme, padding = "0.28rem 0.62rem"): CSSProperties {
-  const red = statusText(theme, "danger");
+export function dangerButtonStyle(padding = "0.28rem 0.62rem"): CSSProperties {
+  const red = statusText("danger");
   return {
     border: `1px solid ${red}`,
     borderRadius: "999px",
@@ -70,8 +70,8 @@ export function dangerButtonStyle(theme: AppTheme, padding = "0.28rem 0.62rem"):
   };
 }
 
-export function successButtonStyle(theme: AppTheme, padding = "0.28rem 0.62rem"): CSSProperties {
-  const green = statusText(theme, "success");
+export function successButtonStyle(padding = "0.28rem 0.62rem"): CSSProperties {
+  const green = statusText("success");
   return {
     border: `1px solid ${green}`,
     borderRadius: "999px",

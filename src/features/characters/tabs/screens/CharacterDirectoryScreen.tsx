@@ -12,7 +12,6 @@ import {
 } from "../charactersDirectory";
 import { CHARACTERS_COPY } from "../content";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import { NavChevron } from "../../DropdownChevron";
 import CharacterAvatar from "../components/CharacterAvatar";
@@ -21,6 +20,7 @@ import WarningIcon from "../../../../components/WarningIcon";
 import LegionPanel from "./LegionPanel";
 import BackToHubLink from "../components/BackToHubLink";
 import { ExportTabIcon } from "./CharacterProfileOverviewScreen";
+import { theme } from "../../../../components/themes";
 
 const rowStyle: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fill, 190px)", justifyContent: "center", alignItems: "start", gap: "0.6rem", width: "100%" };
 
@@ -30,7 +30,7 @@ const rowStyle: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(
 // width (5 cards per row at the 190px card width).
 const DIRECTORY_PAGE_SIZE = 10;
 
-function directoryCardButtonStyle(theme: AppTheme): CSSProperties {
+function directoryCardButtonStyle(): CSSProperties {
   return {
     display: "grid",
     placeItems: "center",
@@ -44,7 +44,7 @@ function directoryCardButtonStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function legionButtonRowStyle(theme: AppTheme): CSSProperties {
+function legionButtonRowStyle(): CSSProperties {
   return {
     display: "flex", alignItems: "center", justifyContent: "space-between",
     border: `1px solid ${theme.border}`, borderRadius: "12px", background: theme.bg,
@@ -52,7 +52,7 @@ function legionButtonRowStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function addCharacterButtonStyle(theme: AppTheme, canAddCharacter: boolean): CSSProperties {
+function addCharacterButtonStyle(canAddCharacter: boolean): CSSProperties {
   return {
     border: `1px solid ${theme.border}`,
     borderRadius: "12px",
@@ -111,12 +111,11 @@ interface DirectoryCharacterCardProps {
   character: StoredCharacterRecord;
   showWorld: boolean;
   isUiLocked: boolean;
-  theme: AppTheme;
   refreshingKeys: ReadonlySet<string>;
   onOpen: (character: StoredCharacterRecord) => void;
 }
 
-function DirectoryCharacterCard({ character, showWorld, isUiLocked, theme, refreshingKeys, onOpen }: DirectoryCharacterCardProps) {
+function DirectoryCharacterCard({ character, showWorld, isUiLocked, refreshingKeys, onOpen }: DirectoryCharacterCardProps) {
   const key = toCharacterKey(character);
   const isRefreshing = refreshingKeys.has(key);
   const stale = !isRefreshing && isCharacterStale(character.expiresAt);
@@ -137,7 +136,7 @@ function DirectoryCharacterCard({ character, showWorld, isUiLocked, theme, refre
         disabled={isUiLocked}
         onClick={() => onOpen(character)}
         title={`Last updated: ${formatFetchedAt(character.fetchedAt)}`}
-        style={directoryCardButtonStyle(theme)}
+        style={directoryCardButtonStyle()}
       >
         <DirectoryCharacterAvatar
           key={`${character.characterName}:${character.characterImgURL}`}
@@ -156,7 +155,7 @@ function DirectoryCharacterCard({ character, showWorld, isUiLocked, theme, refre
           {stale && (
             <WarningIcon
               aria-label="Data outdated"
-              color={statusText(theme, "warning")}
+              color={statusText("warning")}
               style={{ marginLeft: "0.2rem", verticalAlign: "middle" }}
             />
           )}
@@ -178,7 +177,6 @@ function DirectoryCharacterCard({ character, showWorld, isUiLocked, theme, refre
 }
 
 interface DirectoryControlsProps {
-  theme: AppTheme;
   isUiLocked: boolean;
   hasMultipleWorlds: boolean;
   showAllWorlds: boolean;
@@ -193,7 +191,7 @@ interface DirectoryControlsProps {
 }
 
 function DirectoryControls({
-  theme, isUiLocked, hasMultipleWorlds, showAllWorlds, worldIds, selectedWorldId,
+  isUiLocked, hasMultipleWorlds, showAllWorlds, worldIds, selectedWorldId,
   directorySortBy, onWorldChange, onSortChange, activeWorldExportImport,
 }: DirectoryControlsProps) {
   // Both selects render borderless inside a theme.panel pill, so keeping theme.panel
@@ -275,7 +273,6 @@ function DirectoryControls({
       </div>
       {activeWorldExportImport && (
         <WorldExportImportButtons
-          theme={theme}
           worldId={activeWorldExportImport.worldId}
           worldCharacters={activeWorldExportImport.worldCharacters}
           onImportClick={activeWorldExportImport.onImportClick}
@@ -289,12 +286,12 @@ function DirectoryControls({
 // tied to any one character, so this button opens a dedicated panel (LegionPanel)
 // instead of living as a per-character tab. It's a screen swap rather than a card
 // interaction, so it stays a button here rather than a card with its own content.
-function LegionButtonRow({ theme, onOpen }: { theme: AppTheme; onOpen: () => void }) {
+function LegionButtonRow({ onOpen }: { onOpen: () => void }) {
   return (
     <button
       type="button"
       onClick={onOpen}
-      style={legionButtonRowStyle(theme)}
+      style={legionButtonRowStyle()}
     >
       <span style={{ fontSize: "0.85rem", fontWeight: 800, color: theme.text }}>Legion</span>
       <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted, display: "flex", alignItems: "center", gap: "0.3rem" }}>
@@ -358,7 +355,7 @@ function buildAllWorldsMergedGroups(
   });
 }
 
-function labeledIconButtonStyle(theme: AppTheme): CSSProperties {
+function labeledIconButtonStyle(): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -390,9 +387,8 @@ function ImportTabIcon() {
 // full-width row. These are per-world actions carrying the same visual weight as the pills
 // beside them, not a headline feature deserving its own banner.
 function WorldExportImportButtons({
-  theme, worldId, worldCharacters, onImportClick,
+  worldId, worldCharacters, onImportClick,
 }: {
-  theme: AppTheme;
   worldId: number;
   worldCharacters: StoredCharacterRecord[];
   onImportClick: () => void;
@@ -406,7 +402,7 @@ function WorldExportImportButtons({
       <button
         type="button"
         onClick={() => exportWorldJson(worldId, worldCharacters)}
-        style={{ ...labeledIconButtonStyle(theme), flex: 1, justifyContent: "center" }}
+        style={{ ...labeledIconButtonStyle(), flex: 1, justifyContent: "center" }}
       >
         <ExportTabIcon strokeWidth={2.5} />
         Export World
@@ -414,7 +410,7 @@ function WorldExportImportButtons({
       <button
         type="button"
         onClick={onImportClick}
-        style={{ ...labeledIconButtonStyle(theme), flex: 1, justifyContent: "center" }}
+        style={{ ...labeledIconButtonStyle(), flex: 1, justifyContent: "center" }}
       >
         <ImportTabIcon />
         Import World
@@ -423,7 +419,7 @@ function WorldExportImportButtons({
   );
 }
 
-function pagerButtonStyle(theme: AppTheme, disabled: boolean): CSSProperties {
+function pagerButtonStyle(disabled: boolean): CSSProperties {
   return {
     border: `1px solid ${theme.border}`,
     borderRadius: "8px",
@@ -438,8 +434,7 @@ function pagerButtonStyle(theme: AppTheme, disabled: boolean): CSSProperties {
   };
 }
 
-function DirectoryPager({ theme, isUiLocked, page, pageCount, onPageChange }: {
-  theme: AppTheme; isUiLocked: boolean; page: number; pageCount: number; onPageChange: (page: number) => void;
+function DirectoryPager({ isUiLocked, page, pageCount, onPageChange }: { isUiLocked: boolean; page: number; pageCount: number; onPageChange: (page: number) => void;
 }) {
   if (pageCount <= 1) return null;
   const atStart = page <= 0;
@@ -450,7 +445,7 @@ function DirectoryPager({ theme, isUiLocked, page, pageCount, onPageChange }: {
         type="button"
         disabled={isUiLocked || atStart}
         onClick={() => onPageChange(page - 1)}
-        style={{ ...pagerButtonStyle(theme, isUiLocked || atStart), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+        style={{ ...pagerButtonStyle(isUiLocked || atStart), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
       >
         <NavChevron direction="prev" size={12} /> Prev
       </button>
@@ -461,7 +456,7 @@ function DirectoryPager({ theme, isUiLocked, page, pageCount, onPageChange }: {
         type="button"
         disabled={isUiLocked || atEnd}
         onClick={() => onPageChange(page + 1)}
-        style={{ ...pagerButtonStyle(theme, isUiLocked || atEnd), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+        style={{ ...pagerButtonStyle(isUiLocked || atEnd), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
       >
         Next <NavChevron direction="next" size={12} />
       </button>
@@ -470,7 +465,6 @@ function DirectoryPager({ theme, isUiLocked, page, pageCount, onPageChange }: {
 }
 
 interface DirectoryRoleViewProps {
-  theme: AppTheme;
   isUiLocked: boolean;
   shouldShow: boolean;
   directoryRevealPhase: number;
@@ -484,7 +478,7 @@ interface DirectoryRoleViewProps {
 }
 
 function DirectoryRoleView({
-  theme, isUiLocked, shouldShow, directoryRevealPhase, groups, maxChampions,
+  isUiLocked, shouldShow, directoryRevealPhase, groups, maxChampions,
   mulesPage, onMulesPageChange, onOpen, onAddCharacter, refreshingKeys,
 }: DirectoryRoleViewProps) {
   const {
@@ -492,7 +486,7 @@ function DirectoryRoleView({
     championCharacters, championCharactersForDirectory, otherCharacters,
     sortedCharacters, muleCapacity, canAddCharacter,
   } = groups;
-  const cardProps = { isUiLocked, theme, showWorld: false, onOpen, refreshingKeys };
+  const cardProps = { isUiLocked, showWorld: false, onOpen, refreshingKeys };
   const { pageItems: mulesPageItems, pageCount: mulesPageCount, clampedPage: mulesClampedPage } =
     paginate(otherCharacters, mulesPage, DIRECTORY_PAGE_SIZE);
   const isLastMulesPage = mulesClampedPage === mulesPageCount - 1;
@@ -549,7 +543,7 @@ function DirectoryRoleView({
               type="button"
               onClick={onAddCharacter}
               disabled={!canAddCharacter || isUiLocked}
-              style={addCharacterButtonStyle(theme, canAddCharacter)}
+              style={addCharacterButtonStyle(canAddCharacter)}
             >
               <span>+</span>
               <span style={{ fontSize: "0.76rem", fontWeight: 800 }}>
@@ -558,14 +552,13 @@ function DirectoryRoleView({
             </button>
           )}
         </div>
-        <DirectoryPager theme={theme} isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
+        <DirectoryPager isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
       </section>
     </>
   );
 }
 
 interface DirectoryAllWorldsViewProps {
-  theme: AppTheme;
   isUiLocked: boolean;
   mergedGroups: ReturnType<typeof buildMergedDirectoryGroups>;
   shouldShow: boolean;
@@ -586,11 +579,11 @@ interface DirectoryAllWorldsViewProps {
 // real size once merged across several worlds (up to MAX_CHAMPIONS per world for Champions),
 // so both paginate the same way.
 function DirectoryAllWorldsView({
-  theme, isUiLocked, mergedGroups, shouldShow, directoryRevealPhase,
+  isUiLocked, mergedGroups, shouldShow, directoryRevealPhase,
   championsPage, onChampionsPageChange, mulesPage, onMulesPageChange, refreshingKeys, onOpen,
 }: DirectoryAllWorldsViewProps) {
   const { sortedCharacters, mainCharacters, championCharacters, otherCharacters } = mergedGroups;
-  const cardProps = { isUiLocked, theme, showWorld: true, onOpen, refreshingKeys };
+  const cardProps = { isUiLocked, showWorld: true, onOpen, refreshingKeys };
   const hasChampions = championCharacters.length > 0;
   const { pageItems: championsPageItems, pageCount: championsPageCount, clampedPage: championsClampedPage } =
     paginate(championCharacters, championsPage, DIRECTORY_PAGE_SIZE);
@@ -629,7 +622,7 @@ function DirectoryAllWorldsView({
               <DirectoryCharacterCard key={toCharacterKey(c)} character={c} {...cardProps} />
             ))}
           </div>
-          <DirectoryPager theme={theme} isUiLocked={isUiLocked} page={championsClampedPage} pageCount={championsPageCount} onPageChange={onChampionsPageChange} />
+          <DirectoryPager isUiLocked={isUiLocked} page={championsClampedPage} pageCount={championsPageCount} onPageChange={onChampionsPageChange} />
         </section>
       )}
 
@@ -644,7 +637,7 @@ function DirectoryAllWorldsView({
               <DirectoryCharacterCard key={toCharacterKey(c)} character={c} {...cardProps} />
             ))}
           </div>
-          <DirectoryPager theme={theme} isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
+          <DirectoryPager isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
         </section>
       )}
     </>
@@ -673,7 +666,7 @@ export default function CharacterDirectoryScreen({
   model, actions, directorySortBy, onDirectorySortByChange,
   directoryWorldFilter, onDirectoryWorldFilterChange, directoryRevealPhase,
 }: CharacterDirectoryScreenProps) {
-  const { theme, setup, directory } = model;
+  const { setup, directory } = model;
   const [legionPanelOpen, setLegionPanelOpen] = useState(false);
   // Keyed on whatever view/sort is active, so switching worlds, toggling All Worlds, or
   // re-sorting naturally resets a section back to page 1 instead of clamping onto whatever
@@ -721,7 +714,6 @@ export default function CharacterDirectoryScreen({
   if (legionPanelOpen && isSingleWorldView) {
     return (
       <LegionPanel
-        theme={theme}
         worldId={activeWorldId as number}
         worldCharacters={filteredCharacters}
         onBack={() => setLegionPanelOpen(false)}
@@ -732,14 +724,13 @@ export default function CharacterDirectoryScreen({
   return (
     <div className="fade-in">
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem" }}>
-        <BackToHubLink theme={theme} />
+        <BackToHubLink />
         <h2 style={{ margin: 0, fontFamily: "var(--font-heading)", fontSize: "1.2rem", lineHeight: 1.2, color: theme.text }}>
           {CHARACTERS_COPY.characterDirectory.title}
         </h2>
       </div>
       <div style={{ display: "grid", gap: "0.7rem" }}>
         <DirectoryControls
-          theme={theme}
           isUiLocked={setup.isUiLocked}
           hasMultipleWorlds={hasMultipleWorlds}
           showAllWorlds={showAllWorlds}
@@ -751,12 +742,11 @@ export default function CharacterDirectoryScreen({
           activeWorldExportImport={activeWorldExportImport}
         />
         {isSingleWorldView && (
-          <LegionButtonRow theme={theme} onOpen={() => setLegionPanelOpen(true)} />
+          <LegionButtonRow onOpen={() => setLegionPanelOpen(true)} />
         )}
         <div style={{ borderTop: `1px solid ${theme.border}` }} />
         {showAllWorlds ? (
           <DirectoryAllWorldsView
-            theme={theme}
             isUiLocked={setup.isUiLocked}
             mergedGroups={mergedGroups}
             shouldShow={shouldShowDirectoryPanel}
@@ -770,7 +760,6 @@ export default function CharacterDirectoryScreen({
           />
         ) : (
           <DirectoryRoleView
-            theme={theme}
             isUiLocked={setup.isUiLocked}
             shouldShow={shouldShowDirectoryPanel}
             directoryRevealPhase={directoryRevealPhase}

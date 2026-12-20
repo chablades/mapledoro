@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "../../components/themes";
 import { dropdownShadow } from "./shared-styles";
+import { theme } from "../../components/themes";
 
 /** One labelled group of rows. Pass a single section with an empty `label` for a flat list. */
 export interface SelectSection<T> {
@@ -20,7 +20,6 @@ export interface SelectSection<T> {
  * Callers own filtering and row content; everything else is here.
  */
 export function SearchableSelect<T>({
-  theme,
   sections,
   selectedLabel,
   getKey,
@@ -28,7 +27,6 @@ export function SearchableSelect<T>({
   onSelect,
   ariaLabel,
   placeholder,
-  inputStyle,
   triggerHeight,
   leading,
   menuMaxHeight = 320,
@@ -36,7 +34,6 @@ export function SearchableSelect<T>({
   search,
   onSearchChange,
 }: {
-  theme: AppTheme;
   /** Groups in display order. Sections with no items should be filtered out by the caller. */
   sections: SelectSection<T>[];
   /** Resting text for the input when the menu is closed. */
@@ -46,7 +43,6 @@ export function SearchableSelect<T>({
   onSelect: (item: T) => void;
   ariaLabel: string;
   placeholder: string;
-  inputStyle: CSSProperties;
   triggerHeight?: number;
   /** Rendered left of the input while closed, e.g. the selected item's icon. */
   leading: ReactNode;
@@ -131,7 +127,7 @@ export function SearchableSelect<T>({
     borderRadius: 8,
     zIndex: 10,
     marginTop: 4,
-    boxShadow: dropdownShadow(theme),
+    boxShadow: dropdownShadow(),
   };
 
   const rowStyle = (active: boolean): CSSProperties => ({
@@ -155,7 +151,6 @@ export function SearchableSelect<T>({
       <div
         className="tool-input searchable-select-trigger"
         style={{
-          ...inputStyle,
           display: "flex",
           alignItems: "center",
           gap: 6,

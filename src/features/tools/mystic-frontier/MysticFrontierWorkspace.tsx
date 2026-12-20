@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { STATUS, statusText } from "../../../components/statusColors";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
 import { ItemIcon } from "../../../components/ResourceImage";
 import HoverTooltip from "../../../components/HoverTooltip";
-import { toolStyles } from "../tool-styles";
 import { Field } from "../shared-ui";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { useMysticFrontierState, type SlotState } from "./useMysticFrontierState";
@@ -21,6 +19,7 @@ import {
 } from "./types";
 import { formatBonusEffect, type MfBonusItem } from "./bonusItemsData";
 import type { RerollSuggestion, ScoreResult } from "./calc";
+import { theme, alpha } from "../../../components/themes";
 
 // ── palette ──────────────────────────────────────────────────────────────────
 
@@ -49,7 +48,7 @@ const FAM_SPRITE = 60;
 // The hue identifies the element; the label is `theme.text`. Painting the label in the
 // hue over a 13% tint of itself left Holy at 1.2:1 and Lightning at 1.4:1 on the light
 // theme's white panel — the palette was only ever checked against the dark surface.
-function Chip({ label, color, theme }: { label: string; color: string; theme: AppTheme }) {
+function Chip({ label, color }: { label: string; color: string; }) {
   return (
     <span style={{
       padding: "0.1rem 0.45rem", borderRadius: 5, fontSize: "0.75rem", fontWeight: 800,
@@ -63,8 +62,7 @@ function Chip({ label, color, theme }: { label: string; color: string; theme: Ap
 
 // ── die picker (faces 1..max) ──────────────────────────────────────────────────
 
-function DiePicker({ theme, value, max, onChange }: {
-  theme: AppTheme; value: number; max: number; onChange: (v: number) => void;
+function DiePicker({ value, max, onChange }: { value: number; max: number; onChange: (v: number) => void;
 }) {
   return (
     // Faces share the row width rather than sitting at a fixed 26px: full height for the
@@ -166,20 +164,20 @@ const notchMarkStyle: CSSProperties = {
 const EPIC_NOTCH_NOTE =
   "This familiar has an Epic potential line, familiar likely obtained before the Mystic Frontier patch and has the purple status icon in-game. If this is incorrect, verify the potential matches up in-game.";
 
-function EpicLineNotch({ theme }: { theme: AppTheme }) {
+function EpicLineNotch() {
   return (
     <>
       <div style={notchClipStyle} aria-hidden="true">
         <div style={notchTriangleStyle} />
       </div>
-      <HoverTooltip theme={theme} label={EPIC_NOTCH_NOTE} style={notchHoverStyle}>
+      <HoverTooltip label={EPIC_NOTCH_NOTE} style={notchHoverStyle}>
         <span role="img" aria-label={EPIC_NOTCH_NOTE} style={notchMarkStyle}>!</span>
       </HoverTooltip>
     </>
   );
 }
 
-function SlotTrigger({ slot, theme }: { slot: SlotState; theme: AppTheme }) {
+function SlotTrigger({ slot }: { slot: SlotState; }) {
   const fam = getMfFamiliar(slot.familiarId);
   if (!fam) {
     return (
@@ -191,7 +189,7 @@ function SlotTrigger({ slot, theme }: { slot: SlotState; theme: AppTheme }) {
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-      <FamiliarCardSprite mobId={fam.spriteMobId ?? fam.mobId} familiarId={fam.id} cardId={fam.cardId} name={fam.label} size={FAM_SPRITE} theme={theme} />
+      <FamiliarCardSprite mobId={fam.spriteMobId ?? fam.mobId} familiarId={fam.id} cardId={fam.cardId} name={fam.label} size={FAM_SPRITE} />
       <span style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.text, textAlign: "center", lineHeight: 1.2 }}>
         {fam.label}
       </span>
@@ -200,16 +198,14 @@ function SlotTrigger({ slot, theme }: { slot: SlotState; theme: AppTheme }) {
 }
 
 function LineupSlot({
-  index, slot, theme, openId, setOpenId, mf,
+  index, slot, openId, setOpenId, mf,
 }: {
   index: number;
   slot: SlotState;
-  theme: AppTheme;
   openId: string | null;
   setOpenId: (id: string | null) => void;
   mf: ReturnType<typeof useMysticFrontierState>;
 }) {
-  const styles = toolStyles(theme);
   const fam = getMfFamiliar(slot.familiarId);
   const present = fam !== undefined;
   const max = mf.maxDieFor(slot.rarity);
@@ -224,33 +220,31 @@ function LineupSlot({
 
   return (
     <div style={cardStyle}>
-      {present && isPrepatchEpicLine(slot.line, slot.rarity) && <EpicLineNotch theme={theme} />}
+      {present && isPrepatchEpicLine(slot.line, slot.rarity) && <EpicLineNotch />}
       <FamiliarPicker
-        theme={theme}
         familiarId={slot.familiarId}
         isOpen={openId === `fam-${index}`}
         onToggle={() => toggle(`fam-${index}`)}
         onClose={() => setOpenId(null)}
         onSelect={(id) => mf.setFamiliar(index, id)}
       >
-        <SlotTrigger slot={slot} theme={theme} />
+        <SlotTrigger slot={slot} />
       </FamiliarPicker>
 
       {present && (
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <Chip label={fam.type} color={theme.muted} theme={theme} />
-            <Chip label={fam.element === "None" ? "Non-elemental" : fam.element} color={ELEMENT_COLORS[fam.element]} theme={theme} />
+            <Chip label={fam.type} color={theme.muted} />
+            <Chip label={fam.element === "None" ? "Non-elemental" : fam.element} color={ELEMENT_COLORS[fam.element]} />
           </div>
 
-          <Field label="Rarity" style={styles.labelStyle}>
+          <Field label="Rarity">
             <select
               className="tool-select"
               // `Field` renders its label as a div, so the control needs its own name.
               aria-label={`Slot ${index + 1} rarity`}
               value={slot.rarity}
               onChange={(e) => mf.setRarity(index, e.target.value as MfRarity)}
-              style={styles.selectStyle}
             >
               {MF_RARITY_ORDER.map((r) => (
                 <option key={r} value={r}>{`${MF_RARITY_LABELS[r]} (d${MF_RARITY_DICE[r]})`}</option>
@@ -258,13 +252,12 @@ function LineupSlot({
             </select>
           </Field>
 
-          <Field label="Die roll" style={styles.labelStyle}>
-            <DiePicker theme={theme} value={slot.die} max={max} onChange={(v) => mf.setDie(index, v)} />
+          <Field label="Die roll">
+            <DiePicker value={slot.die} max={max} onChange={(v) => mf.setDie(index, v)} />
           </Field>
 
-          <Field label="Potential" style={styles.labelStyle}>
-            <LinePicker
-              theme={theme} value={slot.line} rarity={slot.rarity}
+          <Field label="Potential">
+            <LinePicker value={slot.line} rarity={slot.rarity}
               isOpen={openId === `line-${index}`} placeholder="Select line…"
               onToggle={() => toggle(`line-${index}`)} onClose={() => setOpenId(null)}
               onChange={(id) => mf.setLine(index, id)}
@@ -278,8 +271,8 @@ function LineupSlot({
 
 // ── bonus items ─────────────────────────────────────────────────────────────
 
-function EquippedBonusItem({ item, theme, onRemove }: {
-  item: MfBonusItem; theme: AppTheme; onRemove: () => void;
+function EquippedBonusItem({ item, onRemove }: {
+  item: MfBonusItem; onRemove: () => void;
 }) {
   return (
     <div style={{
@@ -306,7 +299,7 @@ function EquippedBonusItem({ item, theme, onRemove }: {
   );
 }
 
-function AddBonusTrigger({ theme }: { theme: AppTheme }) {
+function AddBonusTrigger() {
   return (
     <div style={{
       display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
@@ -320,13 +313,11 @@ function AddBonusTrigger({ theme }: { theme: AppTheme }) {
 
 // ── wave selector ─────────────────────────────────────────────────────────────
 
-function WaveSelector({ theme, activeWave, waveCount, filledCounts, onChange, inputStyle }: {
-  theme: AppTheme;
+function WaveSelector({ activeWave, waveCount, filledCounts, onChange }: {
   activeWave: number;
   waveCount: number;
   filledCounts: number[];
   onChange: (i: number) => void;
-  inputStyle: CSSProperties;
 }) {
   return (
     <div className="mf-wave" style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
@@ -337,7 +328,7 @@ function WaveSelector({ theme, activeWave, waveCount, filledCounts, onChange, in
         value={activeWave}
         onChange={(e) => onChange(Number(e.target.value))}
         // Height matches the CharacterDropdown trigger (34px avatar + padding + border).
-        style={{ ...inputStyle, minWidth: 150, height: 46 }}
+        style={{ minWidth: 150, height: 46 }}
       >
         {Array.from({ length: waveCount }, (_, i) => {
           const count = filledCounts[i] ? `${filledCounts[i]}/3` : "empty";
@@ -356,8 +347,8 @@ function WaveSelector({ theme, activeWave, waveCount, filledCounts, onChange, in
 /** The target is the denominator of the headline score, so it's edited as the denominator
  *  rather than as a field in the setup row three panels away. Shape and focus underline
  *  come from `.mf-target`; only the type scale is inline. */
-function TargetScoreInput({ id, theme, target, onChange }: {
-  id: string; theme: AppTheme; target: number; onChange: (v: number) => void;
+function TargetScoreInput({ id, target, onChange }: {
+  id: string; target: number; onChange: (v: number) => void;
 }) {
   // Grows with the number so "8" and "1200" both sit snug against the slash. The extra
   // 1.25rem covers the well's horizontal padding, which `box-sizing: border-box` would
@@ -387,8 +378,8 @@ const scoreTermStyle: CSSProperties = {
 
 // Verdict-forward banner: the headline answer (pass/fail + score over an editable target),
 // or a prompt when there isn't enough entered yet to decide.
-function VerdictBanner({ result, target, passed, hasLineup, theme, onTargetChange }: {
-  result: ScoreResult; target: number; passed: boolean; hasLineup: boolean; theme: AppTheme;
+function VerdictBanner({ result, target, passed, hasLineup, onTargetChange }: {
+  result: ScoreResult; target: number; passed: boolean; hasLineup: boolean;
   onTargetChange: (v: number) => void;
 }) {
   const targetId = useId();
@@ -405,7 +396,7 @@ function VerdictBanner({ result, target, passed, hasLineup, theme, onTargetChang
   // verdict is carried by the glyph, the word, and the ink, so the tint was never
   // load-bearing anyway.
   const kind = passed ? "success" : "danger";
-  const ink = statusText(theme, kind);
+  const ink = statusText(kind);
   const labelStyle: CSSProperties = { color: theme.muted, marginBottom: 0 };
 
   const borderColor = decided ? `${STATUS[kind].fill}66` : theme.border;
@@ -449,7 +440,7 @@ function VerdictBanner({ result, target, passed, hasLineup, theme, onTargetChang
         )}
         <span style={scoreTermStyle}>
           <label htmlFor={targetId} className="section-label" style={labelStyle}>Target:</label>
-          <TargetScoreInput id={targetId} theme={theme} target={target} onChange={onTargetChange} />
+          <TargetScoreInput id={targetId} target={target} onChange={onTargetChange} />
         </span>
       </div>
     </div>
@@ -457,7 +448,7 @@ function VerdictBanner({ result, target, passed, hasLineup, theme, onTargetChang
 }
 
 // Muted supporting line showing how the final score was built.
-function ResultBreakdown({ result, theme }: { result: ScoreResult; theme: AppTheme }) {
+function ResultBreakdown({ result }: { result: ScoreResult; }) {
   const flatSign = result.totalFlat >= 0 ? "+" : "−";
   return (
     <div style={{
@@ -474,7 +465,7 @@ function ResultBreakdown({ result, theme }: { result: ScoreResult; theme: AppThe
   );
 }
 
-function ActiveLines({ result, theme }: { result: ScoreResult; theme: AppTheme }) {
+function ActiveLines({ result }: { result: ScoreResult; }) {
   if (result.activeLines.length === 0) return null;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -485,7 +476,7 @@ function ActiveLines({ result, theme }: { result: ScoreResult; theme: AppTheme }
             key={`${l.label}-${i}`}
             style={{
               fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.5rem", borderRadius: 6,
-              background: `${theme.accent}1a`, border: `1px solid ${theme.accent}55`, color: theme.text,
+              background: alpha(theme.accent, 0.1), border: `1px solid ${alpha(theme.accent, 0.33)}`, color: theme.text,
             }}
           >
             {l.label}
@@ -498,8 +489,8 @@ function ActiveLines({ result, theme }: { result: ScoreResult; theme: AppTheme }
 
 const DIE_LABELS = ["1st die", "2nd die", "3rd die"];
 
-function RerollPanel({ rerolls, passed, theme }: {
-  rerolls: RerollSuggestion[]; passed: boolean; theme: AppTheme;
+function RerollPanel({ rerolls, passed }: {
+  rerolls: RerollSuggestion[]; passed: boolean;
 }) {
   if (passed || rerolls.length === 0) return null;
   return (
@@ -508,7 +499,7 @@ function RerollPanel({ rerolls, passed, theme }: {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {rerolls.map((s) => {
           const possible = s.passingValues.length > 0;
-          const borderColor = possible ? theme.border : `${theme.muted}55`;
+          const borderColor = possible ? theme.border : alpha(theme.muted, 0.33);
           return (
             <div
               key={s.slotIndex}
@@ -538,9 +529,8 @@ function RerollPanel({ rerolls, passed, theme }: {
 
 // ── workspace ───────────────────────────────────────────────────────────────
 
-export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) {
+export default function MysticFrontierWorkspace() {
   const mf = useMysticFrontierState();
-  const styles = toolStyles(theme);
   const [openId, setOpenId] = useState<string | null>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
 
@@ -561,7 +551,7 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
         .mf-wave { margin-left: auto; }
         /* Also styles the portaled picker options: this sheet is global, the portals aren't scoped. */
         .mf-option { background: transparent; }
-        .mf-option:hover, .mf-option:focus-visible { background: ${theme.accent}22; }
+        .mf-option:hover, .mf-option:focus-visible { background: ${alpha(theme.accent, 0.13)}; }
         /* The one moment worth animating: the verdict flipping between pass and fail. */
         .mf-verdict { transition: background 180ms ease-out, border-color 180ms ease-out; }
         /* A filled well, not a box: enough surface to read as an input at a glance, but
@@ -593,30 +583,25 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
       `}</style>
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Mystic Frontier Solver"
           description="Whether your current roll passes, and the rerolls that would."
         />
 
         {/* Character, wave, and target — the per-wave setup controls */}
-        <div className="fade-in panel-card" style={styles.sectionPanel}>
+        <div className="tool-panel fade-in panel-card">
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem 2rem", flexWrap: "wrap" }}>
             {mf.characters.length > 0 && (
               <CharacterSyncPanel
-                theme={theme}
                 characters={mf.characters}
                 selectedCharName={mf.selectedCharName}
                 onCharChange={mf.handleCharChange}
-                inputStyle={styles.inputStyle}
               />
             )}
             <WaveSelector
-              theme={theme}
               activeWave={mf.activeWave}
               waveCount={mf.waveCount}
               filledCounts={mf.waveFilledCounts}
               onChange={mf.setActiveWave}
-              inputStyle={styles.inputStyle}
             />
           </div>
         </div>
@@ -624,13 +609,12 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
         {/* Lineup — overflow opts out of `.panel-card`'s clipping so the Epic-notch
             tooltip can draw above the panel instead of being cut off at its edge.
             Nothing in this panel sits near the rounded corners, so nothing needs it. */}
-        <div className="fade-in panel-card" style={{ ...styles.sectionPanel, overflow: "visible" }}>
+        <div className="tool-panel fade-in panel-card" style={{ overflow: "visible" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.85rem" }}>
-            <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+            <h2 className="tool-panel-title" style={{ margin: 0 }}>
               {`Active Lineup · Wave ${mf.activeWave + 1}`}
             </h2>
             <ConfirmButton
-              theme={theme}
               label="Reset wave"
               title="Reset wave"
               message={`This clears every familiar slot and the target score for Wave ${mf.activeWave + 1}. This can't be undone.`}
@@ -642,7 +626,7 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
           <div ref={zoneRef} className="mf-lineup" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, alignItems: "start" }}>
             {mf.slots.map((slot, i) => (
               // react-doctor-disable-next-line no-array-index-as-key -- a wave is exactly 3 fixed positional slots; the index is the slot's identity (it's also passed as `index`), and the list never reorders or filters
-              <LineupSlot key={i} index={i} slot={slot} theme={theme} openId={openId} setOpenId={setOpenId} mf={mf} />
+              <LineupSlot key={i} index={i} slot={slot} openId={openId} setOpenId={setOpenId} mf={mf} />
             ))}
           </div>
           {mf.diceCap !== null && (
@@ -653,8 +637,8 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
         </div>
 
         {/* Bonus items */}
-        <div className="fade-in panel-card" style={styles.sectionPanel}>
-          <h2 className="tool-panel-title" style={{ marginBottom: "0.25rem", color: theme.text }}>Bonus Items</h2>
+        <div className="tool-panel fade-in panel-card">
+          <h2 className="tool-panel-title" style={{ marginBottom: "0.25rem" }}>Bonus Items</h2>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted, marginBottom: "0.85rem" }}>
             Equipped dice items apply to every roll. Add each dice owned.
           </div>
@@ -667,25 +651,23 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
                 // react-doctor-disable-next-line no-array-index-as-key -- bonus items are stored as bare ids with duplicates allowed, so `item.id` alone isn't unique and the index disambiguates. EquippedBonusItem is props-only with no state or inputs, so a shifted key after a removal can't misattribute anything.
                 key={`${item.id}-${i}`}
                 item={item}
-                theme={theme}
                 onRemove={() => mf.removeBonus(i)}
               />
             ))}
             <BonusItemPicker
-              theme={theme}
               isOpen={openId === "bonus"}
               onToggle={() => setOpenId(openId === "bonus" ? null : "bonus")}
               onClose={() => setOpenId(null)}
               onSelect={(family, color) => mf.addBonus(family, color)}
             >
-              <AddBonusTrigger theme={theme} />
+              <AddBonusTrigger />
             </BonusItemPicker>
           </div>
         </div>
 
         {/* Result */}
-        <div className="fade-in panel-card" style={styles.sectionPanel}>
-          <h2 className="tool-panel-title" style={{ color: theme.text }}>Result</h2>
+        <div className="tool-panel fade-in panel-card">
+          <h2 className="tool-panel-title">Result</h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "1.15rem" }}>
             <VerdictBanner
@@ -693,12 +675,11 @@ export default function MysticFrontierWorkspace({ theme }: { theme: AppTheme }) 
               target={mf.target}
               passed={mf.passed}
               hasLineup={mf.hasLineup}
-              theme={theme}
               onTargetChange={mf.setTarget}
             />
-            {mf.hasLineup && <ResultBreakdown result={mf.result} theme={theme} />}
-            <ActiveLines result={mf.result} theme={theme} />
-            <RerollPanel rerolls={mf.rerolls} passed={mf.passed} theme={theme} />
+            {mf.hasLineup && <ResultBreakdown result={mf.result} />}
+            <ActiveLines result={mf.result} />
+            <RerollPanel rerolls={mf.rerolls} passed={mf.passed} />
           </div>
         </div>
       </div>

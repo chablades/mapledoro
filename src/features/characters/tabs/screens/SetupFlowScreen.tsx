@@ -31,7 +31,7 @@ function canSaveAndFinishEarly(
 }
 
 export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps) {
-  const { theme, setup } = model;
+  const { setup } = model;
   const confirmed = model.profile.confirmedCharacter;
   const jobName = confirmed?.jobName ?? "";
   const { gender, skipMarriage } = getClassSetupOverrides(jobName);
@@ -91,7 +91,6 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   return (
     <>
       <StepJumpMenu
-        theme={theme}
         steps={jumpSteps}
         currentVisibleNumber={visibleNumber}
         totalSteps={visibleTotal}
@@ -107,7 +106,6 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
       />
       <SaveAndFinishContext value={saveAndFinish}>
         <StepRenderer
-          theme={theme}
           flowId={setup.activeFlowId}
           stepIndex={setup.setupStepIndex}
           jobName={jobName}

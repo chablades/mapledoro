@@ -6,7 +6,7 @@ import ExpCalculatorWorkspace from "../../../features/tools/exp-calculator/ExpCa
 export default function ExpCalculatorPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <ExpCalculatorWorkspace theme={theme} />}
+      <ExpCalculatorWorkspace />
     </AppShell>
   );
 }

@@ -6,7 +6,7 @@ import FlamingWorkspace from "../../../features/tools/flaming/FlamingWorkspace";
 export default function FlamingPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <FlamingWorkspace theme={theme} />}
+      <FlamingWorkspace />
     </AppShell>
   );
 }

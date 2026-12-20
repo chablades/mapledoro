@@ -1,16 +1,15 @@
 "use client";
 
-import type { AppTheme } from "../../../components/themes";
 import { ItemIcon } from "../../../components/ResourceImage";
 import {
   REMINDER_DEFS,
   useRemindersState,
   type ReminderDef,
 } from "../../../lib/reminders";
+import { theme } from "../../../components/themes";
 
 // Colors only; shape comes from the shared `.tool-check-item` class.
 function reminderItemStyle(
-  theme: AppTheme,
   done: boolean,
 ): React.CSSProperties {
   return {
@@ -21,18 +20,16 @@ function reminderItemStyle(
 }
 
 function ReminderCheckItem({
-  theme,
   def,
   done,
   onToggle,
 }: {
-  theme: AppTheme;
   def: ReminderDef;
   done: boolean;
   onToggle: () => void;
 }) {
   return (
-    <label className="tool-check-item" style={reminderItemStyle(theme, done)}>
+    <label className="tool-check-item" style={reminderItemStyle(done)}>
       <input
         type="checkbox"
         checked={done}
@@ -53,7 +50,7 @@ function ReminderCheckItem({
   );
 }
 
-export default function RemindersConfigBar({ theme }: { theme: AppTheme }) {
+export default function RemindersConfigBar() {
   const { mounted, isCompleted, toggleCompleted } = useRemindersState();
 
   if (!mounted) return null;
@@ -104,7 +101,6 @@ export default function RemindersConfigBar({ theme }: { theme: AppTheme }) {
             {REMINDER_DEFS.map((def) => (
               <ReminderCheckItem
                 key={def.id}
-                theme={theme}
                 def={def}
                 done={isCompleted(def.id)}
                 onToggle={() => toggleCompleted(def.id)}

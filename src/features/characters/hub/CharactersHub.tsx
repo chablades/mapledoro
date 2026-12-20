@@ -7,7 +7,6 @@
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { AppTheme } from "../../../components/themes";
 import { classPortraitUrl } from "../../../lib/classPortraits";
 import { useMounted } from "../../../lib/useMounted";
 import { readCharactersStore, selectCharactersList, type CharactersStore, type StoredCharacterRecord } from "../model/charactersStore";
@@ -19,6 +18,7 @@ import CharacterAvatar from "../tabs/components/CharacterAvatar";
 import { hubStyles } from "./hubStyles";
 import { useSampleCard } from "./useSampleCard";
 import { ForwardLabel } from "../tabs/components/ArrowLabels";
+import { theme, lightDark } from "../../../components/themes";
 
 const COPY = CHARACTERS_COPY.characterHub;
 const PARTY_ART = ["Dawn Warrior", "Kanna", "Lynn"];
@@ -87,14 +87,12 @@ function hubRoster(store: CharactersStore, chosenWorld: number | null): HubRoste
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function chipStyle(theme: AppTheme, kind: "main" | "champion"): CSSProperties {
+function chipStyle(kind: "main" | "champion"): CSSProperties {
   if (kind === "main") return { background: theme.accentSoft, color: theme.accentText, border: `1px solid ${theme.accent}` };
-  return theme.colorMode === "dark"
-    ? { background: "#2a2008", color: "#f0c869", border: "1px solid #d7a047" }
-    : { background: "#fff4df", color: "#8c5b16", border: "1px solid #d7a047" };
+  return { background: lightDark("#fff4df", "#2a2008"), color: lightDark("#8c5b16", "#f0c869"), border: "1px solid #d7a047" };
 }
 
-function LineupSlot({ theme, slot }: { theme: AppTheme; slot: Slot }) {
+function LineupSlot({ slot }: { slot: Slot }) {
   if (slot.kind === "empty" || slot.kind === "noMain") {
     return (
       // The same three rows as a filled slot (figure, name, chips), so the dashed box stands on
@@ -121,14 +119,14 @@ function LineupSlot({ theme, slot }: { theme: AppTheme; slot: Slot }) {
       </span>
       <b>{character.characterName}</b>
       <span className="hub-chips">
-        <span className="hub-chip" style={chipStyle(theme, kind)}>{kind === "main" ? COPY.mainChip : COPY.championChip}</span>
-        {slot.kind === "main" && slot.alsoChampion && <span className="hub-chip" style={chipStyle(theme, "champion")}>{COPY.championChip}</span>}
+        <span className="hub-chip" style={chipStyle(kind)}>{kind === "main" ? COPY.mainChip : COPY.championChip}</span>
+        {slot.kind === "main" && slot.alsoChampion && <span className="hub-chip" style={chipStyle("champion")}>{COPY.championChip}</span>}
       </span>
     </Link>
   );
 }
 
-function YourCharacters({ theme }: { theme: AppTheme }) {
+function YourCharacters() {
   const mounted = useMounted();
   const [chosenWorld, setChosenWorld] = useState<number | null>(null);
   // Read fresh each render, after mount (the store lives in this browser only).
@@ -161,9 +159,9 @@ function YourCharacters({ theme }: { theme: AppTheme }) {
         )}
       </div>
       <div className="hub-stage">
-        <LineupSlot theme={theme} slot={slots[0].slot} />
+        <LineupSlot slot={slots[0].slot} />
         <div className="hub-line">
-          {slots.slice(1).map(({ position, slot }) => <LineupSlot key={position} theme={theme} slot={slot} />)}
+          {slots.slice(1).map(({ position, slot }) => <LineupSlot key={position} slot={slot} />)}
         </div>
       </div>
       <div className="hub-foot" style={{ borderColor: theme.border }}>
@@ -180,7 +178,7 @@ function YourCharacters({ theme }: { theme: AppTheme }) {
   );
 }
 
-export default function CharactersHub({ theme }: { theme: AppTheme }) {
+export default function CharactersHub() {
   const sampleCard = useSampleCard();
   const vars = {
     "--hub-panel": theme.panel, "--hub-border": theme.border, "--hub-accent": theme.accent,
@@ -194,7 +192,7 @@ export default function CharactersHub({ theme }: { theme: AppTheme }) {
         <h1 className="page-title" style={{ color: theme.text, margin: "0 0 0.25rem" }}>{COPY.title}</h1>
         <p className="page-subtitle" style={{ color: theme.muted, marginTop: 0 }}>{COPY.subtitle}</p>
         <div className="hub-grid fade-in">
-          <YourCharacters theme={theme} />
+          <YourCharacters />
 
           <Link href="/characters/view" className="hub-block hub-side" style={{ color: theme.text }}>
             <h2>{COPY.viewTitle}</h2>

@@ -5,7 +5,6 @@
   Keeps rendering focused while the controller hook owns state and navigation.
 */
 import { useEffect } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { deriveCharactersLayout } from "./charactersLayout";
 import { getCharacterSetupFlowStyles } from "./CharacterSetupFlow.styles";
 import PreviewSetupPane from "./components/PreviewSetupPane";
@@ -16,7 +15,6 @@ import { toCharacterKey } from "../model/characterKeys";
 import { createStoredCharacterRecord } from "../model/charactersStore";
 
 interface CharacterSetupFlowProps {
-  theme: AppTheme;
   initialCharacterName?: string;
   initialAction?: string;
 }
@@ -25,7 +23,7 @@ interface CharacterSetupFlowProps {
 // previewPaneModel) for the two child panes, one real effect for URL sync. The boolean
 // derivations feeding each model field are independent of each other, not nested control flow.
 // react-doctor-disable-next-line no-high-complexity-react-function
-export default function CharacterSetupFlow({ theme, initialCharacterName, initialAction }: CharacterSetupFlowProps) {
+export default function CharacterSetupFlow({ initialCharacterName, initialAction }: CharacterSetupFlowProps) {
   // initialCharacterName/initialAction (URL search params read once in page.tsx) are resolved
   // directly during the controller's hydration, landing on the right screen on first paint
   // instead of restoring the last session's state and redirecting afterward, which used to
@@ -99,7 +97,6 @@ export default function CharacterSetupFlow({ theme, initialCharacterName, initia
   });
 
   const searchPaneModel: SearchPaneModel = {
-    theme,
     shell: {
       isDraftHydrated: state.isDraftHydrated,
       isConfirmFadeOut: transitions.isConfirmFadeOut,
@@ -184,7 +181,6 @@ export default function CharacterSetupFlow({ theme, initialCharacterName, initia
   };
 
   const previewPaneModel: PreviewPaneModel = {
-    theme,
     profile: {
       confirmedCharacter: confirmedStoredCharacter,
     },
@@ -267,7 +263,7 @@ export default function CharacterSetupFlow({ theme, initialCharacterName, initia
 
   return (
     <>
-      <style>{getCharacterSetupFlowStyles(theme)}</style>
+      <style>{getCharacterSetupFlowStyles()}</style>
 
       <main className="characters-main" style={{ flex: 1, position: "relative" }}>
         <div className={`fade-in ${layout.contentClassName}`}>

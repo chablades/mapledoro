@@ -6,7 +6,7 @@ import { usePickerCoords } from "../../../../lib/usePickerCoords";
 import { numericKeyDown, sanitizeDigitsInput, isStrayClick } from "../../../../lib/inputUtils";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
 import { searchAndRank } from "../../../../lib/searchMatch";
-import { dialogBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme, alpha } from "../../../../components/themes";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import type { SetupStepDefinition } from "../steps";
 import CharacterAvatar from "../../tabs/components/CharacterAvatar";
@@ -90,7 +90,6 @@ function chainForSlot(slot: SlotKey): readonly SlotKey[] | null {
 }
 
 interface EquipmentSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
@@ -162,62 +161,62 @@ const MAIN_GRID_CHAIN: readonly SlotKey[] = [
   ...COL1_SLOTS, ...COL2_SLOTS, ...CENTER_BOTTOM_SLOTS, ...COL6_SLOTS, ...COL7_SLOTS,
 ];
 
-const equippedHeaderStyle = (theme: AppTheme): CSSProperties => ({
+const equippedHeaderStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem",
   borderBottom: `1px solid ${theme.border}`,
 });
 
 // A bare chevron, not a boxed button: it reads as "there's more behind this item".
-const upgradeOpenStyle = (theme: AppTheme): CSSProperties => ({
+const upgradeOpenStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, padding: 0, flexShrink: 0,
   border: "none", borderRadius: 8, background: "none", color: theme.muted, cursor: "pointer",
 });
 
-const equippedHeaderLabelStyle = (theme: AppTheme): CSSProperties => ({
+const equippedHeaderLabelStyle = (): CSSProperties => ({
   margin: 0, fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: theme.muted,
 });
 
-const equippedHeaderNameStyle = (theme: AppTheme): CSSProperties => ({
+const equippedHeaderNameStyle = (): CSSProperties => ({
   margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
 });
 
-const pickerClearRowStyle = (theme: AppTheme): CSSProperties => ({
+const pickerClearRowStyle = (): CSSProperties => ({
   display: "block", width: "100%", padding: "0.3rem 0.6rem",
   background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
 });
 
-const presetBaseItemStyle = (theme: AppTheme): CSSProperties => ({
+const presetBaseItemStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
-  padding: "0.4rem 0.6rem", background: `${theme.accent}1a`,
+  padding: "0.4rem 0.6rem", background: alpha(theme.accent, 0.1),
   border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit", textAlign: "left",
 });
 
-const presetBadgeStyle = (theme: AppTheme): CSSProperties => ({
+const presetBadgeStyle = (): CSSProperties => ({
   fontSize: "0.75rem", fontWeight: 800, color: "#fff", background: theme.accent,
   padding: "1px 6px", borderRadius: 6, letterSpacing: "0.03em", flexShrink: 0,
 });
 
-const pickerSearchInputStyle = (theme: AppTheme, hasQuery: boolean): CSSProperties => ({
+const pickerSearchInputStyle = (hasQuery: boolean): CSSProperties => ({
   width: "100%", border: "none", borderBottom: hasQuery ? `1px solid ${theme.border}` : "none",
   borderRadius: 0, background: theme.bg, color: theme.text,
   fontFamily: "inherit", fontSize: "0.85rem", fontWeight: 600,
   padding: "0.45rem 0.6rem", outline: "none", boxSizing: "border-box",
 });
 
-function pickerItemBackground(theme: AppTheme, isCurrent: boolean, isHighlighted: boolean): string {
-  if (isCurrent) return `${theme.accent}33`;
-  if (isHighlighted) return `${theme.accent}22`;
+function pickerItemBackground(isCurrent: boolean, isHighlighted: boolean): string {
+  if (isCurrent) return alpha(theme.accent, 0.2);
+  if (isHighlighted) return alpha(theme.accent, 0.13);
   return "transparent";
 }
 
-const pickerItemStyle = (theme: AppTheme, isCurrent: boolean, isHighlighted: boolean): CSSProperties => ({
+const pickerItemStyle = (isCurrent: boolean, isHighlighted: boolean): CSSProperties => ({
   display: "flex", alignItems: "center", gap: "0.45rem",
   width: "100%", padding: "0.3rem 0.6rem",
-  background: pickerItemBackground(theme, isCurrent, isHighlighted),
+  background: pickerItemBackground(isCurrent, isHighlighted),
   border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.8rem", fontWeight: 600, color: theme.text, textAlign: "left",
@@ -227,11 +226,11 @@ const pickerItemStyle = (theme: AppTheme, isCurrent: boolean, isHighlighted: boo
 // child, not a native title), and CSS opacity compounds onto descendants, so a dimmed tile
 // renders its own tooltip washed out on hover. Locked already reads as distinct via the
 // icon's own dimming (below), the muted "Lv X+" badge, and the missing input.
-const symbolTileStyle = (theme: AppTheme, placed: boolean): CSSProperties => ({
+const symbolTileStyle = (placed: boolean): CSSProperties => ({
   width: SYMBOL_TILE_SIZE, flexShrink: 0,
   border: `1px solid ${placed ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: placed ? `${theme.accent}15` : theme.bg,
+  background: placed ? alpha(theme.accent, 0.08) : theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
   padding: "8px 9px", boxSizing: "border-box",
 });
@@ -240,7 +239,7 @@ const symbolTileStyle = (theme: AppTheme, placed: boolean): CSSProperties => ({
 // display-only tile. Placed-vs-unplaced reads from the icon's own opacity/grayscale. Locked
 // gets a dashed border on top of that (mirroring iaLineChipStyle's dashed-when-unset
 // convention) so it reads as a different kind of empty than "unlocked but 0".
-const readOnlySymbolTileStyle = (theme: AppTheme, locked?: boolean): CSSProperties => ({
+const readOnlySymbolTileStyle = (locked?: boolean): CSSProperties => ({
   width: SYMBOL_TILE_SIZE, flexShrink: 0,
   border: locked ? `1px dashed ${theme.border}` : `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -259,7 +258,7 @@ const symbolSectionBtnStyle: CSSProperties = {
   cursor: "pointer",
 };
 
-const symbolTileInputStyle = (theme: AppTheme): CSSProperties => ({
+const symbolTileInputStyle = (): CSSProperties => ({
   width: 56, textAlign: "center",
   border: `1px solid ${theme.border}`, borderRadius: 6,
   background: theme.bg, color: theme.text,
@@ -267,7 +266,7 @@ const symbolTileInputStyle = (theme: AppTheme): CSSProperties => ({
   padding: "0.25rem", boxSizing: "border-box",
 });
 
-const symbolTabStyle = (theme: AppTheme, isActive: boolean): CSSProperties => ({
+const symbolTabStyle = (isActive: boolean): CSSProperties => ({
   border: `1px solid ${isActive ? theme.accent : theme.border}`,
   borderRadius: 8,
   background: isActive ? theme.accent : theme.bg,
@@ -276,7 +275,7 @@ const symbolTabStyle = (theme: AppTheme, isActive: boolean): CSSProperties => ({
   padding: "0.4rem 0.8rem", cursor: "pointer",
 });
 
-const spritePreviewStyle = (theme: AppTheme): CSSProperties => ({
+const spritePreviewStyle = (): CSSProperties => ({
   flex: 1,
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -437,12 +436,11 @@ function useItemPickerCatalog({
 }
 
 function ItemPicker({
-  slot, current, theme, files, itemFilter, maxLevel, excludeIds, presetBaseItem, showAllWhenEmpty,
+  slot, current, files, itemFilter, maxLevel, excludeIds, presetBaseItem, showAllWhenEmpty,
   onSelect, onClose, onAdvance, onPrev, onNext, heading, onUpgrade,
 }: {
   slot: SlotKey;
   current: EquipmentItem | null | undefined;
-  theme: AppTheme;
   files: string[];
   itemFilter: (item: CatalogItem) => boolean;
   maxLevel?: number;
@@ -505,18 +503,18 @@ function ItemPicker({
 
   return (
     <div style={{ border: `1px solid ${theme.accent}`, borderRadius: 10, background: theme.panel, boxShadow: "0 4px 20px rgba(0,0,0,0.3)", overflow: "hidden" }}>
-      {heading && <p style={pickerHeadingStyle(theme)}>{heading}</p>}
+      {heading && <p style={pickerHeadingStyle()}>{heading}</p>}
       {current && (
-        <div style={equippedHeaderStyle(theme)}>
-          {current.id && <EquipItemIcon id={current.id} name={current.name} theme={theme} size={28} revealed={isAndroid} />}
+        <div style={equippedHeaderStyle()}>
+          {current.id && <EquipItemIcon id={current.id} name={current.name} size={28} revealed={isAndroid} />}
           <div style={{ overflow: "hidden", flex: 1 }}>
-            <p style={equippedHeaderLabelStyle(theme)}>Currently Equipped</p>
-            <p style={equippedHeaderNameStyle(theme)}>{current.name}</p>
+            <p style={equippedHeaderLabelStyle()}>Currently Equipped</p>
+            <p style={equippedHeaderNameStyle()}>{current.name}</p>
           </div>
           {onUpgrade && (
-            <HoverTooltip label="Enhancements" theme={theme}>
+            <HoverTooltip label="Enhancements">
               <button
-                type="button" aria-label="Enhancements" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle(theme)}
+                type="button" aria-label="Enhancements" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle()}
                 onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; e.currentTarget.style.background = "rgba(127,127,127,0.14)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; e.currentTarget.style.background = "none"; }}
               >
@@ -530,7 +528,7 @@ function ItemPicker({
         <button
           type="button"
           onClick={() => { onSelect(null); onClose(); }}
-          style={pickerClearRowStyle(theme)}
+          style={pickerClearRowStyle()}
         >
           — Clear slot —
         </button>
@@ -539,11 +537,11 @@ function ItemPicker({
         <button
           type="button"
           onClick={() => selectItem(presetBaseItem, false)}
-          style={presetBaseItemStyle(theme)}
+          style={presetBaseItemStyle()}
         >
-          {presetBaseItem.id && <EquipItemIcon id={presetBaseItem.id} name={presetBaseItem.name} theme={theme} size={28} revealed={isAndroid} />}
+          {presetBaseItem.id && <EquipItemIcon id={presetBaseItem.id} name={presetBaseItem.name} size={28} revealed={isAndroid} />}
           <span style={{ flex: 1, fontSize: "0.8rem", fontWeight: 700, color: theme.text }}>{presetBaseItem.name}</span>
-          <span style={presetBadgeStyle(theme)}>
+          <span style={presetBadgeStyle()}>
             PRESET 1
           </span>
         </button>
@@ -556,7 +554,7 @@ function ItemPicker({
         placeholder={`Search ${SLOT_LABELS[slot]}…`}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleSearchKeyDown}
-        style={pickerSearchInputStyle(theme, Boolean(searchQuery))}
+        style={pickerSearchInputStyle(Boolean(searchQuery))}
       />
       {(searchQuery || showAllWhenEmpty) && (
         <div style={{ maxHeight: 220, overflowY: "auto" }}>
@@ -579,11 +577,11 @@ function ItemPicker({
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => selectItem({ id: item.id, name: item.name }, false)}
-                style={pickerItemStyle(theme, isCurrent, isHighlighted)}
-                onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = `${theme.accent}22`; }}
+                style={pickerItemStyle(isCurrent, isHighlighted)}
+                onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
                 onMouseLeave={(e) => { if (!isCurrent) e.currentTarget.style.background = "transparent"; }}
               >
-                <EquipItemIcon id={item.id} name={item.name} theme={theme} size={28} revealed={isAndroid} />
+                <EquipItemIcon id={item.id} name={item.name} size={28} revealed={isAndroid} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.name}</span>
               </button>
             );
@@ -623,7 +621,7 @@ function CogIcon() {
 const cogCornerStyle: CSSProperties = { position: "absolute", right: 4, bottom: 4, zIndex: 1, lineHeight: 0 };
 
 /** Solid once a skill ring is in, an outline while the slot is empty. */
-function cogStyle(theme: AppTheme, filled: boolean, isActive: boolean): CSSProperties {
+function cogStyle(filled: boolean, isActive: boolean): CSSProperties {
   return {
     width: 22, height: 22, padding: 0, borderRadius: "50%",
     display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", font: "inherit",
@@ -635,30 +633,30 @@ function cogStyle(theme: AppTheme, filled: boolean, isActive: boolean): CSSPrope
 
 // An Oz Ring's level from the Oz Rings step, bottom-left of its tile (the cog takes the right).
 // Text until the game's own level badge art is dumped.
-const levelBadgeStyle = (theme: AppTheme): CSSProperties => ({
+const levelBadgeStyle = (): CSSProperties => ({
   position: "absolute", left: 4, bottom: 4, zIndex: 1, padding: "0 4px", borderRadius: 4, pointerEvents: "none",
   fontSize: "0.75rem", fontWeight: 800, lineHeight: "16px", color: theme.text, background: theme.panel,
   border: `1px solid ${theme.border}`,
 });
 
-function LevelBadge({ level, theme }: { level: number; theme: AppTheme }) {
-  return <span style={levelBadgeStyle(theme)}>Lv. {level}</span>;
+function LevelBadge({ level }: { level: number; }) {
+  return <span style={levelBadgeStyle()}>Lv. {level}</span>;
 }
 
 const levelSuffix = (level: number | null) => (level ? ` (Lv. ${level})` : "");
 const skillRingLabel = (item: EquipmentItem, level: number | null) => `Skill Ring: ${item.name}${levelSuffix(level)}`;
 const EMPTY_SKILL_RING_LABEL = "Skill Ring: empty (needs Lv. 4+)";
 
-const pickerHeadingStyle = (theme: AppTheme): CSSProperties => ({
+const pickerHeadingStyle = (): CSSProperties => ({
   margin: 0, padding: "6px 10px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase",
   letterSpacing: "0.05em", color: theme.muted, borderBottom: `1px solid ${theme.border}`,
 });
 
 /** What a read-only cog shows on hover: the skill ring worn with this ring. */
-function SkillRingTooltip({ item, level, theme }: { item: EquipmentItem; level: number | null; theme: AppTheme }) {
+function SkillRingTooltip({ item, level }: { item: EquipmentItem; level: number | null; }) {
   return (
     <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <EquipItemIcon id={item.id} name={item.name} theme={theme} size={28} />
+      <EquipItemIcon id={item.id} name={item.name} size={28} />
       <span>
         <span style={{ display: "block", fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>{SLOT_LABELS.skillRing}</span>
         {item.name}{levelSuffix(level)}
@@ -668,14 +666,13 @@ function SkillRingTooltip({ item, level, theme }: { item: EquipmentItem; level: 
 }
 
 /** An item's name, or its name, stars and flame lines once it has any logged. */
-function itemTooltipLabel(theme: AppTheme, slot: SlotKey, item: EquipmentItem, character?: StoredCharacterRecord): ReactNode {
-  return hasEnhancements(item) ? <ItemTooltip theme={theme} slot={slot} item={item} character={character} /> : item.name;
+function itemTooltipLabel(slot: SlotKey, item: EquipmentItem, character?: StoredCharacterRecord): ReactNode {
+  return hasEnhancements(item) ? <ItemTooltip slot={slot} item={item} character={character} /> : item.name;
 }
 
-function SlotCell({ slotKey, item, theme, isActive, onClick, picker, skillRing, level }: {
+function SlotCell({ slotKey, item, isActive, onClick, picker, skillRing, level }: {
   slotKey: SlotKey;
   item: EquipmentItem | null | undefined;
-  theme: AppTheme;
   isActive: boolean;
   onClick: () => void;
   picker?: ReactNode;
@@ -691,14 +688,14 @@ function SlotCell({ slotKey, item, theme, isActive, onClick, picker, skillRing, 
       data-slot={slotKey}
       aria-label={item ? `${SLOT_LABELS[slotKey]}: ${item.name}` : `Set ${SLOT_LABELS[slotKey]}`}
       onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } onClick(); }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.borderColor = `${theme.accent}88`; }}
+      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.borderColor = alpha(theme.accent, 0.53); }}
       onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.borderColor = theme.border; }}
       onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
       onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
-      style={slotCellStyle(theme, isActive)}
+      style={slotCellStyle(isActive)}
     >
       {item ? (
-        <EquipItemIcon id={item.id} name={item.name} theme={theme} size={48} revealed={slotKey === "android"} />
+        <EquipItemIcon id={item.id} name={item.name} size={48} revealed={slotKey === "android"} />
       ) : (
         <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700, lineHeight: 1.2, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden" }}>
           {SLOT_LABELS[slotKey]}
@@ -708,16 +705,16 @@ function SlotCell({ slotKey, item, theme, isActive, onClick, picker, skillRing, 
   );
   return (
     <div ref={wrapperRef} style={{ position: "relative", width: SLOT_SIZE, flexShrink: 0 }}>
-      {item ? <HoverTooltip label={itemTooltipLabel(theme, slotKey, item)} theme={theme}>{button}</HoverTooltip> : button}
-      {level && <LevelBadge level={level} theme={theme} />}
+      {item ? <HoverTooltip label={itemTooltipLabel(slotKey, item)}>{button}</HoverTooltip> : button}
+      {level && <LevelBadge level={level} />}
       {skillRing && (
-        <HoverTooltip label={skillRing.item ? skillRingLabel(skillRing.item, skillRing.level) : EMPTY_SKILL_RING_LABEL} theme={theme} style={cogCornerStyle}>
+        <HoverTooltip label={skillRing.item ? skillRingLabel(skillRing.item, skillRing.level) : EMPTY_SKILL_RING_LABEL} style={cogCornerStyle}>
           <button
             type="button"
             data-slot="skillRing"
             aria-label={skillRing.item ? skillRingLabel(skillRing.item, skillRing.level) : "Set Skill Ring"}
             onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } skillRing.onClick(); }}
-            style={cogStyle(theme, !!skillRing.item, skillOpen)}
+            style={cogStyle(!!skillRing.item, skillOpen)}
           >
             <CogIcon />
           </button>
@@ -742,10 +739,9 @@ function SlotCell({ slotKey, item, theme, isActive, onClick, picker, skillRing, 
 /** Read-only counterpart to SlotCell for the profile Gear bookmark. Same icon/empty-label
  *  box and sizing (slotCellStyle/SLOT_SIZE), but no button semantics, hover-swap, or picker
  *  portal, since nothing here is clickable. */
-export function ReadOnlySlotTile({ slotKey, item, theme, skillRing, ozLevels, character }: {
+export function ReadOnlySlotTile({ slotKey, item, skillRing, ozLevels, character }: {
   slotKey: SlotKey;
   item: EquipmentItem | null | undefined;
-  theme: AppTheme;
   /** The wearer, so a flamed item's tooltip can show its flame score. */
   character?: StoredCharacterRecord;
   /** Set on the ring that unlocks the skill ring slot: the skill ring worn with it, or null when
@@ -756,9 +752,9 @@ export function ReadOnlySlotTile({ slotKey, item, theme, skillRing, ozLevels, ch
 }) {
   const level = equippedOzLevel(item?.id, ozLevels);
   const box = (
-    <div data-slot-key={slotKey} style={{ ...slotCellStyle(theme, false), cursor: "default", width: SLOT_SIZE, flexShrink: 0 }}>
+    <div data-slot-key={slotKey} style={{ ...slotCellStyle(false), cursor: "default", width: SLOT_SIZE, flexShrink: 0 }}>
       {item ? (
-        <EquipItemIcon id={item.id} name={item.name} theme={theme} size={48} revealed={slotKey === "android"} />
+        <EquipItemIcon id={item.id} name={item.name} size={48} revealed={slotKey === "android"} />
       ) : (
         <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700, lineHeight: 1.2, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden" }}>
           {SLOT_LABELS[slotKey]}
@@ -766,21 +762,20 @@ export function ReadOnlySlotTile({ slotKey, item, theme, skillRing, ozLevels, ch
       )}
     </div>
   );
-  const tile = item ? <HoverTooltip label={itemTooltipLabel(theme, slotKey, item, character)} theme={theme}>{box}</HoverTooltip> : box;
+  const tile = item ? <HoverTooltip label={itemTooltipLabel(slotKey, item, character)}>{box}</HoverTooltip> : box;
   if (skillRing === undefined && !level) return tile;
   // The cog sits beside the ring's own tooltip rather than inside it, so hovering the cog shows
   // only the skill ring, not both.
   return (
     <div style={{ position: "relative", width: SLOT_SIZE, flexShrink: 0 }}>
       {tile}
-      {level && <LevelBadge level={level} theme={theme} />}
+      {level && <LevelBadge level={level} />}
       {skillRing !== undefined && (
         <HoverTooltip
-          label={skillRing ? <SkillRingTooltip item={skillRing} level={equippedOzLevel(skillRing.id, ozLevels)} theme={theme} /> : EMPTY_SKILL_RING_LABEL}
-          theme={theme}
+          label={skillRing ? <SkillRingTooltip item={skillRing} level={equippedOzLevel(skillRing.id, ozLevels)} /> : EMPTY_SKILL_RING_LABEL}
           style={cogCornerStyle}
         >
-          <span style={{ ...cogStyle(theme, !!skillRing, false), cursor: "default" }}><CogIcon /></span>
+          <span style={{ ...cogStyle(!!skillRing, false), cursor: "default" }}><CogIcon /></span>
         </HoverTooltip>
       )}
     </div>
@@ -802,10 +797,9 @@ function symbolTileIconOpacity(locked: boolean | undefined, placed: boolean): nu
 // profile Gear bookmark uses it to defer a not-yet-visited sub-view's images (see
 // EquipmentBookmark's visitedViews). Layout is unaffected, since the box size doesn't
 // depend on its content.
-export function ReadOnlySymbolTile({ area, level, theme, locked, loadImage = true }: {
+export function ReadOnlySymbolTile({ area, level, locked, loadImage = true }: {
   area: SymbolArea;
   level: number;
-  theme: AppTheme;
   locked?: boolean;
   loadImage?: boolean;
 }) {
@@ -813,10 +807,10 @@ export function ReadOnlySymbolTile({ area, level, theme, locked, loadImage = tru
   const label = locked ? `Lv. ${area.requiredLevel}+` : `Lv. ${level}`;
   const iconOpacity = symbolTileIconOpacity(locked, placed);
   return (
-    <HoverTooltip label={area.name} theme={theme}>
-      <div style={readOnlySymbolTileStyle(theme, locked)}>
+    <HoverTooltip label={area.name}>
+      <div style={readOnlySymbolTileStyle(locked)}>
         <div style={{ opacity: iconOpacity, filter: locked ? "grayscale(1)" : "none", lineHeight: 0 }}>
-          {loadImage ? <EquipItemIcon id={area.itemId} name={area.name} theme={theme} size={32} /> : <div style={{ width: 32, height: 32 }} />}
+          {loadImage ? <EquipItemIcon id={area.itemId} name={area.name} size={32} /> : <div style={{ width: 32, height: 32 }} />}
         </div>
         <span style={{ fontFamily: "inherit", fontWeight: 700, fontSize: "0.8rem", color: placed ? theme.text : theme.muted }}>{label}</span>
       </div>
@@ -826,10 +820,9 @@ export function ReadOnlySymbolTile({ area, level, theme, locked, loadImage = tru
 
 // ── Column helper ──────────────────────────────────────────────────────────
 
-function SlotColumn({ slots, grid, theme, activeSlot, onToggle, pickerCtx }: {
+function SlotColumn({ slots, grid, activeSlot, onToggle, pickerCtx }: {
   slots: SlotKey[];
   grid: SlotMap;
-  theme: AppTheme;
   activeSlot: SlotKey | null;
   onToggle: (slot: SlotKey) => void;
   pickerCtx: SlotPickerContext;
@@ -842,7 +835,6 @@ function SlotColumn({ slots, grid, theme, activeSlot, onToggle, pickerCtx }: {
           key={slot}
           slotKey={slot}
           item={grid[slot]}
-          theme={theme}
           isActive={activeSlot === slot}
           onClick={() => onToggle(slot)}
           picker={<SlotPicker slot={slot} ctx={pickerCtx} />}
@@ -869,25 +861,24 @@ function clampSymbolLevelInput(raw: string, maxLevel: number): string {
   return String(Math.min(maxLevel, Number(digits)));
 }
 
-function SymbolLevelTile({ area, level, maxLevel, theme, onLevel, warning }: {
+function SymbolLevelTile({ area, level, maxLevel, onLevel, warning }: {
   area: SymbolArea;
   level: string;
   maxLevel: number;
-  theme: AppTheme;
   onLevel: (level: string) => void;
   /** symbolUnlockWarning: above the saved level, shown with a dashed warning border. */
   warning: string | null;
 }) {
   const placed = (Number(level) || 0) >= 1;
-  const tileStyle = symbolTileStyle(theme, placed);
+  const tileStyle = symbolTileStyle(placed);
   const label = warning
-    ? <>{area.name}<br /><span style={{ color: statusText(theme, "warning") }}>{warning}</span></>
+    ? <>{area.name}<br /><span style={{ color: statusText("warning") }}>{warning}</span></>
     : area.name;
   return (
-    <div style={warning ? { ...tileStyle, border: `1px dashed ${statusText(theme, "warning")}` } : tileStyle}>
-      <HoverTooltip label={label} theme={theme}>
+    <div style={warning ? { ...tileStyle, border: `1px dashed ${statusText("warning")}` } : tileStyle}>
+      <HoverTooltip label={label}>
         <div style={{ opacity: placed ? 1 : 0.3, filter: placed ? "none" : "grayscale(1)", lineHeight: 0, cursor: "pointer" }}>
-          <EquipItemIcon id={area.itemId} name={area.name} theme={theme} size={32} />
+          <EquipItemIcon id={area.itemId} name={area.name} size={32} />
         </div>
       </HoverTooltip>
       <input
@@ -898,15 +889,14 @@ function SymbolLevelTile({ area, level, maxLevel, theme, onLevel, warning }: {
         placeholder="0"
         onChange={(e) => onLevel(clampSymbolLevelInput(e.target.value, maxLevel))}
         onKeyDown={numericKeyDown}
-        style={symbolTileInputStyle(theme)}
+        style={symbolTileInputStyle()}
       />
     </div>
   );
 }
 
-function SymbolGroupHeader({ label, theme, onMaxAll, onClear }: {
+function SymbolGroupHeader({ label, onMaxAll, onClear }: {
   label: string;
-  theme: AppTheme;
   onMaxAll: () => void;
   onClear: () => void;
 }) {
@@ -926,12 +916,11 @@ function SymbolGroupHeader({ label, theme, onMaxAll, onClear }: {
 
 // Every area shows, those above the saved level with a warning (symbolUnlock.ts). Max All only
 // maxes the areas already reached, so it never fills in one the character may not have yet.
-function SymbolGroup({ label, areas, maxLevel, symbolLevels, theme, characterLevel, onLevel, onLevelMany }: {
+function SymbolGroup({ label, areas, maxLevel, symbolLevels, characterLevel, onLevel, onLevelMany }: {
   label: string;
   areas: SymbolArea[];
   maxLevel: number;
   symbolLevels: Record<string, string>;
-  theme: AppTheme;
   characterLevel?: number;
   onLevel: (regionName: string, level: string) => void;
   onLevelMany: (updates: Record<string, string>) => void;
@@ -941,7 +930,6 @@ function SymbolGroup({ label, areas, maxLevel, symbolLevels, theme, characterLev
     <div style={{ width: SYMBOL_GRID_WIDTH }}>
       <SymbolGroupHeader
         label={label}
-        theme={theme}
         onMaxAll={() => onLevelMany(Object.fromEntries(reached.map((a) => [a.name, String(maxLevel)])))}
         onClear={() => onLevelMany(Object.fromEntries(areas.map((a) => [a.name, ""])))}
       />
@@ -952,7 +940,6 @@ function SymbolGroup({ label, areas, maxLevel, symbolLevels, theme, characterLev
             area={area}
             level={symbolLevels[area.name] ?? ""}
             maxLevel={maxLevel}
-            theme={theme}
             onLevel={(level) => onLevel(area.name, level)}
             warning={symbolUnlockWarning(area.name, characterLevel)}
           />
@@ -962,12 +949,11 @@ function SymbolGroup({ label, areas, maxLevel, symbolLevels, theme, characterLev
   );
 }
 
-function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel, theme, onTabChange, onLevel, onLevelMany }: {
+function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel, onTabChange, onLevel, onLevelMany }: {
   symbolLevels: Record<string, string>;
   activeTab: SymbolTabKey;
   availableTabs: { key: SymbolTabKey; label: string }[];
   characterLevel?: number;
-  theme: AppTheme;
   onTabChange: (tab: SymbolTabKey) => void;
   onLevel: (regionName: string, level: string) => void;
   onLevelMany: (updates: Record<string, string>) => void;
@@ -983,7 +969,7 @@ function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel,
               key={tab.key}
               type="button"
               onClick={() => onTabChange(tab.key)}
-              style={symbolTabStyle(theme, isActive)}
+              style={symbolTabStyle(isActive)}
             >
               {tab.label}
             </button>
@@ -992,12 +978,12 @@ function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel,
       </div>
       )}
       {activeTab === "arcane" ? (
-        <SymbolGroup label="Arcane" areas={ARCANE_AREAS} maxLevel={ARCANE_MAX_LEVEL} symbolLevels={symbolLevels} theme={theme} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
+        <SymbolGroup label="Arcane" areas={ARCANE_AREAS} maxLevel={ARCANE_MAX_LEVEL} symbolLevels={symbolLevels} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
       ) : (
         <>
-          <SymbolGroup label="Sacred" areas={SACRED_AREAS} maxLevel={SACRED_MAX_LEVEL} symbolLevels={symbolLevels} theme={theme} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
+          <SymbolGroup label="Sacred" areas={SACRED_AREAS} maxLevel={SACRED_MAX_LEVEL} symbolLevels={symbolLevels} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
           <div style={{ marginTop: "0.75rem" }}>
-            <SymbolGroup label="Grand Sacred" areas={GRAND_SACRED_AREAS} maxLevel={SACRED_MAX_LEVEL} symbolLevels={symbolLevels} theme={theme} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
+            <SymbolGroup label="Grand Sacred" areas={GRAND_SACRED_AREAS} maxLevel={SACRED_MAX_LEVEL} symbolLevels={symbolLevels} characterLevel={characterLevel} onLevel={onLevel} onLevelMany={onLevelMany} />
           </div>
         </>
       )}
@@ -1007,9 +993,9 @@ function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel,
 
 /** Opens the Enhancements window, for anyone who never reopens an item to find its ›. `short`
  *  always reads "Enhance"; otherwise it shortens only on narrow screens. */
-function EnhanceButton({ theme, onClick, short = false }: { theme: AppTheme; onClick: () => void; short?: boolean }) {
+function EnhanceButton({ onClick, short = false }: { onClick: () => void; short?: boolean }) {
   return (
-    <button type="button" aria-label="Enhancements" onClick={onClick} className="tool-btn tool-dialog-btn eq-enhance-btn" style={{ ...dialogBtnColors(theme), display: "inline-flex", alignItems: "center", gap: 6 }}>
+    <button type="button" aria-label="Enhancements" onClick={onClick} className="tool-btn tool-dialog-btn eq-enhance-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
       {/* Burning Rebirth Flame, so the button reads as "upgrade this gear" at a glance. */}
       <ItemIcon id="02536002" size={22} alt="" style={{ margin: "-4px 0" }} />
       {short ? <span>Enhance</span> : (
@@ -1023,13 +1009,13 @@ function EnhanceButton({ theme, onClick, short = false }: { theme: AppTheme; onC
   );
 }
 
-const sectionHeadingStyle = (theme: AppTheme): CSSProperties => ({
+const sectionHeadingStyle = (): CSSProperties => ({
   margin: "0 0 0.5rem", fontSize: "0.8rem", fontWeight: 800,
   letterSpacing: "0.03em", textTransform: "uppercase", color: theme.muted,
 });
 
-function SectionHeading({ label, theme }: { label: string; theme: AppTheme }) {
-  return <p style={sectionHeadingStyle(theme)}>{label}</p>;
+function SectionHeading({ label }: { label: string; }) {
+  return <p style={sectionHeadingStyle()}>{label}</p>;
 }
 
 // ── Slot picker (per-slot ItemPicker wrapper) ────────────────────────────────
@@ -1040,7 +1026,6 @@ interface SlotPickerContext {
   classId: string | undefined;
   branchMask: number;
   draft: EquipmentDraft;
-  theme: AppTheme;
   characterLevel?: number;
   readSlot: (slot: SlotKey) => EquipmentItem | null | undefined;
   siblingItemIds: (slot: SlotKey) => ReadonlySet<string> | undefined;
@@ -1086,7 +1071,7 @@ function slotItemFilter(slot: SlotKey, ctx: SlotPickerContext, base: (item: Cata
 
 function OpenSlotPicker({ slot, ctx }: { slot: SlotKey; ctx: SlotPickerContext }) {
   const {
-    classId, branchMask, theme, characterLevel,
+    classId, branchMask, characterLevel,
     readSlot, siblingItemIds, presetBaseItemFor, chainNavForSlot, updateSlot, setActiveSlot,
   } = ctx;
   const equipped = readSlot(slot);
@@ -1101,7 +1086,6 @@ function OpenSlotPicker({ slot, ctx }: { slot: SlotKey; ctx: SlotPickerContext }
     <ItemPicker
       slot={slot}
       current={readSlot(slot)}
-      theme={theme}
       presetBaseItem={presetBaseItemFor(slot)}
       excludeIds={siblingItemIds(slot)}
       files={source.files}
@@ -1144,11 +1128,10 @@ function confinableFrameProps(
 // ── Substep 1: title, totems & symbols ────────────────────────────────────────
 
 function AdditionalEquipSubstep({
-  theme, stepNumber, totalSteps, substepAnimStyle, draft, activeSlot, toggleSlot, pickerCtx,
+  stepNumber, totalSteps, substepAnimStyle, draft, activeSlot, toggleSlot, pickerCtx,
   availableSymbolTabs, symbolTab, characterLevel, onTabChange, onLevel, onLevelMany,
   substepIndex, substepCount, onBack, onNext, onFinish, nextLabel,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substepAnimStyle: CSSProperties;
@@ -1174,7 +1157,6 @@ function AdditionalEquipSubstep({
   return (
     <div key={1} style={substepAnimStyle}>
       <SetupStepFrame
-        theme={theme}
         stepLabel="Titles, Totems & Symbols"
         stepNumber={stepNumber}
         totalSteps={totalSteps}
@@ -1188,11 +1170,10 @@ function AdditionalEquipSubstep({
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           <div>
-            <SectionHeading label="Title" theme={theme} />
+            <SectionHeading label="Title" />
             <SlotCell
               slotKey="title"
               item={draft.title}
-              theme={theme}
               isActive={activeSlot === "title"}
               onClick={() => toggleSlot("title")}
               picker={<SlotPicker slot="title" ctx={pickerCtx} />}
@@ -1201,8 +1182,8 @@ function AdditionalEquipSubstep({
           {/* Sized to the three tiles, so the button lines up with the last one. */}
           <div style={{ display: "inline-flex", flexDirection: "column", alignSelf: "flex-start" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: "0.5rem" }}>
-              <p style={{ ...sectionHeadingStyle(theme), margin: 0 }}>Totems</p>
-              {flameTotem && <EnhanceButton theme={theme} short onClick={() => pickerCtx.openUpgrades(flameTotem)} />}
+              <p style={{ ...sectionHeadingStyle(), margin: 0 }}>Totems</p>
+              {flameTotem && <EnhanceButton short onClick={() => pickerCtx.openUpgrades(flameTotem)} />}
             </div>
             <div style={{ display: "flex", gap: 4 }}>
               {(["totem1", "totem2", "totem3"] as const).map((slotKey) => (
@@ -1210,7 +1191,6 @@ function AdditionalEquipSubstep({
                   key={slotKey}
                   slotKey={slotKey}
                   item={draft[slotKey]}
-                  theme={theme}
                   isActive={activeSlot === slotKey}
                   onClick={() => toggleSlot(slotKey)}
                   picker={<SlotPicker slot={slotKey} ctx={pickerCtx} />}
@@ -1220,13 +1200,12 @@ function AdditionalEquipSubstep({
           </div>
           {availableSymbolTabs.length > 0 && (
             <div>
-              <SectionHeading label="Symbols" theme={theme} />
+              <SectionHeading label="Symbols" />
               <SymbolSection
                 symbolLevels={draft.symbolLevels ?? {}}
                 activeTab={symbolTab}
                 availableTabs={availableSymbolTabs}
                 characterLevel={characterLevel}
-                theme={theme}
                 onTabChange={onTabChange}
                 onLevel={onLevel}
                 onLevelMany={onLevelMany}
@@ -1248,10 +1227,9 @@ const PET_SLOT_TRIPLES = [
 ] as const;
 
 function PetsSubstep({
-  theme, stepNumber, totalSteps, substepAnimStyle, draft, activeSlot, toggleSlot, pickerCtx,
+  stepNumber, totalSteps, substepAnimStyle, draft, activeSlot, toggleSlot, pickerCtx,
   substepIndex, substepCount, onBack, onNext, onFinish, nextLabel,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substepAnimStyle: CSSProperties;
@@ -1269,7 +1247,6 @@ function PetsSubstep({
   return (
     <div key={2} style={substepAnimStyle}>
       <SetupStepFrame
-        theme={theme}
         stepLabel="Pets"
         stepNumber={stepNumber}
         totalSteps={totalSteps}
@@ -1284,12 +1261,11 @@ function PetsSubstep({
         <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           {PET_SLOT_TRIPLES.map(([petKey, equipKey, label]) => (
             <div key={petKey}>
-              <SectionHeading label={label} theme={theme} />
+              <SectionHeading label={label} />
               <div style={{ display: "flex", gap: 4 }}>
                 <SlotCell
                   slotKey={petKey}
                   item={draft[petKey]}
-                  theme={theme}
                   isActive={activeSlot === petKey}
                   onClick={() => toggleSlot(petKey)}
                   picker={<SlotPicker slot={petKey} ctx={pickerCtx} />}
@@ -1297,7 +1273,6 @@ function PetsSubstep({
                 <SlotCell
                   slotKey={equipKey}
                   item={draft[equipKey]}
-                  theme={theme}
                   isActive={activeSlot === equipKey}
                   onClick={() => toggleSlot(equipKey)}
                   picker={<SlotPicker slot={equipKey} ctx={pickerCtx} />}
@@ -1320,11 +1295,10 @@ function PetsSubstep({
 // Col 6: hat, top, bottom, shoulder, android
 // Col 7: cape, glove, shoe, medal, heart, badge
 function EquipmentGridSubstep({
-  theme, stepNumber, totalSteps, substepAnimStyle, activeGrid, activeSlot, toggleSlot, pickerCtx,
+  stepNumber, totalSteps, substepAnimStyle, activeGrid, activeSlot, toggleSlot, pickerCtx,
   activePreset, switchPreset, mobileGridPage, setMobileGridPage, confirmedCharacterImgURL,
   substepIndex, substepCount, onBack, onNext, onFinish, nextLabel, confineToSubstep, onOpenEnhancements,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substepAnimStyle: CSSProperties;
@@ -1371,7 +1345,6 @@ function EquipmentGridSubstep({
       }
     `}</style>
     <SetupStepFrame
-      theme={theme}
       stepLabel="Equipment"
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -1385,13 +1358,12 @@ function EquipmentGridSubstep({
     >
       {/* As wide as the grid below, so the presets and Enhancements line up with its edges. */}
       <div style={{ maxWidth: GRID_WIDTH, margin: "0 auto" }}>
-      <PresetBar
-        theme={theme} count={PRESET_COUNT} active={activePreset} onSwitch={switchPreset}
+      <PresetBar count={PRESET_COUNT} active={activePreset} onSwitch={switchPreset}
         end={onOpenEnhancements && (
           // The same window each item's picker opens with its ›, for anyone who never reopens an
           // item they already entered.
           // Narrow screens shorten the word so it fits beside the presets.
-          <EnhanceButton theme={theme} onClick={onOpenEnhancements} />
+          <EnhanceButton onClick={onOpenEnhancements} />
         )}
       />
       </div>
@@ -1407,21 +1379,21 @@ function EquipmentGridSubstep({
       <div className={`eq-page-${mobileGridPage}`}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
 
-        <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle(theme)}><NavChevron direction="prev" /></button>
+        <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle()}><NavChevron direction="prev" /></button>
 
         <div style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
 
           <div className="eq-section eq-section-0" style={{ gap: 4, flexShrink: 0 }}>
             {/* Col 1 */}
-            <SlotColumn slots={COL1_SLOTS} grid={activeGrid} theme={theme} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
+            <SlotColumn slots={COL1_SLOTS} grid={activeGrid} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
 
             {/* Col 2 */}
-            <SlotColumn slots={COL2_SLOTS} grid={activeGrid} theme={theme} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
+            <SlotColumn slots={COL2_SLOTS} grid={activeGrid} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
           </div>
 
           {/* Center block: sprite + weapon/sub/emblem */}
           <div className="eq-section eq-section-1" style={{ flexDirection: "column", gap: 4, flexShrink: 0, width: CENTER_WIDTH }}>
-            <div style={spritePreviewStyle(theme)}>
+            <div style={spritePreviewStyle()}>
               {confirmedCharacterImgURL ? (
                 <CharacterAvatar
                   src={confirmedCharacterImgURL}
@@ -1442,7 +1414,6 @@ function EquipmentGridSubstep({
                   key={slot}
                   slotKey={slot}
                   item={activeGrid[slot]}
-                  theme={theme}
                   isActive={activeSlot === slot}
                   onClick={() => toggleSlot(slot)}
                   picker={<SlotPicker slot={slot} ctx={pickerCtx} />}
@@ -1453,15 +1424,15 @@ function EquipmentGridSubstep({
 
           <div className="eq-section eq-section-2" style={{ gap: 4, flexShrink: 0 }}>
             {/* Col 6 */}
-            <SlotColumn slots={COL6_SLOTS} grid={activeGrid} theme={theme} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
+            <SlotColumn slots={COL6_SLOTS} grid={activeGrid} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
 
             {/* Col 7 */}
-            <SlotColumn slots={COL7_SLOTS} grid={activeGrid} theme={theme} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
+            <SlotColumn slots={COL7_SLOTS} grid={activeGrid} activeSlot={activeSlot} onToggle={toggleSlot} pickerCtx={pickerCtx} />
           </div>
 
         </div>
 
-        <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle(theme)}><NavChevron direction="next" /></button>
+        <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle()}><NavChevron direction="next" /></button>
 
       </div>
       </div>
@@ -1502,10 +1473,9 @@ interface EquipmentStepState {
  *  file-local types (SlotKey, EquipmentDraft, etc.), so it stays in this file rather than
  *  becoming a standalone hook module. */
 function useEquipmentStepState({
-  theme, jobName, characterLevel, confirmedCharacterName,
+  jobName, characterLevel, confirmedCharacterName,
   direction, targetSubstep, onSubstepChange, value, onChange,
 }: {
-  theme: AppTheme;
   jobName: string;
   characterLevel?: number;
   confirmedCharacterName?: string;
@@ -1770,7 +1740,7 @@ function useEquipmentStepState({
   }
 
   const pickerCtx: SlotPickerContext = {
-    activeSlot, classId, branchMask, draft, theme, characterLevel,
+    activeSlot, classId, branchMask, draft, characterLevel,
     readSlot, siblingItemIds, presetBaseItemFor, chainNavForSlot, updateSlot, setActiveSlot, ozLevels,
     openUpgrades: setUpgradeSlot,
   };
@@ -1784,7 +1754,6 @@ function useEquipmentStepState({
 }
 
 export default function EquipmentSetupStep({
-  theme,
   stepNumber,
   totalSteps,
   direction = "forward",
@@ -1807,12 +1776,12 @@ export default function EquipmentSetupStep({
     goToSubstep, switchPreset, setSymbolLevel, setSymbolLevels, pickerCtx,
     upgradeSlot, setUpgradeSlot, upgradeEntries, saveUpgrades,
   } = useEquipmentStepState({
-    theme, jobName, characterLevel, confirmedCharacterName, direction, targetSubstep, onSubstepChange, value, onChange,
+    jobName, characterLevel, confirmedCharacterName, direction, targetSubstep, onSubstepChange, value, onChange,
   });
 
   const enhancementsWindow = upgradeSlot && (
     <EquipmentUpgradeDialog
-      key={upgradeSlot} theme={theme} entries={upgradeEntries} initialSlot={upgradeSlot === "first" ? undefined : upgradeSlot}
+      key={upgradeSlot} entries={upgradeEntries} initialSlot={upgradeSlot === "first" ? undefined : upgradeSlot}
       onSave={saveUpgrades} onClose={() => setUpgradeSlot(null)}
     />
   );
@@ -1825,7 +1794,6 @@ export default function EquipmentSetupStep({
       <>
       {enhancementsWindow}
       <AdditionalEquipSubstep
-        theme={theme}
         stepNumber={stepNumber}
         totalSteps={totalSteps}
         substepAnimStyle={substepAnimStyle}
@@ -1856,7 +1824,6 @@ export default function EquipmentSetupStep({
     });
     return (
       <PetsSubstep
-        theme={theme}
         stepNumber={stepNumber}
         totalSteps={totalSteps}
         substepAnimStyle={substepAnimStyle}
@@ -1880,7 +1847,6 @@ export default function EquipmentSetupStep({
   return (
     <>
     <EquipmentGridSubstep
-      theme={theme}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
       substepAnimStyle={substepAnimStyle}

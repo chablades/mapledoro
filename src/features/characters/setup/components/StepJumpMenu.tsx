@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { DropdownChevron } from "../../DropdownChevron";
 import type { VisibleSetupStep } from "../flows";
 import { BackLabel } from "../../tabs/components/ArrowLabels";
+import { theme, alpha } from "../../../../components/themes";
 
 // In the accent color, with a dotted underline on hover (.step-jump-trigger in globals.css),
 // while it opens a menu, so it reads as a control rather than a plain "Step 3 of 9" label.
-const triggerStyle = (theme: AppTheme, interactive: boolean): CSSProperties => ({
+const triggerStyle = (interactive: boolean): CSSProperties => ({
   display: "inline-flex",
   alignItems: "center",
   gap: "0.3rem",
@@ -29,7 +29,7 @@ const triggerStyle = (theme: AppTheme, interactive: boolean): CSSProperties => (
   cursor: interactive ? "pointer" : "default",
 });
 
-const menuStyle = (theme: AppTheme, openAbove: boolean): CSSProperties => ({
+const menuStyle = (openAbove: boolean): CSSProperties => ({
   position: "absolute",
   ...(openAbove ? { bottom: "calc(100% + 0.3rem)" } : { top: "calc(100% + 0.3rem)" }),
   left: 0,
@@ -43,7 +43,7 @@ const menuStyle = (theme: AppTheme, openAbove: boolean): CSSProperties => ({
   boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
 });
 
-function menuItemStyle(theme: AppTheme, active: boolean, disabled: boolean): CSSProperties {
+function menuItemStyle(active: boolean, disabled: boolean): CSSProperties {
   const activeColor = active ? theme.accent : theme.text;
   return {
     display: "flex",
@@ -52,7 +52,7 @@ function menuItemStyle(theme: AppTheme, active: boolean, disabled: boolean): CSS
     gap: "0.4rem",
     width: "100%",
     border: "none",
-    background: !disabled && active ? `${theme.accent}18` : "none",
+    background: !disabled && active ? alpha(theme.accent, 0.09) : "none",
     color: disabled ? theme.muted : activeColor,
     opacity: disabled ? 0.5 : 1,
     fontFamily: "inherit",
@@ -70,17 +70,17 @@ function menuItemStyle(theme: AppTheme, active: boolean, disabled: boolean): CSS
 // single <button>. The two buttons inside stay functionally separate (label jumps,
 // toggle expands) but share this box's background/radius instead of each having their
 // own, which previously made them look like two disconnected chips.
-function splitRowContainerStyle(theme: AppTheme, active: boolean, disabled: boolean): CSSProperties {
+function splitRowContainerStyle(active: boolean, disabled: boolean): CSSProperties {
   return {
     display: "flex",
     alignItems: "stretch",
     borderRadius: "8px",
     overflow: "hidden",
-    background: !disabled && active ? `${theme.accent}18` : "none",
+    background: !disabled && active ? alpha(theme.accent, 0.09) : "none",
   };
 }
 
-function splitLabelStyle(theme: AppTheme, active: boolean, disabled: boolean): CSSProperties {
+function splitLabelStyle(active: boolean, disabled: boolean): CSSProperties {
   const activeColor = active ? theme.accent : theme.text;
   return {
     flex: 1,
@@ -98,7 +98,7 @@ function splitLabelStyle(theme: AppTheme, active: boolean, disabled: boolean): C
   };
 }
 
-function splitToggleStyle(theme: AppTheme, expanded: boolean): CSSProperties {
+function splitToggleStyle(expanded: boolean): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -113,7 +113,7 @@ function splitToggleStyle(theme: AppTheme, expanded: boolean): CSSProperties {
   };
 }
 
-function substepIndicatorStyle(theme: AppTheme, active: boolean): CSSProperties {
+function substepIndicatorStyle(active: boolean): CSSProperties {
   return {
     flexShrink: 0,
     color: active ? theme.accent : theme.muted,
@@ -124,7 +124,7 @@ function substepIndicatorStyle(theme: AppTheme, active: boolean): CSSProperties 
 // their parent row (desktop's hover flyout gets nesting for free from being a visually
 // separate side panel). An indent plus a connecting rail marks them as children of the
 // row above instead of more flat list entries.
-function tapSubstepListStyle(theme: AppTheme): CSSProperties {
+function tapSubstepListStyle(): CSSProperties {
   return {
     marginLeft: "0.9rem",
     paddingLeft: "0.6rem",
@@ -132,7 +132,7 @@ function tapSubstepListStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function substepItemStyle(theme: AppTheme, disabled: boolean): CSSProperties {
+function substepItemStyle(disabled: boolean): CSSProperties {
   return {
     display: "block",
     width: "100%",
@@ -157,7 +157,7 @@ function substepItemStyle(theme: AppTheme, disabled: boolean): CSSProperties {
 // rather than fixed to the viewport, because the setup flow's step-transition slide animation
 // puts a `transform` on an ancestor, which redefines the containing block for
 // `position: fixed` and sends it to the wrong spot.
-function flyoutPanelStyle(theme: AppTheme, top: number, left: number): CSSProperties {
+function flyoutPanelStyle(top: number, left: number): CSSProperties {
   return {
     position: "absolute",
     top,
@@ -195,7 +195,7 @@ function handleSubstepKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>, scope: H
   buttons[nextIndex]?.focus();
 }
 
-function backToIntroItemStyle(theme: AppTheme): CSSProperties {
+function backToIntroItemStyle(): CSSProperties {
   return {
     display: "block",
     width: "100%",
@@ -219,18 +219,17 @@ function backToIntroItemStyle(theme: AppTheme): CSSProperties {
 /** One of the menu's actions around the step list (Setup selection, Exit setup, Save & finish),
  *  or nothing when this menu doesn't offer it. `atEnd` puts it after the list, divided above
  *  instead of below. */
-function MenuActionItem({ theme, label, onSelect, onClose, onKeyDown, atEnd = false }: {
-  theme: AppTheme; label: ReactNode; onSelect: (() => void) | undefined; onClose: () => void;
+function MenuActionItem({ label, onSelect, onClose, onKeyDown, atEnd = false }: { label: ReactNode; onSelect: (() => void) | undefined; onClose: () => void;
   onKeyDown: (e: ReactKeyboardEvent<HTMLButtonElement>) => void; atEnd?: boolean;
 }) {
   if (!onSelect) return null;
-  const style = backToIntroItemStyle(theme);
+  const style = backToIntroItemStyle();
   return (
     <button
       type="button"
       onClick={() => { onSelect(); onClose(); }}
       style={atEnd ? { ...style, borderBottom: "none", borderTop: `1px solid ${theme.border}`, marginBottom: 0, marginTop: "0.3rem" } : style}
-      onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}18`; }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
       onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
       onKeyDown={onKeyDown}
       data-jump-row="true"
@@ -263,10 +262,9 @@ interface JumpStep extends VisibleSetupStep {
 // the parent, since rows never mount or unmount independently of it, and are passed down,
 // so behavior is unchanged.
 function TapStepRow({
-  theme, step, isActive, isTapExpanded, rowButtonRefs, tapSubstepsRef,
+  step, isActive, isTapExpanded, rowButtonRefs, tapSubstepsRef,
   onRowClick, onToggleExpand, onRowKeyDown, onSubstepClick, onSubstepKeyDown,
 }: {
-  theme: AppTheme;
   step: JumpStep;
   isActive: boolean;
   isTapExpanded: boolean;
@@ -280,7 +278,7 @@ function TapStepRow({
 }) {
   return (
     <div>
-      <div style={splitRowContainerStyle(theme, isActive, step.disabled)}>
+      <div style={splitRowContainerStyle(isActive, step.disabled)}>
         <button
           ref={(el) => {
             if (el) rowButtonRefs.current.set(step.index, el);
@@ -289,7 +287,7 @@ function TapStepRow({
           type="button"
           disabled={step.disabled}
           onClick={onRowClick}
-          style={splitLabelStyle(theme, isActive, step.disabled)}
+          style={splitLabelStyle(isActive, step.disabled)}
           onKeyDown={onRowKeyDown}
           data-jump-row="true"
         >
@@ -300,21 +298,21 @@ function TapStepRow({
             type="button"
             aria-label={isTapExpanded ? `Collapse ${step.label} substeps` : `Expand ${step.label} substeps`}
             onClick={onToggleExpand}
-            style={splitToggleStyle(theme, isTapExpanded)}
+            style={splitToggleStyle(isTapExpanded)}
           >
             <DropdownChevron open={isTapExpanded} size={20} />
           </button>
         )}
       </div>
       {isTapExpanded && (
-        <div ref={tapSubstepsRef} style={tapSubstepListStyle(theme)}>
+        <div ref={tapSubstepsRef} style={tapSubstepListStyle()}>
           {step.substeps?.map((substep, substepIndex) => (
             <button
               key={substep.label}
               type="button"
               disabled={substep.disabled}
               onClick={() => onSubstepClick(substepIndex)}
-              style={substepItemStyle(theme, substep.disabled)}
+              style={substepItemStyle(substep.disabled)}
               onKeyDown={onSubstepKeyDown}
             >
               {substep.label}
@@ -329,10 +327,9 @@ function TapStepRow({
 // Hover-capable row: plain menu-item button that opens a sibling flyout on
 // hover/focus. Same extraction rationale as TapStepRow above.
 function HoverStepRow({
-  theme, step, isActive, isFlyoutActive, rowButtonRefs,
+  step, isActive, isFlyoutActive, rowButtonRefs,
   onRowClick, onRowEnter, onRowLeave, onRowFocus, onRowBlur, onRowKeyDown,
 }: {
-  theme: AppTheme;
   step: JumpStep;
   isActive: boolean;
   isFlyoutActive: boolean;
@@ -353,7 +350,7 @@ function HoverStepRow({
       type="button"
       disabled={step.disabled}
       onClick={onRowClick}
-      style={menuItemStyle(theme, isActive, step.disabled)}
+      style={menuItemStyle(isActive, step.disabled)}
       onMouseEnter={onRowEnter}
       onMouseLeave={onRowLeave}
       onFocus={onRowFocus}
@@ -363,7 +360,7 @@ function HoverStepRow({
     >
       <span>{step.visibleNumber}. {step.label}</span>
       {step.substeps && (
-        <span aria-hidden style={substepIndicatorStyle(theme, isFlyoutActive)}>▸</span>
+        <span aria-hidden style={substepIndicatorStyle(isFlyoutActive)}>▸</span>
       )}
     </button>
   );
@@ -372,9 +369,8 @@ function HoverStepRow({
 // The hover flyout panel itself (siblings of the scrollable menu, see flyoutPanelStyle's
 // comment for why). Same extraction rationale as the two row components above.
 function SubstepFlyout({
-  theme, flyoutRef, top, left, substeps, activeStepIndex, rowButtonRefs, onCancelClose, onScheduleClose, onSelect,
+  flyoutRef, top, left, substeps, activeStepIndex, rowButtonRefs, onCancelClose, onScheduleClose, onSelect,
 }: {
-  theme: AppTheme;
   flyoutRef: React.RefObject<HTMLDivElement | null>;
   top: number;
   left: number;
@@ -388,7 +384,7 @@ function SubstepFlyout({
   return (
     <div
       ref={flyoutRef}
-      style={flyoutPanelStyle(theme, top, left)}
+      style={flyoutPanelStyle(top, left)}
       onMouseEnter={onCancelClose}
       onMouseLeave={onScheduleClose}
       onFocus={onCancelClose}
@@ -400,8 +396,8 @@ function SubstepFlyout({
           type="button"
           disabled={substep.disabled}
           onClick={() => onSelect(substepIndex)}
-          style={substepItemStyle(theme, substep.disabled)}
-          onMouseEnter={(e) => { if (!substep.disabled) e.currentTarget.style.background = `${theme.accent}18`; }}
+          style={substepItemStyle(substep.disabled)}
+          onMouseEnter={(e) => { if (!substep.disabled) e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
           onMouseLeave={(e) => { if (!substep.disabled) e.currentTarget.style.background = "none"; }}
           onKeyDown={(e) => handleSubstepKeyDown(e, flyoutRef.current, rowButtonRefs.current.get(activeStepIndex))}
         >
@@ -413,7 +409,6 @@ function SubstepFlyout({
 }
 
 interface StepJumpMenuProps {
-  theme: AppTheme;
   steps: JumpStep[];
   currentVisibleNumber: number;
   totalSteps: number;
@@ -435,7 +430,6 @@ interface StepJumpMenuProps {
 }
 
 export default function StepJumpMenu({
-  theme,
   steps,
   currentVisibleNumber,
   totalSteps,
@@ -614,16 +608,16 @@ export default function StepJumpMenu({
         type="button"
         onClick={() => canJump && setOpen((o) => !o)}
         onKeyDown={handleTriggerKeyDown}
-        style={triggerStyle(theme, canJump)}
+        style={triggerStyle(canJump)}
         className="step-jump-trigger"
       >
         Step {currentVisibleNumber} of {totalSteps}
         {canJump && <DropdownChevron open={open} />}
       </button>
       {open && canJump && (
-        <div ref={menuRef} style={menuStyle(theme, openAbove)}>
-          <MenuActionItem theme={theme} label={<BackLabel>Setup selection</BackLabel>} onSelect={onBackToIntro} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
-          <MenuActionItem theme={theme} label={<BackLabel>Exit setup</BackLabel>} onSelect={onExitToProfile} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
+        <div ref={menuRef} style={menuStyle(openAbove)}>
+          <MenuActionItem label={<BackLabel>Setup selection</BackLabel>} onSelect={onBackToIntro} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
+          <MenuActionItem label={<BackLabel>Exit setup</BackLabel>} onSelect={onExitToProfile} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
           {steps.map((step) => {
             const isActive = step.visibleNumber === currentVisibleNumber;
 
@@ -631,8 +625,7 @@ export default function StepJumpMenu({
               const isTapExpanded = tapExpandedStep === step.index;
               return (
                 <TapStepRow
-                  key={step.index}
-                  theme={theme} step={step} isActive={isActive} isTapExpanded={isTapExpanded}
+                  key={step.index} step={step} isActive={isActive} isTapExpanded={isTapExpanded}
                   rowButtonRefs={rowButtonRefs} tapSubstepsRef={tapSubstepsRef}
                   onRowClick={() => { onJumpStep(step.index); setOpen(false); }}
                   onToggleExpand={() => setTapExpandedStep((prev) => (prev === step.index ? null : step.index))}
@@ -646,12 +639,11 @@ export default function StepJumpMenu({
             const isFlyoutActive = activeFlyoutStep === step.index;
             return (
               <HoverStepRow
-                key={step.index}
-                theme={theme} step={step} isActive={isActive} isFlyoutActive={isFlyoutActive}
+                key={step.index} step={step} isActive={isActive} isFlyoutActive={isFlyoutActive}
                 rowButtonRefs={rowButtonRefs}
                 onRowClick={() => { onJumpStep(step.index); setOpen(false); }}
                 onRowEnter={(e) => {
-                  if (!step.disabled && !isActive) e.currentTarget.style.background = `${theme.accent}18`;
+                  if (!step.disabled && !isActive) e.currentTarget.style.background = alpha(theme.accent, 0.09);
                   handleRowEnter(step, e);
                 }}
                 onRowLeave={(e) => {
@@ -664,12 +656,11 @@ export default function StepJumpMenu({
               />
             );
           })}
-          <MenuActionItem theme={theme} label="✓ Save & finish" atEnd onSelect={onSaveAndFinish} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
+          <MenuActionItem label="✓ Save & finish" atEnd onSelect={onSaveAndFinish} onClose={() => setOpen(false)} onKeyDown={handleBackToIntroKeyDown} />
         </div>
       )}
       {open && supportsHover && activeFlyoutStep !== null && flyoutPos && activeFlyoutSubsteps.length > 0 && (
-        <SubstepFlyout
-          theme={theme} flyoutRef={flyoutRef} top={flyoutPos.top} left={flyoutPos.left}
+        <SubstepFlyout flyoutRef={flyoutRef} top={flyoutPos.top} left={flyoutPos.left}
           substeps={activeFlyoutSubsteps} activeStepIndex={activeFlyoutStep} rowButtonRefs={rowButtonRefs}
           onCancelClose={cancelFlyoutClose} onScheduleClose={scheduleFlyoutClose}
           onSelect={(substepIndex) => { onJumpSubstep(activeFlyoutStep, substepIndex); setOpen(false); }}

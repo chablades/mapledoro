@@ -1,11 +1,10 @@
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTER_NAME_INPUT_FILTER_REGEX, MIN_QUERY_LENGTH } from "../../model/constants";
 import type { SetupStepDefinition } from "../steps";
 import SetupStepFrame from "./SetupStepFrame";
+import { theme } from "../../../../components/themes";
 
 interface MarriageSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
@@ -26,7 +25,7 @@ function parseMarriageValue(raw: string): { married: boolean | null; partnerName
   return { married: null, partnerName: "" };
 }
 
-function toggleButtonStyle(theme: AppTheme, active: boolean, accent: string) {
+function toggleButtonStyle(active: boolean, accent: string) {
   return {
     border: `1px solid ${active ? accent : theme.border}`,
     borderRadius: "10px",
@@ -40,7 +39,7 @@ function toggleButtonStyle(theme: AppTheme, active: boolean, accent: string) {
   } as const;
 }
 
-function partnerInputStyle(theme: AppTheme) {
+function partnerInputStyle() {
   return {
     width: "100%",
     boxSizing: "border-box",
@@ -58,7 +57,7 @@ function partnerInputStyle(theme: AppTheme) {
 }
 
 export default function MarriageSetupStep({
-  theme, step, stepNumber, totalSteps, value, onChange, onBack, onNext, onFinish, onValidityChange,
+  step, stepNumber, totalSteps, value, onChange, onBack, onNext, onFinish, onValidityChange,
 }: MarriageSetupStepProps) {
   const { married, partnerName } = parseMarriageValue(value);
   const partnerNameTooShort = married === true && partnerName.length > 0 && partnerName.length < MIN_QUERY_LENGTH;
@@ -79,7 +78,6 @@ export default function MarriageSetupStep({
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -94,14 +92,14 @@ export default function MarriageSetupStep({
         <button
           type="button"
           onClick={() => handleMarriedToggle(true)}
-          style={toggleButtonStyle(theme, married === true, "#db2777")}
+          style={toggleButtonStyle(married === true, "#db2777")}
         >
           Married
         </button>
         <button
           type="button"
           onClick={() => handleMarriedToggle(false)}
-          style={toggleButtonStyle(theme, married === false, "#2563eb")}
+          style={toggleButtonStyle(married === false, "#2563eb")}
         >
           Not married
         </button>
@@ -118,10 +116,10 @@ export default function MarriageSetupStep({
             onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
             minLength={MIN_QUERY_LENGTH}
             maxLength={12}
-            style={partnerInputStyle(theme)}
+            style={partnerInputStyle()}
           />
           {partnerNameTooShort && (
-            <p role="alert" style={{ margin: "-0.55rem 0 0.8rem", fontSize: "0.78rem", fontWeight: 700, color: statusText(theme, "danger") }}>
+            <p role="alert" style={{ margin: "-0.55rem 0 0.8rem", fontSize: "0.78rem", fontWeight: 700, color: statusText("danger") }}>
               IGNs are at least {MIN_QUERY_LENGTH} characters.
             </p>
           )}

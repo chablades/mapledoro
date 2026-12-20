@@ -7,7 +7,7 @@
 import type { Route } from "next";
 import AppShell from "../../components/AppShell";
 import { LinkRow, LinkRowPanel } from "../../components/LinkRow";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
 interface GameCard {
   title: string;
@@ -31,7 +31,7 @@ const GAMES: GameCard[] = [
   },
 ];
 
-function GamesContent({ theme }: { theme: AppTheme }) {
+function GamesContent() {
   return (
     <div className="page-content">
       <div className="page-container">
@@ -43,7 +43,7 @@ function GamesContent({ theme }: { theme: AppTheme }) {
         </div>
 
         <div className="fade-in">
-          <LinkRowPanel label="Games" theme={theme}>
+          <LinkRowPanel label="Games">
             {GAMES.map((game) => (
               <LinkRow
                 key={game.href}
@@ -51,7 +51,6 @@ function GamesContent({ theme }: { theme: AppTheme }) {
                 icon={game.icon}
                 title={game.title}
                 description={game.description}
-                theme={theme}
               />
             ))}
           </LinkRowPanel>
@@ -64,7 +63,7 @@ function GamesContent({ theme }: { theme: AppTheme }) {
 export default function GamesPage() {
   return (
     <AppShell currentPath="/games">
-      {({ theme }) => <GamesContent theme={theme} />}
+      <GamesContent />
     </AppShell>
   );
 }

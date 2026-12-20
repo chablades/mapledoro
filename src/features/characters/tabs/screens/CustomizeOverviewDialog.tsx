@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import ModalShell from "../../../../components/ModalShell";
-import { dialogBtnColors, dialogPrimaryBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 import { useCardReorder, type CardDragProps } from "../../../tools/useCardReorder";
 import type { OverviewSectionId } from "../../model/charactersStore";
 
@@ -16,7 +16,7 @@ const DRAG_HANDLE_COLS = [7, 15];
 const DRAG_HANDLE_ROWS = [4, 12, 20];
 
 // Grip icon on the right of a shown row, signaling it's draggable to reorder.
-function DragHandleIcon({ theme }: { theme: AppTheme }) {
+function DragHandleIcon() {
   return (
     <svg width={12} height={20} viewBox="0 0 24 24" aria-hidden="true">
       {DRAG_HANDLE_COLS.flatMap((cx) => DRAG_HANDLE_ROWS.map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={1.4} fill={theme.muted} />))}
@@ -24,7 +24,7 @@ function DragHandleIcon({ theme }: { theme: AppTheme }) {
   );
 }
 
-function cardStyle(theme: AppTheme, accented: boolean, isDropTarget: boolean, isDragging: boolean): CSSProperties {
+function cardStyle(accented: boolean, isDropTarget: boolean, isDragging: boolean): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -37,7 +37,7 @@ function cardStyle(theme: AppTheme, accented: boolean, isDropTarget: boolean, is
   };
 }
 
-function removeButtonStyle(theme: AppTheme): CSSProperties {
+function removeButtonStyle(): CSSProperties {
   return {
     width: 20,
     height: 20,
@@ -58,35 +58,34 @@ function removeButtonStyle(theme: AppTheme): CSSProperties {
 
 // A currently-shown section, in the Order column: draggable to reorder, click to remove.
 function OrderCard({
-  theme, label, isDragging, isDropTarget, dragProps, onRemove,
-}: {
-  theme: AppTheme; label: string; isDragging: boolean; isDropTarget: boolean; dragProps: CardDragProps; onRemove: () => void;
+  label, isDragging, isDropTarget, dragProps, onRemove,
+}: { label: string; isDragging: boolean; isDropTarget: boolean; dragProps: CardDragProps; onRemove: () => void;
 }) {
   return (
-    <div className="card-reorder-surface" {...dragProps} style={{ ...cardStyle(theme, true, isDropTarget, isDragging), cursor: "grab" }}>
+    <div className="card-reorder-surface" {...dragProps} style={{ ...cardStyle(true, isDropTarget, isDragging), cursor: "grab" }}>
       <button
         type="button"
         aria-label={`Remove ${label}`}
         onClick={onRemove}
-        style={removeButtonStyle(theme)}
+        style={removeButtonStyle()}
       >
         ✓
       </button>
       <span style={{ flex: 1, fontWeight: 700, fontSize: "0.82rem", color: theme.text }}>{label}</span>
-      <DragHandleIcon theme={theme} />
+      <DragHandleIcon />
     </div>
   );
 }
 
 // An eligible but hidden add-on: click to add. It sits in the 2-column Choose grid, so there
 // is no drag, since its position among other unpicked add-ons has no effect.
-function AddonCard({ theme, label, disabled, onAdd }: { theme: AppTheme; label: string; disabled: boolean; onAdd: () => void }) {
+function AddonCard({ label, disabled, onAdd }: { label: string; disabled: boolean; onAdd: () => void }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onAdd}
-      style={{ ...cardStyle(theme, false, false, false), width: "100%", textAlign: "left", fontFamily: "inherit", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1 }}
+      style={{ ...cardStyle(false, false, false), width: "100%", textAlign: "left", fontFamily: "inherit", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1 }}
     >
       <span style={{ width: 18, height: 18, borderRadius: 6, flexShrink: 0, border: `1px solid ${theme.border}` }} />
       <span style={{ flex: 1, fontWeight: 700, fontSize: "0.82rem", color: theme.text }}>{label}</span>
@@ -96,13 +95,13 @@ function AddonCard({ theme, label, disabled, onAdd }: { theme: AppTheme; label: 
 
 // Single-select radio card for the Anchor group. Sits in the same 2-col Choose grid as
 // AddonCard so the whole left column reads as one consistent picker grid.
-function AnchorCard({ theme, label, active, onSelect }: { theme: AppTheme; label: string; active: boolean; onSelect: () => void }) {
+function AnchorCard({ label, active, onSelect }: { label: string; active: boolean; onSelect: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onSelect}
-      style={{ ...cardStyle(theme, active, false, false), width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer" }}
+      style={{ ...cardStyle(active, false, false), width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer" }}
     >
       <span style={{ width: 16, height: 16, borderRadius: "50%", flexShrink: 0, border: `1px solid ${active ? theme.accent : theme.border}`, background: active ? theme.accent : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {active && <span style={{ width: 6, height: 6, borderRadius: "50%", background: theme.accentOn }} />}
@@ -112,7 +111,7 @@ function AnchorCard({ theme, label, active, onSelect }: { theme: AppTheme; label
   );
 }
 
-function groupLabelStyle(theme: AppTheme): CSSProperties {
+function groupLabelStyle(): CSSProperties {
   return { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 0.4rem" };
 }
 
@@ -135,7 +134,6 @@ function cardGridStyle(): CSSProperties {
 // the saved order works. Removing a card belonging to the active anchor breaks that bundle
 // back into loose add-ons, clearing anchorId, rather than leaving a half-selected anchor.
 export default function CustomizeOverviewDialog({
-  theme,
   eligibleSections,
   anchors,
   maxAddons,
@@ -145,7 +143,6 @@ export default function CustomizeOverviewDialog({
   onSave,
   onReset,
 }: {
-  theme: AppTheme;
   eligibleSections: { id: OverviewSectionId; label: string; isLarge: boolean }[];
   anchors: OverviewAnchorDef[];
   maxAddons: number;
@@ -214,7 +211,6 @@ export default function CustomizeOverviewDialog({
 
   return (
     <ModalShell
-      theme={theme}
       className="customize-overview-dialog"
       ariaLabel="Customize Overview layout"
       onClose={onClose}
@@ -244,15 +240,15 @@ export default function CustomizeOverviewDialog({
 
       <div className="customize-overview-body" style={{ padding: "0.85rem 1.1rem", overflowY: "auto", flex: 1, minHeight: 0 }}>
         <div className="customize-overview-choose">
-          <p style={groupLabelStyle(theme)}>Anchor</p>
+          <p style={groupLabelStyle()}>Anchor</p>
           <div style={{ ...cardGridStyle(), marginBottom: "1rem" }}>
-            <AnchorCard theme={theme} label="None" active={anchorId === null} onSelect={() => selectAnchor(null)} />
+            <AnchorCard label="None" active={anchorId === null} onSelect={() => selectAnchor(null)} />
             {anchors.map((a) => (
-              <AnchorCard key={a.id} theme={theme} label={a.label} active={anchorId === a.id} onSelect={() => selectAnchor(a)} />
+              <AnchorCard key={a.id} label={a.label} active={anchorId === a.id} onSelect={() => selectAnchor(a)} />
             ))}
           </div>
 
-          <p style={groupLabelStyle(theme)}>Add-ons</p>
+          <p style={groupLabelStyle()}>Add-ons</p>
           {anchorActive ? (
             <p style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 600, margin: 0 }}>
               This anchor already fills the layout on its own. Pick &quot;None&quot; above to build a custom mix of add-ons instead.
@@ -260,7 +256,7 @@ export default function CustomizeOverviewDialog({
           ) : (
             <div style={cardGridStyle()}>
               {availableAddons.map((s) => (
-                <AddonCard key={s.id} theme={theme} label={s.label} disabled={atAddonCap} onAdd={() => addSection(s.id)} />
+                <AddonCard key={s.id} label={s.label} disabled={atAddonCap} onAdd={() => addSection(s.id)} />
               ))}
               {availableAddons.length === 0 && (
                 <span style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 600 }}>Nothing else is eligible for this character.</span>
@@ -270,12 +266,11 @@ export default function CustomizeOverviewDialog({
         </div>
 
         <div className="customize-overview-order" style={{ marginTop: "1.25rem" }}>
-          <p style={groupLabelStyle(theme)}>Order</p>
+          <p style={groupLabelStyle()}>Order</p>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {order.map((id, index) => (
               <OrderCard
                 key={id}
-                theme={theme}
                 label={labelsById.get(id) ?? id}
                 isDragging={isDragging(index)}
                 isDropTarget={isDropTarget(index)}
@@ -302,10 +297,10 @@ export default function CustomizeOverviewDialog({
           </button>
         ) : <span />}
         <div style={{ display: "flex", gap: "0.55rem" }}>
-          <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn" style={dialogBtnColors(theme)}>
+          <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn">
             Cancel
           </button>
-          <button type="button" onClick={() => onSave(order)} className="tool-btn tool-dialog-btn" style={dialogPrimaryBtnColors(theme)}>
+          <button type="button" onClick={() => onSave(order)} className="tool-dialog-btn-primary tool-btn tool-dialog-btn">
             Save
           </button>
         </div>

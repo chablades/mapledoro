@@ -1,8 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
+import { theme } from "../../../components/themes";
 
 export interface ResultMetric {
   label: string;
@@ -43,7 +43,7 @@ const subheadStyle: CSSProperties = {
 
 /** Label left, value right, on a tint. Not a bordered box: a card inside a card
  *  is always wrong. */
-function MetricRow({ theme, metric }: { theme: AppTheme; metric: ResultMetric }) {
+function MetricRow({ metric }: { metric: ResultMetric }) {
   return (
     <div
       style={{
@@ -61,7 +61,7 @@ function MetricRow({ theme, metric }: { theme: AppTheme; metric: ResultMetric })
         style={{
           fontSize: "1.15rem",
           fontWeight: 800,
-          color: metric.danger ? statusText(theme, "danger") : theme.accentText,
+          color: metric.danger ? statusText("danger") : theme.accentText,
         }}
       >
         {metric.value}
@@ -70,7 +70,7 @@ function MetricRow({ theme, metric }: { theme: AppTheme; metric: ResultMetric })
   );
 }
 
-function RowList({ theme, rows }: { theme: AppTheme; rows: ResultRow[] }) {
+function RowList({ rows }: { rows: ResultRow[] }) {
   return (
     <>
       {rows.map((row) => (
@@ -98,8 +98,6 @@ function RowList({ theme, rows }: { theme: AppTheme; rows: ResultRow[] }) {
 /** Shared by Liberation and Astra: the same estimate, milestone list, and weekly
  *  income breakdown, differing only in labels and how many metrics they carry. */
 export function ResultsPanel({
-  theme,
-  sectionPanel,
   metrics,
   milestonesTitle,
   milestones,
@@ -108,8 +106,6 @@ export function ResultsPanel({
   breakdownEmpty,
   totals,
 }: {
-  theme: AppTheme;
-  sectionPanel: CSSProperties;
   metrics: ResultMetric[];
   milestonesTitle: string;
   milestones: ResultRow[];
@@ -119,8 +115,8 @@ export function ResultsPanel({
   totals: ResultTotal[];
 }) {
   return (
-    <section className="fade-in panel-card" style={{ ...sectionPanel, marginBottom: "1.25rem" }}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Estimated Completion</h2>
+    <section className="tool-panel fade-in panel-card" style={{ marginBottom: "1.25rem" }}>
+      <h2 className="tool-panel-title">Estimated Completion</h2>
 
       <div
         style={{
@@ -131,14 +127,14 @@ export function ResultsPanel({
         }}
       >
         {metrics.map((m) => (
-          <MetricRow key={m.label} theme={theme} metric={m} />
+          <MetricRow key={m.label} metric={m} />
         ))}
       </div>
 
       {milestones.length > 0 && (
         <div style={{ marginBottom: "1.25rem" }}>
           <h3 style={{ ...subheadStyle, color: theme.text }}>{milestonesTitle}</h3>
-          <RowList theme={theme} rows={milestones} />
+          <RowList rows={milestones} />
         </div>
       )}
 
@@ -147,7 +143,7 @@ export function ResultsPanel({
         <p style={{ fontSize: "0.82rem", fontWeight: 600, color: theme.muted, margin: 0 }}>{breakdownEmpty}</p>
       ) : (
         <>
-          <RowList theme={theme} rows={breakdown} />
+          <RowList rows={breakdown} />
           <div style={{ paddingTop: "8px", marginTop: "4px" }}>
             {totals.map((t) => (
               <div

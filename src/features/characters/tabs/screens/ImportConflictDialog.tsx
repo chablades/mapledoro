@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import ModalShell from "../../../../components/ModalShell";
-import { dialogBtnColors, dialogPrimaryBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 import {
   IMPORT_SECTION_DEFS,
   type ImportSectionId,
@@ -13,7 +13,7 @@ import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 
 type Choice = "mine" | "imported";
 
-function rowStyle(theme: AppTheme, isLast: boolean): CSSProperties {
+function rowStyle(isLast: boolean): CSSProperties {
   return {
     gap: "0.4rem",
     padding: "0.55rem 0",
@@ -21,7 +21,7 @@ function rowStyle(theme: AppTheme, isLast: boolean): CSSProperties {
   };
 }
 
-function pillStyle(theme: AppTheme, active: boolean): CSSProperties {
+function pillStyle(active: boolean): CSSProperties {
   return {
     border: `1px solid ${active ? theme.accent : theme.border}`,
     borderRadius: "999px",
@@ -37,27 +37,25 @@ function pillStyle(theme: AppTheme, active: boolean): CSSProperties {
 }
 
 function ChoiceRow({
-  theme,
   label,
   value,
   onChange,
   isLast,
 }: {
-  theme: AppTheme;
   label: string;
   value: Choice;
   onChange: (next: Choice) => void;
   isLast: boolean;
 }) {
   return (
-    <div className="import-conflict-row" style={rowStyle(theme, isLast)}>
+    <div className="import-conflict-row" style={rowStyle(isLast)}>
       <span style={{ fontWeight: 700, fontSize: "0.82rem", color: theme.text }}>{label}</span>
       <div className="import-conflict-pills" style={{ display: "flex", gap: "0.4rem" }}>
         <button
           type="button"
           aria-pressed={value === "mine"}
           onClick={() => onChange("mine")}
-          style={pillStyle(theme, value === "mine")}
+          style={pillStyle(value === "mine")}
         >
           {CHARACTERS_COPY.importConflict.keepMine}
         </button>
@@ -65,7 +63,7 @@ function ChoiceRow({
           type="button"
           aria-pressed={value === "imported"}
           onClick={() => onChange("imported")}
-          style={pillStyle(theme, value === "imported")}
+          style={pillStyle(value === "imported")}
         >
           {CHARACTERS_COPY.importConflict.takeImported}
         </button>
@@ -87,14 +85,12 @@ function expandInitialChoices(initial: Choice | Record<ImportSectionId, Choice> 
 }
 
 export default function ImportConflictDialog({
-  theme,
   existing,
   initialChoice,
   roleControl,
   onClose,
   onConfirm,
 }: {
-  theme: AppTheme;
   existing: StoredCharacterRecord;
   /** The row's current bulk choice, "mine" or "imported", or an already-customized per-section
    *  map when one exists. Omit to start every section at "mine", which is the single-character
@@ -134,7 +130,6 @@ export default function ImportConflictDialog({
 
   return (
     <ModalShell
-      theme={theme}
       ariaLabel="Resolve character import conflict"
       onClose={onClose}
       style={{ width: "min(480px, 100%)", maxHeight: "85vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
@@ -163,7 +158,7 @@ export default function ImportConflictDialog({
           type="button"
           onClick={() => applyToAllSections("mine")}
           className="tool-btn tool-dialog-btn"
-          style={{ ...dialogBtnColors(theme), color: theme.text }}
+          style={{ color: theme.text }}
         >
           {CHARACTERS_COPY.importConflict.keepAllMine}
         </button>
@@ -171,7 +166,7 @@ export default function ImportConflictDialog({
           type="button"
           onClick={() => applyToAllSections("imported")}
           className="tool-btn tool-dialog-btn"
-          style={{ ...dialogBtnColors(theme), color: theme.text }}
+          style={{ color: theme.text }}
         >
           {CHARACTERS_COPY.importConflict.takeAllImported}
         </button>
@@ -190,7 +185,6 @@ export default function ImportConflictDialog({
       >
         {roleControl && (
           <ChoiceRow
-            theme={theme}
             label={CHARACTERS_COPY.importConflict.roleLabel}
             value={useFileRole ? "imported" : "mine"}
             onChange={(next) => setUseFileRole(next === "imported")}
@@ -200,7 +194,6 @@ export default function ImportConflictDialog({
         {IMPORT_SECTION_DEFS.map((section, index) => (
           <ChoiceRow
             key={section.id}
-            theme={theme}
             label={section.label}
             value={choices[section.id]}
             onChange={(next) => setChoices((prev) => ({ ...prev, [section.id]: next }))}
@@ -210,14 +203,13 @@ export default function ImportConflictDialog({
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.55rem", padding: "0.8rem 1.1rem", borderTop: `1px solid ${theme.border}` }}>
-        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn" style={dialogBtnColors(theme)}>
+        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn">
           {CHARACTERS_COPY.importConflict.cancelButton}
         </button>
         <button
           type="button"
           onClick={() => onConfirm(choices, roleControl ? useFileRole : undefined)}
-          className="tool-btn tool-dialog-btn"
-          style={dialogPrimaryBtnColors(theme)}
+          className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
         >
           {CHARACTERS_COPY.importConflict.confirmButton}
         </button>

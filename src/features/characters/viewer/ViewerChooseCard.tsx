@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type DragEvent } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { CHARACTERS_COPY } from "../tabs/content";
 import { secondaryButtonStyle, subtitleStyle, titleStyle } from "../tabs/components/uiStyles";
@@ -9,6 +8,7 @@ import ExportMention from "../tabs/components/ExportMention";
 import { useTouchDevice } from "../share/useTouchDevice";
 import BackToHubLink from "../tabs/components/BackToHubLink";
 import CardOutline from "../share/CardOutline";
+import { theme } from "../../../components/themes";
 
 const COPY = CHARACTERS_COPY.characterViewer;
 
@@ -36,8 +36,7 @@ export const viewerChooseStyles = `
 const captionTitleStyle: CSSProperties = { fontSize: "0.92rem", fontWeight: 800 };
 
 /** What /characters/view shows before a card is open (and what the hub's View tile opens). */
-export default function ViewerChooseCard({ theme, reading, error, onFile }: {
-  theme: AppTheme;
+export default function ViewerChooseCard({ reading, error, onFile }: {
   reading: boolean;
   error: string | null;
   onFile: (file: File) => void;
@@ -66,18 +65,18 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
   return (
     <>
       <div style={{ marginBottom: "0.65rem" }}>
-        <BackToHubLink theme={theme} />
+        <BackToHubLink />
       </div>
       <h1 style={titleStyle()}>{COPY.title}</h1>
-      <p style={subtitleStyle(theme)}>
+      <p style={subtitleStyle()}>
         {COPY.subtitlePrefix}{" "}
-        <ExportMention theme={theme} label={COPY.subtitleSuffix} punctuation={isTouch ? "," : "."} />
+        <ExportMention label={COPY.subtitleSuffix} punctuation={isTouch ? "," : "."} />
         {isTouch && " " + COPY.subtitleQr}
       </p>
-      <p style={{ ...subtitleStyle(theme), marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
+      <p style={{ ...subtitleStyle(), marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
 
       {error && (
-        <p role="alert" style={{ margin: "0.9rem 0 0", color: statusText(theme, "danger"), fontWeight: 700, fontSize: "0.85rem" }}>
+        <p role="alert" style={{ margin: "0.9rem 0 0", color: statusText("danger"), fontWeight: 700, fontSize: "0.85rem" }}>
           {error}
         </p>
       )}
@@ -92,7 +91,7 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <CardOutline theme={theme} />
+        <CardOutline />
         <span role="status" style={{ display: "grid", justifyItems: "center", gap: "0.1rem" }}>
           {reading ? (
             <span style={{ ...captionTitleStyle, color: theme.muted }}>{COPY.reading}</span>
@@ -111,7 +110,7 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
             type="button"
             disabled={reading}
             onClick={() => scanInputRef.current?.click()}
-            style={secondaryButtonStyle(theme)}
+            style={secondaryButtonStyle()}
           >
             {COPY.scanQrButton}
           </button>

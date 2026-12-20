@@ -3,7 +3,6 @@
   Centralizes step-to-component mapping so each step can be specialized later.
 */
 import type { ComponentType } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { getFlowStepByIndex, getVisibleStepInfo, type SetupFlowId } from "./flows";
 import { getClassSetupOverrides } from "./data/nexonJobMapping";
 import type { SetupStepId, SetupStepDefinition } from "./steps";
@@ -23,7 +22,6 @@ import BuffsSetupStep from "./components/BuffsSetupStep";
 import LegionArtifactsSetupStep from "./components/LegionArtifactsSetupStep";
 
 interface StepRendererProps {
-  theme: AppTheme;
   flowId: SetupFlowId;
   stepIndex: number;
   jobName?: string;
@@ -62,7 +60,6 @@ interface StepRendererProps {
 /** Superset props shape every step component must be assignable from. Each concrete
  *  component destructures only the subset it needs. */
 interface SetupStepComponentProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   flowId?: SetupFlowId;
   stepNumber: number;
@@ -106,7 +103,6 @@ const STEP_COMPONENTS: Record<SetupStepId, ComponentType<SetupStepComponentProps
 };
 
 export default function StepRenderer({
-  theme,
   flowId,
   stepIndex,
   jobName = "",
@@ -145,7 +141,6 @@ export default function StepRenderer({
       // Stats' Inner Ability while already on Stats. substepJumpNonce always changes when
       // jumpToSubstep fires, forcing the lazy substep-index initializer to rerun.
       key={`${step.id}-${substepJumpNonce ?? 0}`}
-      theme={theme}
       step={step}
       flowId={flowId}
       stepNumber={visibleNumber}

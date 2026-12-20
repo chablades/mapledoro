@@ -2,19 +2,19 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { numericKeyDown } from "../../../../lib/inputUtils";
-import type { AppTheme } from "../../../../components/themes";
 import HoverTooltip from "../../../../components/HoverTooltip";
+import { theme, alpha } from "../../../../components/themes";
 
-const leveledIconTileStyle = (theme: AppTheme, active: boolean): CSSProperties => ({
+const leveledIconTileStyle = (active: boolean): CSSProperties => ({
   width: 68, flexShrink: 0,
   border: `1px solid ${active ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: active ? `${theme.accent}15` : theme.bg,
+  background: active ? alpha(theme.accent, 0.08) : theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
   padding: "7px 6px", boxSizing: "border-box",
 });
 
-const leveledIconTileInputStyle = (theme: AppTheme): CSSProperties => ({
+const leveledIconTileInputStyle = (): CSSProperties => ({
   width: 44, textAlign: "center",
   border: `1px solid ${theme.border}`, borderRadius: 6,
   background: theme.bg, color: theme.text,
@@ -24,7 +24,7 @@ const leveledIconTileInputStyle = (theme: AppTheme): CSSProperties => ({
 
 // Read-only counterpart: no accent highlight, since there's nothing being "selected" on a
 // display-only tile (mirrors EquipmentSetupStep's ReadOnlySymbolTile convention).
-const readOnlyLeveledIconTileStyle = (theme: AppTheme): CSSProperties => ({
+const readOnlyLeveledIconTileStyle = (): CSSProperties => ({
   width: 68, flexShrink: 0,
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -38,19 +38,18 @@ const readOnlyLeveledIconTileStyle = (theme: AppTheme): CSSProperties => ({
  * Buffs setup steps. Dims/greyscales the icon and shows the full name via tooltip when
  * level is 0. Callers own clamping the value before it reaches storage.
  */
-export function LeveledIconTile({ icon, name, level, onLevel, max, min = 0, theme }: {
+export function LeveledIconTile({ icon, name, level, onLevel, max, min = 0 }: {
   icon: ReactNode;
   name: string;
   level: string;
   onLevel: (val: string) => void;
   max: number;
   min?: number;
-  theme: AppTheme;
 }) {
   const active = (Number.parseInt(level || "0", 10) || 0) > 0;
   return (
-    <div style={leveledIconTileStyle(theme, active)}>
-      <HoverTooltip label={name} theme={theme}>
+    <div style={leveledIconTileStyle(active)}>
+      <HoverTooltip label={name}>
         <div style={{ opacity: active ? 1 : 0.35, filter: active ? "none" : "grayscale(1)", lineHeight: 0 }}>
           {icon}
         </div>
@@ -66,7 +65,7 @@ export function LeveledIconTile({ icon, name, level, onLevel, max, min = 0, them
         placeholder={String(min)}
         onChange={(e) => onLevel(e.target.value)}
         onKeyDown={numericKeyDown}
-        style={leveledIconTileInputStyle(theme)}
+        style={leveledIconTileInputStyle()}
       />
     </div>
   );
@@ -77,17 +76,16 @@ export function LeveledIconTile({ icon, name, level, onLevel, max, min = 0, them
  * level renders as plain "level/max" text, matching the in-game V Matrix readout, instead of
  * an input.
  */
-export function ReadOnlyLeveledIconTile({ icon, name, level, max, theme }: {
+export function ReadOnlyLeveledIconTile({ icon, name, level, max }: {
   icon: ReactNode;
   name: string;
   level: number;
   max: number;
-  theme: AppTheme;
 }) {
   const active = level > 0;
   return (
-    <HoverTooltip label={name} theme={theme}>
-      <div style={readOnlyLeveledIconTileStyle(theme)}>
+    <HoverTooltip label={name}>
+      <div style={readOnlyLeveledIconTileStyle()}>
         <div style={{ opacity: active ? 1 : 0.35, filter: active ? "none" : "grayscale(1)", lineHeight: 0 }}>
           {icon}
         </div>

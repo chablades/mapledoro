@@ -6,14 +6,12 @@ import { CharacterDropdown } from "../../../components/CharacterSyncPanel";
 import HoverTooltip from "../../../components/HoverTooltip";
 import { ErdaSkillIcon, ItemIcon, MarkIcon, MobSprite, SkillIcon } from "../../../components/ResourceImage";
 import { SegmentedToggle } from "../../../components/SegmentedToggle";
-import type { AppTheme } from "../../../components/themes";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { useMounted } from "../../../lib/useMounted";
 import { formatExpCompact, formatMesoFull, formatPct } from "../format";
 import { formatShortDate } from "../date";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { Field, ToolNumberInput } from "../shared-ui";
-import { toolStyles } from "../tool-styles";
 import { dataTableTh, dropdownShadow } from "../shared-styles";
 import {
   ADV_EXP_TICKET_ICON,
@@ -76,6 +74,7 @@ import {
 import { worldServerType } from "../boss-crystals/boss-crystals-types";
 import { readCharacterToolData, writeCharacterToolData } from "../characterToolStorage";
 import { readToolProgress, writeToolLevel } from "../toolLevel";
+import { theme } from "../../../components/themes";
 
 type ExpTab = "buffs" | "all-in-one" | "resources";
 type AllInOneNumberKey =
@@ -411,19 +410,17 @@ const iconRowStyle: React.CSSProperties = { display: "flex", alignItems: "center
 /** The level past which no Burning type grants extra levels. */
 const BURNING_MAX_LEVEL = 270;
 
-function expPanelStyle(styles: ReturnType<typeof toolStyles>): React.CSSProperties {
-  return { ...styles.sectionPanel, borderRadius: "14px" };
+function expPanelStyle(): React.CSSProperties {
+  return { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem", borderRadius: "14px" };
 }
 
 /** Surfaces nested inside a panel. `timerBg` separates them from the panel's own `panel` fill,
  *  and the radius stays under the panel's 14px so the corners nest instead of fighting. */
-function innerCardStyle(theme: AppTheme): React.CSSProperties {
+function innerCardStyle(): React.CSSProperties {
   return { background: theme.timerBg, border: `1px solid ${theme.border}`, borderRadius: 12 };
 }
 
-function fullWidthControl(base: React.CSSProperties): React.CSSProperties {
-  return { ...base, width: "100%", height: 35 };
-}
+const fullWidthControl: React.CSSProperties = { width: "100%", height: 35 };
 
 function disabledControl(base: React.CSSProperties): React.CSSProperties {
   return { ...base, opacity: 0.65, cursor: "not-allowed" };
@@ -431,7 +428,7 @@ function disabledControl(base: React.CSSProperties): React.CSSProperties {
 
 /** Button reset, so `tool-header-back` can carry the look of the back link. `margin-left: auto` on
  *  a fit-width block is what pushes it to the panel's right edge. */
-function importLinkStyle(theme: AppTheme): React.CSSProperties {
+function importLinkStyle(): React.CSSProperties {
   return {
     display: "block",
     width: "fit-content",
@@ -449,11 +446,10 @@ function importLinkStyle(theme: AppTheme): React.CSSProperties {
   };
 }
 
-export default function ExpCalculatorWorkspace({ theme }: { theme: AppTheme }) {
+export default function ExpCalculatorWorkspace() {
   const mounted = useMounted();
   const [tab, setTab] = useState<ExpTab>("buffs");
   const [imported, setImported] = useState<ImportedFarmingRate | null>(null);
-  const panelStyle = expPanelStyle(toolStyles(theme));
 
   // Each tab unmounts when it isn't showing, so the import is a one-shot handoff: the Farming tab
   // stashes its hourly rate and character here, the Daily / Weekly tab seeds itself from it on
@@ -510,27 +506,25 @@ export default function ExpCalculatorWorkspace({ theme }: { theme: AppTheme }) {
       `}</style>
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="EXP Calculator"
           description="Calculate hourly farming rates, weekly EXP gained, and view resources."
         />
 
         <SegmentedToggle
-          theme={theme}
+          panel
           options={TAB_OPTIONS}
           labels={TAB_LABELS}
           value={tab}
           ariaLabel="Calculator"
           onChange={changeTab}
-          sectionPanel={panelStyle}
         />
 
         {/* One entrance on the content that actually swapped, not one per panel; keyed
             so switching tabs remounts the wrapper and replays the site-wide fade. */}
         <div key={tab} className="fade-in">
-          {tab === "buffs" && <BuffsTab theme={theme} onImportHourlyExp={importHourlyExp} />}
-          {tab === "all-in-one" && <AllInOneTab theme={theme} imported={imported} />}
-          {tab === "resources" && <ResourcesTab theme={theme} />}
+          {tab === "buffs" && <BuffsTab onImportHourlyExp={importHourlyExp} />}
+          {tab === "all-in-one" && <AllInOneTab imported={imported} />}
+          {tab === "resources" && <ResourcesTab />}
         </div>
       </div>
     </div>
@@ -538,18 +532,13 @@ export default function ExpCalculatorWorkspace({ theme }: { theme: AppTheme }) {
 }
 
 function BuffsTab({
-  theme,
   onImportHourlyExp,
 }: {
-  theme: AppTheme;
   onImportHourlyExp: (hourlyExp: number, charName: string | null) => void;
 }) {
-  const styles = toolStyles(theme);
-  const inputStyle = fullWidthControl(styles.inputStyle);
-  const characterDropdownInputStyle: React.CSSProperties = { ...styles.inputStyle, width: "100%" };
-  const selectStyle = fullWidthControl(styles.selectStyle);
-  const labelStyle = styles.labelStyle;
-  const panelStyle = expPanelStyle(styles);
+  const inputStyle = fullWidthControl;
+  const selectStyle = fullWidthControl;
+  const panelStyle = expPanelStyle();
   const [initial] = useState(initialFarmingState);
   const [monster, setMonster] = useState<MonsterExpInput>(initial.monster);
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
@@ -650,38 +639,34 @@ function BuffsTab({
     <>
       <div className="exp-duo-grid">
         <div style={panelStyle}>
-          <Field label="Character" style={labelStyle}>
+          <Field label="Character">
             <CharacterDropdown
-              theme={theme}
               characters={characters}
               selectedCharName={selectedCharName}
               onCharChange={updateCharacter}
-              inputStyle={characterDropdownInputStyle}
               nullOption={{ label: "Manual Level", subtitle: "No character selected" }}
               triggerStyle={{ maxWidth: "none", minWidth: 0, width: "100%" }}
             />
           </Field>
           <div className="exp-grid" style={{ marginTop: 12 }}>
-            <NumberField label="Character Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL - 1} value={monster.playerLevel} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateProgress({ playerLevel: value })} />
-            <NumberField label="Current EXP %" min={0} max={99.999} decimal value={monster.currentPercent} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateProgress({ currentPercent: value })} />
-            <NumberField label="Target Level" min={MIN_EXP_LEVEL + 1} max={MAX_EXP_LEVEL} value={monster.targetLevel} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateSavedMonsterField("targetLevel", value)} />
-            <NumberField label="Hourly Kill Count" min={0} value={monster.hourlyKillCount} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateSavedMonsterField("hourlyKillCount", value)} />
+            <NumberField label="Character Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL - 1} value={monster.playerLevel} onChange={(value) => updateProgress({ playerLevel: value })} />
+            <NumberField label="Current EXP %" min={0} max={99.999} decimal value={monster.currentPercent} onChange={(value) => updateProgress({ currentPercent: value })} />
+            <NumberField label="Target Level" min={MIN_EXP_LEVEL + 1} max={MAX_EXP_LEVEL} value={monster.targetLevel} onChange={(value) => updateSavedMonsterField("targetLevel", value)} />
+            <NumberField label="Hourly Kill Count" min={0} value={monster.hourlyKillCount} onChange={(value) => updateSavedMonsterField("hourlyKillCount", value)} />
           </div>
         </div>
 
         <div style={panelStyle}>
-          <Field label="Monster" style={labelStyle}>
+          <Field label="Monster">
             <MonsterSelector
-              theme={theme}
               selected={selectedMonster}
               playerLevel={monster.playerLevel}
-              inputStyle={inputStyle}
               onSelect={updateSelectedMonster}
             />
           </Field>
           <div className="exp-grid" style={{ marginTop: 12 }}>
-            <NumberField label="Monster Level" min={1} max={MAX_EXP_LEVEL} value={monster.monsterLevel} labelStyle={labelStyle} inputStyle={inputStyle} disabled onChange={() => undefined} />
-            <NumberField label="Monster Base EXP" min={0} value={monster.monsterBaseExp} labelStyle={labelStyle} inputStyle={inputStyle} disabled onChange={() => undefined} />
+            <NumberField label="Monster Level" min={1} max={MAX_EXP_LEVEL} value={monster.monsterLevel} disabled onChange={() => undefined} />
+            <NumberField label="Monster Base EXP" min={0} value={monster.monsterBaseExp} disabled onChange={() => undefined} />
           </div>
         </div>
       </div>
@@ -689,7 +674,7 @@ function BuffsTab({
       <div className="exp-duo-grid">
         {EXCLUSIVE_BUFF_SECTIONS.map((section) => (
           <div key={section.title} style={panelStyle}>
-            <SectionTitle theme={theme} label={section.title} />
+            <SectionTitle label={section.title} />
             <div className={section.title === "Use Coupon" ? "exp-grid exp-coupon-grid" : "exp-grid"}>
               {section.buffs.map(({ groupId, buff }) => {
                 const selected = buffs.exclusive[groupId] === buff.id;
@@ -699,7 +684,7 @@ function BuffsTab({
                     key={buff.id}
                     className="exp-buff-card panel-card"
                     onClick={() => updateExclusiveBuff(groupId, selected ? "none" : buff.id)}
-                    style={buffButtonStyle(theme, selected)}
+                    style={buffButtonStyle(selected)}
                   >
                     <BuffIcon icon={buff.icon} label={buff.label} />
                     <span>{buff.label}</span>
@@ -712,18 +697,18 @@ function BuffsTab({
       </div>
 
       <div style={panelStyle}>
-        <SectionTitle theme={theme} label={ADDITIVE_BUFF_GROUP.section} />
+        <SectionTitle label={ADDITIVE_BUFF_GROUP.section} />
         <div className="exp-tile-row">
           {ADDITIVE_BUFF_GROUP.buffs.map((buff) => {
             const selected = Boolean(buffs.additive[buff.id]);
             return (
-              <HoverTooltip key={buff.id} theme={theme} label={buff.label}>
+              <HoverTooltip key={buff.id} label={buff.label}>
                 <button
                   type="button"
                   aria-label={buff.label}
                   aria-pressed={selected}
                   onClick={() => updateBuffs((state) => toggleAdditiveBuff(state, buff, !selected))}
-                  style={dailyTileStyle(theme, selected)}
+                  style={dailyTileStyle(selected)}
                 >
                   <BuffIcon icon={buff.icon} label={buff.label} />
                 </button>
@@ -734,22 +719,19 @@ function BuffsTab({
       </div>
 
       <div style={panelStyle}>
-        <SectionTitle theme={theme} label="Selectable Buffs" />
+        <SectionTitle label="Selectable Buffs" />
         <div className="exp-tile-row">
           {tileSelectBuffs.map((buff) => (
             <SelectLevelTile
               key={buff.id}
-              theme={theme}
               buff={buff}
               value={buffs.selects[buff.id] ?? 0}
-              inputStyle={styles.inputStyle}
               onChange={(value) => updateSelectBuff(buff.id, value)}
             />
           ))}
           {EXP_NODE_TILES.map((tile) => (
             <ExpNodeTile
               key={tile.value}
-              theme={theme}
               tile={tile}
               selected={(buffs.selects["exp-node"] ?? 0) === tile.value}
               onToggle={() => toggleExpNode(tile.value)}
@@ -758,7 +740,7 @@ function BuffsTab({
         </div>
         <div className="exp-select-grid" style={{ marginTop: 14 }}>
           {dropdownSelectBuffs.map((buff) => (
-            <Field key={buff.id} label={buff.label} style={labelStyle}>
+            <Field key={buff.id} label={buff.label}>
               <div style={iconRowStyle}>
                 <BuffIcon icon={buff.icon} label={buff.label} />
                 <select
@@ -782,10 +764,10 @@ function BuffsTab({
       <div className="exp-duo-grid">
         {INPUT_BUFF_PANELS.map((panel) => (
           <div key={panel.title} style={panelStyle}>
-            <SectionTitle theme={theme} label={panel.title} />
+            <SectionTitle label={panel.title} />
             <div className="exp-grid">
               {panel.buffs.map((buff) => (
-                <Field key={buff.id} label={buff.label} style={labelStyle}>
+                <Field key={buff.id} label={buff.label}>
                   <div style={iconRowStyle}>
                     <BuffIcon icon={buff.icon} label={buff.label} />
                     <ToolNumberInput
@@ -806,7 +788,6 @@ function BuffsTab({
       </div>
 
       <ExpOverviewPanel
-        theme={theme}
         monster={monster}
         selectedMonster={selectedMonster}
         result={result}
@@ -817,16 +798,12 @@ function BuffsTab({
 }
 
 function MonsterSelector({
-  theme,
   selected,
   playerLevel,
-  inputStyle,
   onSelect,
 }: {
-  theme: AppTheme;
   selected: ExpMonster | null;
   playerLevel: number;
-  inputStyle: React.CSSProperties;
   onSelect: (monster: ExpMonster) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -940,11 +917,11 @@ function MonsterSelector({
         background: theme.panel,
         border: `1px solid ${theme.border}`,
         borderRadius: 8,
-        boxShadow: dropdownShadow(theme),
+        boxShadow: dropdownShadow(),
         padding: 4,
       }}
     >
-      {filtered.length === 0 && <DropdownMessage theme={theme} text="No monsters found." />}
+      {filtered.length === 0 && <DropdownMessage text="No monsters found." />}
       {filtered.map((monster, index) => {
         const active = index === activeIndex;
         return (
@@ -990,7 +967,7 @@ function MonsterSelector({
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={triggerRef} className="tool-input exp-monster-trigger" style={{ ...inputStyle, height: 46, display: "flex", alignItems: "center", gap: 8 }}>
+      <div ref={triggerRef} className="tool-input exp-monster-trigger" style={{ height: 46, display: "flex", alignItems: "center", gap: 8 }}>
         {selected && <MobSprite id={selected.id} size={30} alt={selected.name} />}
         <input
           className="exp-monster-search"
@@ -1037,26 +1014,24 @@ function MonsterSelector({
   );
 }
 
-function DropdownMessage({ theme, text }: { theme: AppTheme; text: string }) {
+function DropdownMessage({ text }: { text: string }) {
   return <div style={{ padding: "9px 10px", color: theme.muted, fontSize: "0.82rem", fontWeight: 700 }}>{text}</div>;
 }
 
 function ExpOverviewPanel({
-  theme,
   monster,
   selectedMonster,
   result,
   onImportHourlyExp,
 }: {
-  theme: AppTheme;
   monster: MonsterExpInput;
   selectedMonster: ExpMonster | null;
   result: MonsterExpResult;
   onImportHourlyExp: (hourlyExp: number) => void;
 }) {
-  const panelStyle = expPanelStyle(toolStyles(theme));
+  const panelStyle = expPanelStyle();
   const visualCardStyle: React.CSSProperties = {
-    ...innerCardStyle(theme),
+    ...innerCardStyle(),
     padding: "14px",
     display: "grid",
     gridTemplateColumns: "96px 1fr",
@@ -1066,7 +1041,7 @@ function ExpOverviewPanel({
   };
   return (
     <div style={panelStyle}>
-      <SectionTitle theme={theme} label="Overview" />
+      <SectionTitle label="Overview" />
       <div className="exp-overview-grid">
         <div style={visualCardStyle}>
           <div style={{ width: 96, minHeight: 104, display: "grid", placeItems: "center" }}>
@@ -1088,10 +1063,10 @@ function ExpOverviewPanel({
           </div>
         </div>
         <div className="exp-results">
-          <MiniMetric theme={theme} label="Hours to Target Level" value={formatHours(result.hoursToTarget)} />
-          <MiniMetric theme={theme} label="Hourly EXP" value={formatExpCompact(result.hourlyExp)} />
-          <MiniMetric theme={theme} label="Total Multiplier" value={`${result.buffMultiplier.toFixed(3)}x`} />
-          <MiniMetric theme={theme} label="Level Bonus" value={`${result.monsterLevelBonus.toFixed(2)}x`} />
+          <MiniMetric label="Hours to Target Level" value={formatHours(result.hoursToTarget)} />
+          <MiniMetric label="Hourly EXP" value={formatExpCompact(result.hourlyExp)} />
+          <MiniMetric label="Total Multiplier" value={`${result.buffMultiplier.toFixed(3)}x`} />
+          <MiniMetric label="Level Bonus" value={`${result.monsterLevelBonus.toFixed(2)}x`} />
         </div>
       </div>
       {/* Switches tabs and seeds state rather than navigating, so it's a button wearing the
@@ -1101,7 +1076,7 @@ function ExpOverviewPanel({
           type="button"
           className="tool-header-back"
           onClick={() => onImportHourlyExp(result.hourlyExp)}
-          style={importLinkStyle(theme)}
+          style={importLinkStyle()}
         >
           Import Into Daily/Weekly Calculator →
         </button>
@@ -1110,22 +1085,18 @@ function ExpOverviewPanel({
   );
 }
 
-function MiniMetric({ theme, label, value }: { theme: AppTheme; label: string; value: string }) {
+function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ ...innerCardStyle(theme), padding: "0.85rem" }}>
+    <div style={{ ...innerCardStyle(), padding: "0.85rem" }}>
       <div className="tool-field-label" style={{ color: theme.muted, marginBottom: 5 }}>{label}</div>
       <div style={{ color: theme.text, fontSize: "1.15rem", fontWeight: 800, lineHeight: 1.15 }}>{value}</div>
     </div>
   );
 }
 
-function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedFarmingRate | null }) {
-  const styles = toolStyles(theme);
-  const inputStyle = fullWidthControl(styles.inputStyle);
-  const selectStyle = fullWidthControl(styles.selectStyle);
-  const characterDropdownInputStyle: React.CSSProperties = { ...styles.inputStyle, width: "100%" };
-  const labelStyle = styles.labelStyle;
-  const panelStyle = expPanelStyle(styles);
+function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
+  const selectStyle = fullWidthControl;
+  const panelStyle = expPanelStyle();
   const [initial] = useState(() => initialAllInOneState(imported));
   const [input, setInput] = useState<AllInOneInput>(initial.input);
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
@@ -1198,22 +1169,20 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
   return (
     <>
       <div style={panelStyle}>
-        <Field label="Character" style={labelStyle}>
+        <Field label="Character">
           <CharacterDropdown
-            theme={theme}
             characters={characters}
             selectedCharName={selectedCharName}
             onCharChange={updateCharacter}
-            inputStyle={characterDropdownInputStyle}
             nullOption={{ label: "Manual Level", subtitle: "No character selected" }}
             triggerStyle={{ maxWidth: "none", minWidth: 0, width: "100%" }}
           />
         </Field>
         <div className="exp-grid" style={{ marginTop: 12 }}>
-          <NumberField label="Current Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL - 1} value={input.startLevel} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateProgress({ startLevel: value })} />
-          <NumberField label="Current EXP %" min={0} max={99.999} decimal value={input.startPercent} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateProgress({ startPercent: value })} />
-          <NumberField label="Target Level" min={MIN_EXP_LEVEL + 1} max={MAX_EXP_LEVEL} value={input.targetLevel} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("targetLevel", value)} />
-          <Field label="Burning" style={labelStyle}>
+          <NumberField label="Current Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL - 1} value={input.startLevel} onChange={(value) => updateProgress({ startLevel: value })} />
+          <NumberField label="Current EXP %" min={0} max={99.999} decimal value={input.startPercent} onChange={(value) => updateProgress({ startPercent: value })} />
+          <NumberField label="Target Level" min={MIN_EXP_LEVEL + 1} max={MAX_EXP_LEVEL} value={input.targetLevel} onChange={(value) => updateNumber("targetLevel", value)} />
+          <Field label="Burning">
             <select
               className="tool-select"
               value={burningSpent ? "" : input.burningType}
@@ -1227,13 +1196,13 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
               <option value="hyperMaxBeyond">Hyper Burning MAX + Beyond</option>
             </select>
           </Field>
-          <DateField label="Start Date" value={input.startDate} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateInput((state) => ({ ...state, startDate: value }))} />
-          <DateField label="End Date" value={input.endDate} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateInput((state) => ({ ...state, endDate: value }))} />
+          <DateField label="Start Date" value={input.startDate} onChange={(value) => updateInput((state) => ({ ...state, startDate: value }))} />
+          <DateField label="End Date" value={input.endDate} onChange={(value) => updateInput((state) => ({ ...state, endDate: value }))} />
         </div>
       </div>
 
       <div style={panelStyle}>
-        <SectionTitle theme={theme} label="Daily Content" />
+        <SectionTitle label="Daily Content" />
         {DAILY_REGIONS.map((region) => (
           <div key={region} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
             {/* Wide enough for "Arcane River" on one line, with `nowrap` as the backstop: the
@@ -1247,15 +1216,14 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
               return (
                 <HoverTooltip
                   key={daily.id}
-                  theme={theme}
-                  label={<TileTooltipLabel theme={theme} title={daily.label} detail={`Lv. ${daily.minLevel}`} />}
+                  label={<TileTooltipLabel title={daily.label} detail={`Lv. ${daily.minLevel}`} />}
                 >
                   <button
                     type="button"
                     aria-label={`${daily.label} (Lv. ${daily.minLevel})`}
                     aria-pressed={selected}
                     onClick={() => toggleDaily(daily.id)}
-                    style={dailyTileStyle(theme, selected)}
+                    style={dailyTileStyle(selected)}
                   >
                     <BuffIcon icon={daily.icon} label={daily.label} />
                   </button>
@@ -1265,11 +1233,11 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
           </div>
         ))}
         <div className="exp-grid" style={{ marginTop: 12 }}>
-          <NumberField label="Arcane River Daily Bonus %" min={0} max={100} value={input.arcaneRiverBonus} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("arcaneRiverBonus", value)} />
-          <NumberField label="Grandis Daily Bonus %" min={0} max={100} value={input.grandisBonus} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("grandisBonus", value)} />
+          <NumberField label="Arcane River Daily Bonus %" min={0} max={100} value={input.arcaneRiverBonus} onChange={(value) => updateNumber("arcaneRiverBonus", value)} />
+          <NumberField label="Grandis Daily Bonus %" min={0} max={100} value={input.grandisBonus} onChange={(value) => updateNumber("grandisBonus", value)} />
         </div>
         <div className="exp-grid" style={{ marginTop: 12 }}>
-          <Field label="Custom Daily" style={labelStyle}>
+          <Field label="Custom Daily">
             <select
               className="tool-select"
               value={input.customDailyMode}
@@ -1281,29 +1249,27 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
             </select>
           </Field>
           {input.customDailyMode === "flat" ? (
-            <NumberField label="Custom Daily EXP" min={0} value={input.customDailyExp} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("customDailyExp", value)} />
+            <NumberField label="Custom Daily EXP" min={0} value={input.customDailyExp} onChange={(value) => updateNumber("customDailyExp", value)} />
           ) : (
             <>
-              <NumberField label="Hourly EXP" min={0} value={input.customHourlyExp} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("customHourlyExp", value)} />
-              <NumberField label="Hours Farmed / Day" min={0} max={24} step="0.5" value={input.customHoursPerDay} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("customHoursPerDay", value)} />
+              <NumberField label="Hourly EXP" min={0} value={input.customHourlyExp} onChange={(value) => updateNumber("customHourlyExp", value)} />
+              <NumberField label="Hours Farmed / Day" min={0} max={24} step="0.5" value={input.customHoursPerDay} onChange={(value) => updateNumber("customHoursPerDay", value)} />
             </>
           )}
         </div>
       </div>
 
       <div style={panelStyle}>
-        <SectionTitle theme={theme} label="Weekly Content and Monster Park" />
+        <SectionTitle label="Weekly Content and Monster Park" />
         <div className="exp-tile-row">
           {WEEKLY_EXP_CONTENT.map((weekly) => (
             <IconLevelTile
               key={weekly.id}
-              theme={theme}
               icon={weekly.icon}
               ariaLabel={`${weekly.label} runs`}
-              tooltip={<TileTooltipLabel theme={theme} title={weekly.label} detail={`Lv. ${weekly.minLevel} · runs / week`} />}
+              tooltip={<TileTooltipLabel title={weekly.label} detail={`Lv. ${weekly.minLevel} · runs / week`} />}
               value={input.weeklyRuns[weekly.id] ?? 0}
               max={3}
-              inputStyle={styles.inputStyle}
               onChange={(runs) => updateWeeklyRun(weekly.id, runs)}
             />
           ))}
@@ -1311,7 +1277,7 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
         {/* Heroic worlds have no reward multiplier to buy, so that dropdown drops out of the
             Epic Dungeon row. */}
         <div className="exp-dungeon-grid" style={{ marginTop: 14 }}>
-          <Field label="Monster Park Dungeon" style={labelStyle}>
+          <Field label="Monster Park Dungeon">
             <div style={iconRowStyle}>
               <BuffIcon icon={MONSTER_PARK_ICON} label="Monster Park" />
               {/* An unset pick shows the dungeon it resolves to rather than a sentinel option.
@@ -1322,9 +1288,9 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
               </select>
             </div>
           </Field>
-          <NumberField label="Monster Park Runs / Day" min={0} max={7} value={input.monsterParkRuns} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("monsterParkRuns", value)} />
-          <NumberField label="Monster Park Bonus EXP %" min={0} max={100} value={input.monsterParkBonus} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("monsterParkBonus", value)} />
-          <Field label="Monster Park Extreme" style={labelStyle}>
+          <NumberField label="Monster Park Runs / Day" min={0} max={7} value={input.monsterParkRuns} onChange={(value) => updateNumber("monsterParkRuns", value)} />
+          <NumberField label="Monster Park Bonus EXP %" min={0} max={100} value={input.monsterParkBonus} onChange={(value) => updateNumber("monsterParkBonus", value)} />
+          <Field label="Monster Park Extreme">
             <div style={iconRowStyle}>
               <BuffIcon icon={MONSTER_PARK_EXTREME_ICON} label="Monster Park Extreme" />
               <select className="tool-select" value={input.mpeRuns > 0 ? "yes" : "no"} onChange={(e) => updateNumber("mpeRuns", e.target.value === "yes" ? 1 : 0)} style={selectStyle}>
@@ -1333,7 +1299,7 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
               </select>
             </div>
           </Field>
-          <Field label="Epic Dungeon" style={labelStyle}>
+          <Field label="Epic Dungeon">
             <div style={iconRowStyle}>
               <BuffIcon icon={SOL_ERDA_ICON} label="Epic Dungeon" />
               <select className="tool-select" value={input.epicDungeonId} onChange={(e) => updateInput((state) => ({ ...state, epicDungeonId: e.target.value }))} style={selectStyle}>
@@ -1343,7 +1309,7 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
             </div>
           </Field>
           {!heroicWorld && (
-            <Field label="Epic Dungeon Reward" style={labelStyle}>
+            <Field label="Epic Dungeon Reward">
               <select className="tool-select" value={input.epicDungeonMultiplier} onChange={(e) => updateNumber("epicDungeonMultiplier", Number(e.target.value))} style={selectStyle}>
                 <option value={0}>0x</option>
                 <option value={1}>1x</option>
@@ -1352,41 +1318,41 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
               </select>
             </Field>
           )}
-          <NumberField label="Epic Dungeon Bonus (1-4x)" min={1} max={4} step="0.5" value={input.epicDungeonExpMultiplier} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("epicDungeonExpMultiplier", value)} />
+          <NumberField label="Epic Dungeon Bonus (1-4x)" min={1} max={4} step="0.5" value={input.epicDungeonExpMultiplier} onChange={(value) => updateNumber("epicDungeonExpMultiplier", value)} />
         </div>
       </div>
 
       <div className="exp-duo-grid">
         <div style={panelStyle}>
-          <SectionTitle theme={theme} label="Events and Tickets" />
+          <SectionTitle label="Events and Tickets" />
           <div className="exp-grid">
-            <NumberField label="Strawberry Farm Tickets" icon={STRAWBERRY_FARM_ICON} min={0} value={input.strawberryTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("strawberryTickets", value)} />
-            <NumberField label="Blueberry Farm Tickets" icon={BLUEBERRY_FARM_ICON} min={0} value={input.blueberryTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("blueberryTickets", value)} />
-            <NumberField label="Mechaberry Farm Tickets" icon={MECHABERRY_FARM_ICON} min={0} value={input.mechaberryTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("mechaberryTickets", value)} />
-            <NumberField label="Crimson Mechaberry Tickets" icon={CRIMSON_MECHABERRY_FARM_ICON} min={0} value={input.crimsonMechaberryTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("crimsonMechaberryTickets", value)} />
-            <NumberField label="Punch King Score / Week" icon={PUNCH_KING_ICON} min={0} max={2050} value={input.punchKingScore} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("punchKingScore", value)} />
-            <NumberField label="Express Boosters (Lv. 260+)" icon={EXPRESS_BOOSTER_ICON} min={0} value={input.expressBoosters} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("expressBoosters", value)} />
-            <NumberField label="Double Up Points / Week" icon={DOUBLE_UP_ICON} min={0} value={input.doubleUpPoints} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("doubleUpPoints", value)} />
-            <NumberField label="Luxe Sauna / MVP Resort Hrs" icon={LUXE_SAUNA_ICON} min={0} decimal value={input.luxeSaunaHours} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("luxeSaunaHours", value)} />
-            <NumberField label="EXP Tickets" icon={EXP_TICKET_ICON} min={0} value={input.expTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("expTickets", value)} />
-            <NumberField label="Advanced EXP Tickets" icon={ADV_EXP_TICKET_ICON} min={0} value={input.advancedExpTickets} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updateNumber("advancedExpTickets", value)} />
+            <NumberField label="Strawberry Farm Tickets" icon={STRAWBERRY_FARM_ICON} min={0} value={input.strawberryTickets} onChange={(value) => updateNumber("strawberryTickets", value)} />
+            <NumberField label="Blueberry Farm Tickets" icon={BLUEBERRY_FARM_ICON} min={0} value={input.blueberryTickets} onChange={(value) => updateNumber("blueberryTickets", value)} />
+            <NumberField label="Mechaberry Farm Tickets" icon={MECHABERRY_FARM_ICON} min={0} value={input.mechaberryTickets} onChange={(value) => updateNumber("mechaberryTickets", value)} />
+            <NumberField label="Crimson Mechaberry Tickets" icon={CRIMSON_MECHABERRY_FARM_ICON} min={0} value={input.crimsonMechaberryTickets} onChange={(value) => updateNumber("crimsonMechaberryTickets", value)} />
+            <NumberField label="Punch King Score / Week" icon={PUNCH_KING_ICON} min={0} max={2050} value={input.punchKingScore} onChange={(value) => updateNumber("punchKingScore", value)} />
+            <NumberField label="Express Boosters (Lv. 260+)" icon={EXPRESS_BOOSTER_ICON} min={0} value={input.expressBoosters} onChange={(value) => updateNumber("expressBoosters", value)} />
+            <NumberField label="Double Up Points / Week" icon={DOUBLE_UP_ICON} min={0} value={input.doubleUpPoints} onChange={(value) => updateNumber("doubleUpPoints", value)} />
+            <NumberField label="Luxe Sauna / MVP Resort Hrs" icon={LUXE_SAUNA_ICON} min={0} decimal value={input.luxeSaunaHours} onChange={(value) => updateNumber("luxeSaunaHours", value)} />
+            <NumberField label="EXP Tickets" icon={EXP_TICKET_ICON} min={0} value={input.expTickets} onChange={(value) => updateNumber("expTickets", value)} />
+            <NumberField label="Advanced EXP Tickets" icon={ADV_EXP_TICKET_ICON} min={0} value={input.advancedExpTickets} onChange={(value) => updateNumber("advancedExpTickets", value)} />
           </div>
         </div>
 
         <div style={panelStyle}>
-          <SectionTitle theme={theme} label="Growth Potions" />
+          <SectionTitle label="Growth Potions" />
           <div className="exp-grid">
             {GROWTH_POTION_OPTIONS.map((potion) => (
-              <NumberField key={potion.id} label={potion.label.endsWith(")") ? potion.label : `${potion.label} (Lv ${potion.minLevel}-${potion.maxLevel})`} icon={potion.icon} min={0} max={1000} value={input.potions[potion.id] ?? 0} labelStyle={labelStyle} inputStyle={inputStyle} onChange={(value) => updatePotion(potion.id, value)} />
+              <NumberField key={potion.id} label={potion.label.endsWith(")") ? potion.label : `${potion.label} (Lv ${potion.minLevel}-${potion.maxLevel})`} icon={potion.icon} min={0} max={1000} value={input.potions[potion.id] ?? 0} onChange={(value) => updatePotion(potion.id, value)} />
             ))}
           </div>
         </div>
       </div>
 
       <div style={panelStyle}>
-        <SectionTitle theme={theme} label="Results" />
+        <SectionTitle label="Results" />
         <div className="exp-overview-grid">
-          <div style={{ ...innerCardStyle(theme), padding: 14, minWidth: 0 }}>
+          <div style={{ ...innerCardStyle(), padding: 14, minWidth: 0 }}>
             <div className="tool-field-label" style={{ color: theme.muted }}>Final Level</div>
             <div style={{ color: theme.text, fontSize: "1.5rem", fontWeight: 800, lineHeight: 1.1, marginTop: 4 }}>
               Lv. {result.level}
@@ -1400,17 +1366,17 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
             </div>
           </div>
           <div style={{ minWidth: 0 }}>
-            <ResultRow theme={theme} label={`Target Lv. ${input.targetLevel}`} value={result.reachedTarget ? "Reached" : `${formatExpCompact(result.remainingToTarget)} left`} />
-            <ResultRow theme={theme} label="End Date (pre-tickets)" value={`Lv. ${result.endDateLevel} (${formatPercent(result.endDatePercent)}%)`} />
-            <ResultRow theme={theme} label="Duration" value={`${result.daysSimulated} days · ${result.weeklyResets} weekly reset${result.weeklyResets === 1 ? "" : "s"}`} />
-            <ResultRow theme={theme} label="Projected to Target" value={formatProjectedDays(result.projectedDaysToTarget)} />
+            <ResultRow label={`Target Lv. ${input.targetLevel}`} value={result.reachedTarget ? "Reached" : `${formatExpCompact(result.remainingToTarget)} left`} />
+            <ResultRow label="End Date (pre-tickets)" value={`Lv. ${result.endDateLevel} (${formatPercent(result.endDatePercent)}%)`} />
+            <ResultRow label="Duration" value={`${result.daysSimulated} days · ${result.weeklyResets} weekly reset${result.weeklyResets === 1 ? "" : "s"}`} />
+            <ResultRow label="Projected to Target" value={formatProjectedDays(result.projectedDaysToTarget)} />
           </div>
         </div>
         {result.milestones.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
             {/* Milestone levels strictly increase within a simulation, so level is a unique key. */}
             {result.milestones.slice(0, 24).map((milestone) => (
-              <span key={milestone.level} style={milestoneChipStyle(theme)}>
+              <span key={milestone.level} style={milestoneChipStyle()}>
                 Lv. {milestone.level} · {formatShortDate(milestone.date)}
               </span>
             ))}
@@ -1421,7 +1387,7 @@ function AllInOneTab({ theme, imported }: { theme: AppTheme; imported: ImportedF
   );
 }
 
-function ResultRow({ theme, label, value }: { theme: AppTheme; label: string; value: string }) {
+function ResultRow({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, padding: "7px 0", borderBottom: `1px solid ${theme.border}` }}>
       <span className="tool-field-label" style={{ color: theme.muted }}>{label}</span>
@@ -1471,11 +1437,9 @@ const BREAKDOWN_CONTROLS: Record<NumericBreakdownControlId, { label: string; min
   doubleUpPoints: { label: "Points", min: 0, max: 9999 },
 };
 
-function ResourcesTab({ theme }: { theme: AppTheme }) {
-  const styles = toolStyles(theme);
-  const inputStyle = fullWidthControl(styles.inputStyle);
-  const selectStyle = fullWidthControl(styles.selectStyle);
-  const panelStyle = expPanelStyle(styles);
+function ResourcesTab() {
+  const selectStyle = fullWidthControl;
+  const panelStyle = expPanelStyle();
   const [input, setInput] = useState(initialBreakdownInput);
   // `""` is "not picked yet", which resolves to the first resource.
   const [sectionId, setSectionId] = useState("");
@@ -1510,7 +1474,7 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
           figure under it and rides alongside. Both persist across resources. */}
       <div style={breakdownControlRowStyle}>
         <div style={resourcePickerFieldStyle}>
-          <Field label="Resource" style={styles.labelStyle}>
+          <Field label="Resource">
             <select className="tool-select" value={section.id} style={selectStyle} onChange={(e) => setSectionId(e.target.value)}>
               {sections.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -1521,12 +1485,12 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
           </Field>
         </div>
         <div style={levelFieldStyle}>
-          <NumberField label="Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL} value={input.level} labelStyle={styles.labelStyle} inputStyle={inputStyle} onChange={changeLevel} />
+          <NumberField label="Level" min={MIN_EXP_LEVEL} max={MAX_EXP_LEVEL} value={input.level} onChange={changeLevel} />
         </div>
       </div>
       {section.note && <p style={{ ...breakdownNoteStyle, color: theme.muted }}>{section.note}</p>}
       {/* Keyed so switching resources replays the site-wide fade on the body that swapped. */}
-      <div key={section.id} className="fade-in" style={breakdownBodyStyle(theme)}>
+      <div key={section.id} className="fade-in" style={breakdownBodyStyle()}>
         {locked ? (
           <p style={{ ...breakdownLockedStyle, color: theme.muted }}>
             {section.title} unlocks at Lv. {section.minLevel}.
@@ -1541,9 +1505,6 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
                     key={control}
                     id={control}
                     input={input}
-                    styles={styles}
-                    inputStyle={inputStyle}
-                    selectStyle={selectStyle}
                     onChangeNumber={updateNumber}
                     onSelectMonsterPark={selectMonsterPark}
                   />
@@ -1559,7 +1520,7 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
                       <span style={{ ...breakdownHeadingRuleStyle, background: theme.border }} />
                     </div>
                   )}
-                  <BreakdownGroupBlock theme={theme} group={group} level={input.level} />
+                  <BreakdownGroupBlock group={group} level={input.level} />
                 </Fragment>
               ))}
             </div>
@@ -1570,7 +1531,7 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
           is worth at the levels ahead is exactly what a player under its gate wants to see. Keyed
           apart from the body above, which shares this parent. */}
       {charts.map((chart, index) => (
-        <ResourceChartView key={`${section.id}-chart-${index}`} theme={theme} chart={chart} level={input.level} />
+        <ResourceChartView key={`${section.id}-chart-${index}`} chart={chart} level={input.level} />
       ))}
     </div>
   );
@@ -1579,11 +1540,11 @@ function ResourcesTab({ theme }: { theme: AppTheme }) {
 /** The per-level table the tab showed before the breakdown, capped to a few rows and scrolled
  *  within itself. The typed level's row is highlighted and scrolled into the middle, so the box
  *  opens on the levels the player is at rather than on Lv. 200 every time. */
-function ResourceChartView({ theme, chart, level }: { theme: AppTheme; chart: ResourceChart; level: number }) {
+function ResourceChartView({ chart, level }: { chart: ResourceChart; level: number }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const hasGroups = chart.columns.some((column) => column.group);
   // The header band is `panel` so it reads as a band over the `timerBg` card while it sticks.
-  const thStyle: React.CSSProperties = { ...dataTableTh(theme), ...chartThStyle, background: theme.panel };
+  const thStyle: React.CSSProperties = { ...dataTableTh(), ...chartThStyle, background: theme.panel };
   const levelThStyle: React.CSSProperties = { ...thStyle, textAlign: "left" };
   const groupThStyle: React.CSSProperties = { ...thStyle, textAlign: "center", borderBottom: `1px solid ${theme.border}` };
   const tdStyle: React.CSSProperties = { ...chartTdStyle, color: theme.text, borderBottom: `1px solid ${theme.border}` };
@@ -1600,7 +1561,7 @@ function ResourceChartView({ theme, chart, level }: { theme: AppTheme; chart: Re
   return (
     <div className="fade-in">
       {chart.title && <h3 style={{ ...chartTitleStyle, color: theme.muted }}>{chart.title}</h3>}
-      <div ref={scrollRef} className="exp-chart-scroll" style={chartScrollStyle(theme, Boolean(chart.title))}>
+      <div ref={scrollRef} className="exp-chart-scroll" style={chartScrollStyle(Boolean(chart.title))}>
         <table style={chartTableStyle}>
           <thead style={chartTheadStyle}>
             {hasGroups && (
@@ -1661,8 +1622,8 @@ function groupSpans(columns: ResourceChartColumn[]): { group: string; span: numb
 }
 
 /** A titled chart's box tucks up under its heading; an untitled one keeps the band gap itself. */
-function chartScrollStyle(theme: AppTheme, titled: boolean): React.CSSProperties {
-  return { ...innerCardStyle(theme), marginTop: titled ? 6 : "1rem", maxHeight: 340, overflow: "auto" };
+function chartScrollStyle(titled: boolean): React.CSSProperties {
+  return { ...innerCardStyle(), marginTop: titled ? 6 : "1rem", maxHeight: 340, overflow: "auto" };
 }
 
 /** Matches the group headings inside the breakdown grid, so the two title styles read as one. */
@@ -1686,28 +1647,21 @@ const chartTdStyle: React.CSSProperties = { padding: "7px 12px", fontSize: "0.82
 function BreakdownControl({
   id,
   input,
-  styles,
-  inputStyle,
-  selectStyle,
   onChangeNumber,
   onSelectMonsterPark,
 }: {
   id: BreakdownControlId;
   input: ResourceBreakdownInput;
-  styles: ReturnType<typeof toolStyles>;
-  inputStyle: React.CSSProperties;
-  selectStyle: React.CSSProperties;
   onChangeNumber: (key: NumericBreakdownControlId, value: number) => void;
   onSelectMonsterPark: (parkId: string) => void;
 }) {
   if (id === "monsterParkId") {
     return (
       <div style={breakdownSelectFieldStyle}>
-        <Field label="Dungeon" style={styles.labelStyle}>
+        <Field label="Dungeon">
           <select
             className="tool-select"
             value={input.monsterParkId}
-            style={selectStyle}
             onChange={(e) => onSelectMonsterPark(e.target.value)}
           >
             <option value="">Highest available</option>
@@ -1731,15 +1685,13 @@ function BreakdownControl({
         min={control.min}
         max={control.max}
         value={input[id]}
-        labelStyle={styles.labelStyle}
-        inputStyle={inputStyle}
         onChange={(value) => onChangeNumber(id, clampNumber(value, control.min, control.max))}
       />
     </div>
   );
 }
 
-function BreakdownGroupBlock({ theme, group, level }: { theme: AppTheme; group: BreakdownGroup; level: number }) {
+function BreakdownGroupBlock({ group, level }: { group: BreakdownGroup; level: number }) {
   return (
     <div style={breakdownGroupStyle}>
       <span style={breakdownIconStyle}>
@@ -1775,8 +1727,8 @@ const resourcePickerFieldStyle: React.CSSProperties = { flex: "1 1 240px", maxWi
 /** Three digits, so it gives back the width the picker takes. */
 const levelFieldStyle: React.CSSProperties = { width: 116 };
 
-function breakdownBodyStyle(theme: AppTheme): React.CSSProperties {
-  return { ...innerCardStyle(theme), overflow: "hidden", marginTop: "1rem" };
+function breakdownBodyStyle(): React.CSSProperties {
+  return { ...innerCardStyle(), overflow: "hidden", marginTop: "1rem" };
 }
 
 /** Stands in for the body while the level is under the picked resource's gate, so a pick the
@@ -1823,9 +1775,9 @@ const breakdownDetailStyle: React.CSSProperties = { fontSize: "0.75rem", fontWei
 
 const breakdownValueStyle: React.CSSProperties = { fontSize: "0.8rem", fontWeight: 700, lineHeight: 1.4, overflowWrap: "anywhere" };
 
-function SectionTitle({ theme, label }: { theme: AppTheme; label: string }) {
+function SectionTitle({ label }: { label: string }) {
   return (
-    <h2 className="tool-panel-title" style={{ color: theme.text }}>
+    <h2 className="tool-panel-title">
       {label}
     </h2>
   );
@@ -1840,8 +1792,6 @@ function NumberField({
   decimal = false,
   icon,
   disabled = false,
-  labelStyle,
-  inputStyle,
   onChange,
 }: {
   label: string;
@@ -1852,8 +1802,6 @@ function NumberField({
   decimal?: boolean;
   icon?: IconRef;
   disabled?: boolean;
-  labelStyle: React.CSSProperties;
-  inputStyle: React.CSSProperties;
   onChange: (value: number) => void;
 }) {
   // A type="number" input reports a half-typed decimal ("0.") as an empty value, and React
@@ -1869,9 +1817,8 @@ function NumberField({
       if (!disabled) e.currentTarget.select();
     },
     style: {
-      ...inputStyle,
-      opacity: disabled ? 0.65 : inputStyle.opacity,
-      cursor: disabled ? "not-allowed" : inputStyle.cursor,
+      opacity: disabled ? 0.65 : undefined,
+      cursor: disabled ? "not-allowed" : undefined,
     },
   };
   const input = decimal ? (
@@ -1907,7 +1854,7 @@ function NumberField({
     />
   );
   return (
-    <Field label={label} style={labelStyle}>
+    <Field label={label}>
       {icon ? (
         <div style={iconRowStyle}>
           <BuffIcon icon={icon} label={label} />
@@ -1923,24 +1870,19 @@ function NumberField({
 function DateField({
   label,
   value,
-  labelStyle,
-  inputStyle,
   onChange,
 }: {
   label: string;
   value: string;
-  labelStyle: React.CSSProperties;
-  inputStyle: React.CSSProperties;
   onChange: (value: string) => void;
 }) {
   return (
-    <Field label={label} style={labelStyle}>
+    <Field label={label}>
       <input
         className="tool-input"
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={inputStyle}
       />
     </Field>
   );
@@ -1956,7 +1898,7 @@ function BuffIcon({ icon, label, size = 32 }: { icon?: IconRef; label: string; s
 }
 
 /** Vertical icon + level tile, matching the char-flow symbol level inputs. */
-function levelTileStyle(theme: AppTheme, active: boolean): React.CSSProperties {
+function levelTileStyle(active: boolean): React.CSSProperties {
   return {
     width: 74,
     flexShrink: 0,
@@ -1975,7 +1917,7 @@ function tileIconStyle(active: boolean): React.CSSProperties {
   return { opacity: active ? 1 : 0.35, filter: active ? "none" : "grayscale(1)", lineHeight: 0 };
 }
 
-function TileTooltipLabel({ theme, title, detail }: { theme: AppTheme; title: string; detail?: string }) {
+function TileTooltipLabel({ title, detail }: { title: string; detail?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span>{title}</span>
@@ -1986,28 +1928,24 @@ function TileTooltipLabel({ theme, title, detail }: { theme: AppTheme; title: st
 
 /** Presentational icon + numeric-stepper tile shared by select-buff levels and weekly run counts. */
 function IconLevelTile({
-  theme,
   icon,
   tooltip,
   ariaLabel,
   value,
   max,
-  inputStyle,
   onChange,
 }: {
-  theme: AppTheme;
   icon?: IconRef;
   tooltip: React.ReactNode;
   ariaLabel: string;
   value: number;
   max: number;
-  inputStyle: React.CSSProperties;
   onChange: (value: number) => void;
 }) {
   const active = value > 0;
   return (
-    <div style={levelTileStyle(theme, active)}>
-      <HoverTooltip theme={theme} label={tooltip}>
+    <div style={levelTileStyle(active)}>
+      <HoverTooltip label={tooltip}>
         <div style={tileIconStyle(active)}>
           <BuffIcon icon={icon} label={ariaLabel} />
         </div>
@@ -2021,60 +1959,52 @@ function IconLevelTile({
         value={value}
         onKeyDown={replaceZeroOnDigit}
         onCommit={onChange}
-        style={{ ...inputStyle, width: 56, textAlign: "center", padding: "4px 6px" }}
+        style={{ width: 56, textAlign: "center", padding: "4px 6px" }}
       />
     </div>
   );
 }
 
 function SelectLevelTile({
-  theme,
   buff,
   value,
-  inputStyle,
   onChange,
 }: {
-  theme: AppTheme;
   buff: (typeof SELECT_BUFFS)[number];
   value: number;
-  inputStyle: React.CSSProperties;
   onChange: (value: number) => void;
 }) {
   const maxLevel = buff.options.length - 1;
   const level = Math.max(0, buff.options.findIndex((option) => option.value === value));
   return (
     <IconLevelTile
-      theme={theme}
       icon={buff.icon}
       ariaLabel={`${buff.label} level`}
-      tooltip={<TileTooltipLabel theme={theme} title={buff.label} detail={level > 0 ? buff.options[level].label : undefined} />}
+      tooltip={<TileTooltipLabel title={buff.label} detail={level > 0 ? buff.options[level].label : undefined} />}
       value={level}
       max={maxLevel}
-      inputStyle={inputStyle}
       onChange={(nextLevel) => onChange(buff.options[nextLevel].value)}
     />
   );
 }
 
 function ExpNodeTile({
-  theme,
   tile,
   selected,
   onToggle,
 }: {
-  theme: AppTheme;
   tile: (typeof EXP_NODE_TILES)[number];
   selected: boolean;
   onToggle: () => void;
 }) {
   return (
-    <HoverTooltip theme={theme} label={<TileTooltipLabel theme={theme} title={tile.label} detail={tile.detail} />}>
+    <HoverTooltip label={<TileTooltipLabel title={tile.label} detail={tile.detail} />}>
       <button
         type="button"
         aria-label={tile.label}
         aria-pressed={selected}
         onClick={onToggle}
-        style={{ ...levelTileStyle(theme, selected), font: "inherit", cursor: "pointer" }}
+        style={{ ...levelTileStyle(selected), font: "inherit", cursor: "pointer" }}
       >
         <div style={tileIconStyle(selected)}>
           <BuffIcon icon={tile.icon} label={tile.label} />
@@ -2087,7 +2017,7 @@ function ExpNodeTile({
   );
 }
 
-function dailyTileStyle(theme: AppTheme, selected: boolean): React.CSSProperties {
+function dailyTileStyle(selected: boolean): React.CSSProperties {
   return {
     width: 44,
     height: 44,
@@ -2102,7 +2032,7 @@ function dailyTileStyle(theme: AppTheme, selected: boolean): React.CSSProperties
   };
 }
 
-function milestoneChipStyle(theme: AppTheme): React.CSSProperties {
+function milestoneChipStyle(): React.CSSProperties {
   return {
     background: theme.panel,
     border: `1px solid ${theme.border}`,
@@ -2114,7 +2044,7 @@ function milestoneChipStyle(theme: AppTheme): React.CSSProperties {
   };
 }
 
-function buffButtonStyle(theme: AppTheme, selected: boolean): React.CSSProperties {
+function buffButtonStyle(selected: boolean): React.CSSProperties {
   return {
     display: "flex",
     alignItems: "center",

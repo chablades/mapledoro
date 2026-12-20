@@ -2,7 +2,6 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import type { AppTheme } from "../../../components/themes";
 import { usePickerCoords } from "../../../lib/usePickerCoords";
 import { ItemIcon } from "../../../components/ResourceImage";
 import { FamiliarCardSprite } from "../../../components/FamiliarCardSprite";
@@ -13,6 +12,7 @@ import {
   type MfBonusColor, type MfBonusFamily,
 } from "./bonusItemsData";
 import type { MfRarity } from "./types";
+import { theme } from "../../../components/themes";
 
 // ── fuzzy search ──────────────────────────────────────────────────────────────
 // normalize strips case and non-alphanumerics so "Jr. Cactus" matches "jrcactus";
@@ -75,7 +75,7 @@ const popoverVisualStyle: CSSProperties = {
 
 // No `background` here: hover and focus-visible are handled by the `.mf-option` rule in
 // the workspace's <style> block, and an inline background would outrank it.
-function optionButtonStyle(theme: AppTheme): CSSProperties {
+function optionButtonStyle(): CSSProperties {
   return {
     display: "flex",
     alignItems: "center",
@@ -93,7 +93,7 @@ function optionButtonStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function ClearRow({ theme, label, onClear }: { theme: AppTheme; label: string; onClear: () => void }) {
+function ClearRow({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <button
       type="button"
@@ -129,9 +129,8 @@ function filterFamiliars(query: string): MfFamiliar[] {
 }
 
 export function FamiliarPicker({
-  theme, familiarId, isOpen, onToggle, onClose, onSelect, children,
+  familiarId, isOpen, onToggle, onClose, onSelect, children,
 }: {
-  theme: AppTheme;
   familiarId: number | null;
   isOpen: boolean;
   onToggle: () => void;
@@ -169,7 +168,7 @@ export function FamiliarPicker({
       </button>
       {isOpen && createPortal(
         <div ref={portalRef} role="dialog" aria-label="Select familiar" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} style={pickerStyle}>
-          {familiarId !== null && <ClearRow theme={theme} label="— Clear slot —" onClear={() => select(null)} />}
+          {familiarId !== null && <ClearRow label="— Clear slot —" onClear={() => select(null)} />}
           <div style={{ padding: "0.4rem 0.5rem", borderBottom: `1px solid ${theme.border}` }}>
             <input
               ref={inputRef}
@@ -193,9 +192,9 @@ export function FamiliarPicker({
                   type="button"
                   className="mf-option"
                   onClick={() => select(f.id)}
-                  style={optionButtonStyle(theme)}
+                  style={optionButtonStyle()}
                 >
-                  <FamiliarCardSprite mobId={f.spriteMobId ?? f.mobId} familiarId={f.id} cardId={f.cardId} name={f.label} size={28} theme={theme} />
+                  <FamiliarCardSprite mobId={f.spriteMobId ?? f.mobId} familiarId={f.id} cardId={f.cardId} name={f.label} size={28} />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.label}</span>
                 </button>
               ))}
@@ -228,9 +227,8 @@ const lineTriggerStyle: CSSProperties = {
 };
 
 export function LinePicker({
-  theme, value, rarity, isOpen, placeholder, onToggle, onClose, onChange,
+  value, rarity, isOpen, placeholder, onToggle, onClose, onChange,
 }: {
-  theme: AppTheme;
   value: number | null;
   rarity: MfRarity;
   isOpen: boolean;
@@ -282,7 +280,7 @@ export function LinePicker({
       </button>
       {isOpen && createPortal(
         <div ref={portalRef} role="dialog" aria-label="Select potential line" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} style={pickerStyle}>
-          {selected && <ClearRow theme={theme} label="— Clear line —" onClear={() => select(null)} />}
+          {selected && <ClearRow label="— Clear line —" onClear={() => select(null)} />}
           <div style={{ padding: "0.4rem 0.5rem", borderBottom: `1px solid ${theme.border}` }}>
             <input
               ref={inputRef}
@@ -305,7 +303,7 @@ export function LinePicker({
                 type="button"
                 className="mf-option"
                 onClick={() => select(p.id)}
-                style={{ ...optionButtonStyle(theme), lineHeight: 1.3 }}
+                style={{ ...optionButtonStyle(), lineHeight: 1.3 }}
               >
                 {p.label}
               </button>
@@ -322,7 +320,7 @@ export function LinePicker({
 
 const BONUS_PICKER_WIDTH = 300;
 
-function bonusOptionLabel(theme: AppTheme, title: string, sub: string) {
+function bonusOptionLabel(title: string, sub: string) {
   return (
     <span style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
       <span style={{ fontWeight: 800 }}>{title}</span>
@@ -331,8 +329,7 @@ function bonusOptionLabel(theme: AppTheme, title: string, sub: string) {
   );
 }
 
-function BonusFamilyList({ theme, onPick }: {
-  theme: AppTheme; onPick: (f: MfBonusFamily) => void;
+function BonusFamilyList({ onPick }: { onPick: (f: MfBonusFamily) => void;
 }) {
   return (
     <div style={{ maxHeight: 300, overflowY: "auto" }}>
@@ -342,18 +339,17 @@ function BonusFamilyList({ theme, onPick }: {
           type="button"
           className="mf-option"
           onClick={() => onPick(family)}
-          style={optionButtonStyle(theme)}
+          style={optionButtonStyle()}
         >
           <ItemIcon id={getBonusItem(family, "White").id} size={28} />
-          {bonusOptionLabel(theme, `${family} Dice`, MF_BONUS_FAMILY_DESC[family])}
+          {bonusOptionLabel(`${family} Dice`, MF_BONUS_FAMILY_DESC[family])}
         </button>
       ))}
     </div>
   );
 }
 
-function BonusColorList({ theme, family, onPick }: {
-  theme: AppTheme; family: MfBonusFamily; onPick: (f: MfBonusFamily, c: MfBonusColor) => void;
+function BonusColorList({ family, onPick }: { family: MfBonusFamily; onPick: (f: MfBonusFamily, c: MfBonusColor) => void;
 }) {
   return (
     <div style={{ maxHeight: 300, overflowY: "auto" }}>
@@ -365,10 +361,10 @@ function BonusColorList({ theme, family, onPick }: {
             type="button"
             className="mf-option"
             onClick={() => onPick(family, color)}
-            style={optionButtonStyle(theme)}
+            style={optionButtonStyle()}
           >
             <ItemIcon id={item.id} size={28} />
-            {bonusOptionLabel(theme, color, formatBonusEffect(item))}
+            {bonusOptionLabel(color, formatBonusEffect(item))}
           </button>
         );
       })}
@@ -377,9 +373,8 @@ function BonusColorList({ theme, family, onPick }: {
 }
 
 export function BonusItemPicker({
-  theme, isOpen, onToggle, onClose, onSelect, children,
+  isOpen, onToggle, onClose, onSelect, children,
 }: {
-  theme: AppTheme;
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
@@ -435,8 +430,8 @@ export function BonusItemPicker({
             </span>
           </div>
           {family
-            ? <BonusColorList theme={theme} family={family} onPick={pickColor} />
-            : <BonusFamilyList theme={theme} onPick={setFamily} />}
+            ? <BonusColorList family={family} onPick={pickColor} />
+            : <BonusFamilyList onPick={setFamily} />}
         </div>,
         document.body,
       )}

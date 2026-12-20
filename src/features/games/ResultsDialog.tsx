@@ -2,9 +2,8 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import ModalShell from "../../components/ModalShell";
-import type { AppTheme } from "../../components/themes";
-import { toolStyles } from "../tools/tool-styles";
 import type { GuessResult, PuzzleClock } from "./dailyGame";
+import { theme } from "../../components/themes";
 
 // Shares link straight to the day that was played, via the archive route.
 const SITE_ORIGIN = "https://www.mapledoro.com";
@@ -18,7 +17,7 @@ function formatCountdown(ms: number): string {
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
-function NextPuzzleCountdown({ theme, clock }: { theme: AppTheme; clock: PuzzleClock }) {
+function NextPuzzleCountdown({ clock }: { clock: PuzzleClock }) {
   const [remaining, setRemaining] = useState(() => clock.msUntilNextPuzzle());
 
   useEffect(() => {
@@ -58,7 +57,6 @@ const revealCard: CSSProperties = {
 
 /** End-of-game dialog: outcome, answer reveal, share squares, next-puzzle countdown. */
 export default function ResultsDialog({
-  theme,
   gameName,
   basePath,
   puzzleNumber,
@@ -72,7 +70,6 @@ export default function ResultsDialog({
   revealSubheading,
   onClose,
 }: {
-  theme: AppTheme;
   /** Player-facing name, used in the heading and share text. */
   gameName: string;
   /** Route base, e.g. "/games/bgm-guesser"; the share link appends the puzzle number. */
@@ -90,7 +87,6 @@ export default function ResultsDialog({
   revealSubheading: string;
   onClose: () => void;
 }) {
-  const styles = toolStyles(theme);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -113,7 +109,6 @@ export default function ResultsDialog({
 
   return (
     <ModalShell
-      theme={theme}
       ariaLabel={`${gameName} results`}
       onClose={onClose}
       style={{ width: "min(420px, calc(100% - 2rem))", padding: "1.5rem" }}
@@ -151,9 +146,8 @@ export default function ResultsDialog({
         <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem", marginBottom: "1rem" }}>
           <button
             type="button"
-            className="tool-btn tool-dialog-btn"
+            className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
             onClick={handleShare}
-            style={styles.dialogPrimaryBtnStyle}
           >
             {copied ? "Copied!" : "Share Result"}
           </button>
@@ -161,13 +155,12 @@ export default function ResultsDialog({
             type="button"
             className="tool-btn tool-dialog-btn"
             onClick={onClose}
-            style={styles.dialogBtnStyle}
           >
             Close
           </button>
         </div>
 
-        <NextPuzzleCountdown theme={theme} clock={clock} />
+        <NextPuzzleCountdown clock={clock} />
       </div>
     </ModalShell>
   );

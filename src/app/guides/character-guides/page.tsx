@@ -10,12 +10,12 @@ import { type CSSProperties, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import AppShell from "../../../components/AppShell";
-import type { AppTheme } from "../../../components/themes";
 import { CLASSES, CLASS_TYPES, type ClassEntry } from "./classData";
+import { theme } from "../../../components/themes";
 
 /* ── Class card ───────────────────────────────────────────────── */
 
-function classCardStyle(theme: AppTheme): CSSProperties {
+function classCardStyle(): CSSProperties {
   return {
     display: "flex",
     flexDirection: "column",
@@ -31,7 +31,7 @@ function classCardStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function searchInputStyle(theme: AppTheme): CSSProperties {
+function searchInputStyle(): CSSProperties {
   return {
     width: "100%",
     maxWidth: 400,
@@ -48,7 +48,7 @@ function searchInputStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function portraitContainerStyle(theme: AppTheme): CSSProperties {
+function portraitContainerStyle(): CSSProperties {
   return {
     width: "72px",
     height: "72px",
@@ -62,7 +62,7 @@ function portraitContainerStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function attributionStyle(theme: AppTheme): CSSProperties {
+function attributionStyle(): CSSProperties {
   return {
     fontSize: "0.75rem",
     color: theme.muted,
@@ -72,15 +72,15 @@ function attributionStyle(theme: AppTheme): CSSProperties {
   };
 }
 
-function ClassCard({ cls, theme }: { cls: ClassEntry; theme: AppTheme }) {
+function ClassCard({ cls }: { cls: ClassEntry; }) {
   return (
     <Link
       href={`/guides/character-guides/${cls.slug}`}
       style={{ textDecoration: "none" }}
     >
-      <div className="class-card" style={classCardStyle(theme)}>
+      <div className="class-card" style={classCardStyle()}>
         {/* Portrait */}
-        <div style={portraitContainerStyle(theme)}>
+        <div style={portraitContainerStyle()}>
           {cls.portrait ? (
             <Image
               src={cls.portrait}
@@ -122,7 +122,7 @@ function ClassCard({ cls, theme }: { cls: ClassEntry; theme: AppTheme }) {
 
 /* ── Main content ─────────────────────────────────────────────── */
 
-function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
+function CharacterGuidesContent() {
   const [search, setSearch] = useState("");
 
   const query = search.toLowerCase().trim();
@@ -216,7 +216,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
               aria-label="Search classes"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={searchInputStyle(theme)}
+              style={searchInputStyle()}
               onFocus={(e) => {
                 Object.assign(e.currentTarget.style, { borderColor: theme.accent, outlineColor: theme.accent });
               }}
@@ -270,7 +270,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
                   }}
                 >
                   {classes.map((cls) => (
-                    <ClassCard key={cls.name} cls={cls} theme={theme} />
+                    <ClassCard key={cls.name} cls={cls} />
                   ))}
                 </div>
               </div>
@@ -278,7 +278,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
           </div>
 
           <div style={{ marginTop: "2rem" }}>
-            <div style={attributionStyle(theme)}>
+            <div style={attributionStyle()}>
               Class images and data sourced from{" "}
               <a
                 href="https://maplestory.nexon.net"
@@ -300,7 +300,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
 export default function CharacterGuidesPage() {
   return (
     <AppShell currentPath="/guides">
-      {({ theme }) => <CharacterGuidesContent theme={theme} />}
+      <CharacterGuidesContent />
     </AppShell>
   );
 }

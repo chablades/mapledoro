@@ -9,7 +9,7 @@ import HexaSkillsWorkspace from "../../../features/tools/hexa-skills/HexaSkillsW
 export default function HexaSkillsPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <HexaSkillsWorkspace theme={theme} />}
+      <HexaSkillsWorkspace />
     </AppShell>
   );
 }

@@ -1,16 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 /** Category panel on a landing page (Tools / Games / Guides): a label over a grid of `LinkRow`s. */
 export function LinkRowPanel({
   label,
-  theme,
   children,
 }: {
   label: string;
-  theme: AppTheme;
   children: ReactNode;
 }) {
   const gridStyle = { "--link-row-hover": theme.accentSoft } as CSSProperties;
@@ -34,7 +32,6 @@ export function LinkRow({
   description,
   badge,
   disabled = false,
-  theme,
 }: {
   href: Route;
   icon: ReactNode;
@@ -43,7 +40,6 @@ export function LinkRow({
   badge?: ReactNode;
   /** Render as a dimmed, non-navigating row (a tool that isn't out yet). */
   disabled?: boolean;
-  theme: AppTheme;
 }) {
   const inner = (
     <>

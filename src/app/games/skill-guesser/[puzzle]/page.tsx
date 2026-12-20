@@ -12,7 +12,7 @@ export default function SkillGuesserArchivePage({
   const { puzzle } = use(params);
   return (
     <AppShell currentPath="/games">
-      {({ theme }) => <SkillGuesserWorkspace theme={theme} urlPuzzle={puzzle} />}
+      <SkillGuesserWorkspace urlPuzzle={puzzle} />
     </AppShell>
   );
 }

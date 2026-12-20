@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 const SCROLL_THRESHOLD = 400;
 
@@ -29,7 +29,7 @@ const buttonBase: CSSProperties = {
     "opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.35s ease",
 };
 
-export default function ScrollToTopButton({ theme }: { theme: AppTheme }) {
+export default function ScrollToTopButton() {
   const visible = useSyncExternalStore(
     subscribe,
     () => window.scrollY > SCROLL_THRESHOLD,

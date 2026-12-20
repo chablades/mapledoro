@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, useMemo } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { CHARACTER_DROPDOWN_HEIGHT, CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
@@ -24,13 +23,13 @@ import { SkillSection, MasterySection, HexaStatSection } from "./hexa-ui";
 import { GuideView, FdBreakdownView } from "./hexa-fd-ui";
 import { hasFdData, computeGuide, computeFdBreakdown } from "./hexa-fd";
 import { fmtNum } from "./hexa-format";
-import { toolStyles } from "../tool-styles";
 import { PanelDivider } from "../shared-ui";
 import { SegmentedToggle } from "../../../components/SegmentedToggle";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { ItemIcon } from "../../../components/ResourceImage";
 import { erdaLinkClassKey } from "../erda-link/erda-link-data";
 import { ErdaLinkSummary, ErdaLinkTracker } from "../erda-link/ErdaLinkTracker";
+import { theme } from "../../../components/themes";
 
 type HexaTab = "overview" | "guide" | "fd";
 const TAB_LABELS: Record<HexaTab, string> = { overview: "Overview", guide: "Leveling Guide", fd: "FD Breakdown" };
@@ -53,14 +52,10 @@ const checkboxLabelStyle: React.CSSProperties = {
 // ── Class Selector ───────────────────────────────────────────────────────────
 
 function ClassSelector({
-  theme,
-  inputStyle,
   selectedClassName,
   onClassChange,
   disabled,
 }: {
-  theme: AppTheme;
-  inputStyle: React.CSSProperties;
   selectedClassName: string | null;
   onClassChange: (name: string | null) => void;
   disabled?: boolean;
@@ -92,7 +87,6 @@ function ClassSelector({
         onChange={(e) => onClassChange(e.target.value || null)}
         disabled={disabled}
         style={{
-          ...inputStyle,
           flex: 1,
           maxWidth: "280px",
           // Matches the character picker beside it, which sizes to its avatar.
@@ -125,13 +119,11 @@ function ResourceRow({
   iconId,
   value,
   max,
-  theme,
 }: {
   label: string;
   iconId: string;
   value: number;
   max: number;
-  theme: AppTheme;
 }) {
   const accumulated = max - value;
   return (
@@ -164,7 +156,6 @@ function ResourceRow({
 // ── Summary Panel ────────────────────────────────────────────────────────────
 
 function SummaryPanel({
-  theme,
   grand,
   maxGrand,
   progressPct,
@@ -172,7 +163,6 @@ function SummaryPanel({
   onIncludeJanusChange,
   onReset,
 }: {
-  theme: AppTheme;
   grand: SkillCostSummary;
   maxGrand: SkillCostSummary;
   progressPct: number;
@@ -192,7 +182,7 @@ function SummaryPanel({
           gap: "6px",
         }}
       >
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>
           Overall Progress
         </h2>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -208,7 +198,6 @@ function SummaryPanel({
             Include Janus in Total?
           </label>
           <ConfirmButton
-            theme={theme}
             label="Reset"
             title="Reset skill levels?"
             message="This sets every HEXA skill's current level back to its minimum. Your selected class and desired levels stay."
@@ -230,18 +219,16 @@ function SummaryPanel({
           iconId={SOL_ERDA_ITEM_ID}
           value={grand.solErda}
           max={maxGrand.solErda}
-          theme={theme}
         />
         <ResourceRow
           label="Sol Erda Fragments"
           iconId={SOL_ERDA_FRAGMENT_ITEM_ID}
           value={grand.fragments}
           max={maxGrand.fragments}
-          theme={theme}
         />
       </div>
 
-      <ProgressBar pct={progressPct} theme={theme} label="Overall HEXA skill progress" />
+      <ProgressBar pct={progressPct} label="Overall HEXA skill progress" />
       <div
         style={{
           display: "flex",
@@ -260,17 +247,16 @@ function SummaryPanel({
 
 // ── Empty State ──────────────────────────────────────────────────────────────
 
-function EmptyState({ theme, sectionPanel }: { theme: AppTheme; sectionPanel: React.CSSProperties }) {
+function EmptyState() {
   return (
     <section
-      className="fade-in panel-card"
+      className="tool-panel fade-in panel-card"
       style={{
-        ...sectionPanel,
         textAlign: "center",
         padding: "3rem 1.5rem",
       }}
     >
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>
+      <h2 className="tool-panel-title">
         Select a class above to start tracking your HEXA skills.
       </h2>
       <p style={{ fontSize: "0.82rem", color: theme.muted, fontWeight: 600, margin: 0 }}>
@@ -329,7 +315,7 @@ function skillNodeRows(classDef: HexaClassDef, levels: SkillLevels, desired: Ski
   };
 }
 
-export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
+export default function HexaSkillsWorkspace() {
   const {
     mounted,
     characters,
@@ -382,15 +368,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
     [includeJanus, costs, desiredLevels.common],
   );
 
-  const styles = toolStyles(theme);
-  const { sectionPanel, inputStyle } = styles;
-
-  const halfPanel: React.CSSProperties = {
-    ...sectionPanel,
-    flex: "1 1 45%",
-    minWidth: "280px",
-    marginBottom: 0,
-  };
   // Null for the SHINE classes, whose page shows the Erda Link tree instead.
   const nodes = classDef && !erdaKey ? skillNodeRows(classDef, levels, desiredLevels, costs) : null;
 
@@ -400,29 +377,24 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
     <div className="page-content">
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="HEXA Skill Tracker"
           description="Sol Erda and Fragment cost to max your HEXA skills, per character."
         />
 
         {/* Character + class + cost summary share one panel to keep the page
             header area short. */}
-        <div className="fade-in panel-card" style={sectionPanel}>
+        <div className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem 2rem", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px" }}>
               <CharacterSyncPanel
-                theme={theme}
                 characters={characters}
                 selectedCharName={selectedCharName}
                 onCharChange={handleCharChange}
-                inputStyle={inputStyle}
               />
             </div>
 
             <div style={{ flex: "1 1 280px" }}>
               <ClassSelector
-                theme={theme}
-                inputStyle={inputStyle}
                 selectedClassName={className}
                 onClassChange={setClassName}
                 disabled={selectedCharName != null}
@@ -432,12 +404,11 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
 
           {classDef && (
             <>
-              <PanelDivider theme={theme} />
+              <PanelDivider />
               {erdaKey ? (
-                <ErdaLinkSummary theme={theme} classKey={erdaKey} levels={erdaLevels} onReset={resetErdaLink} />
+                <ErdaLinkSummary classKey={erdaKey} levels={erdaLevels} onReset={resetErdaLink} />
               ) : (
                 <SummaryPanel
-                  theme={theme}
                   grand={adjusted.grand}
                   maxGrand={adjusted.maxGrand}
                   progressPct={adjusted.progressPct}
@@ -452,11 +423,8 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
 
         {erdaKey && (
           <ErdaLinkTracker
-            theme={theme}
             classKey={erdaKey}
             levels={erdaLevels}
-            sectionPanel={sectionPanel}
-            inputStyle={inputStyle}
             onLevel={setErdaLevel}
             onLevels={setErdaLevels}
           />
@@ -465,7 +433,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
         {showFd && (
           <div className="fade-in">
             <SegmentedToggle
-              theme={theme}
               options={HEXA_TABS}
               value={activeTab}
               labels={TAB_LABELS}
@@ -477,14 +444,14 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
           </div>
         )}
 
-        {!classDef && <EmptyState theme={theme} sectionPanel={sectionPanel} />}
+        {!classDef && <EmptyState />}
 
         {activeTab === "guide" && guide && (
-          <GuideView theme={theme} guide={guide} sectionPanel={sectionPanel} onApply={applyGuide} />
+          <GuideView guide={guide} onApply={applyGuide} />
         )}
 
         {activeTab === "fd" && breakdown && (
-          <FdBreakdownView theme={theme} breakdown={breakdown} sectionPanel={sectionPanel} />
+          <FdBreakdownView breakdown={breakdown} />
         )}
 
         {classDef && nodes && activeTab === "overview" && (
@@ -501,9 +468,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
                 sectionCost={nodes.cost}
                 onLevelChange={(i, v) => setLevel(nodes.groups[i], 0, v)}
                 onDesiredLevelChange={(i, v) => setDesiredLevel(nodes.groups[i], 0, v)}
-                theme={theme}
-                sectionPanel={halfPanel}
-                inputStyle={inputStyle}
               />
               <SkillSection
                 title="Common"
@@ -513,9 +477,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
                 sectionCost={costs.common}
                 onLevelChange={(i, v) => setLevel("common", i, v)}
                 onDesiredLevelChange={(i, v) => setDesiredLevel("common", i, v)}
-                theme={theme}
-                sectionPanel={halfPanel}
-                inputStyle={inputStyle}
               />
             </div>
 
@@ -528,9 +489,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
                 sectionCost={costs.mastery}
                 onLevelChange={(i, v) => setLevel("mastery", i, v)}
                 onDesiredLevelChange={(i, v) => setDesiredLevel("mastery", i, v)}
-                theme={theme}
-                sectionPanel={halfPanel}
-                inputStyle={inputStyle}
               />
               <SkillSection
                 title={`Enhancement (${classDef.enhancement.length})`}
@@ -540,9 +498,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
                 sectionCost={costs.enhancement}
                 onLevelChange={(i, v) => setLevel("enhancement", i, v)}
                 onDesiredLevelChange={(i, v) => setDesiredLevel("enhancement", i, v)}
-                theme={theme}
-                sectionPanel={halfPanel}
-                inputStyle={inputStyle}
               />
             </div>
 
@@ -550,8 +505,6 @@ export default function HexaSkillsWorkspace({ theme }: { theme: AppTheme }) {
               done={hexaStatDone}
               fromCharacter={hexaStatFromCharacter}
               onChange={setHexaStatDone}
-              theme={theme}
-              sectionPanel={sectionPanel}
             />
           </>
         )}

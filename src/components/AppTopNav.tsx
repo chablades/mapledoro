@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./AppTopNav.module.css";
 import type { NavLinkItem } from "./nav-links";
-import type { AppTheme } from "./themes";
 import type { ColorMode } from "./themes";
+import { theme } from "./themes";
 
 // Clicking the nav link for the section you're already on is a same-route Next.js
 // navigation, which doesn't remount the page -- pages with their own in-memory session
@@ -110,7 +110,6 @@ function ColorModeToggle({
 
 interface AppTopNavProps {
   currentPath: string;
-  theme: AppTheme;
   navLinks: NavLinkItem[];
   colorMode: ColorMode;
   onColorModeChange: (mode: ColorMode) => void;
@@ -118,7 +117,6 @@ interface AppTopNavProps {
 
 export default function AppTopNav({
   currentPath,
-  theme,
   navLinks,
   colorMode,
   onColorModeChange,

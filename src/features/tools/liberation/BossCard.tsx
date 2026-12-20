@@ -2,7 +2,7 @@
 
 import { useId, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import { alpha, type AppTheme } from "../../../components/themes";
+import { alpha, theme } from "../../../components/themes";
 import { ToolNumberInput } from "../shared-ui";
 
 /** The shape both Liberation and Astra bosses share. Astra difficulties add a
@@ -37,7 +37,7 @@ const affixStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 700 };
 
 /** Difficulty pill. `accent` is a fill, never ink: the label takes `accentText`
  *  on the soft tint so it stays readable in both color modes. */
-function pillStyle(theme: AppTheme, active: boolean): CSSProperties {
+function pillStyle(active: boolean): CSSProperties {
   return {
     color: active ? theme.accentText : theme.muted,
     background: active ? theme.accentSoft : "transparent",
@@ -55,8 +55,6 @@ export function BossCard({
   clearedThisWeek,
   traces,
   resetLabel,
-  theme,
-  inputStyle,
   onDifficultyChange,
   onPartySizeChange,
   onClearedChange,
@@ -71,8 +69,6 @@ export function BossCard({
   clearedThisWeek: boolean;
   traces: number;
   resetLabel: "week" | "month";
-  theme: AppTheme;
-  inputStyle: CSSProperties;
   onDifficultyChange: (diffIdx: number | null) => void;
   onPartySizeChange: (size: number) => void;
   onClearedChange: (cleared: boolean) => void;
@@ -121,7 +117,7 @@ export function BossCard({
             className="btn-reset pill-btn"
             aria-pressed={difficultyIdx === di}
             onClick={() => onDifficultyChange(difficultyIdx === di ? null : di)}
-            style={pillStyle(theme, difficultyIdx === di)}
+            style={pillStyle(difficultyIdx === di)}
           >
             {diff.label} ({diff.traces}){diff.hasVoucher && " ★"}
           </button>
@@ -139,7 +135,7 @@ export function BossCard({
             value={partySize}
             disabled={!isActive}
             onCommit={onPartySizeChange}
-            style={{ ...inputStyle, width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: isActive ? "text" : "not-allowed" }}
+            style={{ width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: isActive ? "text" : "not-allowed" }}
           />
         </div>
 

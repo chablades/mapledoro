@@ -6,8 +6,7 @@ import { joinWithAnd } from "../../../../lib/textUtils";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
-import { alpha } from "../../../../components/themes";
+import { alpha, theme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import WarningIcon from "../../../../components/WarningIcon";
@@ -77,7 +76,6 @@ const EPHENIA_SOUL_ITEM_ID = "02591187"; // "Beefy Ephenia Soul"
 const RUIN_FORCE_SHIELD_ITEM_ID = "01099015"; // "Ruin Force Shield"
 
 interface StatsSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   flowId?: SetupFlowId;
   stepNumber: number;
@@ -194,7 +192,7 @@ function confinableFrameProps(
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-function sectionLabelStyle(theme: AppTheme): CSSProperties {
+function sectionLabelStyle(): CSSProperties {
   return {
     margin: 0,
     marginBottom: "0.45rem",
@@ -210,10 +208,10 @@ function sectionLabelStyle(theme: AppTheme): CSSProperties {
 
 // Both boxes tint from the status hue their own text already uses, at 0.08 fill and 0.35
 // border, so the surround follows the active color mode instead of freezing one mode's hue.
-const warningBoxStyle = (theme: AppTheme): CSSProperties => ({
+const warningBoxStyle = (): CSSProperties => ({
   marginBottom: "0.8rem",
-  background: alpha(statusText(theme, "warning"), 0.08),
-  border: `1px solid ${alpha(statusText(theme, "warning"), 0.35)}`,
+  background: alpha(statusText("warning"), 0.08),
+  border: `1px solid ${alpha(statusText("warning"), 0.35)}`,
   borderRadius: "10px",
   padding: "0.65rem 0.85rem",
   display: "flex",
@@ -221,10 +219,10 @@ const warningBoxStyle = (theme: AppTheme): CSSProperties => ({
   gap: "0.4rem",
 });
 
-const successBoxStyle = (theme: AppTheme): CSSProperties => ({
+const successBoxStyle = (): CSSProperties => ({
   marginBottom: "0.4rem",
-  background: alpha(statusText(theme, "success"), 0.08),
-  border: `1px solid ${alpha(statusText(theme, "success"), 0.35)}`,
+  background: alpha(statusText("success"), 0.08),
+  border: `1px solid ${alpha(statusText("success"), 0.35)}`,
   borderRadius: "10px",
   padding: "0.65rem 0.85rem",
 });
@@ -258,7 +256,7 @@ function isSkillUnlocked(skill: BuffSkill, characterLevel: number | undefined): 
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function SkillIconBadge({ skill, theme, size = 32, style }: { skill: BuffSkill; theme: AppTheme; size?: number; style?: CSSProperties }) {
+function SkillIconBadge({ skill, size = 32, style }: { skill: BuffSkill; size?: number; style?: CSSProperties }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const iconUrl = skill.skillIconUrl;
@@ -271,7 +269,6 @@ function SkillIconBadge({ skill, theme, size = 32, style }: { skill: BuffSkill; 
         <div>{skill.skillName}</div>
         <div style={{ color: theme.muted, fontWeight: 600, fontStyle: "italic" }}>{formatJobAdvancement(skill.jobAdvancement)}</div>
       </>}
-      theme={theme}
       style={{ display: "flex", flexDirection: "column", alignItems: "center", ...style }}
     >
       {iconUrl ? (
@@ -303,7 +300,7 @@ function SkillIconBadge({ skill, theme, size = 32, style }: { skill: BuffSkill; 
   );
 }
 
-function WarningList({ warnings, theme, characterLevel }: { warnings: ClassWarning[]; theme: AppTheme; characterLevel?: number }) {
+function WarningList({ warnings, characterLevel }: { warnings: ClassWarning[]; characterLevel?: number }) {
   const unlocked = warnings.filter((w) => !w.skill || isSkillUnlocked(w.skill, characterLevel));
   if (!unlocked.length) return null;
 
@@ -311,17 +308,17 @@ function WarningList({ warnings, theme, characterLevel }: { warnings: ClassWarni
   const others = unlocked.filter((w) => !(w.skill && w.message === "Do not use"));
 
   return (
-    <div style={warningBoxStyle(theme)}>
+    <div style={warningBoxStyle()}>
       {others.map((w) => (
         <div key={w.skill?.skillName ?? w.message}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
-            <WarningIcon color={statusText(theme, "warning")} />
-            <span style={{ fontSize: "0.82rem", color: statusText(theme, "warning"), fontWeight: 700 }}>{w.message}{w.skill ? ":" : ""}</span>
-            {w.tooltip && <InfoTooltip content={w.tooltip} theme={theme} />}
+            <WarningIcon color={statusText("warning")} />
+            <span style={{ fontSize: "0.82rem", color: statusText("warning"), fontWeight: 700 }}>{w.message}{w.skill ? ":" : ""}</span>
+            {w.tooltip && <InfoTooltip content={w.tooltip} />}
           </div>
           {w.skill && (
             <div style={{ marginTop: "0.35rem", marginLeft: "1.2rem" }}>
-              <SkillIconBadge skill={w.skill} theme={theme} size={32} style={{ display: "inline-flex" }} />
+              <SkillIconBadge skill={w.skill} size={32} style={{ display: "inline-flex" }} />
             </div>
           )}
         </div>
@@ -329,12 +326,12 @@ function WarningList({ warnings, theme, characterLevel }: { warnings: ClassWarni
       {doNotUse.length > 0 && (
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.45rem" }}>
-            <WarningIcon color={statusText(theme, "warning")} />
-            <span style={{ fontSize: "0.82rem", color: statusText(theme, "warning"), fontWeight: 700 }}>Do not use the following skills:</span>
+            <WarningIcon color={statusText("warning")} />
+            <span style={{ fontSize: "0.82rem", color: statusText("warning"), fontWeight: 700 }}>Do not use the following skills:</span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginLeft: "1.2rem" }}>
             {doNotUse.map((w) => w.skill && (
-              <SkillIconBadge key={w.skill.skillName} skill={w.skill} theme={theme} size={32} style={{ display: "inline-flex" }} />
+              <SkillIconBadge key={w.skill.skillName} skill={w.skill} size={32} style={{ display: "inline-flex" }} />
             ))}
           </div>
         </div>
@@ -343,21 +340,21 @@ function WarningList({ warnings, theme, characterLevel }: { warnings: ClassWarni
   );
 }
 
-function BuffGuide({ classData, theme, characterLevel }: { classData: ClassSkillData | null; theme: AppTheme; characterLevel?: number }) {
+function BuffGuide({ classData, characterLevel }: { classData: ClassSkillData | null; characterLevel?: number }) {
   const allSkills = [...UNIVERSAL_BUFF_SKILLS, ...(classData?.buffSkills ?? [])]
     .filter((skill) => isSkillUnlocked(skill, characterLevel));
   return (
     <>
-    <div style={successBoxStyle(theme)}>
+    <div style={successBoxStyle()}>
       <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.5rem" }}>
-        <span style={{ fontSize: "0.75rem", color: statusText(theme, "success"), flexShrink: 0, lineHeight: 1 }}>★</span>
-        <p style={{ margin: 0, fontSize: "0.82rem", color: statusText(theme, "success"), fontWeight: 700 }}>
+        <span style={{ fontSize: "0.75rem", color: statusText("success"), flexShrink: 0, lineHeight: 1 }}>★</span>
+        <p style={{ margin: 0, fontSize: "0.82rem", color: statusText("success"), fontWeight: 700 }}>
           Activate these buffs before entering stats:
         </p>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginLeft: "1.2rem" }}>
         {allSkills.map((skill) => (
-          <SkillIconBadge key={skill.skillName} skill={skill} theme={theme} />
+          <SkillIconBadge key={skill.skillName} skill={skill} />
         ))}
       </div>
     </div>
@@ -376,12 +373,11 @@ const tripleStatGridStyle: CSSProperties = { display: "grid", gridTemplateColumn
 // straight into one JSX return, mirroring the in-game Character Info row shape.
 // react-doctor-disable-next-line no-high-complexity-react-function
 function TripleStatRow({
-  id, draft, onUpdate, theme, isMainStat, requireFilled, showHpPercentUnapplied,
+  id, draft, onUpdate, isMainStat, requireFilled, showHpPercentUnapplied,
 }: {
   id: TripleStatFieldId;
   draft: StatsStepDraft;
   onUpdate: (id: TripleStatFieldId, field: keyof TripleStatDraft, val: string) => void;
-  theme: AppTheme;
   isMainStat: boolean;
   /** MapleScouter only. A blank field here jumps to fix the same way a bad value does. */
   requireFilled: boolean;
@@ -393,7 +389,7 @@ function TripleStatRow({
 }) {
   const saved = useContext(SavedStatValuesContext);
   const d: TripleStatDraft = draft[id] ?? { base: "", percent: "", percentUnapplied: "" };
-  const sub = statInputStyle(theme);
+  const sub = statInputStyle();
   const label = TRIPLE_LABELS[id];
   // "% Not Applied" shows for every stat except ATT and, for classes without a Demon Fury
   // style scaling stat, HP. It is meaningless on ATT, existing only as a legacy scouter
@@ -412,8 +408,8 @@ function TripleStatRow({
       </p>
       <div style={tripleStatGridStyle}>
         <div style={{ gridColumn: 1, position: "relative" }}>
-          {showBaseWarning && <InputWarningBubble message={`That looks like your total ${label}, enter your Base Value for ${label}.`} theme={theme} />}
-          <WasHint theme={theme} hint={wasHint(saved, `${id}.base`)} hideBubble={showBaseWarning} block>
+          {showBaseWarning && <InputWarningBubble message={`That looks like your total ${label}, enter your Base Value for ${label}.`} />}
+          <WasHint hint={wasHint(saved, `${id}.base`)} hideBubble={showBaseWarning} block>
             <input type="text" inputMode="numeric" aria-label={`${label} base value`} data-stat-key={`${id}.base`} value={d.base} style={sub}
               data-flagged-field={showBaseWarning || (requireFilled && !d.base.trim()) ? "true" : undefined}
               onChange={(e) => onUpdate(id, "base", sanitizeDigitsInput(e.target.value))}
@@ -426,7 +422,7 @@ function TripleStatRow({
         </div>
         <div style={{ gridColumn: 2 }}>
           <div style={{ position: "relative" }}>
-            <WasHint theme={theme} hint={wasHint(saved, `${id}.percent`)} block>
+            <WasHint hint={wasHint(saved, `${id}.percent`)} block>
               <input type="text" inputMode="numeric" aria-label={`${label} percent value`} data-stat-key={`${id}.percent`} value={d.percent} style={sub}
                 data-flagged-field={requireFilled && !d.percent.trim() ? "true" : undefined}
                 onChange={(e) => onUpdate(id, "percent", sanitizeDigitsInput(e.target.value))}
@@ -441,8 +437,8 @@ function TripleStatRow({
         {!hidePercentUnapplied && (
           <div style={{ gridColumn: 3 }}>
             <div style={{ position: "relative" }}>
-              {showPercentUnappliedWarning && <InputWarningBubble message={`That % looks too large, enter your % Value Not Applied for ${label}.`} theme={theme} />}
-              <WasHint theme={theme} hint={wasHint(saved, `${id}.percentUnapplied`)} hideBubble={showPercentUnappliedWarning} block>
+              {showPercentUnappliedWarning && <InputWarningBubble message={`That % looks too large, enter your % Value Not Applied for ${label}.`} />}
+              <WasHint hint={wasHint(saved, `${id}.percentUnapplied`)} hideBubble={showPercentUnappliedWarning} block>
                 <input type="text" inputMode="numeric" aria-label={`${label} percent not applied`} data-stat-key={`${id}.percentUnapplied`} value={d.percentUnapplied} style={sub}
                   data-flagged-field={showPercentUnappliedWarning || (requireFilled && !d.percentUnapplied.trim()) ? "true" : undefined}
                   onChange={(e) => onUpdate(id, "percentUnapplied", sanitizeDigitsInput(e.target.value))}
@@ -464,7 +460,7 @@ function TripleStatRow({
 // percent columns. Keeps the profile-only MP, DF and TF row consistent with the rest of
 // Basic Stats rather than using the compact Combat Stats row style.
 function SingleStatRow({
-  id, label, caption = "Base Value", requireFilled = false, draft, onUpdate, theme,
+  id, label, caption = "Base Value", requireFilled = false, draft, onUpdate,
 }: {
   id: StatFieldId;
   label: string;
@@ -472,7 +468,6 @@ function SingleStatRow({
   requireFilled?: boolean;
   draft: StatsStepDraft;
   onUpdate: (id: string, val: string) => void;
-  theme: AppTheme;
 }) {
   const saved = useContext(SavedStatValuesContext);
   const raw = (draft as Record<string, unknown>)[id];
@@ -484,8 +479,8 @@ function SingleStatRow({
       </p>
       <div style={tripleStatGridStyle}>
         <div style={{ gridColumn: 1 }}>
-          <WasHint theme={theme} hint={wasHint(saved, id)} block>
-            <input type="text" inputMode="numeric" aria-label={`${label} value`} data-stat-key={id} value={value} style={statInputStyle(theme)}
+          <WasHint hint={wasHint(saved, id)} block>
+            <input type="text" inputMode="numeric" aria-label={`${label} value`} data-stat-key={id} value={value} style={statInputStyle()}
               data-flagged-field={requireFilled && !value.trim() ? "true" : undefined}
               onChange={(e) => onUpdate(id, sanitizeDigitsInput(e.target.value))}
               onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
@@ -501,12 +496,11 @@ function SingleStatRow({
 }
 
 function HyperStatCell({
-  cat, value, onUpdate, theme,
+  cat, value, onUpdate,
 }: {
   cat: HyperStatCategoryDef;
   value: string;
   onUpdate: (id: string, val: string) => void;
-  theme: AppTheme;
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
@@ -517,7 +511,7 @@ function HyperStatCell({
         aria-label={`${cat.label} hyper stat level`}
         value={value}
         placeholder="0"
-        style={{ ...statInputStyle(theme, "3.4rem"), textAlign: "center", flexShrink: 0 }}
+        style={{ ...statInputStyle("3.4rem"), textAlign: "center", flexShrink: 0 }}
         onChange={(e) => onUpdate(cat.id, e.target.value)}
         onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
         onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
@@ -530,12 +524,11 @@ function HyperStatCell({
 /** Cooldown Reduction's own two-input (seconds + percent) shape, split out of CombatStatCell
  *  since it doesn't share that function's single-input layout. */
 function CooldownReductionCell({
-  label, draft, onUpdateCooldown, theme, requireFilled,
+  label, draft, onUpdateCooldown, requireFilled,
 }: {
   label: string;
   draft: StatsStepDraft;
   onUpdateCooldown: (field: "seconds" | "percent", val: string) => void;
-  theme: AppTheme;
   requireFilled: boolean;
 }) {
   const saved = useContext(SavedStatValuesContext);
@@ -545,8 +538,8 @@ function CooldownReductionCell({
       <span style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
       <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexShrink: 0 }}>
         <div style={{ position: "relative" }}>
-          <WasHint theme={theme} hint={wasHint(saved, "cooldownReduction.seconds")}>
-            <input type="text" inputMode="numeric" aria-label={`${label} seconds`} data-stat-key="cooldownReduction.seconds" value={cd.seconds} style={{ ...statInputStyle(theme, "2.9rem"), paddingRight: "1.05rem" }}
+          <WasHint hint={wasHint(saved, "cooldownReduction.seconds")}>
+            <input type="text" inputMode="numeric" aria-label={`${label} seconds`} data-stat-key="cooldownReduction.seconds" value={cd.seconds} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
               data-flagged-field={requireFilled && !cd.seconds.trim() ? "true" : undefined}
               onChange={(e) => onUpdateCooldown("seconds", sanitizeDigitsInput(e.target.value))}
               onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
@@ -554,11 +547,11 @@ function CooldownReductionCell({
               onKeyDown={numericKeyDown}
             />
           </WasHint>
-          <span style={inputSuffixStyle(theme)}>s</span>
+          <span style={inputSuffixStyle()}>s</span>
         </div>
         <div style={{ position: "relative" }}>
-          <WasHint theme={theme} hint={wasHint(saved, "cooldownReduction.percent")}>
-            <input type="text" inputMode="numeric" aria-label={`${label} percent`} data-stat-key="cooldownReduction.percent" value={cd.percent} style={{ ...statInputStyle(theme, "2.9rem"), paddingRight: "1.05rem" }}
+          <WasHint hint={wasHint(saved, "cooldownReduction.percent")}>
+            <input type="text" inputMode="numeric" aria-label={`${label} percent`} data-stat-key="cooldownReduction.percent" value={cd.percent} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
               data-flagged-field={requireFilled && !cd.percent.trim() ? "true" : undefined}
               onChange={(e) => onUpdateCooldown("percent", sanitizeDigitsInput(e.target.value))}
               onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
@@ -566,7 +559,7 @@ function CooldownReductionCell({
               onKeyDown={numericKeyDown}
             />
           </WasHint>
-          <span style={inputSuffixStyle(theme)}>%</span>
+          <span style={inputSuffixStyle()}>%</span>
         </div>
       </div>
     </div>
@@ -574,13 +567,12 @@ function CooldownReductionCell({
 }
 
 function CombatStatCell({
-  id, draft, onUpdate, onUpdateCooldown, theme, requireFilled,
+  id, draft, onUpdate, onUpdateCooldown, requireFilled,
 }: {
   id: StatFieldId;
   draft: StatsStepDraft;
   onUpdate: (id: string, val: string) => void;
   onUpdateCooldown: (field: "seconds" | "percent", val: string) => void;
-  theme: AppTheme;
   /** MapleScouter only. A blank field here jumps to fix the same way a bad value does. */
   requireFilled: boolean;
 }) {
@@ -588,7 +580,7 @@ function CombatStatCell({
   const label = STAT_LABELS[id] ?? id;
 
   if (id === "cooldownReduction") {
-    return <CooldownReductionCell label={label} draft={draft} onUpdateCooldown={onUpdateCooldown} theme={theme} requireFilled={requireFilled} />;
+    return <CooldownReductionCell label={label} draft={draft} onUpdateCooldown={onUpdateCooldown} requireFilled={requireFilled} />;
   }
 
   const raw = (draft as Record<string, unknown>)[id];
@@ -599,9 +591,9 @@ function CombatStatCell({
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem", minWidth: 0 }}>
       <span style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
       <div style={{ position: "relative", flexShrink: 0 }}>
-        <WasHint theme={theme} hint={wasHint(saved, id)}>
+        <WasHint hint={wasHint(saved, id)}>
           <input type="text" inputMode={allowsDecimal ? "decimal" : "numeric"} aria-label={label} data-stat-key={id} value={val}
-            style={isRaw ? statInputStyle(theme, "4.6rem") : { ...statInputStyle(theme, "4.6rem"), paddingRight: "1.15rem" }}
+            style={isRaw ? statInputStyle("4.6rem") : { ...statInputStyle("4.6rem"), paddingRight: "1.15rem" }}
             data-flagged-field={requireFilled && !val.trim() ? "true" : undefined}
             onChange={(e) => {
               const max = COMBAT_STAT_MAX[id];
@@ -616,7 +608,7 @@ function CombatStatCell({
             onKeyDown={allowsDecimal ? decimalKeyDown : numericKeyDown}
           />
         </WasHint>
-        {!isRaw && <span style={inputSuffixStyle(theme)}>%</span>}
+        {!isRaw && <span style={inputSuffixStyle()}>%</span>}
       </div>
     </div>
   );
@@ -655,12 +647,11 @@ function soulPatchForValue(val: string | null): Partial<NonNullable<StatsStepDra
  *  Split out of SetupOptionsSection since it's the one question here with its own internal
  *  branch, unlike the section's other checkboxes/groups, which are one ChecklistX call each. */
 function WeaponTypeQuestion({
-  derivedWeaponHand, opts, onUpdate, theme, required,
+  derivedWeaponHand, opts, onUpdate, required,
 }: {
   derivedWeaponHand: "1h" | "2h" | undefined;
   opts: NonNullable<StatsStepDraft["setupOptions"]>;
   onUpdate: (patch: Partial<NonNullable<StatsStepDraft["setupOptions"]>>) => void;
-  theme: AppTheme;
   required?: boolean;
 }) {
   if (derivedWeaponHand !== undefined) {
@@ -670,7 +661,6 @@ function WeaponTypeQuestion({
         options={[{ value: derivedWeaponHand, label: derivedWeaponHand === "1h" ? "One-Handed" : "Two-Handed" }]}
         value={derivedWeaponHand}
         onToggle={() => {}}
-        theme={theme}
         disabled
         tooltip={{
           title: "Weapon Type",
@@ -689,7 +679,6 @@ function WeaponTypeQuestion({
       options={[{ value: "1h", label: "One-Handed" }, { value: "2h", label: "Two-Handed" }]}
       value={opts.weaponHand ?? null}
       onToggle={(v) => onUpdate({ weaponHand: (v as "1h" | "2h") ?? undefined })}
-      theme={theme}
       required={required}
       tooltip={{
         title: "Weapon Type",
@@ -700,12 +689,11 @@ function WeaponTypeQuestion({
 }
 
 function SetupOptionsSection({
-  optsDef, draft, onUpdate, theme, characterLevel, isLegacy, required, existingEquipment,
+  optsDef, draft, onUpdate, characterLevel, isLegacy, required, existingEquipment,
 }: {
   optsDef: ClassSetupOptionsDef | undefined;
   draft: StatsStepDraft;
   onUpdate: (patch: Partial<NonNullable<StatsStepDraft["setupOptions"]>>) => void;
-  theme: AppTheme;
   characterLevel?: number;
   isLegacy?: boolean;
   required?: boolean;
@@ -762,7 +750,6 @@ function SetupOptionsSection({
           label="Genesis Liberation complete?"
           checked={isLiberatedByWeapon ?? opts.isLiberated}
           onToggle={(v) => onUpdate({ isLiberated: v })}
-          theme={theme}
           disabled={isLiberatedByWeapon !== undefined}
           tooltip={{
             title: "Genesis Liberation",
@@ -782,7 +769,6 @@ function SetupOptionsSection({
           label="Ruin Force Shield equipped?"
           checked={derivedRuinForceShield ?? opts.hasRuinForceShield}
           onToggle={(v) => onUpdate({ hasRuinForceShield: v })}
-          theme={theme}
           disabled={derivedRuinForceShield !== undefined}
           tooltip={{
             title: "Ruin Force Shield",
@@ -797,14 +783,13 @@ function SetupOptionsSection({
         />
       )}
       {optsDef?.weaponType && (
-        <WeaponTypeQuestion derivedWeaponHand={derivedWeaponHand} opts={opts} onUpdate={onUpdate} theme={theme} required={required} />
+        <WeaponTypeQuestion derivedWeaponHand={derivedWeaponHand} opts={opts} onUpdate={onUpdate} required={required} />
       )}
       <ChecklistGroup
         question={soulQuestion}
         options={soulOptions}
         value={soulValue}
         onToggle={handleSoulToggle}
-        theme={theme}
         required={required}
         tooltip={{
           title: "Soul Weapons",
@@ -831,12 +816,11 @@ function SetupOptionsSection({
 // per-world from the roster, in both full_setup and maplescouter_setup. Lives under its own
 // Legion section since it is not sourced from any specific in-game screen, unlike the Artifacts
 // questions below.
-function WildHunterRankQuestion({ sq, whSource, worldLegion, onUpdate, theme, required }: {
+function WildHunterRankQuestion({ sq, whSource, worldLegion, onUpdate, required }: {
   sq: NonNullable<StatsStepDraft["scouterQuestions"]>;
   whSource: WhAutofillSource | null;
   worldLegion: StoredScouterLegion | undefined;
   onUpdate: (patch: Partial<NonNullable<StatsStepDraft["scouterQuestions"]>>) => void;
-  theme: AppTheme;
   required?: boolean;
 }) {
   const whWorldRank = worldLegion?.wildHunterRank;
@@ -852,7 +836,6 @@ function WildHunterRankQuestion({ sq, whSource, worldLegion, onUpdate, theme, re
         options={matchedOption ? [matchedOption] : []}
         value={whSource.rank}
         onToggle={() => {}}
-        theme={theme}
         disabled
         lockTooltip={{
           title: "Why this is locked",
@@ -872,7 +855,6 @@ function WildHunterRankQuestion({ sq, whSource, worldLegion, onUpdate, theme, re
       options={WH_RANK_OPTIONS}
       value={sq.whLegion ?? whWorldRank ?? null}
       onToggle={(v) => onUpdate({ whLegion: v ?? "none" })}
-      theme={theme}
       required={required}
     />
   );
@@ -884,14 +866,13 @@ const LEGION_ARTIFACT_LOCK_TOOLTIP = { title: "Why this is locked", description:
 // flows: full_setup's dedicated Legion Artifacts step feeds these same two fields (see
 // deriveLegionArtifactFields), so they render here too, locked whenever that board is
 // customized. Same superset-with-locking treatment as every other field here.
-function LegionArtifactQuestions({ sq, worldLegion, board, onUpdate, theme }: {
+function LegionArtifactQuestions({ sq, worldLegion, board, onUpdate }: {
   sq: NonNullable<StatsStepDraft["scouterQuestions"]>;
   worldLegion: StoredScouterLegion | undefined;
   /** The effective Legion Artifact board, preferring this session's live draft over the
    *  persisted one. See resolveEffectiveLegionBoard. */
   board: LegionArtifactBoardDraft | null;
   onUpdate: (patch: Partial<NonNullable<StatsStepDraft["scouterQuestions"]>>) => void;
-  theme: AppTheme;
 }) {
   // A value stored in worldLegion could be an earlier manual answer rather than proof, the
   // same reason Wild Hunter's manual fallback never locks just because a value is on file (see
@@ -910,7 +891,6 @@ function LegionArtifactQuestions({ sq, worldLegion, board, onUpdate, theme }: {
         label="Increases Bonus EXP assigned to a crystal?"
         checked={extraTargetLocked ? extraTargetDerived : (sq.artifactExtraTarget ?? worldLegion?.artifactExtraTarget)}
         onToggle={(v) => onUpdate({ artifactExtraTarget: v })}
-        theme={theme}
         disabled={extraTargetLocked}
         tooltip={{
           title: "Increases Bonus EXP",
@@ -921,7 +901,6 @@ function LegionArtifactQuestions({ sq, worldLegion, board, onUpdate, theme }: {
       <LegionFinalAttackField
         value={finalAtkLocked ? finalAtkDerived : manualFinalAtk}
         onUpdate={(v) => onUpdate({ artifactFinalAttackDmg: v })}
-        theme={theme}
         locked={finalAtkLocked}
         lockTooltip={LEGION_ARTIFACT_LOCK_TOOLTIP}
       />
@@ -937,10 +916,9 @@ type InnerAbilityDerivedLine = "passive" | "multiTarget" | "neither" | undefined
 // flows whenever the active preset's real lines are not known yet, and locked once they are.
 // full_setup having its own Inner Ability substep later in this step is not a reason to hide
 // this one, the same reasoning that unhid Legion Artifacts.
-function InnerAbilityLineQuestion({ sq, onUpdate, theme, required, derivedLine }: {
+function InnerAbilityLineQuestion({ sq, onUpdate, required, derivedLine }: {
   sq: NonNullable<StatsStepDraft["scouterQuestions"]>;
   onUpdate: (patch: Partial<NonNullable<StatsStepDraft["scouterQuestions"]>>) => void;
-  theme: AppTheme;
   required?: boolean;
   /** The active preset's real line, "neither" when known to be absent, or undefined when no
    *  Inner Ability data has been entered or saved yet. */
@@ -954,7 +932,6 @@ function InnerAbilityLineQuestion({ sq, onUpdate, theme, required, derivedLine }
         options={matchedOption ? [matchedOption] : IA_LINE_OPTIONS}
         value={derivedLine}
         onToggle={() => {}}
-        theme={theme}
         disabled
         tooltip={{
           title: "Inner Ability",
@@ -977,7 +954,6 @@ function InnerAbilityLineQuestion({ sq, onUpdate, theme, required, derivedLine }
       // on a complete answer rather than going blank, which would also fail the
       // questionnaire-complete check.
       onToggle={(v) => onUpdate({ innerAbilityLine: v ?? "neither" })}
-      theme={theme}
       required={required}
       tooltip={{
         title: "Inner Ability",
@@ -1150,13 +1126,11 @@ function wasHint(saved: ReadonlyMap<string, string>, key: string): string | null
  *
  *  `hideBubble` keeps the bar but drops the "Was" bubble, for a box whose input warning bubble
  *  already sits in the same spot above it. */
-function WasHint({ theme, hint, hideBubble = false, block = false, children }: {
-  theme: AppTheme; hint: string | null; hideBubble?: boolean; block?: boolean; children: ReactNode;
+function WasHint({ hint, hideBubble = false, block = false, children }: { hint: string | null; hideBubble?: boolean; block?: boolean; children: ReactNode;
 }) {
   return (
     <HoverTooltip
       label={hideBubble ? null : hint}
-      theme={theme}
       className={hint !== null ? "stat-changed" : undefined}
       style={block ? { display: "block" } : undefined}
     >
@@ -1166,14 +1140,13 @@ function WasHint({ theme, hint, hideBubble = false, block = false, children }: {
 }
 
 function StatsWindowSubstep({
-  theme, stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
+  stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
   goToSubstep, hasMoreSubsteps, onNext, onFinish, onValidityChange,
   confineToSubstep, onExitStep,
   classData, characterLevel, tripleIds, draft,
   handleTripleUpdate, handleSingleUpdate, handleCooldownUpdate,
   isScouter, showAllStats, savedDraft,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substep: number;
@@ -1244,11 +1217,10 @@ function StatsWindowSubstep({
         .stats-combat-grid { flex-direction: column; gap: 0.4rem; }
         .stats-symbols-grid { grid-template-columns: 1fr; gap: 0.4rem; }
       }
-      .stats-substep-root .stat-changed input { box-shadow: inset 3px 0 0 ${statusText(theme, "info")}; }
+      .stats-substep-root .stat-changed input { box-shadow: inset 3px 0 0 ${statusText("info")}; }
     `}</style>
     <SavedStatValuesContext value={savedValues}>
     <SetupStepFrame
-      theme={theme}
       substepIndex={frame.substepIndex}
       substepCount={frame.substepCount}
       stepLabel="Character Info"
@@ -1262,8 +1234,8 @@ function StatsWindowSubstep({
       nextDisabled={!statsComplete}
       onValidityChange={onValidityChange}
     >
-      <WarningList warnings={[...UNIVERSAL_WARNINGS, ...(classData?.warnings ?? [])]} theme={theme} characterLevel={characterLevel} />
-      <BuffGuide classData={classData ?? null} theme={theme} characterLevel={characterLevel} />
+      <WarningList warnings={[...UNIVERSAL_WARNINGS, ...(classData?.warnings ?? [])]} characterLevel={characterLevel} />
+      <BuffGuide classData={classData ?? null} characterLevel={characterLevel} />
       {tripleIds.length > 0 && (
         <div style={{ marginBottom: "0.75rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.45rem", paddingBottom: "0.25rem", borderBottom: `1px solid ${theme.border}` }}>
@@ -1284,40 +1256,39 @@ function StatsWindowSubstep({
                   </>
                 ),
               }}
-              theme={theme}
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {tripleIds.map((id) => (
               <Fragment key={id}>
                 <TripleStatRow
-                  id={id} draft={draft} onUpdate={handleTripleUpdate} theme={theme}
+                  id={id} draft={draft} onUpdate={handleTripleUpdate}
                   isMainStat={id === primaryStat} requireFilled={requireComplete}
                   showHpPercentUnapplied={showHpPercentUnapplied}
                 />
                 {id === "hp" && showHpPercentUnapplied && (
-                  <SingleStatRow id="basicHp" label="Basic HP" caption="Basic" requireFilled={requireComplete} draft={draft} onUpdate={handleSingleUpdate} theme={theme} />
+                  <SingleStatRow id="basicHp" label="Basic HP" caption="Basic" requireFilled={requireComplete} draft={draft} onUpdate={handleSingleUpdate} />
                 )}
               </Fragment>
             ))}
             {showAllStats && resourceLabel !== null && (
-              <SingleStatRow id="mp" label={resourceLabel} draft={draft} onUpdate={handleSingleUpdate} theme={theme} />
+              <SingleStatRow id="mp" label={resourceLabel} draft={draft} onUpdate={handleSingleUpdate} />
             )}
           </div>
         </div>
       )}
 
       <div style={{ marginBottom: "0.75rem" }}>
-        <p style={sectionLabelStyle(theme)}>Combat Stats</p>
+        <p style={sectionLabelStyle()}>Combat Stats</p>
         <div className="stats-combat-grid" style={{ display: "flex", minWidth: 0 }}>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {COMBAT_LEFT.map((id) => (
-              <CombatStatCell key={id} id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} theme={theme} requireFilled={requireComplete} />
+              <CombatStatCell key={id} id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} requireFilled={requireComplete} />
             ))}
           </div>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {combatRightIds.map((id) => (
-              <CombatStatCell key={id} id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} theme={theme} requireFilled={requireComplete} />
+              <CombatStatCell key={id} id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} requireFilled={requireComplete} />
             ))}
           </div>
         </div>
@@ -1325,11 +1296,11 @@ function StatsWindowSubstep({
 
       {symbolIds.length > 0 && (
         <div>
-          <p style={sectionLabelStyle(theme)}>Symbols</p>
+          <p style={sectionLabelStyle()}>Symbols</p>
           <div className="stats-symbols-grid" style={{ minWidth: 0 }}>
             {symbolIds.map((id) => (
               <div key={id} style={{ minWidth: 0 }}>
-                <CombatStatCell id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} theme={theme} requireFilled={requireComplete} />
+                <CombatStatCell id={id} draft={draft} onUpdate={handleSingleUpdate} onUpdateCooldown={handleCooldownUpdate} requireFilled={requireComplete} />
               </div>
             ))}
           </div>
@@ -1340,7 +1311,7 @@ function StatsWindowSubstep({
         <button
           type="button"
           onClick={() => scrollToFlaggedField(rootRef.current)}
-          style={flaggedValueLinkStyle(theme)}
+          style={flaggedValueLinkStyle()}
         >
           {incompleteStatsMessage(isScouter, anyFieldFilled)}
         </button>
@@ -1396,13 +1367,12 @@ function resolveEffectiveLegionBoard(
 }
 
 function QuickQuestionsSubstep({
-  theme, stepNumber, totalSteps, substepCount, substepAnimStyle,
+  stepNumber, totalSteps, substepCount, substepAnimStyle,
   onBack, onNext, onFinish, onValidityChange, confined,
   classData, draft, whSource, worldScouterLegion, worldLegionArtifact, equipmentRawValue, legionArtifactsRawValue,
   isScouter, showWhLegion, characterLevel, existingRecord,
   handleSetupOptUpdate, handleScouterQUpdate,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substepCount: number;
@@ -1439,7 +1409,6 @@ function QuickQuestionsSubstep({
   return (
     <div key={0} style={substepAnimStyle}>
       <SetupStepFrame
-        theme={theme}
         substepIndex={0}
         substepCount={confined ? 1 : substepCount}
         stepLabel={confined ? "Scouter Questions" : "Quick Questions"}
@@ -1453,13 +1422,12 @@ function QuickQuestionsSubstep({
         nextDisabled={isScouter && !questionnaireComplete}
         onValidityChange={onValidityChange}
       >
-        <p style={sectionLabelStyle(theme)}>Character Info</p>
+        <p style={sectionLabelStyle()}>Character Info</p>
         <div style={{ marginBottom: "0.75rem" }}>
           <SetupOptionsSection
             optsDef={classData?.setupOptionsDef}
             draft={draft}
             onUpdate={handleSetupOptUpdate}
-            theme={theme}
             characterLevel={characterLevel}
             isLegacy={classData?.isLegacy}
             required={isScouter}
@@ -1468,32 +1436,29 @@ function QuickQuestionsSubstep({
           <InnerAbilityLineQuestion
             sq={draft.scouterQuestions ?? {}}
             onUpdate={handleScouterQUpdate}
-            theme={theme}
             required={isScouter}
             derivedLine={derivedInnerAbilityLine}
           />
         </div>
 
         <div style={{ marginBottom: "0.75rem" }}>
-          <p style={sectionLabelStyle(theme)}>Legion Artifact</p>
+          <p style={sectionLabelStyle()}>Legion Artifact</p>
           <LegionArtifactQuestions
             sq={draft.scouterQuestions ?? {}}
             worldLegion={worldScouterLegion}
             board={effectiveLegionBoard}
             onUpdate={handleScouterQUpdate}
-            theme={theme}
           />
         </div>
 
         {showWhLegion && (
           <div>
-            <p style={sectionLabelStyle(theme)}>Mules</p>
+            <p style={sectionLabelStyle()}>Mules</p>
             <WildHunterRankQuestion
               sq={draft.scouterQuestions ?? {}}
               whSource={whSource}
               worldLegion={worldScouterLegion}
               onUpdate={handleScouterQUpdate}
-              theme={theme}
               required={isScouter}
             />
           </div>
@@ -1512,12 +1477,11 @@ function QuickQuestionsSubstep({
 // ── Substep: hyper stat (Lv 140+, full setup only) ──────────────────────────────
 
 function HyperStatSubstep({
-  theme, stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
+  stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
   onBack, onNext, onFinish, onValidityChange, nextLabel, confineToSubstep,
   characterLevel, classData, hyper,
   handleHyperStatUpdate, switchHyperPreset, copyHyperPreset, clearHyperPreset,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substep: number;
@@ -1571,7 +1535,6 @@ function HyperStatSubstep({
       @container (max-width: 520px) { .stats-hyper-grid { flex-direction: column; gap: 0.4rem; } }
     `}</style>
     <SetupStepFrame
-      theme={theme}
       substepIndex={substep}
       substepCount={substepCount}
       stepLabel="Hyper Stats"
@@ -1586,14 +1549,13 @@ function HyperStatSubstep({
       onValidityChange={onValidityChange}
     >
       <PresetBar
-        theme={theme}
         count={HYPER_STAT_PRESET_COUNT}
         active={hyper.activePreset}
         onSwitch={switchHyperPreset}
         onCopy={copyHyperPreset}
         onClear={clearHyperPreset}
         trailing={Number.isFinite(hyperBudget) && (
-          <span style={{ fontSize: "0.78rem", fontWeight: 800, color: hyperOverspent ? statusText(theme, "danger") : theme.muted }}>
+          <span style={{ fontSize: "0.78rem", fontWeight: 800, color: hyperOverspent ? statusText("danger") : theme.muted }}>
             {hyperSpent.toLocaleString()} / {hyperBudget.toLocaleString()} points used ({hyperStatBudgetSuffix(hyperBudget, hyperSpent)})
           </span>
         )}
@@ -1608,7 +1570,7 @@ function HyperStatSubstep({
           // react-doctor-disable-next-line no-array-index-as-key
           <div key={i} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {col.map((cat) => (
-              <HyperStatCell key={cat.id} cat={cat} value={hyper.presets[hyper.activePreset]?.[cat.id] ?? ""} onUpdate={handleHyperStatUpdate} theme={theme} />
+              <HyperStatCell key={cat.id} cat={cat} value={hyper.presets[hyper.activePreset]?.[cat.id] ?? ""} onUpdate={handleHyperStatUpdate} />
             ))}
           </div>
         ))}
@@ -1626,10 +1588,9 @@ function HyperStatSubstep({
 // ── Substep: inner ability (full setup only) ────────────────────────────────────
 
 function InnerAbilitySubstep({
-  theme, stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
+  stepNumber, totalSteps, substep, substepCount, substepAnimStyle,
   onBack, onNext, onFinish, onValidityChange, draft, onUpdate, confineToSubstep,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substep: number;
@@ -1648,7 +1609,6 @@ function InnerAbilitySubstep({
   return (
     <div key={3} style={substepAnimStyle}>
       <SetupStepFrame
-        theme={theme}
         substepIndex={substep}
         substepCount={substepCount}
         stepLabel="Inner Ability"
@@ -1660,7 +1620,7 @@ function InnerAbilitySubstep({
         onFinish={onFinish}
         onValidityChange={onValidityChange}
       >
-        <InnerAbilitySetupStep draft={draft.innerAbility} onUpdate={onUpdate} theme={theme} showActivePresetHint={!confineToSubstep} />
+        <InnerAbilitySetupStep draft={draft.innerAbility} onUpdate={onUpdate} showActivePresetHint={!confineToSubstep} />
       </SetupStepFrame>
     </div>
   );
@@ -1674,7 +1634,7 @@ function InnerAbilitySubstep({
 // (CharacterProfileOverviewScreen.tsx).
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function StatsSetupStep({
-  theme, flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange, characterLevel, characterRoster, confirmedWorldId, confirmedCharacterName, worldScouterLegion, worldLegionArtifact, equipmentRawValue, legionArtifactsRawValue, value, onChange, onBack, onNext, onFinish,
+  flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange, characterLevel, characterRoster, confirmedWorldId, confirmedCharacterName, worldScouterLegion, worldLegionArtifact, equipmentRawValue, legionArtifactsRawValue, value, onChange, onBack, onNext, onFinish,
 }: StatsSetupStepProps) {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
   const draft = parseStatsStepDraft(value);
@@ -1803,8 +1763,7 @@ export default function StatsSetupStep({
 
   if (substep === 0) {
     return (
-      <QuickQuestionsSubstep
-        theme={theme} stepNumber={stepNumber} totalSteps={totalSteps}
+      <QuickQuestionsSubstep stepNumber={stepNumber} totalSteps={totalSteps}
         substepCount={SUBSTEP_COUNT} substepAnimStyle={substepAnimStyle}
         onBack={onBack} onNext={() => goToSubstep(1)} onFinish={onFinish} onValidityChange={onValidityChange}
         confined={confineToSubstep === true}
@@ -1817,8 +1776,7 @@ export default function StatsSetupStep({
   }
 
   if (substep === 1) return (
-    <StatsWindowSubstep
-      theme={theme} stepNumber={stepNumber} totalSteps={totalSteps}
+    <StatsWindowSubstep stepNumber={stepNumber} totalSteps={totalSteps}
       substep={substep} substepCount={SUBSTEP_COUNT} substepAnimStyle={substepAnimStyle}
       goToSubstep={goToSubstep} hasMoreSubsteps={SUBSTEP_COUNT > 2} onNext={onNext} onFinish={onFinish} onValidityChange={onValidityChange}
       confineToSubstep={confineToSubstep} onExitStep={onBack}
@@ -1841,8 +1799,7 @@ export default function StatsSetupStep({
       nextLabel: "Continue",
     });
     return (
-      <HyperStatSubstep
-        theme={theme} stepNumber={stepNumber} totalSteps={totalSteps}
+      <HyperStatSubstep stepNumber={stepNumber} totalSteps={totalSteps}
         substep={hyperFrame.substepIndex} substepCount={hyperFrame.substepCount} substepAnimStyle={substepAnimStyle}
         onBack={hyperFrame.onBack} onNext={hyperFrame.onNext} nextLabel={hyperFrame.nextLabel}
         onFinish={onFinish} onValidityChange={onValidityChange} confineToSubstep={confineToSubstep}
@@ -1866,8 +1823,7 @@ export default function StatsSetupStep({
     onNext,
   });
   return (
-    <InnerAbilitySubstep
-      theme={theme} stepNumber={stepNumber} totalSteps={totalSteps}
+    <InnerAbilitySubstep stepNumber={stepNumber} totalSteps={totalSteps}
       substep={iaFrame.substepIndex} substepCount={iaFrame.substepCount} substepAnimStyle={substepAnimStyle}
       onBack={iaFrame.onBack}
       onNext={onNext} onFinish={onFinish} onValidityChange={onValidityChange}

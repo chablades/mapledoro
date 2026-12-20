@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 /** Fired on `window` every time a ModalShell-based dialog opens -- see HoverTooltip.tsx,
  *  which listens for this to force-close a bubble stuck open by its own trigger. */
@@ -13,14 +13,12 @@ export const MODAL_OPENED_EVENT = "mapledoro:modal-opened";
  *  wait for the open state can target the consumer `className` scoped to
  *  `[open]` (the dialog stays display:none until showModal() runs). */
 export default function ModalShell({
-  theme,
   ariaLabel,
   onClose,
   className,
   style,
   children,
 }: {
-  theme: AppTheme;
   ariaLabel: string;
   onClose: () => void;
   className?: string;

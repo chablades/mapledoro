@@ -1,4 +1,5 @@
-import type { AppTheme } from "../../../components/themes";
+import { theme } from "../../../components/themes";
+
 
 // Shared by View a Character's drop area and Party Scouter's picker. Its frame and QR corners
 // carry the classes viewer-card-outline and viewer-qr-finders, which each place styles (the
@@ -8,7 +9,7 @@ import type { AppTheme } from "../../../components/themes";
  *  the art panel (wordmark and date along its top, the avatar, the name tag, the "Import at"
  *  band along its bottom), then Level / Class / World, the Scouter figure beside the class art,
  *  and the QR with its caption. It shows what to bring rather than decorating the page. */
-export default function CardOutline({ theme }: { theme: AppTheme }) {
+export default function CardOutline() {
   const block = { fill: theme.muted, fillOpacity: 0.16 };
   const faint = { fill: theme.muted, fillOpacity: 0.08 };
   const bar = (x: number, y: number, w: number, h = 2.6) => <rect x={x} y={y} width={w} height={h} rx={h / 2} {...block} />;

@@ -10,7 +10,7 @@ import CharactersHub from "../../features/characters/hub/CharactersHub";
 export default function CharactersHubPage() {
   return (
     <AppShell currentPath="/characters">
-      {({ theme }) => <CharactersHub theme={theme} />}
+      <CharactersHub />
     </AppShell>
   );
 }

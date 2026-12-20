@@ -6,7 +6,7 @@ import BgmGuesserWorkspace from "../../../features/games/bgm-guesser/BgmGuesserW
 export default function BgmGuesserPage() {
   return (
     <AppShell currentPath="/games">
-      {({ theme }) => <BgmGuesserWorkspace theme={theme} />}
+      <BgmGuesserWorkspace />
     </AppShell>
   );
 }

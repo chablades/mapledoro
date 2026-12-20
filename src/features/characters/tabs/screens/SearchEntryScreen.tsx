@@ -13,15 +13,14 @@ import {
   subtitleStyle,
   titleStyle,
 } from "../components/uiStyles";
-
-type Theme = SearchPaneModel["theme"];
+import { theme } from "../../../../components/themes";
 
 interface SearchEntryScreenProps {
   model: SearchPaneModel;
   actions: SearchPaneActions;
 }
 
-const clearDraftButtonStyle = (theme: Theme, disabled: boolean): CSSProperties => ({
+const clearDraftButtonStyle = (disabled: boolean): CSSProperties => ({
   flexShrink: 0,
   background: "none",
   border: "none",
@@ -34,7 +33,7 @@ const clearDraftButtonStyle = (theme: Theme, disabled: boolean): CSSProperties =
   cursor: disabled ? "not-allowed" : "pointer",
 });
 
-const draftListboxStyle = (theme: Theme): CSSProperties => ({
+const draftListboxStyle = (): CSSProperties => ({
   position: "absolute",
   top: "calc(100% + 0.35rem)",
   left: 0,
@@ -52,7 +51,7 @@ const draftListboxStyle = (theme: Theme): CSSProperties => ({
   gap: "0.1rem",
 });
 
-const searchInputStyle = (theme: Theme): CSSProperties => ({
+const searchInputStyle = (): CSSProperties => ({
   width: "100%",
   border: `1px solid ${theme.border}`,
   borderRadius: "12px",
@@ -91,13 +90,11 @@ function draftStatusLine(draft: SetupDraftSummary): string {
 
 function DraftOption({
   draft,
-  theme,
   disabled,
   onResume,
   onClear,
 }: {
   draft: SetupDraftSummary;
-  theme: Theme;
   disabled: boolean;
   onResume: () => void;
   onClear: () => void;
@@ -139,7 +136,7 @@ function DraftOption({
         onClick={onClear}
         title="Clear draft"
         aria-label={`Clear setup draft for ${draft.characterName}`}
-        style={clearDraftButtonStyle(theme, disabled)}
+        style={clearDraftButtonStyle(disabled)}
       >
         ✕
       </button>
@@ -149,12 +146,10 @@ function DraftOption({
 
 function DraftPicker({
   drafts,
-  theme,
   disabled,
   actions,
 }: {
   drafts: SetupDraftSummary[];
-  theme: Theme;
   disabled: boolean;
   actions: SearchPaneActions;
 }) {
@@ -171,7 +166,7 @@ function DraftPicker({
   }, [open]);
 
   const triggerStyle: CSSProperties = {
-    ...secondaryButtonStyle(theme, "0.5rem 0.7rem"),
+    ...secondaryButtonStyle("0.5rem 0.7rem"),
     width: "100%",
     display: "flex",
     alignItems: "center",
@@ -194,12 +189,11 @@ function DraftPicker({
         <DropdownChevron open={open} />
       </button>
       {open && (
-        <div style={draftListboxStyle(theme)}>
+        <div style={draftListboxStyle()}>
           {drafts.map((draft) => (
             <DraftOption
               key={draft.characterKey}
               draft={draft}
-              theme={theme}
               disabled={disabled}
               onResume={() => {
                 setOpen(false);
@@ -215,7 +209,7 @@ function DraftPicker({
 }
 
 export default function SearchEntryScreen({ model, actions }: SearchEntryScreenProps) {
-  const { theme, shell, search, profile } = model;
+  const { shell, search, profile } = model;
   const drafts = search.drafts;
 
   return (
@@ -249,7 +243,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
               actions.runBackToIntroTransition();
             }}
             style={{
-              ...secondaryButtonStyle(theme, "0.38rem 0.62rem"),
+              ...secondaryButtonStyle("0.38rem 0.62rem"),
               fontSize: "0.76rem",
               fontWeight: 800,
               borderRadius: "999px",
@@ -281,9 +275,9 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         </div>
         <div>
           <h1 style={titleStyle()}>{CHARACTERS_COPY.searchEntry.title}</h1>
-          <p style={subtitleStyle(theme)}>{CHARACTERS_COPY.searchEntry.subtitle}</p>
+          <p style={subtitleStyle()}>{CHARACTERS_COPY.searchEntry.subtitle}</p>
           {drafts.length > 0 && (
-            <DraftPicker drafts={drafts} theme={theme} disabled={shell.isUiLocked} actions={actions} />
+            <DraftPicker drafts={drafts} disabled={shell.isUiLocked} actions={actions} />
           )}
         </div>
       </div>
@@ -297,7 +291,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           onChange={(event) => actions.queryChange(event.target.value)}
           placeholder="In-Game Name"
           maxLength={MAX_QUERY_LENGTH}
-          style={searchInputStyle(theme)}
+          style={searchInputStyle()}
           onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
           onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         />
@@ -305,7 +299,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           type="submit"
           disabled={search.isSearching || search.queryInvalid || shell.isUiLocked}
           style={{
-            ...primaryButtonStyle(theme, "0.75rem 1rem"),
+            ...primaryButtonStyle("0.75rem 1rem"),
             borderRadius: "12px",
             background: search.isSearching || search.queryInvalid ? theme.muted : theme.accent,
             cursor:
@@ -329,7 +323,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         <p
           style={{
             fontSize: "0.78rem",
-            color: search.statusTone === "error" ? statusText(theme, "danger") : theme.muted,
+            color: search.statusTone === "error" ? statusText("danger") : theme.muted,
             fontWeight: 700,
             margin: 0,
           }}
@@ -337,7 +331,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           {search.statusMessage}
         </p>
         {search.degradedCode && (
-          <p style={{ margin: 0, marginTop: "0.5rem", fontSize: "0.78rem", color: statusText(theme, "warning"), fontWeight: 700 }}>
+          <p style={{ margin: 0, marginTop: "0.5rem", fontSize: "0.78rem", color: statusText("warning"), fontWeight: 700 }}>
             Server issue [{search.degradedCode}]. Please let the developers know.
           </p>
         )}

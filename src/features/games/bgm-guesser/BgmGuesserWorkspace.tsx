@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { MarkIcon } from "../../../components/ResourceImage";
-import type { AppTheme } from "../../../components/themes";
-import { toolStyles } from "../../tools/tool-styles";
 import { EMPTY_RESULT, applyGuess } from "../dailyGame";
 import DailyGameWorkspace from "../DailyGameWorkspace";
 import { GuessControls } from "../GuessControls";
@@ -18,6 +16,7 @@ import {
   getPuzzle,
 } from "./puzzles";
 import { computeBgmGuesserStats, readPuzzleResult, writeBgmGuesserResult } from "./storage";
+import { theme } from "../../../components/themes";
 
 const BASE_PATH = "/games/bgm-guesser";
 const GAME_NAME = "BGM Guesser";
@@ -34,9 +33,8 @@ function AnswerMark({ name, size }: { name: string; size: number }) {
 /*  Single puzzle                                                      */
 /* ------------------------------------------------------------------ */
 
-function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: number }) {
+function PuzzleView({ puzzleNumber }: { puzzleNumber: number }) {
   const puzzle = useMemo(() => getPuzzle(puzzleNumber), [puzzleNumber]);
-  const styles = toolStyles(theme);
   const [result, setResult] = useState(() => readPuzzleResult(puzzleNumber) ?? EMPTY_RESULT);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -55,9 +53,9 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 
   return (
     <>
-      <div className="fade-in panel-card" style={styles.sectionPanel}>
+      <div className="tool-panel fade-in panel-card">
         <div style={{ display: "grid", gap: "0.9rem", marginBottom: "1.1rem" }}>
-          <BgmPlayer theme={theme} group={puzzle.group} track={puzzle.track} />
+          <BgmPlayer group={puzzle.group} track={puzzle.track} />
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "0.85rem", fontWeight: 700, color: theme.text }}>
               Which area or boss plays this music?
@@ -71,7 +69,6 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
         </div>
 
         <GuessControls
-          theme={theme}
           done={result.done}
           options={ANSWER_NAMES}
           placeholder="Search areas and bosses…"
@@ -82,12 +79,10 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
           onViewResults={() => setDialogOpen(true)}
         />
 
-        <GuessSlots theme={theme} guesses={result.guesses} answer={puzzle.answer} maxGuesses={MAX_GUESSES} />
+        <GuessSlots guesses={result.guesses} answer={puzzle.answer} maxGuesses={MAX_GUESSES} />
       </div>
 
       <StatsPanel
-        theme={theme}
-        sectionPanel={styles.sectionPanel}
         label="Your Stats"
         stats={computeBgmGuesserStats()}
         maxGuesses={MAX_GUESSES}
@@ -95,7 +90,6 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 
       {dialogOpen && (
         <ResultsDialog
-          theme={theme}
           gameName={GAME_NAME}
           basePath={BASE_PATH}
           puzzleNumber={puzzleNumber}
@@ -118,23 +112,20 @@ function PuzzleView({ theme, puzzleNumber }: { theme: AppTheme; puzzleNumber: nu
 /* ------------------------------------------------------------------ */
 
 export default function BgmGuesserWorkspace({
-  theme,
   urlPuzzle,
 }: {
-  theme: AppTheme;
   /** Archive route segment, absent on the daily route. */
   urlPuzzle?: string;
 }) {
   return (
     <DailyGameWorkspace
-      theme={theme}
       urlPuzzle={urlPuzzle}
       basePath={BASE_PATH}
       gameName={GAME_NAME}
       description={`Name the area or boss the daily track plays for in ${MAX_GUESSES} tries. Use the arrows to replay earlier days.`}
       clock={PUZZLE_CLOCK}
     >
-      {(puzzleNumber) => <PuzzleView key={puzzleNumber} theme={theme} puzzleNumber={puzzleNumber} />}
+      {(puzzleNumber) => <PuzzleView key={puzzleNumber} puzzleNumber={puzzleNumber} />}
     </DailyGameWorkspace>
   );
 }

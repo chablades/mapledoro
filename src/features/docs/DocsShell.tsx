@@ -4,12 +4,12 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import AppShell from "../../components/AppShell";
-import type { AppTheme } from "../../components/themes";
 import { formatShortDate } from "../tools/date";
 import { DOC_SECTIONS, findDocPage, type DocPage } from "./docsNav";
+import { theme } from "../../components/themes";
 
 // Docs shape lives in globals.css (`.docs-*`); the theme colors reach it as custom properties.
-function themeVars(theme: AppTheme): CSSProperties {
+function themeVars(): CSSProperties {
   return {
     "--docs-text": theme.text,
     "--docs-muted": theme.muted,
@@ -156,25 +156,23 @@ interface DocsShellProps {
   activeHref: Route;
   /** The landing page is itself the contents, so it hides the sidebar. */
   showNav?: boolean;
-  children: (theme: AppTheme) => ReactNode;
+  children: () => ReactNode;
 }
 
 export default function DocsShell({ activeHref, showNav = true, children }: DocsShellProps) {
   const page = findDocPage(activeHref);
   return (
     <AppShell currentPath="/docs">
-      {({ theme }) => (
-        <div className="page-content">
-          <div className={showNav ? "docs-layout" : "docs-layout docs-layout-wide"} style={themeVars(theme)}>
+      <div className="page-content">
+          <div className={showNav ? "docs-layout" : "docs-layout docs-layout-wide"} style={themeVars()}>
             {showNav && <DocsNav activeHref={activeHref} />}
             <article className="docs-article fade-in">
               {page && <DocMeta page={page} />}
-              {children(theme)}
+              {children()}
               <DocPager activeHref={activeHref} />
             </article>
           </div>
         </div>
-      )}
     </AppShell>
   );
 }

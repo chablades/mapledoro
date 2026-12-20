@@ -5,6 +5,7 @@ import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
 import { panelCardStyle, primaryButtonStyle, secondaryButtonStyle } from "../components/uiStyles";
 import { statusText } from "../../../../components/statusColors";
+import { theme } from "../../../../components/themes";
 
 interface SearchResultPreviewScreenProps {
   model: PreviewPaneModel;
@@ -15,8 +16,7 @@ interface SearchResultPreviewScreenProps {
  *  variant, or the plain "saved setup in progress" message, then the Resume/Start Fresh
  *  buttons. Split out of SearchResultPreviewScreen since it's the one nested (depth-2) branch
  *  in an otherwise flat render. */
-function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPreview, actions }: {
-  theme: PreviewPaneModel["theme"];
+function ResumableDraftActions({ setup, foundCharacter, isStaleFallbackPreview, actions }: {
   setup: PreviewPaneModel["setup"];
   foundCharacter: NonNullable<PreviewPaneModel["preview"]["foundCharacter"]>;
   isStaleFallbackPreview: boolean;
@@ -26,7 +26,7 @@ function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPr
     <>
       {isStaleFallbackPreview ? (
         <>
-          <p style={{ fontSize: "0.86rem", color: statusText(theme, "danger"), fontWeight: 700, margin: 0 }}>
+          <p style={{ fontSize: "0.86rem", color: statusText("danger"), fontWeight: 700, margin: 0 }}>
             {`Couldn't refresh ${foundCharacter.characterName}'s data right now.`}
           </p>
           <p style={{ fontSize: "0.86rem", color: theme.text, fontWeight: 700, margin: 0, marginTop: "0.3rem", marginBottom: "0.72rem" }}>
@@ -42,7 +42,7 @@ function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPr
         type="button"
         disabled={setup.isUiLocked}
         onClick={actions.resumeFoundCharacterDraft}
-        style={{ ...primaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%" }}
+        style={{ ...primaryButtonStyle("0.7rem 0.9rem"), width: "100%" }}
       >
         Resume setup
       </button>
@@ -50,7 +50,7 @@ function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPr
         type="button"
         disabled={setup.isUiLocked}
         onClick={actions.startFreshSetup}
-        style={{ ...secondaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%", marginTop: "0.5rem" }}
+        style={{ ...secondaryButtonStyle("0.7rem 0.9rem"), width: "100%", marginTop: "0.5rem" }}
       >
         Start fresh
       </button>
@@ -65,13 +65,13 @@ export default function SearchResultPreviewScreen({
   model,
   actions,
 }: SearchResultPreviewScreenProps) {
-  const { theme, preview, setup } = model;
+  const { preview, setup } = model;
   if (!preview.foundCharacter || !preview.previewCardReady || setup.setupFlowStarted) return null;
 
   return (
     <aside
       className={`character-search-panel preview-card ${preview.isConfirmFadeOut || setup.isBackTransitioning || preview.isModeTransitioning ? "confirm-fade" : ""} ${setup.isBackTransitioning || preview.isModeTransitioning ? "back-fade" : ""}`}
-      style={panelCardStyle(theme, "1rem")}
+      style={panelCardStyle("1rem")}
     >
       <div
         className={`preview-content ${preview.isConfirmFadeOut || setup.isBackTransitioning || preview.isModeTransitioning ? "preview-confirm-fade" : ""} ${setup.isBackTransitioning || preview.isModeTransitioning ? "back-fade-content" : ""}`}
@@ -114,7 +114,6 @@ export default function SearchResultPreviewScreen({
         <div style={{ borderTop: `1px solid ${theme.border}`, paddingTop: "0.65rem" }}>
           {preview.foundCharacterHasResumableDraft ? (
             <ResumableDraftActions
-              theme={theme}
               setup={setup}
               foundCharacter={preview.foundCharacter}
               isStaleFallbackPreview={preview.isStaleFallbackPreview}
@@ -129,7 +128,7 @@ export default function SearchResultPreviewScreen({
                 type="button"
                 disabled={setup.isUiLocked}
                 onClick={actions.confirmFoundCharacter}
-                style={{ ...primaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%" }}
+                style={{ ...primaryButtonStyle("0.7rem 0.9rem"), width: "100%" }}
               >
                 {CHARACTERS_COPY.searchResultPreview.confirmButton}
               </button>
