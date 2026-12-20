@@ -33,11 +33,8 @@ interface QuestProgress {
 
 interface SavedState {
   type: LiberationType;
-  // Per-type quest progress. Older saves stored a single shared
-  // `currentQuestIdx`/`currentTraces` pair; those are migrated on read.
+  /** Quest progress, kept per type so switching tabs never loses any. */
   progress?: Record<LiberationType, QuestProgress>;
-  currentQuestIdx?: number;
-  currentTraces?: number;
   genesisPass: boolean;
   startDate: string;
   bosses: Record<string, BossSelection>;
@@ -349,21 +346,9 @@ function defaultFormState(): FormState {
 }
 
 function savedToForm(saved: SavedState): FormState {
-  let progress: Record<LiberationType, QuestProgress>;
-  if (saved.progress) {
-    progress = { ...emptyProgress(), ...saved.progress };
-  } else {
-    // Legacy save: a single shared quest/trace pair. Attribute it to the tab
-    // that was active when it was saved so that tab keeps its progress.
-    progress = emptyProgress();
-    progress[saved.type] = {
-      questIdx: saved.currentQuestIdx ?? 0,
-      currentTraces: saved.currentTraces ?? 0,
-    };
-  }
   return {
     type: saved.type,
-    progress,
+    progress: { ...emptyProgress(), ...saved.progress },
     genesisPass: saved.genesisPass,
     startDate: saved.startDate,
     selections: saved.bosses,

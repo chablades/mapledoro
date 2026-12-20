@@ -35,15 +35,6 @@ interface SavedState {
   entries: PlannerEntry[];
 }
 
-// Saves predating per-entry options stored boom tier globally and their
-// entries lack the field. (Entries may also carry a stale `starCatch` from
-// before v271 removed the minigame; it is ignored.)
-type LegacyEntry = Omit<PlannerEntry, "boomTier"> & Partial<Pick<PlannerEntry, "boomTier">>;
-type LegacySavedState = Partial<Omit<SavedState, "entries">> & {
-  boomTier?: number;
-  entries?: LegacyEntry[];
-};
-
 export interface EntryCost {
   cost: number;
   booms: number;
@@ -102,18 +93,13 @@ export function useEventPlannerState() {
 
   const [state, setState] = useState<SavedState>(() => {
     if (typeof window === "undefined") return defaultState();
-    const saved = readGlobalTool<LegacySavedState>("eventPlanner");
+    const saved = readGlobalTool<Partial<SavedState>>("eventPlanner");
     const defaults = defaultState();
     return {
       costDiscount: saved?.costDiscount ?? defaults.costDiscount,
       boomReduction: saved?.boomReduction ?? defaults.boomReduction,
       mvp: saved?.mvp ?? defaults.mvp,
-      // Older saves stored boom tier globally: fold it into each entry;
-      // entries that already carry their own value win.
-      entries: (saved?.entries ?? []).map((e) => ({
-        boomTier: saved?.boomTier ?? 1,
-        ...e,
-      })),
+      entries: saved?.entries ?? [],
     };
   });
 

@@ -23,7 +23,7 @@ with a purple corner notch; `isPrepatchEpicLine` drives the matching notch on th
 
 **Bonus items** (`bonusItemsData.ts`): stored as a flat list of item ids, with no per-family limit
 (you can hold a White and a Blue Swift-Rolling Dice at once). All equipped items apply to every roll
-and stack. Legacy one-color-per-family saves migrate in `parseBonus`.
+and stack.
 
 **Scoring (`calc.ts`):** `finalResult = floor((diceSum + totalFlat) x totalMult)` where **`totalMult`
 is the SUM of all active multiplier components** (`+1.2x` and `+1.4x` give x2.6, additive not
@@ -61,5 +61,4 @@ potential condition text. Elements are unchanged.
 **Persistence (per-character):** the full solver state (`waves[]`, shared `bonus`, `activeWave`) is
 stored under the `mysticFrontier` key via `usePerCharacterToolState` (`../usePerCharacterToolState.ts`),
 which owns the character list, the load/save wiring, and the `?character=` / world-Main seed. The
-workspace exposes it through a `CharacterSyncPanel`. With no character selected, edits save to the hook's no-character slot in the global tools store. Legacy pre-wave saves (`{slots, target}`) migrate into
-wave 1 via `parseState`.
+workspace exposes it through a `CharacterSyncPanel`. With no character selected, edits save to the hook's no-character slot in the global tools store.

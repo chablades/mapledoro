@@ -90,7 +90,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object";
 }
 
-/** Coerce any stored/legacy shape into a full, well-formed CharDailyState. */
+/** Coerce whatever was stored into a full, well-formed CharDailyState. */
 function normalizeCharState(input: unknown): CharDailyState {
   const cs = isObject(input) ? input : {};
   const sel = isObject(cs.selected) ? cs.selected : {};
@@ -127,29 +127,15 @@ function resetTasks(state: CharDailyState): CharDailyState {
   };
 }
 
-/**
- * Read + migrate the stored value. v1 kept an unordered `Record<name, state>`;
- * v2 is an ordered `DailyCharacter[]` (manually added, drag-reorderable).
- */
-function migrate(parsed: unknown): SavedState {
-  if (!isObject(parsed)) return { version: 2, characters: [] };
-  const raw = parsed.characters;
-  if (Array.isArray(raw)) {
-    const characters = raw.flatMap((c): DailyCharacter[] =>
-      isObject(c) && typeof c.name === "string"
-        ? [{ name: c.name, state: normalizeCharState(c.state) }]
-        : [],
-    );
-    return { version: 2, characters };
-  }
-  if (isObject(raw)) {
-    const characters = Object.entries(raw).map(([name, state]) => ({
-      name,
-      state: normalizeCharState(state),
-    }));
-    return { version: 2, characters };
-  }
-  return { version: 2, characters: [] };
+/** The stored value as an ordered `DailyCharacter[]`, with anything malformed dropped. */
+function parseSaved(parsed: unknown): SavedState {
+  const raw = isObject(parsed) && Array.isArray(parsed.characters) ? parsed.characters : [];
+  const characters = raw.flatMap((c): DailyCharacter[] =>
+    isObject(c) && typeof c.name === "string"
+      ? [{ name: c.name, state: normalizeCharState(c.state) }]
+      : [],
+  );
+  return { version: 2, characters };
 }
 
 function applyDailyReset(state: SavedState): SavedState {
@@ -167,7 +153,7 @@ function applyDailyReset(state: SavedState): SavedState {
 
 function loadState(): SavedState {
   if (typeof window === "undefined") return { version: 2, characters: [] };
-  return applyDailyReset(migrate(readGlobalTool<unknown>("dailies")));
+  return applyDailyReset(parseSaved(readGlobalTool<unknown>("dailies")));
 }
 
 function saveState(state: SavedState) {
