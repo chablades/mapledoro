@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useMounted } from "../../../../lib/useMounted";
 import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import { WORLD_NAMES } from "../../model/constants";
@@ -23,13 +23,10 @@ import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils"
 import { statInputStyle } from "../../setup/components/QuestionControls";
 import CharacterAvatar, { FALLBACK_SRC } from "../components/CharacterAvatar";
 import { theme, alpha } from "../../../../components/themes";
+import HoverTooltip from "../../../../components/HoverTooltip";
 import "./LegionPanel.css";
 
 type LegionSection = "artifact" | "linkSkills";
-
-// Module-level so useSyncExternalStore gets a stable reference: an inline arrow would be a
-// new function every render and make it resubscribe each time.
-const emptySubscribe = () => () => undefined;
 
 // Lets the header's Save button (see LegionPanel) trigger whichever *EditPanel is
 // currently mounted, without lifting its local draft state up out of the component
@@ -119,14 +116,13 @@ function ArtifactStatRow({ label, level, wasted, wastedCrystals, value }: { labe
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "6px 0", borderBottom: `1px solid ${theme.border}` }}>
       <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
         {level !== undefined && wasted && wastedCrystals?.length ? (
-          <HoverTooltip
+          <LegionTip
             label={`${wasted} level${wastedPlural} wasted`}
             sublabel={wastedSublabel}
             ariaLabel={wastedAriaLabel}
-            wrapSublabel
           >
             {levelBadge}
-          </HoverTooltip>
+          </LegionTip>
         ) : (level !== undefined && levelBadge)}
         <span style={{ fontSize: 12, color: theme.muted }}>{label}</span>
       </span>
@@ -194,12 +190,12 @@ function CrystalTile({ index, def, crystal, unlocked }: {
     .filter((name): name is string => Boolean(name));
 
   return (
-    <HoverTooltip label={def.name} sublabel={statNames.join(" · ")} wrapperStyle={{ width: "100%" }}>
+    <LegionTip label={def.name} sublabel={statNames.join(" · ")} wrapperStyle={{ width: "100%" }}>
       <div className="legion-crystal-tile" style={crystalTileStyle(true)}>
         <CrystalPips level={level} />
         <CrystalIcon src={iconSrc} name={def.name} />
       </div>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
@@ -391,103 +387,36 @@ function LegionArtifactSection({ worldId, editing, onEditDone, editorRef }: { wo
   );
 }
 
-// Centered above the trigger and shrink-wrapped to its own text (not the setup wizard's
-// InfoTooltip popup, which is left-anchored and fixed-width for its own "?" button
-// context), nudging sideways via shiftX only when centering would clip past the
-// viewport edge, same idea as InfoTooltip's own edge-avoidance but centered by default.
-function hoverTooltipPopupStyle(shiftX: number, wrapSublabel?: boolean): CSSProperties {
-  return {
-    position: "absolute", bottom: "calc(100% + 0.4rem)", left: "50%",
-    transform: `translateX(calc(-50% + ${shiftX}px))`,
-    zIndex: 200, background: theme.bg, border: `1px solid ${theme.border}`,
-    borderRadius: 10, padding: "0.4rem 0.6rem",
-    width: wrapSublabel ? 220 : "max-content", maxWidth: "calc(100vw - 16px)",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.15)", textAlign: "center",
-  };
-}
+const tipDetailStyle: CSSProperties = { display: "block", marginTop: "0.1rem", fontWeight: 600, color: theme.muted };
 
-function HoverTooltip({ label, sublabel, ariaLabel, wrapSublabel, wrapperStyle, children }: { label: string; sublabel?: ReactNode; ariaLabel?: string; wrapSublabel?: boolean;
-  wrapperStyle?: CSSProperties; children: ReactNode;
+/** The shared tooltip with a name over an optional detail line. What it wraps here is art with
+ *  no control of its own, so the wrapper is focusable and labelled for keyboards and screen
+ *  readers. */
+function LegionTip({ label, sublabel, ariaLabel, wrapperStyle, children }: {
+  label: string; sublabel?: ReactNode; ariaLabel?: string; wrapperStyle?: CSSProperties; children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const [shiftX, setShiftX] = useState(0);
-  // Touch devices have no hover at all, so mouseenter/mouseleave never fire there,
-  // so fall back to tap-to-toggle instead. Hover support doesn't change mid-session for
-  // any real device this app needs to support. Read via useSyncExternalStore (not a lazy
-  // useState initializer) since this value feeds an unconditional inline style below. A
-  // plain useState would seed the server's `false` and never reconcile it against the
-  // client's real value, causing a hydration mismatch on hover-capable devices.
-  const supportsHover = useSyncExternalStore(
-    emptySubscribe,
-    () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches,
-    () => false,
-  );
-  const containerRef = useRef<HTMLDivElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const container = containerRef.current;
-    const popup = popupRef.current;
-    if (!container || !popup) return;
-    const margin = 8;
-    const centerX = container.getBoundingClientRect().left + container.offsetWidth / 2;
-    const halfPopup = popup.offsetWidth / 2;
-    if (centerX - halfPopup < margin) {
-      setShiftX(margin - (centerX - halfPopup));
-    } else if (centerX + halfPopup > window.innerWidth - margin) {
-      setShiftX(window.innerWidth - margin - (centerX + halfPopup));
-    } else {
-      setShiftX(0);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (supportsHover || !open) return;
-    function handleOutsideTap(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideTap);
-    return () => document.removeEventListener("mousedown", handleOutsideTap);
-  }, [supportsHover, open]);
-
-  const triggerProps = supportsHover
-    ? { onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) }
-    : { onClick: () => setOpen((o) => !o) };
-
   return (
-    <div
-      ref={containerRef}
-      role="button"
-      tabIndex={0}
-      aria-label={ariaLabel ?? (typeof sublabel === "string" ? `${label}, ${sublabel}` : label)}
-      style={{ position: "relative", display: "inline-flex", cursor: supportsHover ? "default" : "pointer", minWidth: 0, ...wrapperStyle }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((o) => !o); }
-      }}
-      {...triggerProps}
+    <HoverTooltip
+      style={{ minWidth: 0, ...wrapperStyle }}
+      label={sublabel ? <>{label}<span style={tipDetailStyle}>{sublabel}</span></> : label}
     >
-      {children}
-      {open && (
-        <div
-          ref={popupRef}
-          style={hoverTooltipPopupStyle(shiftX, wrapSublabel)}
-        >
-          <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text, whiteSpace: "nowrap" }}>{label}</p>
-          {sublabel && (
-            <p style={{ margin: 0, marginTop: "0.1rem", fontSize: "0.75rem", color: theme.muted, whiteSpace: wrapSublabel ? "normal" : "nowrap" }}>{sublabel}</p>
-          )}
-        </div>
-      )}
-    </div>
+      <span
+        role="img"
+        // Focusable so a keyboard can reach the tooltip, the only place this detail is shown.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        aria-label={ariaLabel ?? (typeof sublabel === "string" ? `${label}, ${sublabel}` : label)}
+        style={{ display: "flex", width: "100%", minWidth: 0 }}
+      >
+        {children}
+      </span>
+    </HoverTooltip>
   );
 }
 
 function MissingCharacterSlot({ size }: { size: number }) {
   return (
-    <HoverTooltip label="No tracked character">
+    <LegionTip label="No tracked character">
       <div style={{ width: size, height: size, opacity: 0.6 }}>
         <CharacterAvatar
           src={FALLBACK_SRC}
@@ -497,7 +426,7 @@ function MissingCharacterSlot({ size }: { size: number }) {
           style={{ objectFit: "contain", objectPosition: "center bottom" }}
         />
       </div>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
@@ -511,7 +440,7 @@ function SpriteRow({ characters, missingCount, size }: { characters: StoredChara
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }}>
       {characters.map((c) => (
-        <HoverTooltip key={c.characterName} label={c.characterName} sublabel={`Lv. ${c.level}`}>
+        <LegionTip key={c.characterName} label={c.characterName} sublabel={`Lv. ${c.level}`}>
           <div style={{ width: size, height: size, flexShrink: 0 }}>
             <CharacterAvatar
               src={c.characterImgURL}
@@ -521,7 +450,7 @@ function SpriteRow({ characters, missingCount, size }: { characters: StoredChara
               style={{ objectFit: "contain", objectPosition: "center bottom" }}
             />
           </div>
-        </HoverTooltip>
+        </LegionTip>
       ))}
       {Array.from({ length: missingCount }, (_, i) => (
         // react-doctor-disable-next-line no-array-index-as-key -- interchangeable placeholder slots, no identity to key on
@@ -594,11 +523,11 @@ function LinkSkillIconWithContributors({ skill, eligible, handTotal, size, dimme
     ? lines.map((line) => <span key={line} style={{ display: "block" }}>{line}</span>)
     : "No tracked characters";
   return (
-    <HoverTooltip label={skill.name} sublabel={sublabel} ariaLabel={`${skill.name} contributors`} wrapperStyle={{ flexShrink: 0, display: "flex" }}>
+    <LegionTip label={skill.name} sublabel={sublabel} ariaLabel={`${skill.name} contributors`} wrapperStyle={{ flexShrink: 0, display: "flex" }}>
       <span style={{ display: "flex", opacity: dimmed ? DIMMED_OPACITY : 1 }}>
         <LinkSkillIcon iconId={skill.iconId} name={skill.name} size={size} />
       </span>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
