@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { AppTheme } from "../../../components/themes";
 import { STATUS, statusText } from "../../../components/statusColors";
 import { SCOUTER_ENGINE_NOTICE } from "./ScouterFigure";
@@ -47,6 +47,17 @@ function InfoIcon({ color }: { color: string }) {
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-5M12 8h.01" />
     </svg>
+  );
+}
+
+/** The same note, without the dismiss button, for something that stays true until the data
+ *  changes (a class whose 3rd skill node the Scouter can't count yet). */
+export function ScouterInfoNote({ theme, children }: { theme: AppTheme; children: ReactNode }) {
+  return (
+    <div role="note" style={noticeStyle(theme)}>
+      <InfoIcon color={statusText(theme, "info")} />
+      <span>{children}</span>
+    </div>
   );
 }
 

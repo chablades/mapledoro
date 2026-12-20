@@ -45,7 +45,7 @@ import { ItemIcon } from "../../../../components/ResourceImage";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import ScouterFigure from "../../scouter/ScouterFigure";
 import { standaloneGapText } from "../../scouter/scouterApi";
-import ScouterEngineNotice from "../../scouter/ScouterEngineNotice";
+import ScouterEngineNotice, { ScouterInfoNote } from "../../scouter/ScouterEngineNotice";
 import { useScouterResult, type ScouterErrorReason } from "../../scouter/useScouterResult";
 import BossClearGrid, { type ScouterBookmarkView } from "../../scouter/BossClearGrid";
 import StatEfficiencyPanel from "../../scouter/StatEfficiencyPanel";
@@ -3394,6 +3394,7 @@ function ScouterResultGate({ theme, character, label, disabled, onEditStep, chil
       {header}
       <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 10 }}>
         <ScouterEngineNotice theme={theme} />
+        {status.entry.node3Uncounted && <ScouterInfoNote theme={theme}>3rd Node isn&apos;t counted yet for this class, so your HEXA may read a bit low.</ScouterInfoNote>}
         {children(status.entry)}
       </div>
     </>
