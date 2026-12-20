@@ -14,10 +14,10 @@ const tierBadgeStyle: CSSProperties = {
   fontSize: "0.75rem", fontWeight: 800, background: STATUS.success.fill, color: STATUS.success.on,
 };
 
-const switchButtonStyle = (): CSSProperties => ({
+const switchButtonStyle: CSSProperties = {
   all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, padding: "2px 4px", whiteSpace: "nowrap", flexShrink: 0,
   borderRadius: 6, fontSize: "0.8rem", fontWeight: 800, color: theme.text,
-});
+};
 
 const switchTrackStyle = (on: boolean): CSSProperties => ({
   position: "relative", width: 32, height: 18, borderRadius: 9, transition: "background 0.15s ease",
@@ -35,7 +35,7 @@ export function DetailsSwitch({ on, onToggle, flameLabel = false }: { on: boolea
   flameLabel?: boolean;
 }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label="Flame Details" onClick={onToggle} style={switchButtonStyle()}>
+    <button type="button" role="switch" aria-checked={on} aria-label="Flame Details" onClick={onToggle} style={switchButtonStyle}>
       <span>{flameLabel && <span className="details-switch-prefix">Flame </span>}Details</span>
       <span aria-hidden="true" style={switchTrackStyle(on)}>
         <span style={switchKnobStyle(on)} />

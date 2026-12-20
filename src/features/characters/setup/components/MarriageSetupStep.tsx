@@ -31,22 +31,20 @@ function toggleButtonStyle(active: boolean, accent: string) {
   } as const;
 }
 
-function partnerInputStyle() {
-  return {
-    width: "100%",
-    boxSizing: "border-box",
-    border: `1px solid ${theme.border}`,
-    borderRadius: "10px",
-    background: theme.bg,
-    color: theme.text,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.88rem",
-    padding: "0.5rem 0.75rem",
-    marginBottom: "0.8rem",
-    outlineColor: "transparent",
-  } as const;
-}
+const partnerInputStyle = {
+  width: "100%",
+  boxSizing: "border-box",
+  border: `1px solid ${theme.border}`,
+  borderRadius: "10px",
+  background: theme.bg,
+  color: theme.text,
+  fontFamily: "inherit",
+  fontWeight: 700,
+  fontSize: "0.88rem",
+  padding: "0.5rem 0.75rem",
+  marginBottom: "0.8rem",
+  outlineColor: "transparent",
+} as const;
 
 export default function MarriageSetupStep({
   step, stepNumber, totalSteps, value, onChange, onBack, onNext, onFinish, onValidityChange,
@@ -108,7 +106,7 @@ export default function MarriageSetupStep({
             onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
             minLength={MIN_QUERY_LENGTH}
             maxLength={12}
-            style={partnerInputStyle()}
+            style={partnerInputStyle}
           />
           {partnerNameTooShort && (
             <p role="alert" style={{ margin: "-0.55rem 0 0.8rem", fontSize: "0.78rem", fontWeight: 700, color: statusText("danger") }}>

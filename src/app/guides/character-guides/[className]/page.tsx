@@ -14,20 +14,18 @@ import { theme } from "../../../../components/themes";
 
 /* ── Extracted styles ─────────────────────────────────────── */
 
-function heroPortraitStyle(): CSSProperties {
-  return {
-    width: "140px",
-    minWidth: "140px",
-    height: "140px",
-    borderRadius: "14px",
-    border: `1px solid ${theme.border}`,
-    background: theme.panel,
-    overflow: "hidden",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  };
-}
+const heroPortraitStyle: CSSProperties = {
+  width: "140px",
+  minWidth: "140px",
+  height: "140px",
+  borderRadius: "14px",
+  border: `1px solid ${theme.border}`,
+  background: theme.panel,
+  overflow: "hidden",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
 
 // Reset <button> around a zoomable guide image; the image's alt names it.
 const zoomTriggerStyle: CSSProperties = {
@@ -40,51 +38,45 @@ const zoomTriggerStyle: CSSProperties = {
   cursor: "zoom-in",
 };
 
-function zoomImageStyle(): CSSProperties {
-  return {
-    display: "block",
-    width: "100%",
-    height: "auto",
-    borderRadius: "10px",
-    border: `1px solid ${theme.border}`,
-  };
-}
+const zoomImageStyle: CSSProperties = {
+  display: "block",
+  width: "100%",
+  height: "auto",
+  borderRadius: "10px",
+  border: `1px solid ${theme.border}`,
+};
 
-function collapsibleButtonStyle(): CSSProperties {
-  return {
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "1.25rem",
-    background: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontFamily: "var(--font-heading)",
-    fontSize: "0.9rem",
-    color: theme.text,
-  };
-}
+const collapsibleButtonStyle: CSSProperties = {
+  width: "100%",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  padding: "1.25rem",
+  background: "transparent",
+  border: "none",
+  cursor: "pointer",
+  fontFamily: "var(--font-heading)",
+  fontSize: "0.9rem",
+  color: theme.text,
+};
 
-function wipPlaceholderStyle(): CSSProperties {
-  return {
-    width: "100%",
-    minHeight: "200px",
-    borderRadius: "10px",
-    border: `1px dashed ${theme.border}`,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "0.5rem",
-    color: theme.muted,
-    fontSize: "0.82rem",
-    fontWeight: 600,
-    fontStyle: "italic",
-    textAlign: "center",
-    padding: "1rem",
-  };
-}
+const wipPlaceholderStyle: CSSProperties = {
+  width: "100%",
+  minHeight: "200px",
+  borderRadius: "10px",
+  border: `1px dashed ${theme.border}`,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "0.5rem",
+  color: theme.muted,
+  fontSize: "0.82rem",
+  fontWeight: 600,
+  fontStyle: "italic",
+  textAlign: "center",
+  padding: "1rem",
+};
 
 const zoomedOverlayStyle: CSSProperties = {
   position: "fixed",
@@ -136,15 +128,13 @@ function resourceLinkStyle(color: string): CSSProperties {
   };
 }
 
-function attributionStyle(): CSSProperties {
-  return {
-    fontSize: "0.75rem",
-    color: theme.muted,
-    fontWeight: 600,
-    lineHeight: 1.6,
-    padding: "0 0.25rem",
-  };
-}
+const attributionStyle: CSSProperties = {
+  fontSize: "0.75rem",
+  color: theme.muted,
+  fontWeight: 600,
+  lineHeight: 1.6,
+  padding: "0 0.25rem",
+};
 
 function ClassGuideContent({
   slug,
@@ -227,7 +217,7 @@ function ClassGuideContent({
           }}
         >
           <div
-            style={heroPortraitStyle()}
+            style={heroPortraitStyle}
           >
             {cls.portrait ? (
               <Image
@@ -400,7 +390,7 @@ function ClassGuideContent({
 
           <ResourcesPanel className={cls.name} />
 
-          <div style={attributionStyle()}>
+          <div style={attributionStyle}>
             Class images and data sourced from{" "}
             <a
               href="https://maplestory.nexon.net"
@@ -452,7 +442,7 @@ function InfographicPanel({ className }: { className: string; }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        style={collapsibleButtonStyle()}
+        style={collapsibleButtonStyle}
       >
         Class Infographic
         <span
@@ -477,11 +467,11 @@ function InfographicPanel({ className }: { className: string; }) {
                 width={900}
                 height={1200}
                 sizes="(max-width: 900px) 100vw, 900px"
-                style={zoomImageStyle()}
+                style={zoomImageStyle}
               />
             </button>
           ) : (
-            <div style={wipPlaceholderStyle()}>
+            <div style={wipPlaceholderStyle}>
               <span>Work in Progress</span>
               <span style={{ fontStyle: "normal", fontSize: "0.78rem" }}>
                 Check the class document or class Discord in Community Resources below for the latest infographics
@@ -578,11 +568,11 @@ function HexaGuidePanel({ className }: { className: string; }) {
             width={900}
             height={1200}
             sizes="(max-width: 900px) 100vw, 900px"
-            style={zoomImageStyle()}
+            style={zoomImageStyle}
           />
         </button>
       ) : (
-        <div style={wipPlaceholderStyle()}>
+        <div style={wipPlaceholderStyle}>
           <span>Work in Progress</span>
           <span style={{ fontStyle: "normal", fontSize: "0.78rem" }}>
             Check the class document or class Discord in Community Resources below for the latest HEXA guides

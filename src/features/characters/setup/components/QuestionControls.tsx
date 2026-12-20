@@ -35,48 +35,44 @@ export function statInputStyle(width?: string): CSSProperties {
 // Unit suffix ("%", "s", …) rendered inside a stat input box, anchored to its right
 // edge. Keeps the input as the full visual box; pointer-events off so clicks reach it.
 // react-doctor-disable-next-line only-export-components -- intentionally grouped with the components that use it; not worth fragmenting the file just to buy back Fast Refresh (dev-only)
-export function inputSuffixStyle(): CSSProperties {
-  return {
-    position: "absolute",
-    right: "0.45rem",
-    top: "50%",
-    transform: "translateY(-50%)",
-    fontSize: "0.75rem",
-    color: theme.muted,
-    fontWeight: 700,
-    pointerEvents: "none",
-  };
-}
+export const inputSuffixStyle: CSSProperties = {
+  position: "absolute",
+  right: "0.45rem",
+  top: "50%",
+  transform: "translateY(-50%)",
+  fontSize: "0.75rem",
+  color: theme.muted,
+  fontWeight: 700,
+  pointerEvents: "none",
+};
 
 // A floating callout anchored above a stat input, warning that a typed value looks
 // like the wrong kind of number for this field (e.g. a Total stat instead of Base).
 // The input's wrapper needs `position: relative` for this to anchor correctly.
-function inputWarningBubbleStyle(): CSSProperties {
-  return {
-    position: "absolute",
-    bottom: "calc(100% + 0.4rem)",
-    left: "50%",
-    transform: "translateX(-50%)",
-    zIndex: 20,
-    background: theme.bg,
-    border: "1px solid rgba(217, 119, 6, 0.6)",
-    color: statusText("warning"),
-    fontSize: "0.75rem",
-    fontWeight: 700,
-    padding: "0.35rem 0.55rem",
-    borderRadius: "8px",
-    width: "max-content",
-    maxWidth: "170px",
-    textAlign: "center",
-    lineHeight: 1.3,
-    boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
-    pointerEvents: "none",
-  };
-}
+const inputWarningBubbleStyle: CSSProperties = {
+  position: "absolute",
+  bottom: "calc(100% + 0.4rem)",
+  left: "50%",
+  transform: "translateX(-50%)",
+  zIndex: 20,
+  background: theme.bg,
+  border: "1px solid rgba(217, 119, 6, 0.6)",
+  color: statusText("warning"),
+  fontSize: "0.75rem",
+  fontWeight: 700,
+  padding: "0.35rem 0.55rem",
+  borderRadius: "8px",
+  width: "max-content",
+  maxWidth: "170px",
+  textAlign: "center",
+  lineHeight: 1.3,
+  boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
+  pointerEvents: "none",
+};
 
 export function InputWarningBubble({ message }: { message: string; }) {
   return (
-    <div role="alert" style={inputWarningBubbleStyle()}>
+    <div role="alert" style={inputWarningBubbleStyle}>
       {message}
     </div>
   );
@@ -100,14 +96,12 @@ export function scrollToFlaggedField(container: HTMLElement | null) {
 // "Fix the flagged value above" link button that triggers scrollToFlaggedField, shared
 // between Stats and Oz Rings (both can end a step with an unresolved flagged field).
 // react-doctor-disable-next-line only-export-components -- intentionally grouped with the components that use it; not worth fragmenting the file just to buy back Fast Refresh (dev-only)
-export function flaggedValueLinkStyle(): CSSProperties {
-  return {
-    display: "block", margin: "0.75rem 0 0", padding: 0,
-    background: "none", border: "none", font: "inherit", textAlign: "left",
-    fontSize: "0.78rem", fontWeight: 700, color: theme.muted, cursor: "pointer",
-    textDecoration: "underline", textUnderlineOffset: "2px",
-  };
-}
+export const flaggedValueLinkStyle: CSSProperties = {
+  display: "block", margin: "0.75rem 0 0", padding: 0,
+  background: "none", border: "none", font: "inherit", textAlign: "left",
+  fontSize: "0.78rem", fontWeight: 700, color: theme.muted, cursor: "pointer",
+  textDecoration: "underline", textUnderlineOffset: "2px",
+};
 
 // ── Checklist-style question controls ──────────────────────────────────────────
 // Traits render as checkbox rows in a flat list rather than competing pill buttons,
@@ -396,7 +390,7 @@ export function LegionFinalAttackField({ value, onUpdate, required, locked, lock
           onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
           onKeyDown={numericKeyDown}
         />
-        <span style={inputSuffixStyle()}>%</span>
+        <span style={inputSuffixStyle}>%</span>
       </div>
     </div>
   );

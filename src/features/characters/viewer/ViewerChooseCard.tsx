@@ -67,13 +67,13 @@ export default function ViewerChooseCard({ reading, error, onFile }: {
       <div style={{ marginBottom: "0.65rem" }}>
         <BackToHubLink />
       </div>
-      <h1 style={titleStyle()}>{COPY.title}</h1>
-      <p style={subtitleStyle()}>
+      <h1 style={titleStyle}>{COPY.title}</h1>
+      <p style={subtitleStyle}>
         {COPY.subtitlePrefix}{" "}
         <ExportMention label={COPY.subtitleSuffix} punctuation={isTouch ? "," : "."} />
         {isTouch && " " + COPY.subtitleQr}
       </p>
-      <p style={{ ...subtitleStyle(), marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
+      <p style={{ ...subtitleStyle, marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
 
       {error && (
         <p role="alert" style={{ margin: "0.9rem 0 0", color: statusText("danger"), fontWeight: 700, fontSize: "0.85rem" }}>

@@ -9,17 +9,15 @@ import { DOC_SECTIONS, findDocPage, type DocPage } from "./docsNav";
 import { theme } from "../../components/themes";
 
 // Docs shape lives in globals.css (`.docs-*`); the theme colors reach it as custom properties.
-function themeVars(): CSSProperties {
-  return {
-    "--docs-text": theme.text,
-    "--docs-muted": theme.muted,
-    "--docs-border": theme.border,
-    "--docs-panel": theme.panel,
-    "--docs-accent": theme.accent,
-    "--docs-accent-soft": theme.accentSoft,
-    "--docs-accent-text": theme.accentText,
-  } as CSSProperties;
-}
+const themeVars: CSSProperties = {
+  "--docs-text": theme.text,
+  "--docs-muted": theme.muted,
+  "--docs-border": theme.border,
+  "--docs-panel": theme.panel,
+  "--docs-accent": theme.accent,
+  "--docs-accent-soft": theme.accentSoft,
+  "--docs-accent-text": theme.accentText,
+} as CSSProperties;
 
 function NavPage({ page, active }: { page: DocPage; active: boolean }) {
   if (!page.href) {
@@ -164,7 +162,7 @@ export default function DocsShell({ activeHref, showNav = true, children }: Docs
   return (
     <AppShell currentPath="/docs">
       <div className="page-content">
-          <div className={showNav ? "docs-layout" : "docs-layout docs-layout-wide"} style={themeVars()}>
+          <div className={showNav ? "docs-layout" : "docs-layout docs-layout-wide"} style={themeVars}>
             {showNav && <DocsNav activeHref={activeHref} />}
             <article className="docs-article fade-in">
               {page && <DocMeta page={page} />}

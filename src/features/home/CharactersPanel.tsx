@@ -130,35 +130,31 @@ function CharacterRow({
   );
 }
 
-function reorderButtonStyle(): CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: 26,
-    height: 26,
-    padding: 0,
-    color: theme.muted,
-    background: theme.bg,
-    border: `1px solid ${theme.border}`,
-    borderRadius: 8,
-    cursor: "pointer",
-  };
-}
+const reorderButtonStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 26,
+  height: 26,
+  padding: 0,
+  color: theme.muted,
+  background: theme.bg,
+  border: `1px solid ${theme.border}`,
+  borderRadius: 8,
+  cursor: "pointer",
+};
 
-function doneButtonStyle(): CSSProperties {
-  return {
-    padding: "0.25rem 0.75rem",
-    borderRadius: 8,
-    border: "none",
-    background: theme.accent,
-    color: theme.accentOn,
-    fontFamily: "inherit",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    cursor: "pointer",
-  };
-}
+const doneButtonStyle: CSSProperties = {
+  padding: "0.25rem 0.75rem",
+  borderRadius: 8,
+  border: "none",
+  background: theme.accent,
+  color: theme.accentOn,
+  fontFamily: "inherit",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  cursor: "pointer",
+};
 
 function ReorderIcon() {
   return (
@@ -185,12 +181,12 @@ export default function CharactersPanel({ characters, onReorder }: {
         </Link>
       )}
       {characters.length > 1 && <div style={{ marginLeft: "auto" }}>{reordering ? (
-        <button type="button" onClick={() => setReordering(false)} style={doneButtonStyle()}>
+        <button type="button" onClick={() => setReordering(false)} style={doneButtonStyle}>
           Done
         </button>
       ) : (
         <HoverTooltip label="Reorder characters">
-          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} style={reorderButtonStyle()}>
+          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} style={reorderButtonStyle}>
             <ReorderIcon />
           </button>
         </HoverTooltip>

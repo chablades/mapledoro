@@ -894,8 +894,8 @@ export default function WorldImportModeScreen({ actions }: WorldImportModeScreen
         >
           {CHARACTERS_COPY.worldImport.backButton}
         </button>
-        <h1 style={titleStyle()}>{CHARACTERS_COPY.worldImport.title}</h1>
-        <p style={subtitleStyle()}>
+        <h1 style={titleStyle}>{CHARACTERS_COPY.worldImport.title}</h1>
+        <p style={subtitleStyle}>
           {CHARACTERS_COPY.worldImport.subtitlePrefix}{" "}
           <ExportMention label={CHARACTERS_COPY.worldImport.subtitleSuffix} />
         </p>

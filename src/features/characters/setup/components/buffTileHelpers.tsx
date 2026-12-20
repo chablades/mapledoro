@@ -32,20 +32,20 @@ export const renownInputStyle = (active: boolean): CSSProperties => ({
   padding: "0.2rem", boxSizing: "border-box",
 });
 
-export const pickOneGroupStyle = (): CSSProperties => ({
+export const pickOneGroupStyle: CSSProperties = {
   position: "relative",
   display: "flex", gap: 8, flexWrap: "wrap",
   border: `1px dashed ${theme.border}`,
   borderRadius: 8, padding: "6px 6px 4px",
   marginTop: 6,
-});
+};
 
-export const pickOneLabelStyle = (): CSSProperties => ({
+export const pickOneLabelStyle: CSSProperties = {
   position: "absolute", top: -9, left: 8,
   fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase",
   letterSpacing: "0.04em", color: theme.muted,
   background: theme.bg, padding: "0 4px",
-});
+};
 
 // A couple of bool buffs swap their catalog icon for a class/stat-specific one.
 export function buffIconOverride(id: BoolBuffId, primaryStat: StatId, jobName: string): BoolBuffIconType | undefined {

@@ -192,23 +192,21 @@ function confinableFrameProps(
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-function sectionLabelStyle(): CSSProperties {
-  return {
-    margin: 0,
-    marginBottom: "0.45rem",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    color: theme.muted,
-    letterSpacing: "0.05em",
-    textTransform: "uppercase" as const,
-    paddingBottom: "0.25rem",
-    borderBottom: `1px solid ${theme.border}`,
-  };
-}
+const sectionLabelStyle: CSSProperties = {
+  margin: 0,
+  marginBottom: "0.45rem",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  color: theme.muted,
+  letterSpacing: "0.05em",
+  textTransform: "uppercase" as const,
+  paddingBottom: "0.25rem",
+  borderBottom: `1px solid ${theme.border}`,
+};
 
 // Both boxes tint from the status hue their own text already uses, at 0.08 fill and 0.35
 // border, so the surround follows the active color mode instead of freezing one mode's hue.
-const warningBoxStyle = (): CSSProperties => ({
+const warningBoxStyle: CSSProperties = {
   marginBottom: "0.8rem",
   background: alpha(statusText("warning"), 0.08),
   border: `1px solid ${alpha(statusText("warning"), 0.35)}`,
@@ -217,15 +215,15 @@ const warningBoxStyle = (): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap: "0.4rem",
-});
+};
 
-const successBoxStyle = (): CSSProperties => ({
+const successBoxStyle: CSSProperties = {
   marginBottom: "0.4rem",
   background: alpha(statusText("success"), 0.08),
   border: `1px solid ${alpha(statusText("success"), 0.35)}`,
   borderRadius: "10px",
   padding: "0.65rem 0.85rem",
-});
+};
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -308,7 +306,7 @@ function WarningList({ warnings, characterLevel }: { warnings: ClassWarning[]; c
   const others = unlocked.filter((w) => !(w.skill && w.message === "Do not use"));
 
   return (
-    <div style={warningBoxStyle()}>
+    <div style={warningBoxStyle}>
       {others.map((w) => (
         <div key={w.skill?.skillName ?? w.message}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
@@ -345,7 +343,7 @@ function BuffGuide({ classData, characterLevel }: { classData: ClassSkillData | 
     .filter((skill) => isSkillUnlocked(skill, characterLevel));
   return (
     <>
-    <div style={successBoxStyle()}>
+    <div style={successBoxStyle}>
       <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.5rem" }}>
         <span style={{ fontSize: "0.75rem", color: statusText("success"), flexShrink: 0, lineHeight: 1 }}>★</span>
         <p style={{ margin: 0, fontSize: "0.82rem", color: statusText("success"), fontWeight: 700 }}>
@@ -547,7 +545,7 @@ function CooldownReductionCell({
               onKeyDown={numericKeyDown}
             />
           </WasHint>
-          <span style={inputSuffixStyle()}>s</span>
+          <span style={inputSuffixStyle}>s</span>
         </div>
         <div style={{ position: "relative" }}>
           <WasHint hint={wasHint(saved, "cooldownReduction.percent")}>
@@ -559,7 +557,7 @@ function CooldownReductionCell({
               onKeyDown={numericKeyDown}
             />
           </WasHint>
-          <span style={inputSuffixStyle()}>%</span>
+          <span style={inputSuffixStyle}>%</span>
         </div>
       </div>
     </div>
@@ -608,7 +606,7 @@ function CombatStatCell({
             onKeyDown={allowsDecimal ? decimalKeyDown : numericKeyDown}
           />
         </WasHint>
-        {!isRaw && <span style={inputSuffixStyle()}>%</span>}
+        {!isRaw && <span style={inputSuffixStyle}>%</span>}
       </div>
     </div>
   );
@@ -1279,7 +1277,7 @@ function StatsWindowSubstep({
       )}
 
       <div style={{ marginBottom: "0.75rem" }}>
-        <p style={sectionLabelStyle()}>Combat Stats</p>
+        <p style={sectionLabelStyle}>Combat Stats</p>
         <div className="stats-combat-grid" style={{ display: "flex", minWidth: 0 }}>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {COMBAT_LEFT.map((id) => (
@@ -1296,7 +1294,7 @@ function StatsWindowSubstep({
 
       {symbolIds.length > 0 && (
         <div>
-          <p style={sectionLabelStyle()}>Symbols</p>
+          <p style={sectionLabelStyle}>Symbols</p>
           <div className="stats-symbols-grid" style={{ minWidth: 0 }}>
             {symbolIds.map((id) => (
               <div key={id} style={{ minWidth: 0 }}>
@@ -1311,7 +1309,7 @@ function StatsWindowSubstep({
         <button
           type="button"
           onClick={() => scrollToFlaggedField(rootRef.current)}
-          style={flaggedValueLinkStyle()}
+          style={flaggedValueLinkStyle}
         >
           {incompleteStatsMessage(isScouter, anyFieldFilled)}
         </button>
@@ -1422,7 +1420,7 @@ function QuickQuestionsSubstep({
         nextDisabled={isScouter && !questionnaireComplete}
         onValidityChange={onValidityChange}
       >
-        <p style={sectionLabelStyle()}>Character Info</p>
+        <p style={sectionLabelStyle}>Character Info</p>
         <div style={{ marginBottom: "0.75rem" }}>
           <SetupOptionsSection
             optsDef={classData?.setupOptionsDef}
@@ -1442,7 +1440,7 @@ function QuickQuestionsSubstep({
         </div>
 
         <div style={{ marginBottom: "0.75rem" }}>
-          <p style={sectionLabelStyle()}>Legion Artifact</p>
+          <p style={sectionLabelStyle}>Legion Artifact</p>
           <LegionArtifactQuestions
             sq={draft.scouterQuestions ?? {}}
             worldLegion={worldScouterLegion}
@@ -1453,7 +1451,7 @@ function QuickQuestionsSubstep({
 
         {showWhLegion && (
           <div>
-            <p style={sectionLabelStyle()}>Mules</p>
+            <p style={sectionLabelStyle}>Mules</p>
             <WildHunterRankQuestion
               sq={draft.scouterQuestions ?? {}}
               whSource={whSource}

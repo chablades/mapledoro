@@ -188,16 +188,14 @@ function formatMinimumHexa(hexa: number): string {
   return hexa < 1000 ? "under 1,000" : formatFigure(hexa);
 }
 
-function chipTooltipDividerStyle(): CSSProperties {
-  return { borderTop: `1px solid ${theme.border}`, margin: "4px 0" };
-}
+const chipTooltipDividerStyle: CSSProperties = { borderTop: `1px solid ${theme.border}`, margin: "4px 0" };
 function ChipTooltipContent({ difficulty, result }: { difficulty: string; result: BossClearResult }) {
   const { combinedLossPercent, lines: losses } = lossBreakdown(result);
   const anyLoss = losses.some((line) => line.lossPercent !== null);
   return (
     <div style={{ minWidth: 168, textAlign: "left" }}>
       <div style={{ fontWeight: 800 }}>{difficulty}</div>
-      <div style={chipTooltipDividerStyle()} />
+      <div style={chipTooltipDividerStyle} />
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
         <span style={{ color: theme.muted }}>Adjusted HEXA Stat</span>
         <span>{formatFigure(result.bossStat)}</span>
@@ -222,7 +220,7 @@ function ChipTooltipContent({ difficulty, result }: { difficulty: string; result
           <span style={{ color: theme.muted }}>{formatClearPercent({ ...result, clearRatePercent: result.scouterEstimatePercent })}</span>
         </div>
       )}
-      <div style={chipTooltipDividerStyle()} />
+      <div style={chipTooltipDividerStyle} />
       {combinedLossPercent > 0 && (
         <div style={{ color: statusText("warning"), fontWeight: 800 }}>{combinedLossPercent}% FD Loss</div>
       )}
@@ -238,7 +236,7 @@ function ChipTooltipContent({ difficulty, result }: { difficulty: string; result
       ))}
       {result.estimated && (
         <>
-          <div style={chipTooltipDividerStyle()} />
+          <div style={chipTooltipDividerStyle} />
           <div style={{ color: theme.muted, fontWeight: 500 }}>
             Estimate. MapleScouter doesn&apos;t cover this boss, so MapleDoro works it out from the
             boss&apos;s HP and time limit.

@@ -63,16 +63,16 @@ const dialogCss = `
   }
 `;
 
-const labelStyle = (): CSSProperties => ({
+const labelStyle: CSSProperties = {
   display: "block", fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase",
   color: theme.muted, marginBottom: 5,
-});
+};
 
-const statBoxStyle = (): CSSProperties => ({
+const statBoxStyle: CSSProperties = {
   boxSizing: "border-box", width: "100%", height: 36, borderRadius: 8, padding: "0 10px",
   font: "inherit", fontSize: "0.85rem", fontWeight: 700, background: theme.bg, outline: "none",
   border: `1px solid ${theme.border}`, color: theme.text,
-});
+};
 
 // A line as the game's Bonus Stats panel shows it; dashed when it's the empty "add" row.
 const flameRowStyle = (empty: boolean, open: boolean): CSSProperties => ({
@@ -87,27 +87,27 @@ const resultBoxStyle = (picked: boolean): CSSProperties => ({
   background: picked ? theme.accentSoft : theme.timerBg, border: `1px solid ${picked ? theme.accent : theme.border}`,
 });
 
-const percentSuffixStyle = (): CSSProperties => ({
+const percentSuffixStyle: CSSProperties = {
   position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none",
   fontSize: "0.8rem", fontWeight: 800, color: theme.muted,
-});
+};
 
-const rowListStyle = (): CSSProperties => ({
+const rowListStyle: CSSProperties = {
   boxSizing: "border-box", maxHeight: 200, overflowY: "auto",
   padding: 4, borderRadius: 10, background: theme.panel, border: `1px solid ${theme.accent}`,
   boxShadow: "0 4px 20px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column",
-});
+};
 
-const chooserStyle = (): CSSProperties => ({
+const chooserStyle: CSSProperties = {
   boxSizing: "border-box", padding: 8,
   borderRadius: 10, background: theme.panel, border: `1px solid ${theme.accent}`,
   boxShadow: "0 4px 20px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", gap: 6,
-});
+};
 
-const chooserBackStyle = (): CSSProperties => ({
+const chooserBackStyle: CSSProperties = {
   all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, alignSelf: "flex-start",
   padding: "2px 6px 2px 2px", borderRadius: 6, fontSize: "0.85rem", fontWeight: 800, color: theme.text,
-});
+};
 
 const statOptionStyle = (highlighted: boolean, selected: boolean): CSSProperties => ({
   all: "unset", boxSizing: "border-box", cursor: "pointer", padding: "7px 10px", borderRadius: 6,
@@ -120,9 +120,9 @@ const tierButtonStyle = (selected: boolean): CSSProperties => ({
   background: selected ? theme.accentSoft : theme.bg, border: `1px solid ${selected ? theme.accent : theme.border}`,
 });
 
-const iconBtnStyle = (): CSSProperties => ({
+const iconBtnStyle: CSSProperties = {
   background: "none", border: "none", padding: 6, cursor: "pointer", color: theme.muted, lineHeight: 0, borderRadius: 6,
-});
+};
 
 /** Champion Gold, the app's colour for stars, tuned per colour mode. */
 const starInk = lightDark("#8c5b16", "#f0c869");
@@ -262,11 +262,11 @@ function FlameChooser({ info, options, current, anchor, onPick, onClose }: { inf
   }, [anchor]);
 
   return (
-    <FloatingPanel anchor={anchor} onDismiss={onClose} style={chooserStyle()}>
+    <FloatingPanel anchor={anchor} onDismiss={onClose} style={chooserStyle}>
     <div ref={rootRef} className="upgrade-chooser" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {stat ? (
         <>
-          <button type="button" onClick={() => setStat(null)} style={chooserBackStyle()}>
+          <button type="button" onClick={() => setStat(null)} style={chooserBackStyle}>
             <NavChevron direction="prev" size={14} />
             {FLAME_LINES[stat].label}
           </button>
@@ -280,7 +280,7 @@ function FlameChooser({ info, options, current, anchor, onPick, onClose }: { inf
             ref={(el) => { if (el && !focused.current) { focused.current = true; el.focus(); } }}
             type="text" aria-label="Search a flame stat" placeholder="Search a stat…"
             value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={nav.onKeyDown}
-            className="upgrade-stat-input" style={statBoxStyle()}
+            className="upgrade-stat-input" style={statBoxStyle}
           />
           <div role="listbox" aria-label="Flame stats" style={{ display: "flex", flexDirection: "column", maxHeight: 200, overflowY: "auto" }}>
             {results.map((id, i) => (
@@ -334,7 +334,7 @@ function FlameLineRow({ info, line, taken, onChange, onRemove, drag }: { info: E
           ) : <span>+ Add flame</span>}
         </button>
         {onRemove && (
-          <button type="button" aria-label="Remove line" onClick={onRemove} style={iconBtnStyle()}><CloseIcon /></button>
+          <button type="button" aria-label="Remove line" onClick={onRemove} style={iconBtnStyle}><CloseIcon /></button>
         )}
       </div>
       {open && (
@@ -433,10 +433,10 @@ function TotalRow({ options, row, statRef, valueRef, onStat, onValue, onNext, on
           onBlur={() => setOpen(false)}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onKeyDown={nav.onKeyDown}
-          className="upgrade-stat-input" style={statBoxStyle()}
+          className="upgrade-stat-input" style={statBoxStyle}
         />
         {open && results.length > 0 && (
-          <FloatingPanel anchor={boxRef} onDismiss={dismiss} style={rowListStyle()}>
+          <FloatingPanel anchor={boxRef} onDismiss={dismiss} style={rowListStyle}>
           <div role="listbox" aria-label="Flame stats" style={{ display: "flex", flexDirection: "column" }}>
             {results.map((label, i) => (
               <button
@@ -461,12 +461,12 @@ function TotalRow({ options, row, statRef, valueRef, onStat, onValue, onNext, on
           onChange={(e) => onValue(sanitizeDigitsInput(e.target.value))}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onNext(); } else numericKeyDown(e); }}
           className="upgrade-stat-input"
-          style={{ ...statBoxStyle(), textAlign: "center", color: statusText("success"), fontWeight: 800, ...(percent && { paddingLeft: 22, paddingRight: 22 }) }}
+          style={{ ...statBoxStyle, textAlign: "center", color: statusText("success"), fontWeight: 800, ...(percent && { paddingLeft: 22, paddingRight: 22 }) }}
         />
-        {percent && <span aria-hidden="true" style={percentSuffixStyle()}>%</span>}
+        {percent && <span aria-hidden="true" style={percentSuffixStyle}>%</span>}
       </span>
       {onRemove ? (
-        <button type="button" aria-label="Remove row" onClick={onRemove} style={iconBtnStyle()}><CloseIcon /></button>
+        <button type="button" aria-label="Remove row" onClick={onRemove} style={iconBtnStyle}><CloseIcon /></button>
       ) : <span />}
     </div>
   );
@@ -576,7 +576,7 @@ function FlameSection({ info, lines, onChange }: { info: EquipInfo; lines: Store
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ ...labelStyle(), marginBottom: 0 }}>Flame</span>
+        <span style={{ ...labelStyle, marginBottom: 0 }}>Flame</span>
         <DetailsSwitch on={details} onToggle={() => setDetails(!details)} />
       </div>
       {details
@@ -607,7 +607,7 @@ function ItemPane({ entry, info, upgrades, onChange }: { entry: UpgradeEntry; in
       {info === null && <p style={{ margin: 0, fontSize: "0.8rem", color: theme.muted }}>No upgrade data for this item.</p>}
       {info && info.maxStars > 0 && (
         <div>
-          <span style={labelStyle()}>Star Force</span>
+          <span style={labelStyle}>Star Force</span>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* Same box as the Stats step: digits only, capped as you type, so it can never read
                 past the item's limit. */}

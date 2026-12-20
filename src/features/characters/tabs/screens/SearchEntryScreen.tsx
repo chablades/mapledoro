@@ -33,7 +33,7 @@ const clearDraftButtonStyle: CSSProperties = {
   cursor: "pointer",
 };
 
-const draftListboxStyle = (): CSSProperties => ({
+const draftListboxStyle: CSSProperties = {
   position: "absolute",
   top: "calc(100% + 0.35rem)",
   left: 0,
@@ -49,9 +49,9 @@ const draftListboxStyle = (): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap: "0.1rem",
-});
+};
 
-const searchInputStyle = (): CSSProperties => ({
+const searchInputStyle: CSSProperties = {
   width: "100%",
   border: `1px solid ${theme.border}`,
   borderRadius: "12px",
@@ -64,7 +64,7 @@ const searchInputStyle = (): CSSProperties => ({
   outline: "2px solid transparent",
   outlineOffset: "2px",
   transition: "outline-color 0.2s ease",
-});
+};
 
 const draftResumeButtonStyle: CSSProperties = {
   flex: 1,
@@ -182,7 +182,7 @@ function DraftPicker({
         <DropdownChevron open={open} />
       </button>
       {open && (
-        <div style={draftListboxStyle()}>
+        <div style={draftListboxStyle}>
           {drafts.map((draft) => (
             <DraftOption
               key={draft.characterKey}
@@ -263,8 +263,8 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           </button>
         </div>
         <div>
-          <h1 style={titleStyle()}>{CHARACTERS_COPY.searchEntry.title}</h1>
-          <p style={subtitleStyle()}>{CHARACTERS_COPY.searchEntry.subtitle}</p>
+          <h1 style={titleStyle}>{CHARACTERS_COPY.searchEntry.title}</h1>
+          <p style={subtitleStyle}>{CHARACTERS_COPY.searchEntry.subtitle}</p>
           {drafts.length > 0 && (
             <DraftPicker drafts={drafts} actions={actions} />
           )}
@@ -279,7 +279,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           onChange={(event) => actions.queryChange(event.target.value)}
           placeholder="In-Game Name"
           maxLength={MAX_QUERY_LENGTH}
-          style={searchInputStyle()}
+          style={searchInputStyle}
           onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
           onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         />

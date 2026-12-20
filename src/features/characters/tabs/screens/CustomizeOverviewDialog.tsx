@@ -37,24 +37,22 @@ function cardStyle(accented: boolean, isDropTarget: boolean, isDragging: boolean
   };
 }
 
-function removeButtonStyle(): CSSProperties {
-  return {
-    width: 20,
-    height: 20,
-    borderRadius: 6,
-    flexShrink: 0,
-    border: `1px solid ${theme.accent}`,
-    background: theme.accent,
-    color: theme.accentOn,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: "0.78rem",
-    fontWeight: 800,
-    cursor: "pointer",
-    padding: 0,
-  };
-}
+const removeButtonStyle: CSSProperties = {
+  width: 20,
+  height: 20,
+  borderRadius: 6,
+  flexShrink: 0,
+  border: `1px solid ${theme.accent}`,
+  background: theme.accent,
+  color: theme.accentOn,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  fontSize: "0.78rem",
+  fontWeight: 800,
+  cursor: "pointer",
+  padding: 0,
+};
 
 // A currently-shown section, in the Order column: draggable to reorder, click to remove.
 function OrderCard({
@@ -67,7 +65,7 @@ function OrderCard({
         type="button"
         aria-label={`Remove ${label}`}
         onClick={onRemove}
-        style={removeButtonStyle()}
+        style={removeButtonStyle}
       >
         ✓
       </button>
@@ -111,13 +109,9 @@ function AnchorCard({ label, active, onSelect }: { label: string; active: boolea
   );
 }
 
-function groupLabelStyle(): CSSProperties {
-  return { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 0.4rem" };
-}
+const groupLabelStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 0.4rem" };
 
-function cardGridStyle(): CSSProperties {
-  return { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.5rem" };
-}
+const cardGridStyle: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.5rem" };
 
 // Lets a player show, hide and reorder any Overview section their character is eligible for,
 // not only the ones their level or legacy tier defaults to, so a 260+ player can re-add Gear
@@ -240,21 +234,21 @@ export default function CustomizeOverviewDialog({
 
       <div className="customize-overview-body" style={{ padding: "0.85rem 1.1rem", overflowY: "auto", flex: 1, minHeight: 0 }}>
         <div className="customize-overview-choose">
-          <p style={groupLabelStyle()}>Anchor</p>
-          <div style={{ ...cardGridStyle(), marginBottom: "1rem" }}>
+          <p style={groupLabelStyle}>Anchor</p>
+          <div style={{ ...cardGridStyle, marginBottom: "1rem" }}>
             <AnchorCard label="None" active={anchorId === null} onSelect={() => selectAnchor(null)} />
             {anchors.map((a) => (
               <AnchorCard key={a.id} label={a.label} active={anchorId === a.id} onSelect={() => selectAnchor(a)} />
             ))}
           </div>
 
-          <p style={groupLabelStyle()}>Add-ons</p>
+          <p style={groupLabelStyle}>Add-ons</p>
           {anchorActive ? (
             <p style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 600, margin: 0 }}>
               This anchor already fills the layout on its own. Pick &quot;None&quot; above to build a custom mix of add-ons instead.
             </p>
           ) : (
-            <div style={cardGridStyle()}>
+            <div style={cardGridStyle}>
               {availableAddons.map((s) => (
                 <AddonCard key={s.id} label={s.label} disabled={atAddonCap} onAdd={() => addSection(s.id)} />
               ))}
@@ -266,7 +260,7 @@ export default function CustomizeOverviewDialog({
         </div>
 
         <div className="customize-overview-order" style={{ marginTop: "1.25rem" }}>
-          <p style={groupLabelStyle()}>Order</p>
+          <p style={groupLabelStyle}>Order</p>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {order.map((id, index) => (
               <OrderCard

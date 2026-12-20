@@ -43,9 +43,7 @@ export function resultsTableStyles(): {
 }
 
 /** Explanatory message inside a results panel (invalid input, nothing to do). */
-export function resultsMessageStyle(): CSSProperties {
-  return { fontSize: "0.82rem", fontWeight: 600, color: theme.muted, margin: 0, lineHeight: 1.5 };
-}
+export const resultsMessageStyle: CSSProperties = { fontSize: "0.82rem", fontWeight: 600, color: theme.muted, margin: 0, lineHeight: 1.5 };
 
 /** Tinted label/value row above a results table. A tinted region, not a
  *  bordered box: a card inside a card is always wrong. Callers add their own
@@ -63,9 +61,7 @@ export function summaryRowStyle(): CSSProperties {
 }
 
 /** Value under a `.tool-field-label` in a stat tile (mean cost, total mesos, …). */
-export function statValueStyle(): CSSProperties {
-  return { fontFamily: "var(--font-heading)", fontSize: "1.15rem", color: theme.text };
-}
+export const statValueStyle: CSSProperties = { fontFamily: "var(--font-heading)", fontSize: "1.15rem", color: theme.text };
 
 /** Pin form controls to one height so selects, inputs, and toggles line up in
  *  a shared row despite different intrinsic line boxes. */
@@ -87,25 +83,21 @@ export function dropdownShadow(): string {
 
 /** Header cell for data tables (per-star breakdown, EXP table, drop log).
  *  Alignment is per-column, so callers set textAlign. */
-export function dataTableTh(): CSSProperties {
-  return {
-    padding: "8px 12px",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    color: theme.muted,
-    borderBottom: `2px solid ${theme.border}`,
-  };
-}
+export const dataTableTh: CSSProperties = {
+  padding: "8px 12px",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  textTransform: "uppercase",
+  letterSpacing: "0.04em",
+  color: theme.muted,
+  borderBottom: `2px solid ${theme.border}`,
+};
 
 /** Body cell paired with `dataTableTh`. */
-export function dataTableTd(): CSSProperties {
-  return {
-    padding: "8px 12px",
-    fontSize: "0.82rem",
-    fontWeight: 700,
-    color: theme.text,
-    borderBottom: `1px solid ${theme.border}`,
-  };
-}
+export const dataTableTd: CSSProperties = {
+  padding: "8px 12px",
+  fontSize: "0.82rem",
+  fontWeight: 700,
+  color: theme.text,
+  borderBottom: `1px solid ${theme.border}`,
+};

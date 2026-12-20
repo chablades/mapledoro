@@ -124,13 +124,11 @@ function substepIndicatorStyle(active: boolean): CSSProperties {
 // their parent row (desktop's hover flyout gets nesting for free from being a visually
 // separate side panel). An indent plus a connecting rail marks them as children of the
 // row above instead of more flat list entries.
-function tapSubstepListStyle(): CSSProperties {
-  return {
-    marginLeft: "0.9rem",
-    paddingLeft: "0.6rem",
-    borderLeft: `2px solid ${theme.border}`,
-  };
-}
+const tapSubstepListStyle: CSSProperties = {
+  marginLeft: "0.9rem",
+  paddingLeft: "0.6rem",
+  borderLeft: `2px solid ${theme.border}`,
+};
 
 function substepItemStyle(disabled: boolean): CSSProperties {
   return {
@@ -195,26 +193,24 @@ function handleSubstepKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>, scope: H
   buttons[nextIndex]?.focus();
 }
 
-function backToIntroItemStyle(): CSSProperties {
-  return {
-    display: "block",
-    width: "100%",
-    border: "none",
-    borderBottom: `1px solid ${theme.border}`,
-    borderRadius: 0,
-    background: "none",
-    color: theme.muted,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.78rem",
-    textTransform: "uppercase",
-    letterSpacing: "0.02em",
-    padding: "0.4rem 0.55rem",
-    marginBottom: "0.3rem",
-    textAlign: "left",
-    cursor: "pointer",
-  };
-}
+const backToIntroItemStyle: CSSProperties = {
+  display: "block",
+  width: "100%",
+  border: "none",
+  borderBottom: `1px solid ${theme.border}`,
+  borderRadius: 0,
+  background: "none",
+  color: theme.muted,
+  fontFamily: "inherit",
+  fontWeight: 700,
+  fontSize: "0.78rem",
+  textTransform: "uppercase",
+  letterSpacing: "0.02em",
+  padding: "0.4rem 0.55rem",
+  marginBottom: "0.3rem",
+  textAlign: "left",
+  cursor: "pointer",
+};
 
 /** One of the menu's actions around the step list (Setup selection, Exit setup, Save & finish),
  *  or nothing when this menu doesn't offer it. `atEnd` puts it after the list, divided above
@@ -223,7 +219,7 @@ function MenuActionItem({ label, onSelect, onClose, onKeyDown, atEnd = false }: 
   onKeyDown: (e: ReactKeyboardEvent<HTMLButtonElement>) => void; atEnd?: boolean;
 }) {
   if (!onSelect) return null;
-  const style = backToIntroItemStyle();
+  const style = backToIntroItemStyle;
   return (
     <button
       type="button"
@@ -305,7 +301,7 @@ function TapStepRow({
         )}
       </div>
       {isTapExpanded && (
-        <div ref={tapSubstepsRef} style={tapSubstepListStyle()}>
+        <div ref={tapSubstepsRef} style={tapSubstepListStyle}>
           {step.substeps?.map((substep, substepIndex) => (
             <button
               key={substep.label}

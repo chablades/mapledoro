@@ -28,18 +28,18 @@ const backButtonStyle = (): CSSProperties => {
 
 // The same neutral chip a mule gets in the directory, so "Viewing" reads as a role-like status
 // in the place a saved character shows Main / Champion / Mule.
-const viewingChipStyle = (): CSSProperties => ({
+const viewingChipStyle: CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", width: "fit-content",
   borderRadius: "999px", padding: "0.22rem 0.68rem", fontSize: "0.76rem", fontWeight: 800,
   letterSpacing: "0.02em", textTransform: "uppercase",
   background: theme.panel, border: `1px solid ${theme.border}`, color: theme.muted,
-});
+};
 
-const actionBarStyle = (): CSSProperties => ({
+const actionBarStyle: CSSProperties = {
   border: `1px solid ${theme.border}`, borderRadius: "12px", background: theme.bg,
   padding: "0.45rem 0.55rem", display: "flex", justifyContent: "center",
   boxShadow: "0 8px 20px rgba(0,0,0,0.10)",
-});
+};
 
 const addIcon = (
   <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true">
@@ -95,7 +95,7 @@ export default function ViewerProfileCard({ character, existsInDirectory, fromQr
                 <p style={lineStyle("0.85rem")}>{characterExpPercent(character.level, character.exp).toFixed(3)}%</p>
               )}
               <div className="profile-role-chip-row" style={{ display: "flex", justifyContent: "center", width: "100%", marginTop: "0.35rem", marginBottom: "0.2rem", minHeight: "26px" }}>
-                <span className="profile-role-chip" style={viewingChipStyle()}>{COPY.viewingChip}</span>
+                <span className="profile-role-chip" style={viewingChipStyle}>{COPY.viewingChip}</span>
               </div>
               <p className="profile-updated-line" style={{ ...lineStyle("0.78rem"), marginTop: "0.2rem" }}>
                 Updated <span className="profile-updated-date">{fetchedDate}</span>
@@ -107,7 +107,7 @@ export default function ViewerProfileCard({ character, existsInDirectory, fromQr
 
       <div className="profile-actions-wrap" style={{ marginTop: "0.5rem", width: "100%", maxWidth: "300px", marginInline: "auto" }}>
         <div className="profile-actions-card profile-actions-fade-in" style={{ display: "grid", gap: "0.5rem" }}>
-          <div style={actionBarStyle()}>
+          <div style={actionBarStyle}>
             <button
               type="button"
               className="profile-action-button tap-target-44"

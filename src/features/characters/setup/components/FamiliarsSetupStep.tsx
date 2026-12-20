@@ -179,12 +179,12 @@ const popoverVisualStyle: CSSProperties = {
 
 type TierColor = { bg: string; border: string; text: string };
 
-const clearRowStyle = (): CSSProperties => ({
+const clearRowStyle: CSSProperties = {
   display: "block", width: "100%", padding: "0.3rem 0.6rem",
   background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-});
+};
 
 const lineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
   display: "block", width: "100%", padding: "0.3rem 0.5rem",
@@ -194,12 +194,12 @@ const lineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
   fontSize: "0.75rem", fontWeight: 600, color: theme.text, textAlign: "left",
 });
 
-const tierBackButtonStyle = (): CSSProperties => ({
+const tierBackButtonStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 6,
   background: "transparent", border: "none", cursor: "pointer",
   color: theme.muted, fontFamily: "inherit", fontSize: "0.75rem",
   fontWeight: 700, padding: "0.1rem 0", marginBottom: 2,
-});
+};
 
 const tierOptionStyle = (c: TierColor, isHighlighted: boolean): CSSProperties => ({
   background: c.bg, border: `1px solid ${c.border}`, color: c.text,
@@ -209,11 +209,11 @@ const tierOptionStyle = (c: TierColor, isHighlighted: boolean): CSSProperties =>
   boxShadow: isHighlighted ? `0 0 0 2px ${theme.accent}` : "none",
 });
 
-const selectedFamiliarRowStyle = (): CSSProperties => ({
+const selectedFamiliarRowStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem", border: "none", borderBottom: `1px solid ${theme.border}`,
   background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-});
+};
 
 const tierBadgeStyle = (c: TierColor): CSSProperties => ({
   flexShrink: 0, padding: "0.1rem 0.4rem", borderRadius: 4,
@@ -395,7 +395,7 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
               type="button"
               className="tap-target-44"
               onClick={() => select("", false)}
-              style={clearRowStyle()}
+              style={clearRowStyle}
             >
               — Clear —
             </button>
@@ -503,7 +503,7 @@ function TierPickerView({ entry, onBack, onSelect }: {
         type="button"
         className="tap-target-44"
         onClick={onBack}
-        style={tierBackButtonStyle()}
+        style={tierBackButtonStyle}
       >
         <BackLabel>{getFamiliarDisplayLabel(entry)}</BackLabel>
       </button>
@@ -707,7 +707,7 @@ function FamiliarSlotCard({
                 const entry = FAMILIARS.find((f) => f.id === slot.familiarId);
                 if (entry) onSetPending(entry);
               }}
-              style={selectedFamiliarRowStyle()}
+              style={selectedFamiliarRowStyle}
               onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
@@ -729,7 +729,7 @@ function FamiliarSlotCard({
               type="button"
               className="tap-target-44"
               onClick={onClear}
-              style={clearRowStyle()}
+              style={clearRowStyle}
             >
               — Clear slot —
             </button>
@@ -970,7 +970,7 @@ function BadgeSlot({
               type="button"
               className="tap-target-44"
               onClick={onClear}
-              style={clearRowStyle()}
+              style={clearRowStyle}
             >
               — Clear slot —
             </button>

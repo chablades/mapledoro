@@ -114,7 +114,7 @@ function SimulationPanel({
   const boomRed = statusText("danger");
   const statStyle: React.CSSProperties = { flex: "1 1 140px" };
   const labelStyle: React.CSSProperties = { color: theme.muted };
-  const valueStyle = statValueStyle();
+  const valueStyle = statValueStyle;
 
   return (
     <div className="tool-panel fade-in panel-card">
@@ -372,8 +372,8 @@ function HistogramPanel({ sim }: { sim: SimulationResult }) {
 
 function BreakdownTable({ results }: { results: StarResult[] }) {
   const boomRed = statusText("danger");
-  const thStyle: React.CSSProperties = { ...dataTableTh(), textAlign: "right" };
-  const tdStyle: React.CSSProperties = { ...dataTableTd(), textAlign: "right" };
+  const thStyle: React.CSSProperties = { ...dataTableTh, textAlign: "right" };
+  const tdStyle: React.CSSProperties = { ...dataTableTd, textAlign: "right" };
 
   return (
     <div
@@ -482,9 +482,7 @@ interface RunEstimate {
   heavy: boolean;
 }
 
-function noteStyleFor(): React.CSSProperties {
-  return { fontSize: "0.75rem", fontWeight: 600, color: theme.muted, lineHeight: 1.5 };
-}
+const noteStyleFor: React.CSSProperties = { fontSize: "0.75rem", fontWeight: 600, color: theme.muted, lineHeight: 1.5 };
 
 /** Drives the run one frame at a time. Owns the per-frame progress state so the
  *  workspace above it only re-renders when the run finishes. */
@@ -536,7 +534,7 @@ function SimulationProgress({
         <div style={{ width: `${fraction * 100}%`, height: "100%", background: theme.accent }} />
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
-        <span style={noteStyleFor()}>
+        <span style={noteStyleFor}>
           Running {completed.toLocaleString()} of {trials.toLocaleString()} trials
           {remainingMs != null && completed > 20 ? `, ${formatDuration(remainingMs / 1000)} left` : ""}
         </span>
@@ -567,7 +565,7 @@ function RunControls({
   onCancel: () => void;
   cancelStyle: React.CSSProperties;
 }) {
-  const noteStyle = noteStyleFor();
+  const noteStyle = noteStyleFor;
 
   if (phase.kind === "running") {
     return (

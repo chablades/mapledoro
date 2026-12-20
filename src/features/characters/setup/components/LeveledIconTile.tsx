@@ -14,24 +14,24 @@ const leveledIconTileStyle = (active: boolean): CSSProperties => ({
   padding: "7px 6px", boxSizing: "border-box",
 });
 
-const leveledIconTileInputStyle = (): CSSProperties => ({
+const leveledIconTileInputStyle: CSSProperties = {
   width: 44, textAlign: "center",
   border: `1px solid ${theme.border}`, borderRadius: 6,
   background: theme.bg, color: theme.text,
   fontFamily: "inherit", fontWeight: 700, fontSize: "0.8rem",
   padding: "0.2rem", boxSizing: "border-box",
-});
+};
 
 // Read-only counterpart: no accent highlight, since there's nothing being "selected" on a
 // display-only tile (mirrors EquipmentSetupStep's ReadOnlySymbolTile convention).
-const readOnlyLeveledIconTileStyle = (): CSSProperties => ({
+const readOnlyLeveledIconTileStyle: CSSProperties = {
   width: 68, flexShrink: 0,
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
   background: theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
   padding: "7px 6px", boxSizing: "border-box",
-});
+};
 
 /**
  * Shared icon + level-input tile used across the HEXA Matrix, V Matrix, Oz Rings, and
@@ -65,7 +65,7 @@ export function LeveledIconTile({ icon, name, level, onLevel, max, min = 0 }: {
         placeholder={String(min)}
         onChange={(e) => onLevel(e.target.value)}
         onKeyDown={numericKeyDown}
-        style={leveledIconTileInputStyle()}
+        style={leveledIconTileInputStyle}
       />
     </div>
   );
@@ -85,7 +85,7 @@ export function ReadOnlyLeveledIconTile({ icon, name, level, max }: {
   const active = level > 0;
   return (
     <HoverTooltip label={name}>
-      <div style={readOnlyLeveledIconTileStyle()}>
+      <div style={readOnlyLeveledIconTileStyle}>
         <div style={{ opacity: active ? 1 : 0.35, filter: active ? "none" : "grayscale(1)", lineHeight: 0 }}>
           {icon}
         </div>

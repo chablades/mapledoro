@@ -60,12 +60,10 @@ function clampArtifactLevelInput(raw: string): string {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-function sectionLabelStyle(): CSSProperties {
-  return {
-    margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
-    textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
-  };
-}
+const sectionLabelStyle: CSSProperties = {
+  margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
+  textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
+};
 
 // Padding plus a matching negative margin grows the clickable box toward a 44px touch
 // target without shifting surrounding layout. The button still occupies its original
@@ -152,12 +150,10 @@ function CrystalsSectionHeader({ onMaxAll, onClear }: { onMaxAll: () => void; on
   );
 }
 
-function crystalLockedBadgeStyle(): CSSProperties {
-  return {
-    fontSize: "0.75rem", fontWeight: 800, color: theme.muted,
-    textTransform: "uppercase", letterSpacing: "0.03em",
-  };
-}
+const crystalLockedBadgeStyle: CSSProperties = {
+  fontSize: "0.75rem", fontWeight: 800, color: theme.muted,
+  textTransform: "uppercase", letterSpacing: "0.03em",
+};
 
 function pipDiamondStyle(filled: boolean, size: number): CSSProperties {
   return {
@@ -202,17 +198,13 @@ const cardPopoverHeaderRowStyle: CSSProperties = {
   display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: "0.5rem",
 };
 
-function cardPopoverTitleStyle(): CSSProperties {
-  return { margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text };
-}
+const cardPopoverTitleStyle: CSSProperties = { margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text };
 
 const levelRowStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, marginBottom: "0.6rem",
 };
 
-function levelRowLabelStyle(): CSSProperties {
-  return { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
-}
+const levelRowLabelStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
 
 function popoverOptionBackground(active: boolean, isHighlighted: boolean): string {
   if (active) return alpha(theme.accent, 0.2);
@@ -229,14 +221,12 @@ function popoverOptionStyle(active: boolean, isHighlighted: boolean): CSSPropert
   };
 }
 
-function popoverClearRowStyle(): CSSProperties {
-  return {
-    display: "block", width: "100%", textAlign: "left",
-    background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-    color: theme.muted, fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem",
-    padding: "0.4rem 0.6rem", cursor: "pointer",
-  };
-}
+const popoverClearRowStyle: CSSProperties = {
+  display: "block", width: "100%", textAlign: "left",
+  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
+  color: theme.muted, fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem",
+  padding: "0.4rem 0.6rem", cursor: "pointer",
+};
 
 // ── Level pips (5-diamond indicator, mirrors the in-game crystal card) ─────────
 
@@ -353,7 +343,7 @@ function StatSlotChip({
           style={{ ...popoverShellStyle, background: theme.panel, border: `1px solid ${theme.accent}` }}
         >
           {def && (
-            <button type="button" onClick={() => { onPick(null); onClose(); }} style={popoverClearRowStyle()}>
+            <button type="button" onClick={() => { onPick(null); onClose(); }} style={popoverClearRowStyle}>
               — Clear —
             </button>
           )}
@@ -433,7 +423,7 @@ function CrystalTile({
     return (
       <div className="legion-crystal-tile" style={crystalTileStyle(false, false)} title={`${def.name}, Lv ${def.requiredArtifactLevel}+ required`}>
         <CrystalIcon src={iconSrc} name={def.name} />
-        <span style={crystalLockedBadgeStyle()}>Lv {def.requiredArtifactLevel}+</span>
+        <span style={crystalLockedBadgeStyle}>Lv {def.requiredArtifactLevel}+</span>
       </div>
     );
   }
@@ -461,11 +451,11 @@ function CrystalTile({
           style={{ ...cardPopoverShellStyle, background: theme.panel, border: `1px solid ${theme.accent}` }}
         >
           <div style={cardPopoverHeaderRowStyle}>
-            <p style={cardPopoverTitleStyle()}>{def.name}</p>
+            <p style={cardPopoverTitleStyle}>{def.name}</p>
             <button type="button" onClick={onReset} style={{ ...sectionBtnStyle, color: theme.muted }}>Reset</button>
           </div>
           <div style={levelRowStyle}>
-            <span style={levelRowLabelStyle()}>Level</span>
+            <span style={levelRowLabelStyle}>Level</span>
             <LevelPipsEditable level={level} onSetLevel={onSetLevel} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -630,7 +620,7 @@ export function LegionArtifactsEditor({
           .legion-crystal-section { max-width: calc((${CRYSTAL_TILE_SIZE}px * 3) + (0.6rem * 2)); width: 100%; min-width: 0; }
         `}</style>
         <div>
-          <p style={sectionLabelStyle()}>Artifact Level</p>
+          <p style={sectionLabelStyle}>Artifact Level</p>
           <input
             type="text"
             inputMode="numeric"

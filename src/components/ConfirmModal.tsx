@@ -6,33 +6,29 @@ import { STATUS, statusText } from "./statusColors";
 import WarningIcon from "./WarningIcon";
 import { theme } from "./themes";
 
-function modalPanelStyle(): CSSProperties {
-  return {
-    width: "min(420px, 100%)",
-    borderRadius: "14px",
-    border: `1px solid ${theme.border}`,
-    background: theme.panel,
-    color: theme.text,
-    padding: "1rem",
-    boxShadow: "0 16px 48px rgba(0,0,0,0.24)",
-    display: "grid",
-    gap: "0.75rem",
-  };
-}
+const modalPanelStyle: CSSProperties = {
+  width: "min(420px, 100%)",
+  borderRadius: "14px",
+  border: `1px solid ${theme.border}`,
+  background: theme.panel,
+  color: theme.text,
+  padding: "1rem",
+  boxShadow: "0 16px 48px rgba(0,0,0,0.24)",
+  display: "grid",
+  gap: "0.75rem",
+};
 
-function cancelButtonStyle(): CSSProperties {
-  return {
-    border: `1px solid ${theme.border}`,
-    borderRadius: "10px",
-    background: theme.bg,
-    color: theme.text,
-    fontFamily: "inherit",
-    fontWeight: 800,
-    fontSize: "0.86rem",
-    padding: "0.5rem 0.75rem",
-    cursor: "pointer",
-  };
-}
+const cancelButtonStyle: CSSProperties = {
+  border: `1px solid ${theme.border}`,
+  borderRadius: "10px",
+  background: theme.bg,
+  color: theme.text,
+  fontFamily: "inherit",
+  fontWeight: 800,
+  fontSize: "0.86rem",
+  padding: "0.5rem 0.75rem",
+  cursor: "pointer",
+};
 
 function confirmButtonStyle(danger: boolean): CSSProperties {
   return {
@@ -82,7 +78,7 @@ export default function ConfirmModal({
         padding: "1rem",
       }}
     >
-      <div style={modalPanelStyle()}>
+      <div style={modalPanelStyle}>
         <p style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>
           {title}
         </p>
@@ -99,7 +95,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            style={cancelButtonStyle()}
+            style={cancelButtonStyle}
           >
             Cancel
           </button>

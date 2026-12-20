@@ -75,23 +75,21 @@ const popoverVisualStyle: CSSProperties = {
 
 // No `background` here: hover and focus-visible are handled by the `.mf-option` rule in
 // the workspace's <style> block, and an inline background would outrank it.
-function optionButtonStyle(): CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    width: "100%",
-    padding: "0.35rem 0.6rem",
-    border: "none",
-    borderBottom: `1px solid ${theme.border}`,
-    cursor: "pointer",
-    fontFamily: "inherit",
-    textAlign: "left",
-    fontSize: "0.75rem",
-    fontWeight: 600,
-    color: theme.text,
-  };
-}
+const optionButtonStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  width: "100%",
+  padding: "0.35rem 0.6rem",
+  border: "none",
+  borderBottom: `1px solid ${theme.border}`,
+  cursor: "pointer",
+  fontFamily: "inherit",
+  textAlign: "left",
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  color: theme.text,
+};
 
 function ClearRow({ label, onClear }: { label: string; onClear: () => void }) {
   return (
@@ -192,7 +190,7 @@ export function FamiliarPicker({
                   type="button"
                   className="mf-option"
                   onClick={() => select(f.id)}
-                  style={optionButtonStyle()}
+                  style={optionButtonStyle}
                 >
                   <FamiliarCardSprite mobId={f.spriteMobId ?? f.mobId} familiarId={f.id} cardId={f.cardId} name={f.label} size={28} />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.label}</span>
@@ -303,7 +301,7 @@ export function LinePicker({
                 type="button"
                 className="mf-option"
                 onClick={() => select(p.id)}
-                style={{ ...optionButtonStyle(), lineHeight: 1.3 }}
+                style={{ ...optionButtonStyle, lineHeight: 1.3 }}
               >
                 {p.label}
               </button>
@@ -339,7 +337,7 @@ function BonusFamilyList({ onPick }: { onPick: (f: MfBonusFamily) => void;
           type="button"
           className="mf-option"
           onClick={() => onPick(family)}
-          style={optionButtonStyle()}
+          style={optionButtonStyle}
         >
           <ItemIcon id={getBonusItem(family, "White").id} size={28} />
           {bonusOptionLabel(`${family} Dice`, MF_BONUS_FAMILY_DESC[family])}
@@ -361,7 +359,7 @@ function BonusColorList({ family, onPick }: { family: MfBonusFamily; onPick: (f:
             type="button"
             className="mf-option"
             onClick={() => onPick(family, color)}
-            style={optionButtonStyle()}
+            style={optionButtonStyle}
           >
             <ItemIcon id={item.id} size={28} />
             {bonusOptionLabel(color, formatBonusEffect(item))}

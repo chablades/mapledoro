@@ -12,19 +12,15 @@ export function panelCardStyle(padding: string): CSSProperties {
   };
 }
 
-export function titleStyle(): CSSProperties {
-  return {
-    fontFamily: "var(--font-heading)",
-    fontSize: "1.8rem",
-    lineHeight: 1.15,
-    margin: 0,
-    marginBottom: "0.45rem",
-  };
-}
+export const titleStyle: CSSProperties = {
+  fontFamily: "var(--font-heading)",
+  fontSize: "1.8rem",
+  lineHeight: 1.15,
+  margin: 0,
+  marginBottom: "0.45rem",
+};
 
-export function subtitleStyle(): CSSProperties {
-  return { color: theme.muted, fontSize: "0.95rem", fontWeight: 600, margin: 0 };
-}
+export const subtitleStyle: CSSProperties = { color: theme.muted, fontSize: "0.95rem", fontWeight: 600, margin: 0 };
 
 export function primaryButtonStyle(padding = "0.65rem 0.9rem"): CSSProperties {
   return {

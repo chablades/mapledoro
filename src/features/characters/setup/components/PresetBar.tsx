@@ -17,10 +17,10 @@ const presetButtonStyle = (on: boolean): CSSProperties => ({
   width: 32, height: 32, cursor: "pointer",
 });
 
-const labelStyle = (): CSSProperties => ({
+const labelStyle: CSSProperties = {
   fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase",
   letterSpacing: "0.05em", color: theme.muted,
-});
+};
 
 const footerRowStyle: CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -51,7 +51,7 @@ export function PresetBar({ count, active, onSwitch, onCopy, onClear, trailing, 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={labelStyle()}>Preset</span>
+        <span style={labelStyle}>Preset</span>
         <div style={{ display: "flex", gap: 4 }}>
           {indices.map((i) => (
             <button

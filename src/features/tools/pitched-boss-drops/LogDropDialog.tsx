@@ -27,19 +27,14 @@ export interface LogDropPayload {
 /*  Shared styles                                                      */
 /* ------------------------------------------------------------------ */
 
-function fieldStyle(): CSSProperties {
-  // Shared input colors + context sizing; static settings come from `.tool-input`.
-  return {
-    background: theme.timerBg, borderColor: theme.border, color: theme.text,
-    width: "100%",
-    height: 38,
-    boxSizing: "border-box",
-  };
-}
+const fieldStyle: CSSProperties = {
+  background: theme.timerBg, borderColor: theme.border, color: theme.text,
+  width: "100%",
+  height: 38,
+  boxSizing: "border-box",
+};
 
-function labelStyle(): CSSProperties {
-  return { color: theme.muted };
-}
+const labelStyle: CSSProperties = { color: theme.muted };
 
 /* ------------------------------------------------------------------ */
 /*  Character picker (card list, shared with Boss Crystals dialog)     */
@@ -187,7 +182,7 @@ export default function LogDropDialog({
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem" }}>
           {/* Character column */}
           <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-            <span className="tool-field-label" style={labelStyle()}>Character</span>
+            <span className="tool-field-label" style={labelStyle}>Character</span>
             <CharacterPicker
               characters={characters}
               value={character}
@@ -198,13 +193,13 @@ export default function LogDropDialog({
           {/* Drop details column */}
           <div style={{ flex: "1 1 260px", minWidth: 260, display: "flex", flexDirection: "column", gap: "0.85rem" }}>
             <div>
-              <span className="tool-field-label" style={labelStyle()}>Item Dropped</span>
+              <span className="tool-field-label" style={labelStyle}>Item Dropped</span>
               <ItemPicker value={itemId} onChange={setItemId} />
             </div>
 
             <div style={{ display: "flex", gap: "0.75rem" }}>
               <label style={{ flex: "0 0 90px" }}>
-                <span className="tool-field-label" style={labelStyle()}>Channel</span>
+                <span className="tool-field-label" style={labelStyle}>Channel</span>
                 <input
                   type="number"
                   min={1}
@@ -214,30 +209,30 @@ export default function LogDropDialog({
                   onChange={(e) => setChannel(e.target.value)}
                   placeholder="1"
                   className="tool-input"
-                  style={fieldStyle()}
+                  style={fieldStyle}
                 />
               </label>
               <label style={{ flex: 1 }}>
-                <span className="tool-field-label" style={labelStyle()}>Date</span>
+                <span className="tool-field-label" style={labelStyle}>Date</span>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="tool-input"
-                  style={fieldStyle()}
+                  style={fieldStyle}
                 />
               </label>
             </div>
 
             <label>
-              <span className="tool-field-label" style={labelStyle()}>Note (optional)</span>
+              <span className="tool-field-label" style={labelStyle}>Note (optional)</span>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. next in line, sold for…"
                 className="tool-input"
-                style={fieldStyle()}
+                style={fieldStyle}
               />
             </label>
           </div>

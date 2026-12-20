@@ -172,21 +172,19 @@ function buildRows(now: Date | null): TimerRow[] {
 const rowTextStyle: CSSProperties = { minWidth: 0, flex: 1 };
 const scheduleStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 700 };
 
-function timerRowStyle(): CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.6rem",
-    background: theme.timerBg,
-    borderRadius: "14px",
-    padding: "0.7rem 0.85rem",
-    border: `1px solid ${theme.border}`,
-  };
-}
+const timerRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "0.6rem",
+  background: theme.timerBg,
+  borderRadius: "14px",
+  padding: "0.7rem 0.85rem",
+  border: `1px solid ${theme.border}`,
+};
 
 function TimerRowCard({ row }: { row: TimerRow }) {
   return (
-    <div className="timer-row" style={timerRowStyle()}>
+    <div className="timer-row" style={timerRowStyle}>
       <div style={rowTextStyle}>
         {/* Ink on the name, muted on the schedule: three steps of hierarchy across the
             row (what resets, when it resets locally, how long that is). */}

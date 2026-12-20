@@ -30,27 +30,23 @@ const rowStyle: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(
 // width (5 cards per row at the 190px card width).
 const DIRECTORY_PAGE_SIZE = 10;
 
-function directoryCardButtonStyle(): CSSProperties {
-  return {
-    display: "grid",
-    placeItems: "center",
-    gap: "0.35rem",
-    background: "transparent",
-    border: "none",
-    padding: 0,
-    color: theme.text,
-    cursor: "pointer",
-    fontFamily: "inherit",
-  };
-}
+const directoryCardButtonStyle: CSSProperties = {
+  display: "grid",
+  placeItems: "center",
+  gap: "0.35rem",
+  background: "transparent",
+  border: "none",
+  padding: 0,
+  color: theme.text,
+  cursor: "pointer",
+  fontFamily: "inherit",
+};
 
-function legionButtonRowStyle(): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    border: `1px solid ${theme.border}`, borderRadius: "12px", background: theme.bg,
-    padding: "0.55rem 0.7rem", cursor: "pointer", fontFamily: "inherit", width: "100%",
-  };
-}
+const legionButtonRowStyle: CSSProperties = {
+  display: "flex", alignItems: "center", justifyContent: "space-between",
+  border: `1px solid ${theme.border}`, borderRadius: "12px", background: theme.bg,
+  padding: "0.55rem 0.7rem", cursor: "pointer", fontFamily: "inherit", width: "100%",
+};
 
 function addCharacterButtonStyle(canAddCharacter: boolean): CSSProperties {
   return {
@@ -134,7 +130,7 @@ function DirectoryCharacterCard({ character, showWorld, refreshingKeys, onOpen }
         type="button"
         onClick={() => onOpen(character)}
         title={`Last updated: ${formatFetchedAt(character.fetchedAt)}`}
-        style={directoryCardButtonStyle()}
+        style={directoryCardButtonStyle}
       >
         <DirectoryCharacterAvatar
           key={`${character.characterName}:${character.characterImgURL}`}
@@ -286,7 +282,7 @@ function LegionButtonRow({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      style={legionButtonRowStyle()}
+      style={legionButtonRowStyle}
     >
       <span style={{ fontSize: "0.85rem", fontWeight: 800, color: theme.text }}>Legion</span>
       <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted, display: "flex", alignItems: "center", gap: "0.3rem" }}>
@@ -350,25 +346,23 @@ function buildAllWorldsMergedGroups(
   });
 }
 
-function labeledIconButtonStyle(): CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.35rem",
-    height: "2rem",
-    padding: "0 0.6rem",
-    border: `1px solid ${theme.border}`,
-    borderRadius: "8px",
-    background: theme.panel,
-    color: theme.text,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.75rem",
-    cursor: "pointer",
-    flexShrink: 0,
-    whiteSpace: "nowrap",
-  };
-}
+const labeledIconButtonStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "0.35rem",
+  height: "2rem",
+  padding: "0 0.6rem",
+  border: `1px solid ${theme.border}`,
+  borderRadius: "8px",
+  background: theme.panel,
+  color: theme.text,
+  fontFamily: "inherit",
+  fontWeight: 700,
+  fontSize: "0.75rem",
+  cursor: "pointer",
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+};
 
 function ImportTabIcon() {
   return (
@@ -397,7 +391,7 @@ function WorldExportImportButtons({
       <button
         type="button"
         onClick={() => exportWorldJson(worldId, worldCharacters)}
-        style={{ ...labeledIconButtonStyle(), flex: 1, justifyContent: "center" }}
+        style={{ ...labeledIconButtonStyle, flex: 1, justifyContent: "center" }}
       >
         <ExportTabIcon strokeWidth={2.5} />
         Export World
@@ -405,7 +399,7 @@ function WorldExportImportButtons({
       <button
         type="button"
         onClick={onImportClick}
-        style={{ ...labeledIconButtonStyle(), flex: 1, justifyContent: "center" }}
+        style={{ ...labeledIconButtonStyle, flex: 1, justifyContent: "center" }}
       >
         <ImportTabIcon />
         Import World

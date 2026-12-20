@@ -29,13 +29,11 @@ function dismiss() {
 
 // Same shape as the app's other inline notes (the Stat Optimizer's WarnNote): a soft tinted panel
 // with a thin border all round, in the info tone.
-function noticeStyle(): CSSProperties {
-  return {
-    display: "flex", alignItems: "flex-start", gap: 8, margin: 0, padding: "0.55rem 0.75rem",
-    fontSize: "0.78rem", lineHeight: 1.5, color: theme.text, background: theme.timerBg,
-    border: `1px solid ${STATUS.info.fill}55`, borderRadius: 10,
-  };
-}
+const noticeStyle: CSSProperties = {
+  display: "flex", alignItems: "flex-start", gap: 8, margin: 0, padding: "0.55rem 0.75rem",
+  fontSize: "0.78rem", lineHeight: 1.5, color: theme.text, background: theme.timerBg,
+  border: `1px solid ${STATUS.info.fill}55`, borderRadius: 10,
+};
 
 const dismissStyle: CSSProperties = {
   background: "none", border: "none", padding: 0, font: "inherit", cursor: "pointer", lineHeight: 1, marginLeft: "auto",
@@ -54,7 +52,7 @@ function InfoIcon({ color }: { color: string }) {
  *  changes (a class whose 3rd skill node the Scouter can't count yet). */
 export function ScouterInfoNote({ children }: { children: ReactNode }) {
   return (
-    <div role="note" style={noticeStyle()}>
+    <div role="note" style={noticeStyle}>
       <InfoIcon color={statusText("info")} />
       <span>{children}</span>
     </div>
@@ -67,7 +65,7 @@ export default function ScouterEngineNotice({ style }: { style?: CSSProperties }
   const dismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
   if (dismissed) return null;
   return (
-    <div role="note" style={{ ...noticeStyle(), ...style }}>
+    <div role="note" style={{ ...noticeStyle, ...style }}>
       <InfoIcon color={statusText("info")} />
       <span>{SCOUTER_ENGINE_NOTICE}</span>
       <button type="button" className="tap-target-44" aria-label="Dismiss notice" onClick={dismiss} style={{ ...dismissStyle, color: theme.muted }}>✕</button>

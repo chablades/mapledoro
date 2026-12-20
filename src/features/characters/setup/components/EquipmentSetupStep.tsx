@@ -178,44 +178,44 @@ const MAIN_GRID_CHAIN: readonly SlotKey[] = [
   ...COL1_SLOTS, ...COL2_SLOTS, ...CENTER_BOTTOM_SLOTS, ...COL6_SLOTS, ...COL7_SLOTS,
 ];
 
-const equippedHeaderStyle = (): CSSProperties => ({
+const equippedHeaderStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem",
   borderBottom: `1px solid ${theme.border}`,
-});
+};
 
 // A bare chevron, not a boxed button: it reads as "there's more behind this item".
-const upgradeOpenStyle = (): CSSProperties => ({
+const upgradeOpenStyle: CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, padding: 0, flexShrink: 0,
   border: "none", borderRadius: 8, background: "none", color: theme.muted, cursor: "pointer",
-});
+};
 
-const equippedHeaderLabelStyle = (): CSSProperties => ({
+const equippedHeaderLabelStyle: CSSProperties = {
   margin: 0, fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: theme.muted,
-});
+};
 
-const equippedHeaderNameStyle = (): CSSProperties => ({
+const equippedHeaderNameStyle: CSSProperties = {
   margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-});
+};
 
-const pickerClearRowStyle = (): CSSProperties => ({
+const pickerClearRowStyle: CSSProperties = {
   display: "block", width: "100%", padding: "0.3rem 0.6rem",
   background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-});
+};
 
-const presetBaseItemStyle = (): CSSProperties => ({
+const presetBaseItemStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem", background: alpha(theme.accent, 0.1),
   border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-});
+};
 
-const presetBadgeStyle = (): CSSProperties => ({
+const presetBadgeStyle: CSSProperties = {
   fontSize: "0.75rem", fontWeight: 800, color: "#fff", background: theme.accent,
   padding: "1px 6px", borderRadius: 6, letterSpacing: "0.03em", flexShrink: 0,
-});
+};
 
 const pickerSearchInputStyle = (hasQuery: boolean): CSSProperties => ({
   width: "100%", border: "none", borderBottom: hasQuery ? `1px solid ${theme.border}` : "none",
@@ -275,13 +275,13 @@ const symbolSectionBtnStyle: CSSProperties = {
   cursor: "pointer",
 };
 
-const symbolTileInputStyle = (): CSSProperties => ({
+const symbolTileInputStyle: CSSProperties = {
   width: 56, textAlign: "center",
   border: `1px solid ${theme.border}`, borderRadius: 6,
   background: theme.bg, color: theme.text,
   fontFamily: "inherit", fontWeight: 700, fontSize: "0.8rem",
   padding: "0.25rem", boxSizing: "border-box",
-});
+};
 
 const symbolTabStyle = (isActive: boolean): CSSProperties => ({
   border: `1px solid ${isActive ? theme.accent : theme.border}`,
@@ -292,7 +292,7 @@ const symbolTabStyle = (isActive: boolean): CSSProperties => ({
   padding: "0.4rem 0.8rem", cursor: "pointer",
 });
 
-const spritePreviewStyle = (): CSSProperties => ({
+const spritePreviewStyle: CSSProperties = {
   flex: 1,
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -300,7 +300,7 @@ const spritePreviewStyle = (): CSSProperties => ({
   display: "flex", alignItems: "center", justifyContent: "center",
   overflow: "hidden",
   minHeight: SLOT_SIZE * 2,
-});
+};
 
 // ── Item search ─────────────────────────────────────────────────────────────
 
@@ -520,18 +520,18 @@ function ItemPicker({
 
   return (
     <div style={{ border: `1px solid ${theme.accent}`, borderRadius: 10, background: theme.panel, boxShadow: "0 4px 20px rgba(0,0,0,0.3)", overflow: "hidden" }}>
-      {heading && <p style={pickerHeadingStyle()}>{heading}</p>}
+      {heading && <p style={pickerHeadingStyle}>{heading}</p>}
       {current && (
-        <div style={equippedHeaderStyle()}>
+        <div style={equippedHeaderStyle}>
           {current.id && <EquipItemIcon id={current.id} name={current.name} size={28} revealed={isAndroid} />}
           <div style={{ overflow: "hidden", flex: 1 }}>
-            <p style={equippedHeaderLabelStyle()}>Currently Equipped</p>
-            <p style={equippedHeaderNameStyle()}>{current.name}</p>
+            <p style={equippedHeaderLabelStyle}>Currently Equipped</p>
+            <p style={equippedHeaderNameStyle}>{current.name}</p>
           </div>
           {onUpgrade && (
             <HoverTooltip label="Enhancements">
               <button
-                type="button" aria-label="Enhancements" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle()}
+                type="button" aria-label="Enhancements" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle}
                 onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; e.currentTarget.style.background = "rgba(127,127,127,0.14)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; e.currentTarget.style.background = "none"; }}
               >
@@ -545,7 +545,7 @@ function ItemPicker({
         <button
           type="button"
           onClick={() => { onSelect(null); onClose(); }}
-          style={pickerClearRowStyle()}
+          style={pickerClearRowStyle}
         >
           — Clear slot —
         </button>
@@ -554,11 +554,11 @@ function ItemPicker({
         <button
           type="button"
           onClick={() => selectItem(presetBaseItem, false)}
-          style={presetBaseItemStyle()}
+          style={presetBaseItemStyle}
         >
           {presetBaseItem.id && <EquipItemIcon id={presetBaseItem.id} name={presetBaseItem.name} size={28} revealed={isAndroid} />}
           <span style={{ flex: 1, fontSize: "0.8rem", fontWeight: 700, color: theme.text }}>{presetBaseItem.name}</span>
-          <span style={presetBadgeStyle()}>
+          <span style={presetBadgeStyle}>
             PRESET 1
           </span>
         </button>
@@ -650,24 +650,24 @@ function cogStyle(filled: boolean, isActive: boolean): CSSProperties {
 
 // An Oz Ring's level from the Oz Rings step, bottom-left of its tile (the cog takes the right).
 // Text until the game's own level badge art is dumped.
-const levelBadgeStyle = (): CSSProperties => ({
+const levelBadgeStyle: CSSProperties = {
   position: "absolute", left: 4, bottom: 4, zIndex: 1, padding: "0 4px", borderRadius: 4, pointerEvents: "none",
   fontSize: "0.75rem", fontWeight: 800, lineHeight: "16px", color: theme.text, background: theme.panel,
   border: `1px solid ${theme.border}`,
-});
+};
 
 function LevelBadge({ level }: { level: number; }) {
-  return <span style={levelBadgeStyle()}>Lv. {level}</span>;
+  return <span style={levelBadgeStyle}>Lv. {level}</span>;
 }
 
 const levelSuffix = (level: number | null) => (level ? ` (Lv. ${level})` : "");
 const skillRingLabel = (item: EquipmentItem, level: number | null) => `Skill Ring: ${item.name}${levelSuffix(level)}`;
 const EMPTY_SKILL_RING_LABEL = "Skill Ring: empty (needs Lv. 4+)";
 
-const pickerHeadingStyle = (): CSSProperties => ({
+const pickerHeadingStyle: CSSProperties = {
   margin: 0, padding: "6px 10px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase",
   letterSpacing: "0.05em", color: theme.muted, borderBottom: `1px solid ${theme.border}`,
-});
+};
 
 /** What a read-only cog shows on hover: the skill ring worn with this ring. */
 function SkillRingTooltip({ item, level }: { item: EquipmentItem; level: number | null; }) {
@@ -906,7 +906,7 @@ function SymbolLevelTile({ area, level, maxLevel, onLevel, warning }: {
         placeholder="0"
         onChange={(e) => onLevel(clampSymbolLevelInput(e.target.value, maxLevel))}
         onKeyDown={numericKeyDown}
-        style={symbolTileInputStyle()}
+        style={symbolTileInputStyle}
       />
     </div>
   );
@@ -1026,13 +1026,13 @@ function EnhanceButton({ onClick, short = false }: { onClick: () => void; short?
   );
 }
 
-const sectionHeadingStyle = (): CSSProperties => ({
+const sectionHeadingStyle: CSSProperties = {
   margin: "0 0 0.5rem", fontSize: "0.8rem", fontWeight: 800,
   letterSpacing: "0.03em", textTransform: "uppercase", color: theme.muted,
-});
+};
 
 function SectionHeading({ label }: { label: string; }) {
-  return <p style={sectionHeadingStyle()}>{label}</p>;
+  return <p style={sectionHeadingStyle}>{label}</p>;
 }
 
 // ── Slot picker (per-slot ItemPicker wrapper) ────────────────────────────────
@@ -1199,7 +1199,7 @@ function AdditionalEquipSubstep({
           {/* Sized to the three tiles, so the button lines up with the last one. */}
           <div style={{ display: "inline-flex", flexDirection: "column", alignSelf: "flex-start" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: "0.5rem" }}>
-              <p style={{ ...sectionHeadingStyle(), margin: 0 }}>Totems</p>
+              <p style={{ ...sectionHeadingStyle, margin: 0 }}>Totems</p>
               {flameTotem && <EnhanceButton short onClick={() => pickerCtx.openUpgrades(flameTotem)} />}
             </div>
             <div style={{ display: "flex", gap: 4 }}>
@@ -1396,7 +1396,7 @@ function EquipmentGridSubstep({
       <div className={`eq-page-${mobileGridPage}`}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
 
-        <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle()}><NavChevron direction="prev" /></button>
+        <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle}><NavChevron direction="prev" /></button>
 
         <div style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
 
@@ -1410,7 +1410,7 @@ function EquipmentGridSubstep({
 
           {/* Center block: sprite + weapon/sub/emblem */}
           <div className="eq-section eq-section-1" style={{ flexDirection: "column", gap: 4, flexShrink: 0, width: CENTER_WIDTH }}>
-            <div style={spritePreviewStyle()}>
+            <div style={spritePreviewStyle}>
               {confirmedCharacterImgURL ? (
                 <CharacterAvatar
                   src={confirmedCharacterImgURL}
@@ -1449,7 +1449,7 @@ function EquipmentGridSubstep({
 
         </div>
 
-        <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle()}><NavChevron direction="next" /></button>
+        <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle}><NavChevron direction="next" /></button>
 
       </div>
       </div>

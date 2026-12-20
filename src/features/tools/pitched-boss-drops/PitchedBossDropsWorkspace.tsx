@@ -111,30 +111,24 @@ function writeStore(store: PitchedBossDropsStore): void {
 /* ------------------------------------------------------------------ */
 
 // Colors + context sizing; static settings come from the `.tool-select` class.
-function filterSelectStyle(): CSSProperties {
-  return { background: theme.timerBg, borderColor: theme.border, color: theme.text, ...controlHeightStyle };
-}
+const filterSelectStyle: CSSProperties = { background: theme.timerBg, borderColor: theme.border, color: theme.text, ...controlHeightStyle };
 
-function thStyle(): CSSProperties {
-  return {
-    textAlign: "left" as const,
-    padding: "0.5rem 0.75rem",
-    color: theme.muted,
-    fontWeight: 700,
-    fontSize: "0.75rem",
-    textTransform: "uppercase" as const,
-    letterSpacing: "0.04em",
-  };
-}
+const thStyle: CSSProperties = {
+  textAlign: "left" as const,
+  padding: "0.5rem 0.75rem",
+  color: theme.muted,
+  fontWeight: 700,
+  fontSize: "0.75rem",
+  textTransform: "uppercase" as const,
+  letterSpacing: "0.04em",
+};
 
-function tdStyle(): CSSProperties {
-  return {
-    padding: "0.5rem 0.75rem",
-    color: theme.text,
-    fontSize: "0.82rem",
-    verticalAlign: "middle",
-  };
-}
+const tdStyle: CSSProperties = {
+  padding: "0.5rem 0.75rem",
+  color: theme.text,
+  fontSize: "0.82rem",
+  verticalAlign: "middle",
+};
 
 /* ------------------------------------------------------------------ */
 /*  Filters & sorting                                                  */
@@ -455,7 +449,7 @@ function NoteCell({
 
   if (editing) {
     return (
-      <td style={tdStyle()}>
+      <td style={tdStyle}>
         <NoteEditor
           initial={drop.note ?? ""}
           label={label}
@@ -470,7 +464,7 @@ function NoteCell({
   }
 
   return (
-    <td style={tdStyle()}>
+    <td style={tdStyle}>
       <button
         type="button"
         className="btn-reset pbd-note"
@@ -522,7 +516,7 @@ function SortableTh({
       scope="col"
       aria-sort={ariaSort}
       style={{
-        ...thStyle(),
+        ...thStyle,
         ...(width ? { width } : {}),
         padding: 0,
         whiteSpace: "nowrap",
@@ -583,8 +577,8 @@ function DropLogTable({
             <SortableTh label="Item" sortKey="item" sort={sort} onSort={onSort} />
             <SortableTh label="Character" sortKey="character" sort={sort} onSort={onSort} />
             <SortableTh label="CH" sortKey="channel" sort={sort} onSort={onSort} width={64} />
-            <th scope="col" style={thStyle()}>Note</th>
-            <th scope="col" style={{ ...thStyle(), width: 44 }}>
+            <th scope="col" style={thStyle}>Note</th>
+            <th scope="col" style={{ ...thStyle, width: 44 }}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -598,19 +592,19 @@ function DropLogTable({
                 key={drop.id}
                 style={{ background: index % 2 === 1 ? theme.timerBg : "transparent" }}
               >
-                <td style={{ ...tdStyle(), color: theme.muted, whiteSpace: "nowrap" }}>
+                <td style={{ ...tdStyle, color: theme.muted, whiteSpace: "nowrap" }}>
                   {formatShortDate(Date.parse(`${drop.date}T00:00:00Z`))}
                 </td>
-                <td style={{ ...tdStyle(), fontWeight: 700 }}>
+                <td style={{ ...tdStyle, fontWeight: 700 }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                     {item && <ItemIcon id={item.itemId} />}
                     {name}
                   </span>
                 </td>
-                <td style={tdStyle()}>{drop.characterName}</td>
-                <td style={{ ...tdStyle(), color: theme.muted }}>{drop.channel}</td>
+                <td style={tdStyle}>{drop.characterName}</td>
+                <td style={{ ...tdStyle, color: theme.muted }}>{drop.channel}</td>
                 <NoteCell drop={drop} name={name} onNote={onNote} />
-                <td style={tdStyle()}>
+                <td style={tdStyle}>
                   <ConfirmButton
                     label="✕"
                     ariaLabel={`Delete ${name} drop`}
@@ -675,7 +669,7 @@ function LogPanelHeader({
           className="tool-select"
           value={filters.character}
           onChange={(e) => setFilters({ ...filters, character: e.target.value })}
-          style={filterSelectStyle()}
+          style={filterSelectStyle}
           aria-label="Filter by character"
         >
           <option value="all">All characters</option>
@@ -689,7 +683,7 @@ function LogPanelHeader({
           className="tool-select"
           value={filters.category}
           onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-          style={filterSelectStyle()}
+          style={filterSelectStyle}
           aria-label="Filter by category"
         >
           <option value="all">All categories</option>
@@ -711,14 +705,12 @@ function LogPanelHeader({
   );
 }
 
-function emptyMessageStyle(): CSSProperties {
-  return {
-    textAlign: "center",
-    color: theme.muted,
-    fontSize: "0.9rem",
-    padding: "1.5rem 0",
-  };
-}
+const emptyMessageStyle: CSSProperties = {
+  textAlign: "center",
+  color: theme.muted,
+  fontSize: "0.9rem",
+  padding: "1.5rem 0",
+};
 
 function LogPanelBody({
   totalCount,
@@ -737,13 +729,13 @@ function LogPanelBody({
 }) {
   if (totalCount === 0) {
     return (
-      <div style={emptyMessageStyle()}>
+      <div style={emptyMessageStyle}>
         No drops logged yet. Click “Log a Drop” to record your first one.
       </div>
     );
   }
   if (drops.length === 0) {
-    return <div style={emptyMessageStyle()}>No drops match the current filters.</div>;
+    return <div style={emptyMessageStyle}>No drops match the current filters.</div>;
   }
   return (
     <DropLogTable

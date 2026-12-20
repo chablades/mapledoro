@@ -102,7 +102,7 @@ const sectionBtnStyle: React.CSSProperties = {
   cursor: "pointer",
 };
 
-const levelRowInputStyle = (): React.CSSProperties => ({
+const levelRowInputStyle: React.CSSProperties = {
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
   borderRadius: "6px",
@@ -116,7 +116,7 @@ const levelRowInputStyle = (): React.CSSProperties => ({
   outline: "2px solid transparent",
   outlineOffset: "2px",
   transition: "outline-color 0.15s ease",
-});
+};
 
 const statDropdownMenuStyle = (openUpward: boolean): React.CSSProperties => ({
   position: "absolute", left: 0, right: 0, zIndex: 310,
@@ -126,19 +126,19 @@ const statDropdownMenuStyle = (openUpward: boolean): React.CSSProperties => ({
   boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
 });
 
-const statDropdownClearRowStyle = (): React.CSSProperties => ({
+const statDropdownClearRowStyle: React.CSSProperties = {
   display: "block", width: "100%", padding: "0.3rem 0.6rem",
   background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
   cursor: "pointer", fontFamily: "inherit",
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-});
+};
 
-const statDropdownSearchInputStyle = (): React.CSSProperties => ({
+const statDropdownSearchInputStyle: React.CSSProperties = {
   width: "100%", boxSizing: "border-box", borderRadius: 6,
   fontFamily: "inherit", fontSize: "0.78rem", fontWeight: 600,
   padding: "0.3rem 0.5rem", outline: "none", border: `1px solid ${theme.border}`,
   background: theme.bg, color: theme.text,
-});
+};
 
 function statDropdownOptionBackground(isSelected: boolean, isHighlighted: boolean): string {
   if (isSelected) return alpha(theme.accent, 0.2);
@@ -393,7 +393,7 @@ function LevelInput({ value, onChange, min = 0, max = MAX_LEVEL, label, touched 
         onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
         onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         onKeyDown={numericKeyDown}
-        style={levelRowInputStyle()}
+        style={levelRowInputStyle}
       />
       <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>/ {max}</span>
     </div>
@@ -534,7 +534,7 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
             <button
               type="button"
               onClick={() => { onChange(""); onClose(); }}
-              style={statDropdownClearRowStyle()}
+              style={statDropdownClearRowStyle}
             >
               — Clear —
             </button>
@@ -548,7 +548,7 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
               placeholder="Search…"
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              style={statDropdownSearchInputStyle()}
+              style={statDropdownSearchInputStyle}
             />
           </div>
           <div style={{ maxHeight: 220, overflowY: "auto" }}>

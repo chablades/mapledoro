@@ -113,7 +113,7 @@ function PlanSummary({
   clearAllButtonStyle: React.CSSProperties;
 }) {
   const statLabel: React.CSSProperties = { color: theme.muted };
-  const statValue = statValueStyle();
+  const statValue = statValueStyle;
   return (
     <div className="fade-in panel-card" style={panelStyle}>
       <div
@@ -342,7 +342,7 @@ function CharacterPlanPanel({
     whiteSpace: "nowrap",
   };
   const tdStyle: React.CSSProperties = {
-    ...dataTableTd(),
+    ...dataTableTd,
     padding: "12px 14px",
     textAlign: "right",
     whiteSpace: "nowrap",

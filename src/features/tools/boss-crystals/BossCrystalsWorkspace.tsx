@@ -32,103 +32,89 @@ import { theme, lightDark } from "../../../components/themes";
 // -- Style helpers ------------------------------------------------------------
 
 // 64px card-header avatar fallback (picker rows use CharacterPickerRow).
-function bcAvatarFallbackStyle(): CSSProperties {
-  return {
-    width: 64,
-    height: 64,
-    borderRadius: "10px",
-    background: theme.accentSoft,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: "1.5rem",
-    color: theme.accentText,
-    fontWeight: 800,
-    flexShrink: 0,
-  };
-}
+const bcAvatarFallbackStyle: CSSProperties = {
+  width: 64,
+  height: 64,
+  borderRadius: "10px",
+  background: theme.accentSoft,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  fontSize: "1.5rem",
+  color: theme.accentText,
+  fontWeight: 800,
+  flexShrink: 0,
+};
 
 // Colors only; static settings come from the `.tool-input` class.
-function bcPresetBtnStyle(): CSSProperties {
-  return {
-    padding: "5px 12px",
-    borderRadius: "8px",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    color: theme.accentText,
-    background: theme.accentSoft,
-    border: `1px solid ${theme.border}`,
-  };
-}
+const bcPresetBtnStyle: CSSProperties = {
+  padding: "5px 12px",
+  borderRadius: "8px",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  color: theme.accentText,
+  background: theme.accentSoft,
+  border: `1px solid ${theme.border}`,
+};
 
-function bcClearPresetBtnStyle(): CSSProperties {
-  return {
-    marginLeft: "auto",
-    padding: "5px 12px",
-    borderRadius: "8px",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    color: statusText("danger"),
-    background: "transparent",
-    border: `1px solid ${STATUS.danger.fill}33`,
-  };
-}
+const bcClearPresetBtnStyle: CSSProperties = {
+  marginLeft: "auto",
+  padding: "5px 12px",
+  borderRadius: "8px",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  color: statusText("danger"),
+  background: "transparent",
+  border: `1px solid ${STATUS.danger.fill}33`,
+};
 
-function bcSummaryBarStyle(): CSSProperties {
-  return {
-    position: "sticky",
-    top: 0,
-    zIndex: Z.sticky,
-    background: theme.panel,
-    border: `1px solid ${theme.border}`,
-    borderRadius: "14px",
-    padding: "1rem 1.5rem",
-    marginBottom: "1.25rem",
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: "1rem",
-    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-  };
-}
+const bcSummaryBarStyle: CSSProperties = {
+  position: "sticky",
+  top: 0,
+  zIndex: Z.sticky,
+  background: theme.panel,
+  border: `1px solid ${theme.border}`,
+  borderRadius: "14px",
+  padding: "1rem 1.5rem",
+  marginBottom: "1.25rem",
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "1rem",
+  boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+};
 
-function bcControlsPanelStyle(): CSSProperties {
-  return {
-    background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem",
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "0.75rem",
-    alignItems: "center",
-  };
-}
+const bcControlsPanelStyle: CSSProperties = {
+  background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem",
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "0.75rem",
+  alignItems: "center",
+};
 
 // Colors from theme; compact sizing is context-specific (kept inline). Border,
 // radius, font-family and cursor come from the `.tool-select` class.
-function bcPartySizeSelectStyle(): CSSProperties {
-  return {
-    background: theme.timerBg,
-    borderColor: theme.border,
-    color: theme.text,
-    padding: "2px 6px",
-    fontSize: "0.75rem",
-  };
-}
+const bcPartySizeSelectStyle: CSSProperties = {
+  background: theme.timerBg,
+  borderColor: theme.border,
+  color: theme.text,
+  padding: "2px 6px",
+  fontSize: "0.75rem",
+};
 
 // Footer summary under the boss list: per-character crystals/mesos on the left,
 // the world's running 180-cap total pushed to the right.
-function bcDialogPreviewRowStyle(): CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "baseline",
-    gap: "0.5rem",
-    flexWrap: "wrap",
-    paddingTop: "0.75rem",
-    borderTop: `1px solid ${theme.border}`,
-    fontSize: "0.82rem",
-    fontWeight: 700,
-    color: theme.text,
-  };
-}
+const bcDialogPreviewRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "baseline",
+  gap: "0.5rem",
+  flexWrap: "wrap",
+  paddingTop: "0.75rem",
+  borderTop: `1px solid ${theme.border}`,
+  fontSize: "0.82rem",
+  fontWeight: 700,
+  color: theme.text,
+};
 
 const bcCheckboxBase: CSSProperties = {
   width: 18,
@@ -152,28 +138,22 @@ const bcCardCheckboxBase: CSSProperties = {
   transition: "background 0.15s, border-color 0.15s",
 };
 
-function bcSummaryLabelStyle(): CSSProperties {
-  return {
-    fontFamily: "var(--font-heading)",
-    fontSize: "0.9rem",
-    color: theme.text,
-  };
-}
+const bcSummaryLabelStyle: CSSProperties = {
+  fontFamily: "var(--font-heading)",
+  fontSize: "0.9rem",
+  color: theme.text,
+};
 
-function bcSummaryValueStyle(): CSSProperties {
-  return { ...statValueStyle(), color: theme.accentText };
-}
+const bcSummaryValueStyle: CSSProperties = { ...statValueStyle, color: theme.accentText };
 
-function bcBossGroupLabelStyle(): CSSProperties {
-  return {
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    color: theme.muted,
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-    padding: "0.5rem 8px 0.15rem",
-  };
-}
+const bcBossGroupLabelStyle: CSSProperties = {
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  color: theme.muted,
+  textTransform: "uppercase",
+  letterSpacing: "0.05em",
+  padding: "0.5rem 8px 0.15rem",
+};
 
 // -- Sub-components -----------------------------------------------------------
 
@@ -251,7 +231,7 @@ function CharacterCard({
             }}
           />
         ) : (
-          <div style={bcAvatarFallbackStyle()}>
+          <div style={bcAvatarFallbackStyle}>
             {char.name.charAt(0).toUpperCase()}
           </div>
         )}
@@ -483,7 +463,7 @@ function BossSelectionDialog({
             type="button"
             className="btn-reset bc-btn bc-preset-btn"
             onClick={() => onPreset(p.key)}
-            style={bcPresetBtnStyle()}
+            style={bcPresetBtnStyle}
           >
             {p.label}
           </button>
@@ -492,7 +472,7 @@ function BossSelectionDialog({
           type="button"
           className="btn-reset bc-btn bc-preset-btn bc-preset-clear"
           onClick={() => onPreset("")}
-          style={bcClearPresetBtnStyle()}
+          style={bcClearPresetBtnStyle}
         >
           Clear
         </button>
@@ -506,7 +486,7 @@ function BossSelectionDialog({
         {BOSS_GROUPS.map((group) => (
           <div key={group.label}>
             {group.bossIndices.length > 1 && (
-              <div style={bcBossGroupLabelStyle()}>
+              <div style={bcBossGroupLabelStyle}>
                 {group.label}
               </div>
             )}
@@ -593,7 +573,7 @@ function BossSelectionDialog({
                       value={row.partySize}
                       onChange={(e) => onPartyChange(bi, parseInt(e.target.value))}
                       className="tool-select"
-                      style={bcPartySizeSelectStyle()}
+                      style={bcPartySizeSelectStyle}
                     >
                       {Array.from({ length: maxParty }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
@@ -610,7 +590,7 @@ function BossSelectionDialog({
       </div>
 
       {/* Preview */}
-      <div className="bc-dialog-preview" style={bcDialogPreviewRowStyle()}>
+      <div className="bc-dialog-preview" style={bcDialogPreviewRowStyle}>
         <span>
           <span
             style={{
@@ -653,7 +633,7 @@ function BossCrystalsControls({
   onClear: () => void;
 }) {
   return (
-    <div className="fade-in panel-card bc-controls" style={bcControlsPanelStyle()}>
+    <div className="fade-in panel-card bc-controls" style={bcControlsPanelStyle}>
       <div
         className="bc-server-group"
         style={{
@@ -716,11 +696,11 @@ function BossCrystalsSummary({
   const allCleared = totalCrystals > 0 && clearedCrystals >= totalCrystals;
   const overCap = totalCrystals > 180;
   return (
-    <div className="fade-in bc-summary" style={bcSummaryBarStyle()}>
+    <div className="fade-in bc-summary" style={bcSummaryBarStyle}>
       <div className="bc-weekly" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
         <div className="bc-summary-headline" style={{ display: "flex", alignItems: "baseline", gap: "6px", flexWrap: "wrap" }}>
-          <span style={bcSummaryLabelStyle()}>Weekly:</span>
-          <span className="bc-summary-value" style={bcSummaryValueStyle()}>{formatMesoFull(totalWeeklyMeso)} mesos</span>
+          <span style={bcSummaryLabelStyle}>Weekly:</span>
+          <span className="bc-summary-value" style={bcSummaryValueStyle}>{formatMesoFull(totalWeeklyMeso)} mesos</span>
           {totalMonthlyMeso > 0 && (
             <span style={{ fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
               + {formatMesoFull(totalMonthlyMeso)} mesos (monthly)
@@ -745,8 +725,8 @@ function BossCrystalsSummary({
       {clearedCrystals > 0 && (
         <div className="bc-progress" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div className="bc-summary-headline" style={{ display: "flex", alignItems: "baseline", gap: "6px", flexWrap: "wrap" }}>
-            <span style={bcSummaryLabelStyle()}>Weekly Progress:</span>
-            <span className="bc-summary-value" style={bcSummaryValueStyle()}>{formatMesoFull(clearedMeso)} mesos</span>
+            <span style={bcSummaryLabelStyle}>Weekly Progress:</span>
+            <span className="bc-summary-value" style={bcSummaryValueStyle}>{formatMesoFull(clearedMeso)} mesos</span>
           </div>
           <div
             className="bc-pill"

@@ -9,7 +9,7 @@ import { theme } from "../../../../components/themes";
 // rather than hugging the label text; .tap-target-44 (globals.css) extends
 // the actual clickable area to the WCAG 2.5.5 minimum without growing the
 // visible box, so adjacent buttons are harder to misclick on a phone.
-const copyBtnStyle = (): CSSProperties => ({
+const copyBtnStyle: CSSProperties = {
   border: `1px dashed ${theme.border}`,
   borderRadius: 7,
   background: "transparent",
@@ -21,7 +21,7 @@ const copyBtnStyle = (): CSSProperties => ({
   minHeight: 32,
   minWidth: 32,
   cursor: "pointer",
-});
+};
 
 // Styled as its own danger-tinted pill (not a bare text link) so it reads as
 // a distinct, deliberate action rather than sitting flush against the copy
@@ -74,7 +74,7 @@ export function CopyFromPreset({
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>Copy from</span>
           {others.map((i) => (
-            <button key={i} type="button" className="tap-target-44" onClick={() => setPending({ type: "copy", from: i })} style={copyBtnStyle()}>
+            <button key={i} type="button" className="tap-target-44" onClick={() => setPending({ type: "copy", from: i })} style={copyBtnStyle}>
               {labels ? labels[i] : i + 1}
             </button>
           ))}

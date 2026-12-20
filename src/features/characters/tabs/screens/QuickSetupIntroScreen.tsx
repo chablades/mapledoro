@@ -19,21 +19,19 @@ interface SetupFlowButtonsProps extends SetupIntroScreenProps {
   isProfileBookmark?: boolean;
 }
 
-function skipButtonStyle(): CSSProperties {
-  return {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    border: "none",
-    background: "none",
-    color: theme.muted,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.8rem",
-    padding: "0.3rem 0.4rem",
-    cursor: "pointer",
-  };
-}
+const skipButtonStyle: CSSProperties = {
+  position: "absolute",
+  top: 0,
+  right: 0,
+  border: "none",
+  background: "none",
+  color: theme.muted,
+  fontFamily: "inherit",
+  fontWeight: 700,
+  fontSize: "0.8rem",
+  padding: "0.3rem 0.4rem",
+  cursor: "pointer",
+};
 
 /** The Quick, MapleScouter and Full setup flow picker. Shared between the first-run intro
  *  screen and the profile binder's Setup bookmark, used when re-entering setup later. */
@@ -164,7 +162,7 @@ export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScre
         <button
           type="button"
           onClick={() => actions.skipSetupEntirely()}
-          style={skipButtonStyle()}
+          style={skipButtonStyle}
           onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
           onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
         >

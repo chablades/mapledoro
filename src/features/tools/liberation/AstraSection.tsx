@@ -374,8 +374,8 @@ const TRANSFER_ITEM_NAME: React.CSSProperties = {
 };
 
 function AstraTransferSection() {
-  const thStyle: React.CSSProperties = { ...dataTableTh(), textAlign: "center", verticalAlign: "bottom" };
-  const tdStyle: React.CSSProperties = { ...dataTableTd(), textAlign: "center" };
+  const thStyle: React.CSSProperties = { ...dataTableTh, textAlign: "center", verticalAlign: "bottom" };
+  const tdStyle: React.CSSProperties = { ...dataTableTd, textAlign: "center" };
 
   return (
     <section className="tool-panel fade-in panel-card">

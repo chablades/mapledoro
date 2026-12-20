@@ -12,16 +12,16 @@ type Status = "idle" | "working" | "done" | "failed";
 
 const STATUS_LABEL: Record<Status, string> = { idle: "Export", working: "Exporting…", done: "Export", failed: "Export failed" };
 
-const menuStyle = (): CSSProperties => ({
+const menuStyle: CSSProperties = {
   position: "absolute", top: 0, left: 0, width: MENU_WIDTH, zIndex: 310, display: "flex", flexDirection: "column",
   padding: 4, background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 10,
   boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
-});
+};
 
-const itemStyle = (): CSSProperties => ({
+const itemStyle: CSSProperties = {
   border: "none", background: "none", padding: "8px 10px", borderRadius: 6, textAlign: "left",
   fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 700, color: theme.text, cursor: "pointer",
-});
+};
 
 /** The profile's Export tab: opens a menu of export formats. Downloads are silent in some
  *  browsers, so the tab itself flashes (and says "Exporting…" while a card renders). */
@@ -104,9 +104,9 @@ export default function ExportMenuButton({ charName, icon, className }: {
         {STATUS_LABEL[status]}
       </button>
       {open && typeof document !== "undefined" && createPortal(
-        <div ref={portalRef} role="menu" aria-label="Export format" style={menuStyle()}>
-          <button ref={focusFirst} type="button" role="menuitem" style={itemStyle()} onClick={exportJson}>JSON file</button>
-          <button type="button" role="menuitem" style={itemStyle()} onClick={() => void exportCard()}>Card image (PNG)</button>
+        <div ref={portalRef} role="menu" aria-label="Export format" style={menuStyle}>
+          <button ref={focusFirst} type="button" role="menuitem" style={itemStyle} onClick={exportJson}>JSON file</button>
+          <button type="button" role="menuitem" style={itemStyle} onClick={() => void exportCard()}>Card image (PNG)</button>
         </div>,
         document.body,
       )}

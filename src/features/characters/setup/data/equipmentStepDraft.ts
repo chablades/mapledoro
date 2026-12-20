@@ -224,10 +224,10 @@ export const slotCellStyle = (isActive: boolean): CSSProperties => ({
 // No display here: globals.css hides the carousel arrows by default and the grid's narrow-width
 // container query shows them as flex. An inline display would beat that rule and show them on
 // wide screens too.
-export const navBtnStyle = (): CSSProperties => ({
+export const navBtnStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
   background: theme.bg,
   color: theme.text,
   width: 44, height: 48, cursor: "pointer",
-});
+};

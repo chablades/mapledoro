@@ -49,12 +49,10 @@ const SCOUTER_INFO: TooltipContent = {
   link: { href: "https://maplescouter.com/", label: "See more on MapleScouter" },
 };
 
-function betaTagStyle(): CSSProperties {
-  return {
-    fontSize: "0.75rem", fontWeight: 700, lineHeight: 1, padding: "2px 5px", borderRadius: 6,
-    color: theme.accentText, border: `1px solid ${theme.accent}`,
-  };
-}
+const betaTagStyle: CSSProperties = {
+  fontSize: "0.75rem", fontWeight: 700, lineHeight: 1, padding: "2px 5px", borderRadius: 6,
+  color: theme.accentText, border: `1px solid ${theme.accent}`,
+};
 
 /** Value shown for each non-"ready" state. "ready" renders the real number instead. */
 const STATUS_VALUE: Record<Exclude<ScouterFigureStatus["kind"], "ready">, string> = {
@@ -106,7 +104,7 @@ function ScouterFigureLabel({ editAction, unsupported }: { editAction?: ReactNod
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 2 }}>
       <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: theme.muted }}>Scouter</div>
-      <span style={betaTagStyle()}>Beta</span>
+      <span style={betaTagStyle}>Beta</span>
       <InfoTooltip content={SCOUTER_INFO} />
       {editAction && !unsupported && <span style={editActionSlotStyle}>{editAction}</span>}
     </div>

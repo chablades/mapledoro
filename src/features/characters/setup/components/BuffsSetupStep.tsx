@@ -49,10 +49,10 @@ interface BuffsSetupStepProps {
 
 // ── Shared styles ────────────────────────────────────────────────────────────
 
-const sectionLabel = (): CSSProperties => ({
+const sectionLabel: CSSProperties = {
   margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800,
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
-});
+};
 
 // A missing/failed icon falls back to the buff's name-initial (mirrors VMatrixNodeIcon's
 // treatment) instead of a stray broken-image glyph. Handles both "item" and "skill" icon
@@ -324,7 +324,7 @@ export default function BuffsSetupStep({
 
         {/* Guild buffs — leveled */}
         <div>
-          <p style={sectionLabel()}>Guild Buffs</p>
+          <p style={sectionLabel}>Guild Buffs</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {GUILD_BUFFS.map((b) => (
               <LeveledIconTile
@@ -341,7 +341,7 @@ export default function BuffsSetupStep({
 
         {/* All boolean buffs — single grid in catalog order */}
         <div>
-          <p style={sectionLabel()}>Buffs</p>
+          <p style={sectionLabel}>Buffs</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {ungroupedBools.slice(0, statPotionInsertIdx).map((b) => (
               <BoolBuffTile
@@ -387,9 +387,9 @@ export default function BuffsSetupStep({
               <div key={`${groupId}-break`} style={{ flexBasis: "100%", height: 0 }} />,
               <div
                 key={groupId}
-                style={pickOneGroupStyle()}
+                style={pickOneGroupStyle}
               >
-                <span style={pickOneLabelStyle()}>
+                <span style={pickOneLabelStyle}>
                   pick one
                 </span>
                 {/* react-doctor-disable-next-line js-combine-iterations -- BOOL_BUFFS is a small fixed roster, extra pass is negligible per the rule's own FP criteria */}
@@ -409,14 +409,14 @@ export default function BuffsSetupStep({
 
         {showMaxedSymbols && (
           <div>
-            <p style={sectionLabel()}>Maxed Symbols</p>
+            <p style={sectionLabel}>Maxed Symbols</p>
             <MaxedSymbolTiles characterLevel={characterLevel} selected={draft.symbols} onToggle={(area) => update({ symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
           </div>
         )}
 
         {/* Champion's Renown */}
         <div>
-          <p style={sectionLabel()}>Champion&apos;s Renown</p>
+          <p style={sectionLabel}>Champion&apos;s Renown</p>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ lineHeight: 0, flexShrink: 0, opacity: hasRenown ? 1 : 0.32, filter: hasRenown ? "none" : "grayscale(1)" }}>
               <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" size={32} />

@@ -78,15 +78,11 @@ const MAX_CHARACTER_LEVEL = 300;
 // with real headroom over the current achievable max.
 const ARCANE_AND_SACRED_FORCE_MAX = 1750;
 
-function sectionLabelStyle(): CSSProperties {
-  return { margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted };
-}
+const sectionLabelStyle: CSSProperties = { margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted };
 
 // The same divider sectionLabelStyle in StatsSetupStep.tsx uses under Combat Stats and
 // Symbols. Only the Input tab mirrors that step closely enough to want it.
-function dividedSectionLabelStyle(): CSSProperties {
-  return { ...sectionLabelStyle(), paddingBottom: "0.25rem", borderBottom: `1px solid ${theme.border}` };
-}
+const dividedSectionLabelStyle: CSSProperties = { ...sectionLabelStyle, paddingBottom: "0.25rem", borderBottom: `1px solid ${theme.border}` };
 
 // Overrides tool-field-label's default sizing for the Level/Arcane Force/Sacred Power row.
 // Those 3 fields share a fixed 3-column grid down to mobile widths, where the class's
@@ -122,9 +118,7 @@ const inputNoticeBoxStyle: CSSProperties = {
 // BuffsSetupStep.tsx's own maxWidth: 520 container, which wraps at the same row width. This
 // popup is wider at 700px, so without a matching cap here rows would fit more than 8 tiles
 // and read as differently shaped from the real setup step.
-function tileRowStyle(): CSSProperties {
-  return { display: "flex", gap: 8, flexWrap: "wrap", maxWidth: 480 };
-}
+const tileRowStyle: CSSProperties = { display: "flex", gap: 8, flexWrap: "wrap", maxWidth: 480 };
 
 // ── Buffs tab ────────────────────────────────────────────────────────────────
 
@@ -167,8 +161,8 @@ function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: Buf
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
       <div>
-        <p style={sectionLabelStyle()}>Guild Buffs</p>
-        <div style={tileRowStyle()}>
+        <p style={sectionLabelStyle}>Guild Buffs</p>
+        <div style={tileRowStyle}>
           {GUILD_BUFFS.map((b) => (
             <LeveledIconTile
               key={b.id}
@@ -183,8 +177,8 @@ function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: Buf
       </div>
 
       <div>
-        <p style={sectionLabelStyle()}>Buffs</p>
-        <div style={tileRowStyle()}>
+        <p style={sectionLabelStyle}>Buffs</p>
+        <div style={tileRowStyle}>
           {UNGROUPED_BUFFS.slice(0, STAT_POTION_INSERT_IDX).map(renderBuffTile)}
           <HoverTooltip label={statPotionTooltip(classMainStats.length > 0 ? classMainStats : [primaryStat])}>
             <button type="button" onClick={toggleStatPotion} aria-label="Advanced Stat Potion (Tier X)" aria-pressed={statPotionTier > 0} style={boolTileStyle(statPotionTier > 0)}>
@@ -203,8 +197,8 @@ function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: Buf
         // dashed border trailing past the last tile. A plain flex div with no explicit width
         // is block-level and fills its parent. The real setup step's narrower 520px column
         // mostly hides this; this popup's wider body makes it obvious.
-        <div key={groupId} style={{ ...pickOneGroupStyle(), width: "fit-content" }}>
-          <span style={pickOneLabelStyle()}>pick one</span>
+        <div key={groupId} style={{ ...pickOneGroupStyle, width: "fit-content" }}>
+          <span style={pickOneLabelStyle}>pick one</span>
           {/* react-doctor-disable-next-line js-combine-iterations -- BOOL_BUFFS is a small fixed roster, extra pass is negligible per the rule's own FP criteria */}
           {BOOL_BUFFS.filter((b) => groupSet.has(b.id) && buffShownForClass(b, usesMagicAtt)).map(renderBuffTile)}
         </div>
@@ -213,17 +207,17 @@ function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: Buf
       {/* Never for a legacy class, who can't have Sacred Symbols. */}
       {!classData?.isLegacy && (
         <div>
-          <p style={sectionLabelStyle()}>Maxed Symbols</p>
+          <p style={sectionLabelStyle}>Maxed Symbols</p>
           <MaxedSymbolTiles characterLevel={level} selected={draft.symbols} onToggle={(area) => onChange({ ...draft, symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
         </div>
       )}
       <div>
-        <p style={sectionLabelStyle()}>Champion&apos;s Renown</p>
+        <p style={sectionLabelStyle}>Champion&apos;s Renown</p>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ opacity: 1, lineHeight: 0, flexShrink: 0 }}>
             <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" size={32} />
           </div>
-          <div style={tileRowStyle()}>
+          <div style={tileRowStyle}>
             {RENOWN_STATS.map((r) => (
               <RenownCol
                 key={r.id}
@@ -367,8 +361,8 @@ function OzRingsTab({ draft, onChange, weaponJumpLabel, weaponJumpIconId }: { dr
   const setLevel = (id: OzRingId, val: string) => onChange({ ...draft, levels: { ...draft.levels, [id]: sanitizeOzRingLevel(id, val) } });
   return (
     <div>
-      <p style={sectionLabelStyle()}>Ring Levels</p>
-      <div style={tileRowStyle()}>
+      <p style={sectionLabelStyle}>Ring Levels</p>
+      <div style={tileRowStyle}>
         {ozRingRows(weaponJumpLabel, weaponJumpIconId).map(({ id, label, iconId }) => (
           <LeveledIconTile
             key={id}
@@ -547,7 +541,7 @@ function InputGroupField({ label, value, limit, onChange, suffix = "%" }: { labe
         <LimitedNumberInput value={value} limit={limit} onChange={onChange} ariaLabel={label}
           style={suffix ? { background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "4.6rem", paddingRight: "1.15rem" } : { background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "4.6rem" }}
         />
-        {suffix && <span style={inputSuffixStyle()}>{suffix}</span>}
+        {suffix && <span style={inputSuffixStyle}>{suffix}</span>}
       </div>
     </div>
   );
@@ -599,7 +593,7 @@ function InputTab({ finalDmgPercent, onFinalDmgChange, input, onInputChange, sta
         </p>
       </div>
       <div>
-        <p style={dividedSectionLabelStyle()}>Basic Stats</p>
+        <p style={dividedSectionLabelStyle}>Basic Stats</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
           {statLabels.main && tripleField(statLabels.main.label, "mainStat", "mainStatPer", "mainStatAbs", "mainStat9Level")}
           {statLabels.sub && tripleField(statLabels.sub.label, "subStat", "subStatPer", "subStatAbs", "subStat9Level")}
@@ -615,7 +609,7 @@ function InputTab({ finalDmgPercent, onFinalDmgChange, input, onInputChange, sta
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle()}>Combat Stats</p>
+        <p style={dividedSectionLabelStyle}>Combat Stats</p>
         <div style={{ display: "flex", minWidth: 0, gap: "1.1rem" }}>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {COMBAT_LEFT_FIELDS.map(({ key, label, suffix }) => field(key, label, suffix === undefined ? "%" : suffix))}
@@ -628,7 +622,7 @@ function InputTab({ finalDmgPercent, onFinalDmgChange, input, onInputChange, sta
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle()}>Other</p>
+        <p style={dividedSectionLabelStyle}>Other</p>
         {/* Same two-column shape as Combat Stats so "All Stat" lines up with that section's
             left column instead of spanning the whole width. */}
         <div style={{ display: "flex", minWidth: 0, gap: "1.1rem" }}>
@@ -696,7 +690,7 @@ function InfoTab({ info, onChange, simulatedLevel, showWeaponHand, showRuinForce
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
       <div>
-        <p style={dividedSectionLabelStyle()}>Character Info</p>
+        <p style={dividedSectionLabelStyle}>Character Info</p>
         {simulatedLevel >= GENESIS_LIBERATION_LEVEL && (
           <ChecklistCheckbox
             label="Genesis Liberation complete"
@@ -734,7 +728,7 @@ function InfoTab({ info, onChange, simulatedLevel, showWeaponHand, showRuinForce
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle()}>Account</p>
+        <p style={dividedSectionLabelStyle}>Account</p>
         <ChecklistCheckbox
           label="Legion Artifact: +1 target on multi-target skills"
           checked={info.artifactExtraTarget}
@@ -755,7 +749,7 @@ function InfoTab({ info, onChange, simulatedLevel, showWeaponHand, showRuinForce
               ariaLabel="Final Attack Skill Damage"
               style={{ ...statInputStyle(), width: "100%", paddingRight: "1.15rem" }}
             />
-            <span style={inputSuffixStyle()}>%</span>
+            <span style={inputSuffixStyle}>%</span>
           </div>
         </div>
         <ChecklistGroup

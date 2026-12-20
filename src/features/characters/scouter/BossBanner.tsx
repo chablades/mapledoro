@@ -9,13 +9,11 @@ import { theme } from "../../../components/themes";
 const BANNER_WIDTH = 180;
 const BANNER_HEIGHT = 64;
 
-function bannerMaskStyle(): CSSProperties {
-  return {
-    position: "absolute", inset: 0,
-    maskImage: "linear-gradient(to right, black 55%, transparent 100%)",
-    WebkitMaskImage: "linear-gradient(to right, black 55%, transparent 100%)",
-  };
-}
+const bannerMaskStyle: CSSProperties = {
+  position: "absolute", inset: 0,
+  maskImage: "linear-gradient(to right, black 55%, transparent 100%)",
+  WebkitMaskImage: "linear-gradient(to right, black 55%, transparent 100%)",
+};
 
 const bannerScrimStyle: CSSProperties = {
   position: "absolute", inset: 0,
@@ -49,7 +47,7 @@ export default function BossBanner({ boss, iconId, displayName }: { boss: string
     <div style={containerStyle}>
       {iconId && (
         <div ref={wrapperRef} style={{ position: "absolute", inset: 0 }}>
-          <div style={bannerMaskStyle()}>
+          <div style={bannerMaskStyle}>
             <Image
               src={bossSplashUrl(iconId)}
               alt=""

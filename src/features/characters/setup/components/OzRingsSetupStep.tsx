@@ -82,10 +82,10 @@ interface OzRingsSetupStepProps {
   onValidityChange?: (valid: boolean, substepIndex?: number) => void;
 }
 
-const sectionLabelStyle = (): CSSProperties => ({
+const sectionLabelStyle: CSSProperties = {
   margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
-});
+};
 
 export default function OzRingsSetupStep({
   step, stepNumber, totalSteps, jobName = "", value, onChange, onBack, onNext, onFinish, onValidityChange,
@@ -113,7 +113,7 @@ export default function OzRingsSetupStep({
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", maxWidth: 360 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.4rem" }}>
-            <span style={{ ...sectionLabelStyle(), margin: 0 }}>Ring Levels</span>
+            <span style={{ ...sectionLabelStyle, margin: 0 }}>Ring Levels</span>
             <InfoTooltip content={OZ_RING_TOOLTIP} />
           </div>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: theme.muted }}>

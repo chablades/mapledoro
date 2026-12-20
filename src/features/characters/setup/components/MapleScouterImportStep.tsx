@@ -84,21 +84,21 @@ function ExportPresetIcon({ color }: { color: string }) {
   );
 }
 
-const labelStyle = (): CSSProperties => ({
+const labelStyle: CSSProperties = {
   margin: "0 0 0.4rem",
   fontSize: "0.75rem",
   fontWeight: 800,
   textTransform: "uppercase",
   letterSpacing: "0.05em",
   color: theme.muted,
-});
+};
 
-const howToBoxStyle = (): CSSProperties => ({
+const howToBoxStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 10,
   padding: "0.8rem 1rem",
   background: theme.panel,
-});
+};
 
 /** Inline "button chip" that mimics one of MapleScouter's own UI controls, so the
  *  instruction text points at something the player can recognize by shape. */
@@ -145,7 +145,7 @@ const dropZoneStyle = (dragging: boolean, hasError: boolean): CSSProperties => (
   transition: "border-color 0.15s ease, background 0.15s ease",
 });
 
-const pickButtonStyle = (): CSSProperties => ({
+const pickButtonStyle: CSSProperties = {
   border: "none",
   borderRadius: 8,
   background: theme.accent,
@@ -155,9 +155,9 @@ const pickButtonStyle = (): CSSProperties => ({
   fontSize: "0.8rem",
   padding: "0.5rem 1rem",
   cursor: "pointer",
-});
+};
 
-const applyButtonStyle = (): CSSProperties => ({
+const applyButtonStyle: CSSProperties = {
   border: "none",
   borderRadius: 8,
   background: theme.accent,
@@ -167,9 +167,9 @@ const applyButtonStyle = (): CSSProperties => ({
   fontSize: "0.8rem",
   padding: "0.5rem 0.9rem",
   cursor: "pointer",
-});
+};
 
-const changeFileButtonStyle = (): CSSProperties => ({
+const changeFileButtonStyle: CSSProperties = {
   alignSelf: "flex-start",
   background: "none",
   border: "none",
@@ -182,9 +182,9 @@ const changeFileButtonStyle = (): CSSProperties => ({
   textUnderlineOffset: "2px",
   whiteSpace: "nowrap",
   cursor: "pointer",
-});
+};
 
-const summaryCardStyle = (): CSSProperties => ({
+const summaryCardStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 10,
   padding: "0.9rem 1rem",
@@ -192,9 +192,9 @@ const summaryCardStyle = (): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap: "0.7rem",
-});
+};
 
-const warningNoticeStyle = (): CSSProperties => ({
+const warningNoticeStyle: CSSProperties = {
   display: "flex",
   gap: "0.4rem",
   fontSize: "0.75rem",
@@ -205,9 +205,9 @@ const warningNoticeStyle = (): CSSProperties => ({
   background: `${statusText("warning")}14`,
   borderRadius: 8,
   padding: "0.5rem 0.6rem",
-});
+};
 
-const diffToggleStyle = (): CSSProperties => ({
+const diffToggleStyle: CSSProperties = {
   background: "none",
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -222,9 +222,9 @@ const diffToggleStyle = (): CSSProperties => ({
   justifyContent: "space-between",
   alignItems: "center",
   gap: "0.5rem",
-});
+};
 
-const diffRowStyle = (): CSSProperties => ({
+const diffRowStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "1fr 5.5rem 5.5rem",
   gap: "0.4rem 0.6rem",
@@ -232,7 +232,7 @@ const diffRowStyle = (): CSSProperties => ({
   fontSize: "0.75rem",
   padding: "0.35rem 0",
   borderTop: `1px solid ${theme.border}`,
-});
+};
 
 /** Right-aligned, tabular-figure cell so the digit columns stack cleanly. */
 const diffValueCellStyle: CSSProperties = {
@@ -245,8 +245,8 @@ const diffValueCellStyle: CSSProperties = {
 function HowToBox() {
   const liStyle: CSSProperties = { fontSize: "0.8rem", color: theme.text, lineHeight: 1.5 };
   return (
-    <div style={howToBoxStyle()}>
-      <div style={{ ...labelStyle(), marginBottom: "0.5rem" }}>How to get the file</div>
+    <div style={howToBoxStyle}>
+      <div style={{ ...labelStyle, marginBottom: "0.5rem" }}>How to get the file</div>
       <ol style={{ margin: 0, paddingLeft: "1.1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         <li style={liStyle}>
           Go to{" "}
@@ -290,14 +290,14 @@ function UploadZone({ dragging, error, errorClassName, onPick, onDragOver, onDra
           <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText("danger") }}>
             {errorMessage(error, errorClassName)}
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle()}>Choose another file</button>
+          <button type="button" onClick={onPick} style={pickButtonStyle}>Choose another file</button>
         </>
       ) : (
         <>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
             Drop your <code style={{ fontSize: "0.78rem" }}>scouter-preset-....json</code> here
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle()}>Choose file</button>
+          <button type="button" onClick={onPick} style={pickButtonStyle}>Choose file</button>
         </>
       )}
     </div>
@@ -310,7 +310,7 @@ function DiffPanel({ diffs }: { diffs: ImportFieldDiff[] }) {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <button type="button" onClick={() => setOpen((v) => !v)} style={diffToggleStyle()}>
+      <button type="button" onClick={() => setOpen((v) => !v)} style={diffToggleStyle}>
         <span>
           {diffs.length} {diffs.length === 1 ? "value in this MapleScouter preset differs" : "values in this MapleScouter preset differ"} from your saved data
         </span>
@@ -318,13 +318,13 @@ function DiffPanel({ diffs }: { diffs: ImportFieldDiff[] }) {
       </button>
       {open && (
         <div style={{ marginTop: "0.4rem" }}>
-          <div style={{ ...diffRowStyle(), borderTop: "none", fontWeight: 800, color: theme.muted }}>
+          <div style={{ ...diffRowStyle, borderTop: "none", fontWeight: 800, color: theme.muted }}>
             <span />
             <span style={diffValueCellStyle}>Yours</span>
             <span style={diffValueCellStyle}>Import</span>
           </div>
           {diffs.map((d) => (
-            <div key={d.label} style={diffRowStyle()}>
+            <div key={d.label} style={diffRowStyle}>
               <span style={{ color: theme.text, fontWeight: 700 }}>{d.label}</span>
               <span style={{ ...diffValueCellStyle, color: theme.muted }}>{d.mine}</span>
               <span style={{ ...diffValueCellStyle, color: theme.text, fontWeight: 700 }}>{d.imported}</span>
@@ -456,7 +456,7 @@ export default function MapleScouterImportStep({
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileChange} style={{ display: "none" }} />
 
         {result && (
-          <div style={summaryCardStyle()}>
+          <div style={summaryCardStyle}>
             <div>
               <div style={{ fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>
                 {result.className} &middot; Lv. {result.level}
@@ -465,12 +465,12 @@ export default function MapleScouterImportStep({
                 {result.label ? `Preset: ${result.label}` : fileName ?? "Uploaded file"}
               </div>
             </div>
-            <button type="button" onClick={() => fileInputRef.current?.click()} style={changeFileButtonStyle()}>
+            <button type="button" onClick={() => fileInputRef.current?.click()} style={changeFileButtonStyle}>
               Choose a different file
             </button>
 
             {result.warnings.map((w) => (
-              <div key={w.id} style={warningNoticeStyle()}>
+              <div key={w.id} style={warningNoticeStyle}>
                 <span aria-hidden="true">⚠</span>
                 <span>{w.message}</span>
               </div>
@@ -478,7 +478,7 @@ export default function MapleScouterImportStep({
 
             {diffs.length > 0 && <DiffPanel diffs={diffs} />}
 
-            <button type="button" onClick={handleApply} style={applyButtonStyle()}>
+            <button type="button" onClick={handleApply} style={applyButtonStyle}>
               {applied ? "Applied" : "Use these values and continue"}
             </button>
           </div>

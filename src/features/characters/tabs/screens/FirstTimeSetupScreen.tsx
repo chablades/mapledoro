@@ -20,8 +20,8 @@ export default function FirstTimeSetupScreen({ actions }: IntroModeScreenProps) 
         <div style={{ marginBottom: "0.65rem" }}>
           <BackToHubLink />
         </div>
-        <h1 style={titleStyle()}>{CHARACTERS_COPY.firstTimeSetup.title}</h1>
-        <p style={subtitleStyle()}>{CHARACTERS_COPY.firstTimeSetup.subtitle}</p>
+        <h1 style={titleStyle}>{CHARACTERS_COPY.firstTimeSetup.title}</h1>
+        <p style={subtitleStyle}>{CHARACTERS_COPY.firstTimeSetup.subtitle}</p>
       </div>
       <div style={{ display: "grid", gap: "0.75rem" }}>
         <button

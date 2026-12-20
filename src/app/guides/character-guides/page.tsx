@@ -15,62 +15,54 @@ import { theme } from "../../../components/themes";
 
 /* ── Class card ───────────────────────────────────────────────── */
 
-function classCardStyle(): CSSProperties {
-  return {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.85rem 0.5rem",
-    background: theme.panel,
-    border: `1px solid ${theme.border}`,
-    borderRadius: "14px",
-    cursor: "pointer",
-    transition:
-      "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease",
-  };
-}
+const classCardStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "0.5rem",
+  padding: "0.85rem 0.5rem",
+  background: theme.panel,
+  border: `1px solid ${theme.border}`,
+  borderRadius: "14px",
+  cursor: "pointer",
+  transition:
+    "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease",
+};
 
-function searchInputStyle(): CSSProperties {
-  return {
-    width: "100%",
-    maxWidth: 400,
-    padding: "0.6rem 1rem",
-    fontSize: "0.85rem",
-    fontWeight: 600,
-    borderRadius: "12px",
-    border: `1px solid ${theme.border}`,
-    background: theme.panel,
-    color: theme.text,
-    outline: "2px solid transparent",
-    outlineOffset: "2px",
-    transition: "border-color 0.2s ease, outline-color 0.2s ease",
-  };
-}
+const searchInputStyle: CSSProperties = {
+  width: "100%",
+  maxWidth: 400,
+  padding: "0.6rem 1rem",
+  fontSize: "0.85rem",
+  fontWeight: 600,
+  borderRadius: "12px",
+  border: `1px solid ${theme.border}`,
+  background: theme.panel,
+  color: theme.text,
+  outline: "2px solid transparent",
+  outlineOffset: "2px",
+  transition: "border-color 0.2s ease, outline-color 0.2s ease",
+};
 
-function portraitContainerStyle(): CSSProperties {
-  return {
-    width: "72px",
-    height: "72px",
-    borderRadius: "10px",
-    border: `1px solid ${theme.border}`,
-    background: theme.bg,
-    overflow: "hidden",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  };
-}
+const portraitContainerStyle: CSSProperties = {
+  width: "72px",
+  height: "72px",
+  borderRadius: "10px",
+  border: `1px solid ${theme.border}`,
+  background: theme.bg,
+  overflow: "hidden",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
 
-function attributionStyle(): CSSProperties {
-  return {
-    fontSize: "0.75rem",
-    color: theme.muted,
-    fontWeight: 600,
-    lineHeight: 1.6,
-    padding: "0 0.25rem",
-  };
-}
+const attributionStyle: CSSProperties = {
+  fontSize: "0.75rem",
+  color: theme.muted,
+  fontWeight: 600,
+  lineHeight: 1.6,
+  padding: "0 0.25rem",
+};
 
 function ClassCard({ cls }: { cls: ClassEntry; }) {
   return (
@@ -78,9 +70,9 @@ function ClassCard({ cls }: { cls: ClassEntry; }) {
       href={`/guides/character-guides/${cls.slug}`}
       style={{ textDecoration: "none" }}
     >
-      <div className="class-card" style={classCardStyle()}>
+      <div className="class-card" style={classCardStyle}>
         {/* Portrait */}
-        <div style={portraitContainerStyle()}>
+        <div style={portraitContainerStyle}>
           {cls.portrait ? (
             <Image
               src={cls.portrait}
@@ -216,7 +208,7 @@ function CharacterGuidesContent() {
               aria-label="Search classes"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={searchInputStyle()}
+              style={searchInputStyle}
               onFocus={(e) => {
                 Object.assign(e.currentTarget.style, { borderColor: theme.accent, outlineColor: theme.accent });
               }}
@@ -278,7 +270,7 @@ function CharacterGuidesContent() {
           </div>
 
           <div style={{ marginTop: "2rem" }}>
-            <div style={attributionStyle()}>
+            <div style={attributionStyle}>
               Class images and data sourced from{" "}
               <a
                 href="https://maplestory.nexon.net"

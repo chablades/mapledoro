@@ -3,19 +3,17 @@
 import type { CSSProperties } from "react";
 import { theme } from "../../components/themes";
 
-function addCardStyle(): CSSProperties {
-  return {
-    background: theme.timerBg,
-    border: `2px dashed ${theme.border}`,
-    borderRadius: "14px",
-    padding: "1.25rem",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 180,
-  };
-}
+const addCardStyle: CSSProperties = {
+  background: theme.timerBg,
+  border: `2px dashed ${theme.border}`,
+  borderRadius: "14px",
+  padding: "1.25rem",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: 180,
+};
 
 /** Dashed "+ Add character" card that sits in the card grid of the trackers
  *  whose characters are added manually (Boss Crystals, Dailies). */
@@ -37,7 +35,7 @@ export function AddCharacterCard({
         className="btn-reset fade-in tool-add-card panel-card"
         onClick={onClick}
         title={label}
-        style={addCardStyle()}
+        style={addCardStyle}
       >
         <svg viewBox="0 0 24 24" width="36" height="36" fill={theme.muted}>
           <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />

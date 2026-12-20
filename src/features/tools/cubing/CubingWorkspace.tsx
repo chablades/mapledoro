@@ -263,7 +263,7 @@ function ResultsBody({ outcome, cubeLabel, summaryRowStyle }: {
   cubeLabel: string;
   summaryRowStyle: CSSProperties;
 }) {
-  const messageStyle = resultsMessageStyle();
+  const messageStyle = resultsMessageStyle;
 
   if (outcome.status === "invalidLevel") {
     return (

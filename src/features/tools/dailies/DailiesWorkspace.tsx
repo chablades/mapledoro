@@ -61,21 +61,17 @@ function counterBtnStyle(
 }
 
 // Colors only; shape comes from the `.tool-dialog-btn` class.
-function dialogCancelBtnStyle(): React.CSSProperties {
-  return {
-    border: `1px solid ${theme.border}`,
-    background: theme.timerBg,
-    color: theme.text,
-  };
-}
+const dialogCancelBtnStyle: React.CSSProperties = {
+  border: `1px solid ${theme.border}`,
+  background: theme.timerBg,
+  color: theme.text,
+};
 
-function accentBtnStyle(): React.CSSProperties {
-  return {
-    background: theme.accent,
-    color: theme.accentOn,
-    border: "none",
-  };
-}
+const accentBtnStyle: React.CSSProperties = {
+  background: theme.accent,
+  color: theme.accentOn,
+  border: "none",
+};
 
 // -- Small UI bits ------------------------------------------------------------
 
@@ -480,10 +476,10 @@ function DialogSection({
         >
           {title}
         </div>
-        <button type="button" onClick={onAll} style={dialogPillBtn()}>
+        <button type="button" onClick={onAll} style={dialogPillBtn}>
           All
         </button>
-        <button type="button" onClick={onNone} style={dialogPillBtn()}>
+        <button type="button" onClick={onNone} style={dialogPillBtn}>
           None
         </button>
       </div>
@@ -508,18 +504,16 @@ function DialogSection({
   );
 }
 
-function dialogPillBtn(): React.CSSProperties {
-  return {
-    padding: "3px 10px",
-    borderRadius: 6,
-    border: `1px solid ${theme.border}`,
-    background: theme.timerBg,
-    color: theme.muted,
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    cursor: "pointer",
-  };
-}
+const dialogPillBtn: React.CSSProperties = {
+  padding: "3px 10px",
+  borderRadius: 6,
+  border: `1px solid ${theme.border}`,
+  background: theme.timerBg,
+  color: theme.muted,
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  cursor: "pointer",
+};
 
 function DailiesSelectionDialog({
   charName,
@@ -557,7 +551,7 @@ function DailiesSelectionDialog({
           type="button"
           onClick={onBack}
           className="tool-dialog-btn"
-          style={{ ...dialogCancelBtnStyle(), marginRight: "auto" }}
+          style={{ ...dialogCancelBtnStyle, marginRight: "auto" }}
         >
           Back
         </button>
@@ -566,7 +560,7 @@ function DailiesSelectionDialog({
         type="button"
         onClick={onCancel}
         className="tool-dialog-btn"
-        style={dialogCancelBtnStyle()}
+        style={dialogCancelBtnStyle}
       >
         Cancel
       </button>
@@ -574,7 +568,7 @@ function DailiesSelectionDialog({
         type="button"
         onClick={onConfirm}
         className="tool-dialog-btn"
-        style={accentBtnStyle()}
+        style={accentBtnStyle}
       >
         {mode === "add" ? "Add" : "Save"}
       </button>

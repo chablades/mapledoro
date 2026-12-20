@@ -42,11 +42,11 @@ const IA_POPOVER_SHELL: CSSProperties = {
   ...iaPopoverVisualStyle, position: "absolute", top: 0, left: 0, width: IA_PICKER_WIDTH, zIndex: 310,
 };
 
-const pickerClearRowStyle = (): CSSProperties => ({
+const pickerClearRowStyle: CSSProperties = {
   display: "block", width: "100%", padding: "0.35rem 0.5rem", background: "transparent",
   border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
   fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 700, color: theme.muted, textAlign: "left",
-});
+};
 
 const iaGradeButtonStyle = (c: SwatchColor | null): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
@@ -155,7 +155,7 @@ function IAGradeHeader({ grade, openId, onToggle, onClose, onPick, onClear, onNe
         <div role="presentation" ref={portalRef} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ ...IA_POPOVER_SHELL, background: theme.panel, border: `1px solid ${theme.accent}` }}>
           {grade && (
-            <button type="button" onClick={() => { onClear(); onClose(); }} style={pickerClearRowStyle()}>
+            <button type="button" onClick={() => { onClear(); onClose(); }} style={pickerClearRowStyle}>
               — Clear —
             </button>
           )}
@@ -220,7 +220,7 @@ function IALineOptions({ tier, currentValue, onPick, onClose, onPrev, onNext }: 
     <>
       {currentValue && (
         <button type="button" onClick={() => onPick("", false)}
-          style={pickerClearRowStyle()}>
+          style={pickerClearRowStyle}>
           — Clear —
         </button>
       )}

@@ -122,14 +122,12 @@ const ALL_BOOKMARKS: BookmarkDef[] = [
 
 const GENDER_LABELS: Record<"male" | "female", string> = { male: "Male", female: "Female" };
 
-function pencilButtonStyle(): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", justifyContent: "center",
-    width: 26, height: 26, flexShrink: 0,
-    color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-    borderRadius: 8, cursor: "pointer",
-  };
-}
+const pencilButtonStyle: CSSProperties = {
+  display: "flex", alignItems: "center", justifyContent: "center",
+  width: 26, height: 26, flexShrink: 0,
+  color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
+  borderRadius: 8, cursor: "pointer",
+};
 
 function PencilIcon() {
   return (
@@ -161,17 +159,17 @@ interface EditMenuItem {
   onSelect: () => void;
 }
 
-const editMenuStyle = (): CSSProperties => ({
+const editMenuStyle: CSSProperties = {
   position: "absolute", top: "calc(100% + 4px)", right: 0, zIndex: 50,
   display: "flex", flexDirection: "column", minWidth: 140, padding: 4,
   background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 10,
   boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
-});
+};
 
-const editMenuItemStyle = (): CSSProperties => ({
+const editMenuItemStyle: CSSProperties = {
   border: "none", background: "none", padding: "6px 10px", borderRadius: 6, textAlign: "left",
   fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 700, color: theme.text, cursor: "pointer",
-});
+};
 
 /** The pencil for a bookmark whose inputs come from several setup steps: it opens a menu of them
  *  instead of one step. Closes when focus leaves it or on Escape. */
@@ -193,20 +191,20 @@ function EditMenuButton({ label, items }: { label: string; items: EditMenuItem[]
           aria-label={`Edit ${label}`}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          style={pencilButtonStyle()}
+          style={pencilButtonStyle}
         >
           <PencilIcon />
         </button>
       </HoverTooltip>
       {open && (
-        <div role="menu" style={editMenuStyle()}>
+        <div role="menu" style={editMenuStyle}>
           {items.map((item) => (
             <button
               key={item.label}
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); item.onSelect(); }}
-              style={editMenuItemStyle()}
+              style={editMenuItemStyle}
               onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
             >
@@ -238,7 +236,7 @@ function BookmarkPageHeader({ label, onEdit, extraAction, editMenu }: { label: s
             className="tap-target-44"
             aria-label={`Edit ${label}`}
             onClick={onEdit}
-            style={pencilButtonStyle()}
+            style={pencilButtonStyle}
           >
             <PencilIcon />
           </button>
@@ -371,7 +369,7 @@ function BiographyBlock({ icon, label, caption, filled, onClick, disabled }: { i
           aria-label={`Edit ${label}`}
           disabled={disabled}
           onClick={onClick}
-          style={pencilButtonStyle()}
+          style={pencilButtonStyle}
         >
           <PencilIcon />
         </button>
@@ -398,9 +396,7 @@ const classPortraitFadeStyle: CSSProperties = {
 // to two lines, which varies by column width and label length and is not knowable up front,
 // pushes every column's value down together rather than only its own. No breakpoint to tune,
 // and it stays correct at any width.
-function bioTraitGridStyle(): CSSProperties {
-  return { display: "grid", gridTemplateColumns: "auto 1px auto 1px auto", columnGap: 20, rowGap: 6, justifyContent: "center", alignItems: "center" };
-}
+const bioTraitGridStyle: CSSProperties = { display: "grid", gridTemplateColumns: "auto 1px auto 1px auto", columnGap: 20, rowGap: 6, justifyContent: "center", alignItems: "center" };
 
 function bioTraitDividerStyle(column: number): CSSProperties {
   return { gridColumn: column, gridRow: "1 / span 3", width: 1, background: theme.border };
@@ -483,7 +479,7 @@ function BiographyPanel({ character, onEditStep }: { character: StoredCharacterR
         <div style={classPortraitFadeStyle}>
           <ClassPortrait className={className} size={240} />
         </div>
-        <div style={{ ...bioTraitGridStyle(), marginTop: -8 }}>
+        <div style={{ ...bioTraitGridStyle, marginTop: -8 }}>
           <BioTraitStat icon={<WorldIcon worldName={worldName} size={30} />} label="World" value={worldName} column={1} />
           <div style={bioTraitDividerStyle(2)} />
           <BioTraitStat icon={<RankIcon size={30} />} label="Server Rank" value={rankLabel} column={3} />
@@ -605,9 +601,7 @@ function OverviewFigure({ label, value }: { label: string; value: string; }) {
   );
 }
 
-function overviewGroupHeaderRowStyle(): CSSProperties {
-  return { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, marginBottom: 12, borderBottom: `1px solid ${theme.border}` };
-}
+const overviewGroupHeaderRowStyle: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, marginBottom: 12, borderBottom: `1px solid ${theme.border}` };
 
 // Matching BookmarkPageHeader's plain-body h3 traded one collision, against the small-caps
 // sub-labels below it, for another against HexaStatLine's stat values, which sit at nearly the
@@ -615,17 +609,13 @@ function overviewGroupHeaderRowStyle(): CSSProperties {
 // Fredoka against the body's Nunito, as LegionPanel, BossCard and CharacterDirectoryScreen do)
 // separates a section title from data by typeface rather than size alone, so it competes with
 // neither neighbor.
-function overviewGroupHeaderButtonStyle(): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", gap: 4,
-    background: "none", border: "none", padding: 0, font: "inherit", textAlign: "inherit", cursor: "pointer",
-    fontFamily: "var(--font-heading)", fontSize: "1.05rem", fontWeight: 700, color: theme.text,
-  };
-}
+const overviewGroupHeaderButtonStyle: CSSProperties = {
+  display: "flex", alignItems: "center", gap: 4,
+  background: "none", border: "none", padding: 0, font: "inherit", textAlign: "inherit", cursor: "pointer",
+  fontFamily: "var(--font-heading)", fontSize: "1.05rem", fontWeight: 700, color: theme.text,
+};
 
-function overviewToolLinkStyle(): CSSProperties {
-  return { display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, flexShrink: 0, color: theme.muted };
-}
+const overviewToolLinkStyle: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, flexShrink: 0, color: theme.muted };
 
 function OverviewToolLinkIcon() {
   return (
@@ -644,9 +634,7 @@ function overviewToolHref(base: Route, charName: string | undefined): Route | un
   return charName ? `${base}?character=${encodeURIComponent(charName)}` : undefined;
 }
 
-function optimizeToolLinkStyle(): CSSProperties {
-  return { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: theme.accentText, textDecoration: "none" };
-}
+const optimizeToolLinkStyle: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: theme.accentText, textDecoration: "none" };
 
 /** Bottom-of-panel link from a Stats bookmark sub-view into the Stat Optimizer tool,
  *  preselecting this character and, for HEXA, its mode via `?mode=hexa` (see
@@ -663,7 +651,7 @@ function OptimizeToolLink({ charName, mode, label, marginTop }: { charName: stri
     : `/tools/stat-optimizer?character=${encodeURIComponent(charName)}`;
   return (
     <div style={{ textAlign: "center", marginTop }}>
-      <Link href={href} style={optimizeToolLinkStyle()}>
+      <Link href={href} style={optimizeToolLinkStyle}>
         {label}
         <OverviewToolLinkIcon />
       </Link>
@@ -690,16 +678,16 @@ function OverviewGroupHeader({ label, onNavigate, bookmarkLabel, toolHref, toolL
   // Read-only profiles (View a Character) skip the tool link, like OptimizeToolLink.
   const readOnly = useContext(ProfileReadOnlyContext);
   return (
-    <div style={overviewGroupHeaderRowStyle()}>
+    <div style={overviewGroupHeaderRowStyle}>
       <HoverTooltip label={`View in ${bookmarkLabel} bookmark`}>
-        <button type="button" onClick={onNavigate} style={overviewGroupHeaderButtonStyle()}>
+        <button type="button" onClick={onNavigate} style={overviewGroupHeaderButtonStyle}>
           {label}
           <NavChevron direction="next" size={15} />
         </button>
       </HoverTooltip>
       {toolHref && !readOnly && (
         <HoverTooltip label={`Open in ${toolLabel ?? label}`}>
-          <Link href={toolHref} aria-label={`Open in ${toolLabel ?? label}`} style={overviewToolLinkStyle()}>
+          <Link href={toolHref} aria-label={`Open in ${toolLabel ?? label}`} style={overviewToolLinkStyle}>
             <OverviewToolLinkIcon />
           </Link>
         </HoverTooltip>
@@ -708,9 +696,7 @@ function OverviewGroupHeader({ label, onNavigate, bookmarkLabel, toolHref, toolL
   );
 }
 
-function overviewSubLabelStyle(): CSSProperties {
-  return { fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: theme.muted, marginBottom: 8 };
-}
+const overviewSubLabelStyle: CSSProperties = { fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: theme.muted, marginBottom: 8 };
 
 // classData.requiredStats always holds the raw main stats followed by attackPower or magicAtt.
 // Most classes have 2 raw stats, Warrior being str and dex, but Dual Blade, Shadower, Cadena
@@ -796,11 +782,11 @@ function OverviewHexaStatSection({ character, classData, hexaStatNodes, onNaviga
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <div style={overviewSubLabelStyle()}>Main Stat</div>
+          <div style={overviewSubLabelStyle}>Main Stat</div>
           <HexaStatLine entry={slot.main} isPrimary={true} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
         </div>
         <div>
-          <div style={overviewSubLabelStyle()}>Alternative Stats</div>
+          <div style={overviewSubLabelStyle}>Alternative Stats</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <HexaStatLine entry={slot.alt[0]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
             <HexaStatLine entry={slot.alt[1]} isPrimary={false} classId={classData?.id} mainStatLabel={mainStatLabel} attackLabel={attackLabel} />
@@ -857,7 +843,7 @@ function OverviewHexaTileGroup({ label, skills, levels }: {
   if (skills.length === 0) return null;
   return (
     <div>
-      <div style={overviewSubLabelStyle()}>{label}</div>
+      <div style={overviewSubLabelStyle}>{label}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {skills.map((skill, i) => (
           <OverviewHexaTile key={skill.name} skill={skill} level={levels[i] ?? 0} />
@@ -883,7 +869,7 @@ function OverviewVMatrixTileGroup({ label, nodes, levels }: {
   if (nodes.length === 0) return null;
   return (
     <div>
-      <div style={overviewSubLabelStyle()}>{label}</div>
+      <div style={overviewSubLabelStyle}>{label}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {nodes.map(([id, name]) => (
           <OverviewVMatrixTile key={name} id={id} name={name} level={levels[name] ?? 0} />
@@ -1034,7 +1020,7 @@ function OverviewGearSection({ equipGrid, ozLevels, onNavigateToBookmark }: { eq
       <OverviewGroupHeader label="Gear" onNavigate={() => onNavigateToBookmark("equipment", "gear")} bookmarkLabel="Gear" />
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div>
-          <div style={overviewSubLabelStyle()}>Armor</div>
+          <div style={overviewSubLabelStyle}>Armor</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {[...COL6_SLOTS, ...COL7_SLOTS].map((slotKey) => (
               <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} />
@@ -1042,7 +1028,7 @@ function OverviewGearSection({ equipGrid, ozLevels, onNavigateToBookmark }: { eq
           </div>
         </div>
         <div>
-          <div style={overviewSubLabelStyle()}>Accessories</div>
+          <div style={overviewSubLabelStyle}>Accessories</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {[...COL1_SLOTS, ...COL2_SLOTS].map((slotKey) => (
               <ReadOnlySlotTile key={slotKey} slotKey={slotKey} item={equipGrid[slotKey]} skillRing={slotKey === skillHost ? equipGrid.skillRing ?? null : undefined} ozLevels={ozLevels} />
@@ -1393,7 +1379,7 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
             type="button"
             aria-label="Customize Layout"
             onClick={() => setCustomizing(true)}
-            style={pencilButtonStyle()}
+            style={pencilButtonStyle}
           >
             <CustomizeLayoutIcon />
           </button>
@@ -2283,7 +2269,7 @@ function EquipmentBookmark({
             </p>
             <div className={`eq-page-${mobileGridPage}`}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
-                <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle()}><NavChevron direction="prev" /></button>
+                <button type="button" className="eq-page-nav-btn" aria-label="Previous section" onClick={() => setMobileGridPage((p) => (p + 2) % 3)} style={navBtnStyle}><NavChevron direction="prev" /></button>
                 <div style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
                   <div className="eq-section eq-section-0" style={{ gap: 4, flexShrink: 0 }}>
                     <ReadOnlySlotColumn slots={COL1_SLOTS} grid={activeGrid} ozLevels={character?.scouter?.ozRings?.levels} character={character} />
@@ -2301,7 +2287,7 @@ function EquipmentBookmark({
                     <ReadOnlySlotColumn slots={COL7_SLOTS} grid={activeGrid} character={character} />
                   </div>
                 </div>
-                <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle()}><NavChevron direction="next" /></button>
+                <button type="button" className="eq-page-nav-btn" aria-label="Next section" onClick={() => setMobileGridPage((p) => (p + 1) % 3)} style={navBtnStyle}><NavChevron direction="next" /></button>
               </div>
             </div>
           </div>
@@ -2410,20 +2396,18 @@ function LockIcon({ size = 36 }: { size?: number }) {
   );
 }
 
-function gatedFeatureNoticeStyle(): CSSProperties {
-  return {
-    flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8,
-    padding: "2.75rem 1.5rem", borderRadius: 14, background: theme.bg,
-    border: `1px dashed ${theme.border}`, textAlign: "center",
-  };
-}
+const gatedFeatureNoticeStyle: CSSProperties = {
+  flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8,
+  padding: "2.75rem 1.5rem", borderRadius: 14, background: theme.bg,
+  border: `1px dashed ${theme.border}`, textAlign: "center",
+};
 
 // Mirrors the Bio bookmark's own empty-state language (dashed border + centered icon/label/
 // caption) rather than a bare line of text under the header, so an entirely-gated bookmark
 // still reads as a deliberate, full-size state instead of an empty panel with a stray caption.
 function GatedFeatureNotice({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
-    <div style={gatedFeatureNoticeStyle()}>
+    <div style={gatedFeatureNoticeStyle}>
       <div style={{ color: theme.muted }}><LockIcon /></div>
       <div style={{ fontSize: 14, fontWeight: 800, color: theme.text }}>{title}</div>
       <div style={{ fontSize: 13, color: theme.muted, maxWidth: 280, whiteSpace: "pre-line" }}>{description}</div>
@@ -3305,7 +3289,7 @@ function ScouterResultGate({ character, label, onEditStep, children }: { charact
             <button
               type="button"
               className="tool-dialog-btn"
-              style={scouterGapButtonStyle()}
+              style={scouterGapButtonStyle}
               onClick={() => onEditStep("maplescouter_setup")}
             >
               Go to MapleScouter Setup
@@ -3403,13 +3387,11 @@ function ScouterBookmark({ character, label, view, onViewChange, selectedBossInd
   );
 }
 
-function simulatedValuesMarkerStyle(): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
-    padding: "0.5rem 0.7rem", borderRadius: 10, marginBottom: 10,
-    background: alpha(theme.accent, 0.08), border: `1px solid ${theme.accent}`,
-  };
-}
+const simulatedValuesMarkerStyle: CSSProperties = {
+  display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+  padding: "0.5rem 0.7rem", borderRadius: 10, marginBottom: 10,
+  background: alpha(theme.accent, 0.08), border: `1px solid ${theme.accent}`,
+};
 
 /** Sits above BossClearGrid on the Scouter bookmark while a Scouter Simulator what-if is
  *  applied, marking the figures below as simulated rather than the character's saved result,
@@ -3420,7 +3402,7 @@ function simulatedValuesMarkerStyle(): CSSProperties {
 function SimulatedValuesMarker({ visible, onReset }: { visible: boolean; onReset: () => void }) {
   if (!visible) return null;
   return (
-    <div style={simulatedValuesMarkerStyle()}>
+    <div style={simulatedValuesMarkerStyle}>
       <span style={{ fontSize: "0.8rem", fontWeight: 700, color: theme.accentText }}>
         Showing simulated values
       </span>
@@ -3467,14 +3449,12 @@ function SetupBookmark({ model, actions }: { model: PreviewPaneModel; actions: P
   );
 }
 
-function scouterGapButtonStyle(): CSSProperties {
-  return {
-    marginTop: 4,
-    background: theme.accent,
-    borderColor: theme.accent,
-    color: theme.accentOn,
-  };
-}
+const scouterGapButtonStyle: CSSProperties = {
+  marginTop: 4,
+  background: theme.accent,
+  borderColor: theme.accent,
+  color: theme.accentOn,
+};
 
 // The Stats step's substeps run 0 for quick questions, 1 for Character Info covering Basic,
 // Combat and Symbols, everything the stats bookmark view shows, then Hyper Stat and Inner

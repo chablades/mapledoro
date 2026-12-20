@@ -132,7 +132,7 @@ const linkSkillMaxButtonStyle: CSSProperties = {
   transition: "outline-color 0.15s ease",
 };
 
-const linkLevelInputStyle = (): CSSProperties => ({
+const linkLevelInputStyle: CSSProperties = {
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
   borderRadius: "6px",
@@ -146,7 +146,7 @@ const linkLevelInputStyle = (): CSSProperties => ({
   outline: "2px solid transparent",
   outlineOffset: "2px",
   transition: "outline-color 0.15s ease",
-});
+};
 
 // Renders a token list (class names, "name (Lv N)" entries) so long lines wrap
 // between tokens rather than inside one. A plain joined string lets the browser
@@ -256,7 +256,7 @@ export function LinkSkillRow({
             if (parsed > skill.maxLevel) onUpdate(skill.id, String(skill.maxLevel));
           }}
           onKeyDown={numericKeyDown}
-          style={linkLevelInputStyle()}
+          style={linkLevelInputStyle}
         />
         <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>/ {skill.maxLevel}</span>
       </div>

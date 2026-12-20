@@ -160,12 +160,12 @@ interface ImportFileResult {
 
 const { importCharacter: IMPORT_COPY } = CHARACTERS_COPY;
 
-const qrNoteStyle = () => ({ margin: "-0.25rem 0 0.75rem", fontSize: "0.78rem", fontWeight: 700, color: theme.muted, lineHeight: 1.45 });
+const qrNoteStyle = { margin: "-0.25rem 0 0.75rem", fontSize: "0.78rem", fontWeight: 700, color: theme.muted, lineHeight: 1.45 };
 
 /** What a QR import left out, and why, plus when the avatar arrives. */
 function QrImportNote({ source }: { source: QrSource }) {
   return (
-    <div style={qrNoteStyle()}>
+    <div style={qrNoteStyle}>
       {source !== "strippedPng" ? (
         <p style={{ margin: 0 }}>
           {IMPORT_COPY.qrImportNoteBefore} <strong style={{ color: theme.text }}>{IMPORT_COPY.qrImportNoteBold}</strong> {IMPORT_COPY.qrImportNoteAfter}
@@ -333,8 +333,8 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
           </button>
         </div>
         <div>
-          <h1 style={titleStyle()}>{CHARACTERS_COPY.importCharacter.title}</h1>
-          <p style={subtitleStyle()}>
+          <h1 style={titleStyle}>{CHARACTERS_COPY.importCharacter.title}</h1>
+          <p style={subtitleStyle}>
             {CHARACTERS_COPY.importCharacter.subtitlePrefix}{" "}
             <ExportMention label={CHARACTERS_COPY.importCharacter.subtitleSuffix} punctuation={isTouch ? "," : "."} />
             {isTouch && " " + CHARACTERS_COPY.importCharacter.subtitleQr}

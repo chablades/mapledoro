@@ -420,7 +420,7 @@ function ResultsBody({ results, showMeso, guildDiscount, desiredStat, targetNoun
   targetNoun: string;
   summaryRowStyle: CSSProperties;
 }) {
-  const messageStyle = resultsMessageStyle();
+  const messageStyle = resultsMessageStyle;
 
   if (!results) {
     return <p style={messageStyle}>Enter a desired stat total above to see how many flames it takes.</p>;

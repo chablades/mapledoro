@@ -41,9 +41,7 @@ const twoColumnStyle: CSSProperties = {
   display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, alignItems: "start",
 };
 
-function boxStyle(): CSSProperties {
-  return { border: `1px solid ${theme.border}`, borderRadius: 10, overflow: "hidden" };
-}
+const boxStyle: CSSProperties = { border: `1px solid ${theme.border}`, borderRadius: 10, overflow: "hidden" };
 
 function Section({ heading, caption, children }: { heading: string; caption: string; children: ReactNode;
 }) {
@@ -118,7 +116,7 @@ function ComparisonRow({ row, isLast }: { row: MainEfficiencyRow; isLast: boolea
 
 function ComparisonColumn({ rows }: { rows: MainEfficiencyRow[] }) {
   return (
-    <div className="stat-efficiency-comparisons" style={{ ...boxStyle(), ...comparisonGridStyle }}>
+    <div className="stat-efficiency-comparisons" style={{ ...boxStyle, ...comparisonGridStyle }}>
       {rows.map((row, i) => (
         <ComparisonRow key={row.id} row={row} isLast={i === rows.length - 1} />
       ))}
@@ -215,7 +213,7 @@ function PerStatColumn({ eff, rows, unit, amounts, onAmount }: PerStatColumnProp
   const worthCell = { ...cell, ...worthCellStyle };
   const lastWorthCell = { ...lastCell, ...worthCellStyle };
   return (
-    <div style={boxStyle()}>
+    <div style={boxStyle}>
       <table style={perStatTableStyle}>
         <thead>
           <tr style={{ background: theme.timerBg }}>

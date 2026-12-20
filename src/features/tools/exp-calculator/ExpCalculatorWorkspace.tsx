@@ -410,15 +410,11 @@ const iconRowStyle: React.CSSProperties = { display: "flex", alignItems: "center
 /** The level past which no Burning type grants extra levels. */
 const BURNING_MAX_LEVEL = 270;
 
-function expPanelStyle(): React.CSSProperties {
-  return { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem", borderRadius: "14px" };
-}
+const expPanelStyle: React.CSSProperties = { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem", borderRadius: "14px" };
 
 /** Surfaces nested inside a panel. `timerBg` separates them from the panel's own `panel` fill,
  *  and the radius stays under the panel's 14px so the corners nest instead of fighting. */
-function innerCardStyle(): React.CSSProperties {
-  return { background: theme.timerBg, border: `1px solid ${theme.border}`, borderRadius: 12 };
-}
+const innerCardStyle: React.CSSProperties = { background: theme.timerBg, border: `1px solid ${theme.border}`, borderRadius: 12 };
 
 const fullWidthControl: React.CSSProperties = { width: "100%", height: 35 };
 
@@ -428,23 +424,21 @@ function disabledControl(base: React.CSSProperties): React.CSSProperties {
 
 /** Button reset, so `tool-header-back` can carry the look of the back link. `margin-left: auto` on
  *  a fit-width block is what pushes it to the panel's right edge. */
-function importLinkStyle(): React.CSSProperties {
-  return {
-    display: "block",
-    width: "fit-content",
-    marginLeft: "auto",
-    marginTop: 14,
-    background: "none",
-    border: "none",
-    padding: 0,
-    font: "inherit",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    textAlign: "right",
-    cursor: "pointer",
-    color: theme.accentText,
-  };
-}
+const importLinkStyle: React.CSSProperties = {
+  display: "block",
+  width: "fit-content",
+  marginLeft: "auto",
+  marginTop: 14,
+  background: "none",
+  border: "none",
+  padding: 0,
+  font: "inherit",
+  fontSize: "0.75rem",
+  fontWeight: 800,
+  textAlign: "right",
+  cursor: "pointer",
+  color: theme.accentText,
+};
 
 export default function ExpCalculatorWorkspace() {
   const mounted = useMounted();
@@ -538,7 +532,7 @@ function BuffsTab({
 }) {
   const inputStyle = fullWidthControl;
   const selectStyle = fullWidthControl;
-  const panelStyle = expPanelStyle();
+  const panelStyle = expPanelStyle;
   const [initial] = useState(initialFarmingState);
   const [monster, setMonster] = useState<MonsterExpInput>(initial.monster);
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
@@ -1029,9 +1023,9 @@ function ExpOverviewPanel({
   result: MonsterExpResult;
   onImportHourlyExp: (hourlyExp: number) => void;
 }) {
-  const panelStyle = expPanelStyle();
+  const panelStyle = expPanelStyle;
   const visualCardStyle: React.CSSProperties = {
-    ...innerCardStyle(),
+    ...innerCardStyle,
     padding: "14px",
     display: "grid",
     gridTemplateColumns: "96px 1fr",
@@ -1076,7 +1070,7 @@ function ExpOverviewPanel({
           type="button"
           className="tool-header-back"
           onClick={() => onImportHourlyExp(result.hourlyExp)}
-          style={importLinkStyle()}
+          style={importLinkStyle}
         >
           Import Into Daily/Weekly Calculator →
         </button>
@@ -1087,7 +1081,7 @@ function ExpOverviewPanel({
 
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ ...innerCardStyle(), padding: "0.85rem" }}>
+    <div style={{ ...innerCardStyle, padding: "0.85rem" }}>
       <div className="tool-field-label" style={{ color: theme.muted, marginBottom: 5 }}>{label}</div>
       <div style={{ color: theme.text, fontSize: "1.15rem", fontWeight: 800, lineHeight: 1.15 }}>{value}</div>
     </div>
@@ -1096,7 +1090,7 @@ function MiniMetric({ label, value }: { label: string; value: string }) {
 
 function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
   const selectStyle = fullWidthControl;
-  const panelStyle = expPanelStyle();
+  const panelStyle = expPanelStyle;
   const [initial] = useState(() => initialAllInOneState(imported));
   const [input, setInput] = useState<AllInOneInput>(initial.input);
   const [selectedCharName, setSelectedCharName] = useState<string | null>(initial.charName);
@@ -1349,7 +1343,7 @@ function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
       <div style={panelStyle}>
         <SectionTitle label="Results" />
         <div className="exp-overview-grid">
-          <div style={{ ...innerCardStyle(), padding: 14, minWidth: 0 }}>
+          <div style={{ ...innerCardStyle, padding: 14, minWidth: 0 }}>
             <div className="tool-field-label" style={{ color: theme.muted }}>Final Level</div>
             <div style={{ color: theme.text, fontSize: "1.5rem", fontWeight: 800, lineHeight: 1.1, marginTop: 4 }}>
               Lv. {result.level}
@@ -1373,7 +1367,7 @@ function AllInOneTab({ imported }: { imported: ImportedFarmingRate | null }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
             {/* Milestone levels strictly increase within a simulation, so level is a unique key. */}
             {result.milestones.slice(0, 24).map((milestone) => (
-              <span key={milestone.level} style={milestoneChipStyle()}>
+              <span key={milestone.level} style={milestoneChipStyle}>
                 Lv. {milestone.level} · {formatShortDate(milestone.date)}
               </span>
             ))}
@@ -1436,7 +1430,7 @@ const BREAKDOWN_CONTROLS: Record<NumericBreakdownControlId, { label: string; min
 
 function ResourcesTab() {
   const selectStyle = fullWidthControl;
-  const panelStyle = expPanelStyle();
+  const panelStyle = expPanelStyle;
   const [input, setInput] = useState(initialBreakdownInput);
   // `""` is "not picked yet", which resolves to the first resource.
   const [sectionId, setSectionId] = useState("");
@@ -1487,7 +1481,7 @@ function ResourcesTab() {
       </div>
       {section.note && <p style={{ ...breakdownNoteStyle, color: theme.muted }}>{section.note}</p>}
       {/* Keyed so switching resources replays the site-wide fade on the body that swapped. */}
-      <div key={section.id} className="fade-in" style={breakdownBodyStyle()}>
+      <div key={section.id} className="fade-in" style={breakdownBodyStyle}>
         {locked ? (
           <p style={{ ...breakdownLockedStyle, color: theme.muted }}>
             {section.title} unlocks at Lv. {section.minLevel}.
@@ -1541,7 +1535,7 @@ function ResourceChartView({ chart, level }: { chart: ResourceChart; level: numb
   const scrollRef = useRef<HTMLDivElement>(null);
   const hasGroups = chart.columns.some((column) => column.group);
   // The header band is `panel` so it reads as a band over the `timerBg` card while it sticks.
-  const thStyle: React.CSSProperties = { ...dataTableTh(), ...chartThStyle, background: theme.panel };
+  const thStyle: React.CSSProperties = { ...dataTableTh, ...chartThStyle, background: theme.panel };
   const levelThStyle: React.CSSProperties = { ...thStyle, textAlign: "left" };
   const groupThStyle: React.CSSProperties = { ...thStyle, textAlign: "center", borderBottom: `1px solid ${theme.border}` };
   const tdStyle: React.CSSProperties = { ...chartTdStyle, color: theme.text, borderBottom: `1px solid ${theme.border}` };
@@ -1620,7 +1614,7 @@ function groupSpans(columns: ResourceChartColumn[]): { group: string; span: numb
 
 /** A titled chart's box tucks up under its heading; an untitled one keeps the band gap itself. */
 function chartScrollStyle(titled: boolean): React.CSSProperties {
-  return { ...innerCardStyle(), marginTop: titled ? 6 : "1rem", maxHeight: 340, overflow: "auto" };
+  return { ...innerCardStyle, marginTop: titled ? 6 : "1rem", maxHeight: 340, overflow: "auto" };
 }
 
 /** Matches the group headings inside the breakdown grid, so the two title styles read as one. */
@@ -1724,9 +1718,7 @@ const resourcePickerFieldStyle: React.CSSProperties = { flex: "1 1 240px", maxWi
 /** Three digits, so it gives back the width the picker takes. */
 const levelFieldStyle: React.CSSProperties = { width: 116 };
 
-function breakdownBodyStyle(): React.CSSProperties {
-  return { ...innerCardStyle(), overflow: "hidden", marginTop: "1rem" };
-}
+const breakdownBodyStyle: React.CSSProperties = { ...innerCardStyle, overflow: "hidden", marginTop: "1rem" };
 
 /** Stands in for the body while the level is under the picked resource's gate, so a pick the
  *  player made survives a level they are mid-edit on instead of being swapped out from under them. */
@@ -2029,17 +2021,15 @@ function dailyTileStyle(selected: boolean): React.CSSProperties {
   };
 }
 
-function milestoneChipStyle(): React.CSSProperties {
-  return {
-    background: theme.panel,
-    border: `1px solid ${theme.border}`,
-    color: theme.text,
-    borderRadius: 999,
-    padding: "3px 10px",
-    fontSize: "0.75rem",
-    fontWeight: 700,
-  };
-}
+const milestoneChipStyle: React.CSSProperties = {
+  background: theme.panel,
+  border: `1px solid ${theme.border}`,
+  color: theme.text,
+  borderRadius: 999,
+  padding: "3px 10px",
+  fontSize: "0.75rem",
+  fontWeight: 700,
+};
 
 function buffButtonStyle(selected: boolean): React.CSSProperties {
   return {

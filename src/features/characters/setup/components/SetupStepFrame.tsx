@@ -5,18 +5,16 @@ import { BackLabel } from "../../tabs/components/ArrowLabels";
 import { theme } from "../../../../components/themes";
 
 /** The muted text-link style shared by the Back button and a "quiet" Next button. */
-function quietLinkStyle(): CSSProperties {
-  return {
-    border: "none",
-    background: "none",
-    color: theme.muted,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.85rem",
-    padding: "0.55rem 0.4rem",
-    cursor: "pointer",
-  };
-}
+const quietLinkStyle: CSSProperties = {
+  border: "none",
+  background: "none",
+  color: theme.muted,
+  fontFamily: "inherit",
+  fontWeight: 700,
+  fontSize: "0.85rem",
+  padding: "0.55rem 0.4rem",
+  cursor: "pointer",
+};
 
 /** A muted text-link button (Back, or a quiet Skip) that brightens to `theme.text` on hover. */
 function QuietButton({ label, onClick, className }: { label: ReactNode; onClick: () => void; className?: string;
@@ -26,7 +24,7 @@ function QuietButton({ label, onClick, className }: { label: ReactNode; onClick:
       type="button"
       className={className}
       onClick={onClick}
-      style={quietLinkStyle()}
+      style={quietLinkStyle}
       onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
       onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
     >
