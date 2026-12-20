@@ -361,24 +361,6 @@ export function expectedAttempts(opts: StarForceOpts): number {
 
 // -- Monte Carlo simulation ---------------------------------------------------
 
-/** mulberry32. Monte Carlo wants speed and uniformity, not cryptographic
- *  strength; `crypto` is used once, for the seed. */
-function mulberry32(seed: number): () => number {
-  let a = seed | 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function randomSeed(): number {
-  const seed = new Uint32Array(1);
-  crypto.getRandomValues(seed);
-  return seed[0];
-}
-
 export interface SimulationResult {
   meanCost: number;
   medianCost: number;
@@ -439,7 +421,6 @@ export function startSimulation(opts: StarForceOpts, trials: number): Simulation
     restore[s] = restorePoint(s);
   }
 
-  const rng = mulberry32(randomSeed());
   const allCosts = new Float64Array(total);
   const allBooms = new Float64Array(total);
 
@@ -471,7 +452,7 @@ export function startSimulation(opts: StarForceOpts, trials: number): Simulation
         }
 
         trialCost += cost[star];
-        const roll = rng();
+        const roll = Math.random();
         if (roll < success[star]) {
           star++;
         } else if (roll >= keep[star]) {
