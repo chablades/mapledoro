@@ -221,6 +221,7 @@ function compute(eng: ScouterEngine, u: ScouterUserStat): ScouterComputeResult {
         ...figures,
         bossClearInputs: withScouterEstimate(bossClearInputs(eng, u, base, figures), factor === 1 ? undefined : bossClearInputs(eng, u, base, scouterFigures)),
         specEfficiency: specEfficiency(eng, u, base),
+        ...(!eng.classData(base.classId)?.node3 && Number(u.hexa.skillCore3) > 0 ? { node3Uncounted: true } : {}),
       },
     };
   } catch (error) {

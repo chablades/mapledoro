@@ -73,6 +73,9 @@ export interface ScouterResultEntry {
   scouterFigures?: Pick<ScouterResultEntry, "boss300Normal" | "boss300Hexa" | "boss380Normal" | "boss380Hexa">;
   bossClearInputs?: BossClearInputs;
   specEfficiency?: ScouterSpecEfficiency;
+  /** The character has 3rd skill node levels, but the Scouter has no measurements of that node for
+   *  their class yet, so it counts as Lv 0. */
+  node3Uncounted?: boolean;
 }
 
 /** "network": the engine's class data didn't load. "bad_response": the engine couldn't turn this

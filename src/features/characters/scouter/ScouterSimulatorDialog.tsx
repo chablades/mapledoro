@@ -314,14 +314,14 @@ function HexaTab({ theme, classDef, hexaCores, onChange }: {
   theme: AppTheme; classDef: HexaClassDef | null; hexaCores: Record<SimulatorHexaCoreField, number>; onChange: (field: SimulatorHexaCoreField, value: number) => void;
 }) {
   const all = hexaCoreFields(classDef);
-  /* oxlint-disable-next-line lucid/no-repeated-search */ /* react-doctor-disable-next-line js-set-map-lookups -- all is a fixed 11-entry HEXA core list, fields is 1-4 entries; a Set would cost more to build than the plain .includes scan. */
+  /* oxlint-disable-next-line lucid/no-repeated-search */ /* react-doctor-disable-next-line js-set-map-lookups -- all is a fixed 13-entry HEXA core list, fields is 1-4 entries; a Set would cost more to build than the plain .includes scan. */
   const byField = (fields: SimulatorHexaCoreField[]) => all.filter((f) => fields.includes(f.field));
   // Same single vertical stack HexaMatrixSetupStep.tsx uses: each section takes the tab's
   // full width and its own tile row wraps naturally, instead of splitting into a 2x2 grid
   // whose fixed columns can't hold a 4-wide row on narrow viewports.
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-      <HexaSection theme={theme} label="Origin & Ascent" fields={byField(["skillCore1", "skillCore2"])} hexaCores={hexaCores} onChange={onChange} />
+      <HexaSection theme={theme} label="Skill Nodes" fields={byField(["skillCore1", "skillCore2", "skillCore3"])} hexaCores={hexaCores} onChange={onChange} />
       <HexaSection theme={theme} label="Mastery" fields={byField(["masteryCore1", "masteryCore2", "masteryCore3", "masteryCore4"])} hexaCores={hexaCores} onChange={onChange} />
       <HexaSection theme={theme} label="Enhancement" fields={byField(["reinCore1", "reinCore2", "reinCore3", "reinCore4"])} hexaCores={hexaCores} onChange={onChange} />
       <HexaSection theme={theme} label="Common" fields={byField(["generalCore2", "generalCore3"])} hexaCores={hexaCores} onChange={onChange} />

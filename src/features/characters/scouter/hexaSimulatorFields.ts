@@ -22,6 +22,7 @@ export function hexaCoreFields(classDef: HexaClassDef | null): { field: Simulato
   return [
     { field: "skillCore1" as const, label: "Origin", ...(classDef?.origin ?? fallback), name: classDef?.origin.name ?? "Origin" },
     { field: "skillCore2" as const, label: "Ascent", ...(classDef?.ascent ?? fallback), name: classDef?.ascent?.name ?? "Ascent" },
+    { field: "skillCore3" as const, label: "3rd Node", ...(classDef?.skill3 ?? fallback), name: classDef?.skill3.name ?? "3rd Node" },
     { field: "masteryCore1" as const, label: "Mastery I", ...(classDef?.mastery[0] ?? fallback), name: masteryName(classDef?.mastery[0]) ?? "Mastery I" },
     { field: "masteryCore2" as const, label: "Mastery II", ...(classDef?.mastery[1] ?? fallback), name: masteryName(classDef?.mastery[1]) ?? "Mastery II" },
     { field: "masteryCore3" as const, label: "Mastery III", ...(classDef?.mastery[2] ?? fallback), name: masteryName(classDef?.mastery[2]) ?? "Mastery III" },

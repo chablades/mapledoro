@@ -201,8 +201,7 @@ export interface ScouterSeedRing {
 export interface ScouterHexa {
   skillCore1: string;
   skillCore2: string;
-  // The 3rd skill node (v273). Read from MapleScouter imports; requests still send "0" until
-  // the local engine models it.
+  // The 3rd skill node (v273).
   skillCore3: string;
   // GMS has no content for these yet, so they stay "0" until something releases into them.
   skillCore4: "0";
@@ -224,7 +223,7 @@ export interface ScouterHexa {
   // A nested duplicate of the flat core fields above, numeric rather than string. Required by
   // /calc/dmg-simulator specifically; the plain /calc/dmg endpoint works without it.
   hexaSkill: {
-    skillCore1: number; skillCore2: number; skillCore3: 0;
+    skillCore1: number; skillCore2: number; skillCore3: number;
     masteryCore1: number; masteryCore2: number; masteryCore3: number; masteryCore4: number;
     reinCore1: number; reinCore2: number; reinCore3: number; reinCore4: number;
   };
@@ -564,7 +563,7 @@ const SOL_HECATE_INDEX = COMMON_SKILLS.findIndex((s) => s.name === "Sol Hecate")
 // The 3rd Common Node sits straight after the two Sol skills in every class's common list.
 const COMMON3_INDEX = COMMON_SKILLS.length;
 
-function hexaCoreLevels(levels: HexaSkillLevels | undefined, isHexaEligible: boolean): { skillCore1: string; skillCore2: string; mastery: string[]; rein: string[] } {
+function hexaCoreLevels(levels: HexaSkillLevels | undefined, isHexaEligible: boolean): { skillCore1: string; skillCore2: string; skillCore3: string; mastery: string[]; rein: string[] } {
   return {
     // Origin always starts at level 1 once HEXA-eligible (real game rule, same floor
     // useHexaSkillsState.ts's defaultLevels/normalizeLevels enforce) for a character who
@@ -572,6 +571,7 @@ function hexaCoreLevels(levels: HexaSkillLevels | undefined, isHexaEligible: boo
     // no Origin at all, which is why gating on isHexaEligible keeps that case at 0.
     skillCore1: String(levels?.origin ?? (isHexaEligible ? 1 : 0)),
     skillCore2: String(levels?.ascent ?? 0),
+    skillCore3: String(levels?.skill3 ?? 0),
     mastery: [0, 1, 2, 3].map((i) => String(levels?.mastery[i] ?? 0)),
     rein: [0, 1, 2, 3].map((i) => String(levels?.enhancement[i] ?? 0)),
   };
@@ -596,7 +596,7 @@ function buildHexa(character: StoredCharacterRecord, isHexaEligible: boolean, ko
     hexa: {
       skillCore1: cores.skillCore1,
       skillCore2: cores.skillCore2,
-      skillCore3: "0",
+      skillCore3: cores.skillCore3,
       skillCore4: "0",
       skillCore5: "0",
       skillCore6: "0",
@@ -619,7 +619,7 @@ function buildHexa(character: StoredCharacterRecord, isHexaEligible: boolean, ko
       hexaStat: 2,
       character_class: koreanClassName,
       hexaSkill: {
-        skillCore1: Number(cores.skillCore1), skillCore2: Number(cores.skillCore2), skillCore3: 0,
+        skillCore1: Number(cores.skillCore1), skillCore2: Number(cores.skillCore2), skillCore3: Number(cores.skillCore3),
         masteryCore1: Number(cores.mastery[0]), masteryCore2: Number(cores.mastery[1]),
         masteryCore3: Number(cores.mastery[2]), masteryCore4: Number(cores.mastery[3]),
         reinCore1: Number(cores.rein[0]), reinCore2: Number(cores.rein[1]),
@@ -826,14 +826,15 @@ export function buildScouterPayload(
 // ── Simulator ────────────────────────────────────────────────────────────────
 
 /** The HEXA core fields MapleDoro can override in a simulator run, meaning everything
- *  hexaCoreLevels and buildHexa can produce. Deliberately excludes skillCore3-6/generalCore4
+ *  hexaCoreLevels and buildHexa can produce. Deliberately excludes skillCore4-6/generalCore4
  *  (unreleased GMS content, no real value to simulate), generalCore1 (MapleScouter's own
  *  request omits it entirely, see buildHexa's comment), and solJanus (doesn't factor into
  *  the boss380_hexaStat calculation at all and has no effect on the result, so there is
  *  nothing to simulate by editing it even though huntSkill.solJanus is sent).
- *  generalCore3 is the 3rd Common Node v271 gave every class, so it IS simulatable. */
+ *  generalCore3 is the 3rd Common Node v271 gave every class, and skillCore3 the 3rd skill node
+ *  v273 did, so both are simulatable. */
 export type SimulatorHexaCoreField =
-  | "skillCore1" | "skillCore2"
+  | "skillCore1" | "skillCore2" | "skillCore3"
   | "masteryCore1" | "masteryCore2" | "masteryCore3" | "masteryCore4"
   | "reinCore1" | "reinCore2" | "reinCore3" | "reinCore4"
   | "generalCore2" | "generalCore3";

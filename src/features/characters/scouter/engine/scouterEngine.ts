@@ -57,6 +57,11 @@ interface EngineClassData {
   /** The same per core group (origin, ascent, mastery, enh, common) or per single core, multiplied onto
    *  coreLevelScale, fitted to results with one group or one core lowered. */
   coreGroupScale?: Partial<Record<CoreGroup | CoreKey, Record<string, number>>>;
+  /** The v273 3rd skill node as [gain, lv1]: damage at Lv 30 over damage at Lv 0, minus 1, and the
+   *  share of that gain Lv 1 already gives, rising in a straight line to Lv 30. Measured on the
+   *  reference sheet with every other core at 30. Absent for classes MapleScouter doesn't model the
+   *  node for yet, where it has no effect. */
+  node3?: [number, number];
 }
 
 type CoreGroup = "origin" | "ascent" | "mastery" | "enh" | "common";
@@ -492,6 +497,15 @@ export function createEngine(data: EngineData) {
     return Math.min(1, ren(L) * (y0 + ((L - x0) / (x1 - x0)) * (y1 - y0)));
   }
 
+  // The 3rd skill node, on top of coreRatio: every core probe predates it (the reference sheet has
+  // it at 0), so Lv 0 keeps those numbers as they are and each level adds its share of the gain.
+  function node3Factor(classId: string, hexa: ScouterHexa): number {
+    const m = classes[classId].node3, raw = n(hexa.skillCore3);
+    if (!m || !Number.isFinite(raw)) return 1;
+    const L = Math.max(0, Math.min(30, Math.round(raw)));
+    return L === 0 ? 1 : 1 + m[0] * (m[1] + ((1 - m[1]) * (L - 1)) / 29);
+  }
+
   // Cores relative to all at Lv 30. Every ordinary core subtracts what it loses alone (its "this
   // core at L, the rest at 30" value) from a pool; each multiplier core with share s and loss d then
   // gives pool x (1 - s d) - (1 - s) d, which is exactly its own loss when the pool is full and
@@ -583,7 +597,7 @@ export function createEngine(data: EngineData) {
       dmg: c.dmg + sheetDmg(s) + (contBoss(u) + b.dmg) / 100 + c.dmgPerBuffDuration * n(s.buffDuration),
       crit: c.crit + (n(s.criticalDmg) + (CRIT_RATE_TO_CRIT_DMG[classId] ?? 0) * critOver(u) + b.crit) / 100,
       def: 1 - keep,
-      cores: coreRatio(classId, u.hexa),
+      cores: coreRatio(classId, u.hexa) * node3Factor(classId, u.hexa),
       other: b.fd
         * on(u.special.isReboot, c.toggles.isReboot)
         * on(s.passiveSkillLevelUp, c.toggles.passiveSkillLevelUp)
@@ -624,6 +638,7 @@ export function createEngine(data: EngineData) {
   function predictNormal(u: ScouterUserStat): EnginePrediction {
     const maxed = structuredClone(u);
     for (const core of HEXA_CORES) maxed.hexa[core] = "30";
+    maxed.hexa.skillCore3 = "30";
     return predict(maxed, { normal: true });
   }
 

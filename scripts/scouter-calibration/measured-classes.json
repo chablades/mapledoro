@@ -1,6 +1,6 @@
 {
  "lethe": {
-  "how": "New in v272, never probed. Curves: MapleScouter HEXA and damage for one sheet at 19 strengths (HEXA 3k to 155k), on the shared 13 knots. cores: each core at 0 measured on its own (its HEXA as a share of full), and all cores at 0, except Ascent (skillCore2), whose hexaPoss figure is the whole-damage Ascent share itself (as for Ren and Dual Blade), so its core value gives exactly that share; kalingAscent is the same share. defenseK, dmg (boss amount), dmgPerBuffDuration and scaleFactor fitted to the same sheet's stat efficiency table and a Buff Duration 0 calculation. Everything else is Ren's, the class whose damage tracks hers best as Magic ATT changes. Curves refitted to the same 19 results on the v272 layout (curve points at 30140 and 37900, PCHIP), every point within 11 HEXA. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Her curve uses the 49800 point instead of 46826 (as the pirates and Xenon do): with it and three more results near 54k (attack 400, 484, 600), every point is within 10. Core values: every core loss scaled by 0.9747 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to every core at one level (Lv 1, 5, 12, 20) and coreGroupScale per core to each core alone at Lv 10.",
+  "how": "New in v272, never probed. Curves: MapleScouter HEXA and damage for one sheet at 19 strengths (HEXA 3k to 155k), on the shared 13 knots. cores: each core at 0 measured on its own (its HEXA as a share of full), and all cores at 0, except Ascent (skillCore2), whose hexaPoss figure is the whole-damage Ascent share itself (as for Ren and Dual Blade), so its core value gives exactly that share; kalingAscent is the same share. defenseK, dmg (boss amount), dmgPerBuffDuration and scaleFactor fitted to the same sheet's stat efficiency table and a Buff Duration 0 calculation. Everything else is Ren's, the class whose damage tracks hers best as Magic ATT changes. Curves refitted to the same 19 results on the v272 layout (curve points at 30140 and 37900, PCHIP), every point within 11 HEXA. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Her curve uses the 49800 point instead of 46826 (as the pirates and Xenon do): with it and three more results near 54k (attack 400, 484, 600), every point is within 10. Core values: every core loss scaled by 0.9747 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to every core at one level (Lv 1, 5, 12, 20) and coreGroupScale per core to each core alone at Lv 10. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "borrowFrom": "ren",
   "scaleFactor": 1.47125007014,
   "set": {
@@ -163,7 +163,11 @@
     "generalCore3": {
      "10": 0.8622
     }
-   }
+   },
+   "node3": [
+    0.0483,
+    0.4441
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -187,7 +191,7 @@
   }
  },
  "ren": {
-  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826-68952 fitted to 9 results on one sheet (HEXA 8k to 115k), every point within 2 HEXA, both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0005 so all cores at 0 matches MapleScouter.",
+  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826-68952 fitted to 9 results on one sheet (HEXA 8k to 115k), every point within 2 HEXA, both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0005 so all cores at 0 matches MapleScouter. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -282,7 +286,11 @@
      310593.529467,
      309819.183615
     ]
-   }
+   },
+   "node3": [
+    0.03996,
+    0.1869
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -528,7 +536,7 @@
   }
  },
  "blade_master": {
-  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826 fitted to 7 results on one sheet (HEXA 10k to 110k), every point within 2 HEXA, both curves. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826 fitted to 7 results on one sheet (HEXA 10k to 110k), every point within 2 HEXA, both curves. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -626,7 +634,11 @@
    },
    "coreLevelScale": {
     "12": 0.9963
-   }
+   },
+   "node3": [
+    0.0433,
+    0.1896
+   ]
   },
   "patch": {
    "cores": {
@@ -720,7 +732,7 @@
   }
  },
  "hoyoung": {
-  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826 fitted to 7 results on one sheet (HEXA 8k to 111k), every point within 3 HEXA, both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9961 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: low curve points moved to 30140/37900 like every class; values at 30140, 37900 and 46826 fitted to 7 results on one sheet (HEXA 8k to 111k), every point within 3 HEXA, both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9961 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -821,7 +833,11 @@
     "5": 0.9958,
     "12": 1.0032,
     "20": 1.0037
-   }
+   },
+   "node3": [
+    0.03949,
+    0.5314
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -1730,7 +1746,7 @@
   }
  },
  "night_lord": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 115k, attack and main stat lowered), both curves. Core losses x0.9987 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 115k, attack and main stat lowered), both curves. Core losses x0.9987 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -1828,7 +1844,11 @@
    },
    "coreLevelScale": {
     "12": 0.9968
-   }
+   },
+   "node3": [
+    0.03634,
+    0.3456
+   ]
   },
   "patch": {
    "cores": {
@@ -1922,7 +1942,7 @@
   }
  },
  "night_walker": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 114k, attack and main stat lowered), both curves. Core losses x1.0041 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 114k, attack and main stat lowered), both curves. Core losses x1.0041 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -2020,7 +2040,11 @@
    },
    "coreLevelScale": {
     "12": 1.0022
-   }
+   },
+   "node3": [
+    0.04177,
+    0.2715
+   ]
   },
   "patch": {
    "cores": {
@@ -2150,7 +2174,7 @@
   }
  },
  "dark_knight": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -2245,7 +2269,11 @@
      628246.617509,
      627074.573392
     ]
-   }
+   },
+   "node3": [
+    0.07468,
+    0.5676
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -2315,7 +2343,7 @@
   }
  },
  "demon_slayer": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -2413,7 +2441,11 @@
    },
    "coreLevelScale": {
     "12": 0.9984
-   }
+   },
+   "node3": [
+    0.03576,
+    0.0536
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -2510,7 +2542,7 @@
   }
  },
  "lara": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0148 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0148 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -2611,7 +2643,11 @@
     "5": 1.0084,
     "12": 1.0009,
     "20": 0.9931
-   }
+   },
+   "node3": [
+    0.0521,
+    0.2946
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -2844,7 +2880,7 @@
   }
  },
  "luminous": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 113k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 113k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -2942,7 +2978,11 @@
    },
    "coreLevelScale": {
     "12": 1.0012
-   }
+   },
+   "node3": [
+    0.0357,
+    0.4338
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -2952,7 +2992,7 @@
   }
  },
  "mercedes": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9969 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9969 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -3053,7 +3093,11 @@
     "5": 1.0177,
     "12": 1.0132,
     "20": 1.0111
-   }
+   },
+   "node3": [
+    0.03551,
+    0.0333
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -3314,7 +3358,7 @@
   }
  },
  "mihile": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Core losses x0.9942 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Core losses x0.9942 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -3412,7 +3456,11 @@
    },
    "coreLevelScale": {
     "12": 1.0039
-   }
+   },
+   "node3": [
+    0.03652,
+    0.405
+   ]
   },
   "patch": {
    "cores": {
@@ -3586,7 +3634,7 @@
   }
  },
  "battle_mage": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0005 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0005 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -3684,7 +3732,11 @@
    },
    "coreLevelScale": {
     "12": 1.0032
-   }
+   },
+   "node3": [
+    0.04029,
+    0.1464
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -3810,7 +3862,7 @@
   }
  },
  "bow_master": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -3908,7 +3960,11 @@
    },
    "coreLevelScale": {
     "12": 1.0008
-   }
+   },
+   "node3": [
+    0.04875,
+    0.311
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -3918,7 +3974,7 @@
   }
  },
  "blaster": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 114k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 114k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4016,7 +4072,11 @@
    },
    "coreLevelScale": {
     "12": 1.0036
-   }
+   },
+   "node3": [
+    0.0327,
+    0.3885
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4026,7 +4086,7 @@
   }
  },
  "bishop": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9986 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9986 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4127,7 +4187,11 @@
     "5": 1.0077,
     "12": 0.9955,
     "20": 0.9899
-   }
+   },
+   "node3": [
+    0.04168,
+    0.4474
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4244,7 +4308,7 @@
   }
  },
  "shadower": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4342,7 +4406,11 @@
    },
    "coreLevelScale": {
     "12": 0.9958
-   }
+   },
+   "node3": [
+    0.04376,
+    0.1896
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4352,7 +4420,7 @@
   }
  },
  "dawn_warrior": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4450,7 +4518,11 @@
    },
    "coreLevelScale": {
     "12": 1.001
-   }
+   },
+   "node3": [
+    0.03595,
+    0.23
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4543,7 +4615,7 @@
   }
  },
  "marksman": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 111k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0008 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 111k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0008 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4641,7 +4713,11 @@
    },
    "coreLevelScale": {
     "12": 0.9996
-   }
+   },
+   "node3": [
+    0.04357,
+    0.1696
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4725,7 +4801,7 @@
   }
  },
  "adele": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -4823,7 +4899,11 @@
    },
    "coreLevelScale": {
     "12": 1.003
-   }
+   },
+   "node3": [
+    0.04768,
+    0.2798
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -4948,7 +5028,7 @@
   }
  },
  "aran": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9995 so all cores at 0 matches MapleScouter.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9995 so all cores at 0 matches MapleScouter. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5043,7 +5123,11 @@
      324380.275944,
      324068.439184
     ]
-   }
+   },
+   "node3": [
+    0.04219,
+    0.1984
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5133,7 +5217,7 @@
   }
  },
  "arch_mage_f_p": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0017 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0017 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5231,7 +5315,11 @@
    },
    "coreLevelScale": {
     "12": 0.9975
-   }
+   },
+   "node3": [
+    0.03001,
+    0.2156
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5317,7 +5405,7 @@
   }
  },
  "arch_mage_i_l": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5415,7 +5503,11 @@
    },
    "coreLevelScale": {
     "12": 0.9974
-   }
+   },
+   "node3": [
+    0.0416,
+    0.2815
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5425,7 +5517,7 @@
   }
  },
  "wild_hunter": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5523,7 +5615,11 @@
    },
    "coreLevelScale": {
     "12": 1.0005
-   }
+   },
+   "node3": [
+    0.03633,
+    0.4679
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5533,7 +5629,7 @@
   }
  },
  "wind_archer": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 6k to 107k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0241 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 6k to 107k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0241 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5634,7 +5730,11 @@
     "5": 1.0791,
     "12": 1.0409,
     "20": 1.0045
-   }
+   },
+   "node3": [
+    0.04349,
+    0.1558
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5716,7 +5816,7 @@
   }
  },
  "illium": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9857 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9857 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -5817,7 +5917,11 @@
     "5": 1.0211,
     "12": 1.0189,
     "20": 1.0184
-   }
+   },
+   "node3": [
+    0.04265,
+    0.1529
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -5960,7 +6064,7 @@
   }
  },
  "cadena": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 7k to 111k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9831 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 7k to 111k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9831 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6061,7 +6165,11 @@
     "5": 0.9582,
     "12": 0.9742,
     "20": 0.994
-   }
+   },
+   "node3": [
+    0.06246,
+    0.5212
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -6175,7 +6283,7 @@
   }
  },
  "kaiser": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 7k to 109k, attack and main stat lowered), both curves. Core losses x1.0012 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 7k to 109k, attack and main stat lowered), both curves. Core losses x1.0012 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6273,7 +6381,11 @@
    },
    "coreLevelScale": {
     "12": 0.9986
-   }
+   },
+   "node3": [
+    0.03845,
+    0.5989
+   ]
   },
   "patch": {
    "cores": {
@@ -6366,7 +6478,7 @@
   }
  },
  "kain": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0021 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0021 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6464,7 +6576,11 @@
    },
    "coreLevelScale": {
     "12": 0.9972
-   }
+   },
+   "node3": [
+    0.06597,
+    0.4573
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -6546,7 +6662,7 @@
   }
  },
  "khali": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 110k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6644,7 +6760,11 @@
    },
    "coreLevelScale": {
     "12": 0.9983
-   }
+   },
+   "node3": [
+    0.03786,
+    0.6751
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -6654,7 +6774,7 @@
   }
  },
  "kinesis": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9879 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 109k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9879 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6755,7 +6875,11 @@
     "5": 1.0322,
     "12": 1.0254,
     "20": 1.0182
-   }
+   },
+   "node3": [
+    0.03384,
+    0.138
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -6847,7 +6971,7 @@
   }
  },
  "paladin": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 15k to 115k, attack and main stat lowered), both curves. Core losses x0.9679 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 15k to 115k, attack and main stat lowered), both curves. Core losses x0.9679 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -6945,7 +7069,11 @@
    },
    "coreLevelScale": {
     "12": 1.0067
-   }
+   },
+   "node3": [
+    0.03382,
+    0.1493
+   ]
   },
   "patch": {
    "cores": {
@@ -7049,7 +7177,7 @@
   }
  },
  "pathfinder": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9992 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 11k to 108k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9992 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -7147,7 +7275,11 @@
    },
    "coreLevelScale": {
     "12": 1.005
-   }
+   },
+   "node3": [
+    0.0395,
+    0.2429
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -7239,7 +7371,7 @@
   }
  },
  "blaze_wizard": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 8k to 112k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -7337,7 +7469,11 @@
    },
    "coreLevelScale": {
     "12": 1.0007
-   }
+   },
+   "node3": [
+    0.04287,
+    0.1941
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -7347,7 +7483,7 @@
   }
  },
  "hero": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 114k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 12k to 114k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9991 so all cores at 0 matches MapleScouter. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -7442,7 +7578,11 @@
      705381.917038,
      702836.882501
     ]
-   }
+   },
+   "node3": [
+    0.04525,
+    0.2876
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -8143,7 +8283,7 @@
   }
  },
  "zero": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 114k, attack and main stat lowered), both curves. scaleFactor 1.00661 (MapleScouter's damage is 0.66% higher at every result). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Curve values at 68952 to 120444 refit with two more results near full strength (attack 4300 and 4600), every point within 1. Core values: every core loss scaled by 0.9918 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 10k to 114k, attack and main stat lowered), both curves. scaleFactor 1.00661 (MapleScouter's damage is 0.66% higher at every result). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Curve values at 68952 to 120444 refit with two more results near full strength (attack 4300 and 4600), every point within 1. Core values: every core loss scaled by 0.9918 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -8244,7 +8384,11 @@
     "5": 0.9492,
     "12": 0.9651,
     "20": 0.9833
-   }
+   },
+   "node3": [
+    0.04087,
+    0.2758
+   ]
   },
   "scaleFactor": 1.00661,
   "patch": {
@@ -8383,7 +8527,7 @@
   }
  },
  "phantom": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 113k, attack and main stat lowered), both curves. flatAtk -13.0 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 113k, attack and main stat lowered), both curves. flatAtk -13.0 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -8482,7 +8626,11 @@
    "flatAtk": 35.721,
    "coreLevelScale": {
     "12": 1.0025
-   }
+   },
+   "node3": [
+    0.04391,
+    0.2607
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -8572,7 +8720,7 @@
   }
  },
  "evan": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 107k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0199 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Core groups: coreGroupScale fitted to MapleScouter with one group of cores at Lv 10 (origin, ascent, mastery, enhancement, common), refitting coreLevelScale alongside.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 9k to 107k, attack and main stat lowered), both curves. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0199 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Core groups: coreGroupScale fitted to MapleScouter with one group of cores at Lv 10 (origin, ascent, mastery, enhancement, common), refitting coreLevelScale alongside. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -8690,7 +8838,11 @@
     "common": {
      "10": 0.9275
     }
-   }
+   },
+   "node3": [
+    0.05458,
+    0.3683
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -8891,7 +9043,7 @@
   }
  },
  "demon_avenger": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 3k to 42k, attack and main stat lowered), both curves. Hidden HP base -842 and flat stat 1540 fit its damage at all 16 stat and attack results within 0.08%, including one with HP % lowered to 600. Its results only reach 42k HEXA on this sheet (main stat is HP); three more with HP base raised to 20k, 35k and 50k (HEXA 48k to 60k) fit the curve values at 46826 to 68952, every point within 16. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and reshaped many classes between 46826 and 99025. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 3k to 42k, attack and main stat lowered), both curves. Hidden HP base -842 and flat stat 1540 fit its damage at all 16 stat and attack results within 0.08%, including one with HP % lowered to 600. Its results only reach 42k HEXA on this sheet (main stat is HP); three more with HP base raised to 20k, 35k and 50k (HEXA 48k to 60k) fit the curve values at 46826 to 68952, every point within 16. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9996 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -8989,7 +9141,11 @@
    },
    "coreLevelScale": {
     "12": 0.9961
-   }
+   },
+   "node3": [
+    0.05033,
+    0.3361
+   ]
   },
   "patch": {
    "stat": {
@@ -9060,7 +9216,7 @@
   "scaleFactor": 0.999451
  },
  "buccaneer": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 21k to 112k, attack and main stat lowered), both curves. flatAtk +149.5 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9992 so all cores at 0 matches MapleScouter.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 21k to 112k, attack and main stat lowered), both curves. flatAtk +149.5 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9992 so all cores at 0 matches MapleScouter. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -9156,7 +9312,11 @@
      436150.267113
     ]
    },
-   "flatAtk": 326.756
+   "flatAtk": 326.756,
+   "node3": [
+    0.031,
+    0.0138
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -9250,7 +9410,7 @@
   }
  },
  "corsair": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 21k to 109k, attack and main stat lowered), both curves. flatAtk +150.0 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 21k to 109k, attack and main stat lowered), both curves. flatAtk +150.0 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -9349,7 +9509,11 @@
    "flatAtk": 360.944,
    "coreLevelScale": {
     "12": 1.0016
-   }
+   },
+   "node3": [
+    0.04437,
+    0.3798
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -9359,7 +9523,7 @@
   }
  },
  "cannoneer": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 22k to 112k, attack and main stat lowered), both curves. flatAtk +203.7 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9988 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 22k to 112k, attack and main stat lowered), both curves. flatAtk +203.7 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9988 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -9458,7 +9622,11 @@
    "flatAtk": 351.148,
    "coreLevelScale": {
     "12": 1.0025
-   }
+   },
+   "node3": [
+    0.03567,
+    0.0716
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -9548,7 +9716,7 @@
   }
  },
  "angelic_buster": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 14k to 112k, attack and main stat lowered), both curves. flatAtk +161.1 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0017 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 14k to 112k, attack and main stat lowered), both curves. flatAtk +161.1 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0017 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -9647,7 +9815,11 @@
    "flatAtk": 359.65,
    "coreLevelScale": {
     "12": 0.9976
-   }
+   },
+   "node3": [
+    0.04643,
+    0.3777
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -9713,7 +9885,7 @@
   }
  },
  "ark": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 113k, attack and main stat lowered), both curves. flatAtk +151.1 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Core losses x1.0044 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 113k, attack and main stat lowered), both curves. flatAtk +151.1 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Core losses x1.0044 (all except Ascent), fitted to MapleScouter with every HEXA core at 0 and checked at every core at 12. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -9812,7 +9984,11 @@
    "flatAtk": 221.055,
    "coreLevelScale": {
     "12": 0.9983
-   }
+   },
+   "node3": [
+    0.04404,
+    0.1397
+   ]
   },
   "patch": {
    "cores": {
@@ -9920,7 +10096,7 @@
   }
  },
  "shade": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 17k to 112k, attack and main stat lowered), both curves. flatAtk +164.2 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9936 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Core groups: coreGroupScale fitted to MapleScouter with one group of cores at Lv 10 (origin, ascent, mastery, enhancement, common), refitting coreLevelScale alongside.",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 17k to 112k, attack and main stat lowered), both curves. flatAtk +164.2 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9936 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). Core groups: coreGroupScale fitted to MapleScouter with one group of cores at Lv 10 (origin, ascent, mastery, enhancement, common), refitting coreLevelScale alongside. 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -10039,7 +10215,11 @@
     "common": {
      "10": 1.0755
     }
-   }
+   },
+   "node3": [
+    0.03174,
+    0.316
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -10141,7 +10321,7 @@
   }
  },
  "thunder_breaker": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 112k, attack and main stat lowered), both curves. flatAtk +152.6 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 13k to 112k, attack and main stat lowered), both curves. flatAtk +152.6 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 0.9994 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -10240,7 +10420,11 @@
    "flatAtk": 317.275,
    "coreLevelScale": {
     "12": 0.9996
-   }
+   },
+   "node3": [
+    0.03808,
+    0.1522
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -10372,7 +10556,7 @@
   }
  },
  "xenon": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 23k to 105k, attack and main stat lowered), both curves. flatAtk +168.6 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0048 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 23k to 105k, attack and main stat lowered), both curves. flatAtk +168.6 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core values: every core loss scaled by 1.0048 so all cores at 0 matches MapleScouter. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 1, 5, 12, 20). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -10474,7 +10658,11 @@
     "5": 0.9889,
     "12": 0.9981,
     "20": 1.0184
-   }
+   },
+   "node3": [
+    0.03612,
+    0.4545
+   ]
   },
   "patch": {
    "cooldownScale": {
@@ -10575,7 +10763,7 @@
   }
  },
  "mechanic": {
-  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 20k to 115k, attack and main stat lowered), both curves. flatAtk +154.9 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Fitted to 13 results (values from 30140 up to 120444 free); its Nov 15 results turned out unchanged, so all are used. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s).",
+  "how": "v272 curves: MapleScouter moved every class's low curve points from 24704/33228 to 30140/37900 (PCHIP, slopes from the values) and for pirates and Xenon moved the 46826 point to 49800 and raised the whole curve about 3.5 percent. Values at 30140, 37900 and 46826-99025 fitted to 11 results on one sheet (HEXA 20k to 115k, attack and main stat lowered), both curves. flatAtk +154.9 (MapleScouter changed the class's hidden flat attack; one shift fits its damage at all 11 results within 0.02%). Fitted to 13 results (values from 30140 up to 120444 free); its Nov 15 results turned out unchanged, so all are used. Cooldown seconds: scale at 4 s and 6 s from MapleScouter results at those settings. Core levels: coreLevelScale fitted to MapleScouter with every core at one level (Lv 12). Cooldown scale refit after the curve change (other seconds moved by the same ratio as 4 s). 3rd skill node (v273): node3 from MapleScouter results on the reference sheet with every other core at 30, the node at Lv 0 and Lv 1 (Lv 30 is the result's Normal figure).",
   "set": {
    "spline380": {
     "x": [
@@ -10674,7 +10862,11 @@
    "flatAtk": 307.847,
    "coreLevelScale": {
     "12": 0.9992
-   }
+   },
+   "node3": [
+    0.04157,
+    0.3221
+   ]
   },
   "patch": {
    "cooldownScale": {
