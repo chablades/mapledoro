@@ -117,6 +117,14 @@ export interface StatsStepDraft {
   };
 }
 
+// The stats a draft and a saved record hold the same way, copied between them by name.
+const TRIPLE_KEYS = ["str", "dex", "int", "luk", "hp", "attackPower", "magicAtt"] as const;
+const SINGLE_KEYS = [
+  "damage", "bossDamage", "ignoreDefense", "criticalRate", "criticalDamage", "buffDuration", "cooldownSkip",
+  "ignoreElementalResistance", "additionalStatusDamage", "summonDuration", "arcanePower", "sacredPower", "mp",
+  "normalEnemyDamage", "basicHp",
+] as const;
+
 /** Minimum character level to unlock Genesis Liberation. */
 export const GENESIS_LIBERATION_LEVEL = 255;
 
@@ -226,47 +234,24 @@ export function convertStatsStepDraftToStored(
   const soul: CharacterSoul | null = soulType !== null
     ? { type: soulType, soulLevel: levelRaw === 1 || levelRaw === 2 ? levelRaw : null }
     : null;
+  const stats: Partial<StoredCharacterStats> = {
+    cooldownReduction: {
+      seconds: draft.cooldownReduction?.seconds ?? "",
+      percent: draft.cooldownReduction?.percent ?? "",
+    },
+    hyperStat: draftHyperStatToStored(draft.hyperStat),
+    innerAbility: convertInnerAbilityDraftToStored(draft.innerAbility),
+  };
+  for (const key of TRIPLE_KEYS) stats[key] = draftTripleToStored(draft[key]);
+  for (const key of SINGLE_KEYS) stats[key] = draft[key] ?? "";
   const isBelowLiberationLevel = characterLevel !== undefined && characterLevel < GENESIS_LIBERATION_LEVEL;
   return {
     isLiberated: opts.isLiberated ?? (isBelowLiberationLevel ? false : null),
     weaponHand: opts.weaponHand ?? null,
     hasRuinForceShield: opts.hasRuinForceShield ?? null,
     soul,
-    stats: {
-      str: draftTripleToStored(draft.str),
-      dex: draftTripleToStored(draft.dex),
-      int: draftTripleToStored(draft.int),
-      luk: draftTripleToStored(draft.luk),
-      hp: draftTripleToStored(draft.hp),
-      attackPower: draftTripleToStored(draft.attackPower),
-      magicAtt: draftTripleToStored(draft.magicAtt),
-      damage: draft.damage ?? "",
-      bossDamage: draft.bossDamage ?? "",
-      ignoreDefense: draft.ignoreDefense ?? "",
-      criticalRate: draft.criticalRate ?? "",
-      criticalDamage: draft.criticalDamage ?? "",
-      buffDuration: draft.buffDuration ?? "",
-      cooldownReduction: {
-        seconds: draft.cooldownReduction?.seconds ?? "",
-        percent: draft.cooldownReduction?.percent ?? "",
-      },
-      cooldownSkip: draft.cooldownSkip ?? "",
-      ignoreElementalResistance: draft.ignoreElementalResistance ?? "",
-      additionalStatusDamage: draft.additionalStatusDamage ?? "",
-      summonDuration: draft.summonDuration ?? "",
-      arcanePower: draft.arcanePower ?? "",
-      sacredPower: draft.sacredPower ?? "",
-      mp: draft.mp ?? "",
-      normalEnemyDamage: draft.normalEnemyDamage ?? "",
-      basicHp: draft.basicHp ?? "",
-      hyperStat: draftHyperStatToStored(draft.hyperStat),
-      innerAbility: convertInnerAbilityDraftToStored(draft.innerAbility),
-    },
+    stats,
   };
-}
-
-function storedTripleToDraft(t: StoredTripleStatField): TripleStatDraft {
-  return { base: t.base, percent: t.percent, percentUnapplied: t.percentUnapplied };
 }
 
 function storedHyperStatToDraft(stored: StoredHyperStat | undefined): HyperStatDraft {
@@ -309,30 +294,12 @@ export function storedStatsToStatsStepDraft(record: {
   innerAbilityLine?: string;
 }): StatsStepDraft {
   const { stats, isLiberated, weaponHand, hasRuinForceShield, soul, innerAbilityLine } = record;
+  const fields: StatsStepDraft = {};
+  for (const key of TRIPLE_KEYS) fields[key] = { ...stats[key] };
+  for (const key of SINGLE_KEYS) fields[key] = stats[key];
   return {
-    str: storedTripleToDraft(stats.str),
-    dex: storedTripleToDraft(stats.dex),
-    int: storedTripleToDraft(stats.int),
-    luk: storedTripleToDraft(stats.luk),
-    hp: storedTripleToDraft(stats.hp),
-    attackPower: storedTripleToDraft(stats.attackPower),
-    magicAtt: storedTripleToDraft(stats.magicAtt),
-    damage: stats.damage,
-    bossDamage: stats.bossDamage,
-    ignoreDefense: stats.ignoreDefense,
-    criticalRate: stats.criticalRate,
-    criticalDamage: stats.criticalDamage,
-    buffDuration: stats.buffDuration,
-    cooldownReduction: { seconds: stats.cooldownReduction.seconds, percent: stats.cooldownReduction.percent },
-    cooldownSkip: stats.cooldownSkip,
-    ignoreElementalResistance: stats.ignoreElementalResistance,
-    additionalStatusDamage: stats.additionalStatusDamage,
-    summonDuration: stats.summonDuration,
-    arcanePower: stats.arcanePower,
-    sacredPower: stats.sacredPower,
-    mp: stats.mp,
-    normalEnemyDamage: stats.normalEnemyDamage,
-    basicHp: stats.basicHp,
+    ...fields,
+    cooldownReduction: { ...stats.cooldownReduction },
     hyperStat: storedHyperStatToDraft(stats.hyperStat),
     innerAbility: storedInnerAbilityToDraft(stats.innerAbility),
     scouterQuestions: innerAbilityLine !== undefined ? { innerAbilityLine } : undefined,
