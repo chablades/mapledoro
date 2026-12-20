@@ -60,17 +60,6 @@ export function exportCharacterJson(charName: string | undefined) {
   download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${fileStem(charName)}.json`);
 }
 
-/** QR modules for the card link: the prefix in byte mode, the data in alphanumeric mode. */
-async function qrModules(data: string): Promise<boolean[][]> {
-  const { default: qrcode } = await import("qrcode-generator");
-  const qr = qrcode(0, "L");
-  qr.addData(QR_LINK_PREFIX, "Byte");
-  qr.addData(data, "Alphanumeric");
-  qr.make();
-  const n = qr.getModuleCount();
-  return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (__, c) => qr.isDark(r, c)));
-}
-
 /** Renders and downloads the character's card: a PNG with the JSON export embedded and a QR of
  *  the compact format. The Scouter figure is computed live, as on the Overview. */
 export async function exportCharacterCard(charName: string | undefined) {
@@ -92,7 +81,8 @@ export async function exportCharacterCard(charName: string | undefined) {
     classArtUrl: classPortraitUrl(className),
     scouter: result?.ok ? Math.round(result.entry.boss380Hexa) : null,
     date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-    qr: { modules: await qrModules(data) },
+    // The link's prefix has lowercase letters, so it goes in byte mode; the data fits alphanumeric.
+    qr: [{ text: QR_LINK_PREFIX, mode: "Byte" }, { text: data, mode: "Alphanumeric" }],
   });
   const withData = await embedJsonInPng(png, JSON.stringify(payload));
   download(new Blob([new Uint8Array(withData)], { type: "image/png" }), `${fileStem(charName)}.png`);
