@@ -6,7 +6,6 @@ import Image from "next/image";
 import type { SetupStepDefinition } from "../steps";
 import type { LevelInput } from "../types";
 import { getClassDataByNexonJobName } from "../data/classSkillData";
-import { readCharactersStore, selectCharacterByIgn } from "../../model/charactersStore";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
 import SetupStepFrame from "./SetupStepFrame";
 import { LeveledIconTile } from "./LeveledIconTile";
@@ -28,7 +27,6 @@ interface VMatrixSetupStepProps {
   totalSteps: number;
   jobName?: string;
   direction?: "forward" | "backward";
-  confirmedCharacterName?: string;
   value: Record<string, LevelInput> | undefined;
   onChange: (value: Record<string, string>) => void;
   onBack: () => void;
@@ -140,26 +138,10 @@ function NodeSection({ label, nodes, levels, onSet, onSetMany }: {
 
 export default function VMatrixSetupStep({
   step, stepNumber, totalSteps, jobName = "",
-  confirmedCharacterName, value, onChange, onBack, onNext, onFinish,
+  value, onChange, onBack, onNext, onFinish,
 }: VMatrixSetupStepProps) {
   const classId = getClassDataByNexonJobName(jobName)?.id;
-  const initialValueRef = useRef(value);
   const { catalog, loadFailed } = useVMatrixCatalog(classId);
-
-  // Prefill from saved tool data on first land (only when the step has no draft yet).
-  // Can't run during render since it depends on a client-only localStorage read. Not
-  // worth lifting into the parent controller (which owns none of this step's domain
-  // logic) for a fetch that only ever fires once, at mount.
-  useEffect(() => {
-    if (initialValueRef.current || !confirmedCharacterName) return;
-    const saved = selectCharacterByIgn(readCharactersStore(), confirmedCharacterName)?.vMatrix;
-    if (saved?.levels && Object.keys(saved.levels).length > 0) {
-      const asStrings = Object.fromEntries(Object.entries(saved.levels).map(([k, v]) => [k, String(v)]));
-      // react-doctor-disable-next-line no-pass-data-to-parent
-      onChange(asStrings);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const levels = levelStrings(value);
 

@@ -3,7 +3,7 @@
   Derived at module load from CLASS_SKILL_DATA — no manual maintenance needed.
 
   validateNexonJobMapping() surfaces issues early in dev (duplicate nexonJobName
-  entries, empty IDs, etc.) — called once on mount in useCharacterSetupController.ts.
+  entries, empty IDs, etc.) — called once on mount in CharacterSetupFlow.tsx.
 */
 
 import { CLASS_SKILL_DATA, type ClassSkillData } from "./classSkillData";

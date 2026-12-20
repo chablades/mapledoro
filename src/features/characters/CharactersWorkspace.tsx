@@ -6,12 +6,7 @@
 */
 import CharacterSetupFlow from "./tabs/CharacterSetupFlow";
 
-interface CharactersWorkspaceProps {
-  initialCharacterName?: string;
-  initialAction?: string;
-}
-
-export default function CharactersWorkspace({ initialCharacterName, initialAction }: CharactersWorkspaceProps) {
+export default function CharactersWorkspace() {
   return (
     <section
       style={{
@@ -21,7 +16,7 @@ export default function CharactersWorkspace({ initialCharacterName, initialActio
         flexDirection: "column",
       }}
     >
-      <CharacterSetupFlow initialCharacterName={initialCharacterName} initialAction={initialAction} />
+      <CharacterSetupFlow />
     </section>
   );
 }

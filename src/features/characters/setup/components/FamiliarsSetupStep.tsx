@@ -11,7 +11,7 @@ import HoverTooltip from "../../../../components/HoverTooltip";
 import { NavChevron } from "../../DropdownChevron";
 import type { SetupStepDefinition } from "../steps";
 import type { FamiliarsDraft } from "../types";
-import { readCharactersStore, selectCharacterByIgn, type StoredFamiliarSlot } from "../../model/charactersStore";
+import { type StoredFamiliarSlot } from "../../model/charactersStore";
 import {
   TIER_LABELS, TIER_ORDER, TIER_COLORS, getLinesForTier, BADGE_NAMES, BADGE_ID_MAP,
   FAMILIARS, getFamiliarDisplayLabel,
@@ -48,7 +48,6 @@ interface FamiliarsSetupStepProps {
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
-  confirmedCharacterName?: string;
   value: FamiliarsDraft | undefined;
   onChange: (value: FamiliarsDraft) => void;
   onBack: () => void;
@@ -634,7 +633,6 @@ function FamiliarSlotCard({
     justifyContent: isEmpty ? "center" : "flex-start",
   };
 
-
   const pickerStyle: CSSProperties = {
     ...popoverVisualStyle,
     position: "absolute",
@@ -1034,27 +1032,13 @@ export function ReadOnlyBadgeSlot({ badge }: { badge: string; }) {
 // ── Main component ─────────────────────────────────────────────────────────
 
 export default function FamiliarsSetupStep({
-  step, stepNumber, totalSteps, confirmedCharacterName, value, onChange, onBack, onNext, onFinish,
+  step, stepNumber, totalSteps, value, onChange, onBack, onNext, onFinish,
 }: FamiliarsSetupStepProps) {
   const [activePreset, setActivePreset] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [pickerQuery, setPickerQuery] = useState("");
   const [pendingFamiliar, setPendingFamiliar] = useState<FamiliarEntry | null>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
-  const initialValueRef = useRef(value);
-
-  // One-shot mount-time backfill from the character's saved tools data, only when this step
-  // lands blank. It can't run during render, since it depends on a client-only localStorage
-  // read. Not worth lifting into the parent controller, which owns none of this step's
-  // domain logic, for a fetch that fires once at mount.
-  useEffect(() => {
-    if (initialValueRef.current) return;
-    if (!confirmedCharacterName) return;
-    const saved = selectCharacterByIgn(readCharactersStore(), confirmedCharacterName)?.familiars as FamiliarsValue | undefined;
-    // react-doctor-disable-next-line no-pass-data-to-parent
-    if (saved) onChange(saved);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (!openId) return;

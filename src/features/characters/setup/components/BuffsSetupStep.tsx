@@ -252,7 +252,7 @@ export default function BuffsSetupStep({
   const statTiers = getStatPotionTiers(primaryStat);
 
   // full_setup derives Maxed Symbols from the Equipment Symbols substep instead (see
-  // withDerivedMaxedSymbols in useCharacterSetupController.ts). Asking it here too would be a
+  // withDerivedMaxedSymbols in setupCommit.ts). Asking it here too would be a
   // duplicate, out-of-order entry point for the same fact.
   // Never for a legacy class, who can't have Sacred Symbols.
   const showMaxedSymbols = (flowId === "maplescouter_setup" || flowId === "buffs_flow") && !classData?.isLegacy;

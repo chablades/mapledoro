@@ -20,7 +20,7 @@ interface SearchEntryScreenProps {
   actions: SearchPaneActions;
 }
 
-const clearDraftButtonStyle = (disabled: boolean): CSSProperties => ({
+const clearDraftButtonStyle: CSSProperties = {
   flexShrink: 0,
   background: "none",
   border: "none",
@@ -30,8 +30,8 @@ const clearDraftButtonStyle = (disabled: boolean): CSSProperties => ({
   fontSize: "0.82rem",
   fontWeight: 800,
   color: theme.muted,
-  cursor: disabled ? "not-allowed" : "pointer",
-});
+  cursor: "pointer",
+};
 
 const draftListboxStyle = (): CSSProperties => ({
   position: "absolute",
@@ -66,7 +66,7 @@ const searchInputStyle = (): CSSProperties => ({
   transition: "outline-color 0.2s ease",
 });
 
-const draftResumeButtonStyle = (disabled: boolean): CSSProperties => ({
+const draftResumeButtonStyle: CSSProperties = {
   flex: 1,
   display: "flex",
   alignItems: "center",
@@ -77,9 +77,9 @@ const draftResumeButtonStyle = (disabled: boolean): CSSProperties => ({
   padding: "0.4rem 0.5rem",
   font: "inherit",
   textAlign: "left",
-  cursor: disabled ? "not-allowed" : "pointer",
+  cursor: "pointer",
   minWidth: 0,
-});
+};
 
 function draftStatusLine(draft: SetupDraftSummary): string {
   if (!draft.started) return "Not started";
@@ -90,12 +90,10 @@ function draftStatusLine(draft: SetupDraftSummary): string {
 
 function DraftOption({
   draft,
-  disabled,
   onResume,
   onClear,
 }: {
   draft: SetupDraftSummary;
-  disabled: boolean;
   onResume: () => void;
   onClear: () => void;
 }) {
@@ -103,10 +101,9 @@ function DraftOption({
     <div style={{ display: "flex", gap: "0.3rem", alignItems: "stretch" }}>
       <button
         type="button"
-        disabled={disabled}
         onClick={onResume}
         className="draft-option"
-        style={draftResumeButtonStyle(disabled)}
+        style={draftResumeButtonStyle}
       >
         <div style={{ width: 32, height: 32, borderRadius: "8px", overflow: "hidden", flexShrink: 0, border: `1px solid ${theme.border}` }}>
           {draft.imgUrl ? (
@@ -132,11 +129,10 @@ function DraftOption({
       </button>
       <button
         type="button"
-        disabled={disabled}
         onClick={onClear}
         title="Clear draft"
         aria-label={`Clear setup draft for ${draft.characterName}`}
-        style={clearDraftButtonStyle(disabled)}
+        style={clearDraftButtonStyle}
       >
         ✕
       </button>
@@ -146,11 +142,9 @@ function DraftOption({
 
 function DraftPicker({
   drafts,
-  disabled,
   actions,
 }: {
   drafts: SetupDraftSummary[];
-  disabled: boolean;
   actions: SearchPaneActions;
 }) {
   const [open, setOpen] = useState(false);
@@ -179,7 +173,6 @@ function DraftPicker({
     <div ref={wrapRef} style={{ position: "relative", marginTop: "0.55rem" }}>
       <button
         type="button"
-        disabled={disabled}
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -194,7 +187,6 @@ function DraftPicker({
             <DraftOption
               key={draft.characterKey}
               draft={draft}
-              disabled={disabled}
               onResume={() => {
                 setOpen(false);
                 actions.resumeDraft(draft.characterKey);
@@ -209,13 +201,13 @@ function DraftPicker({
 }
 
 export default function SearchEntryScreen({ model, actions }: SearchEntryScreenProps) {
-  const { shell, search, profile } = model;
+  const { search, profile } = model;
   const drafts = search.drafts;
 
   return (
     <>
       <style>{`
-        .draft-option:not(:disabled):hover { background: rgba(127,127,127,0.14); }
+        .draft-option:hover { background: rgba(127,127,127,0.14); }
       `}</style>
       <div
         style={{
@@ -225,9 +217,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.65rem", flexWrap: "wrap" }}>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => {
-              if (shell.isUiLocked) return;
               if (profile.isAddingCharacter) {
                 if (search.hasCompletedRequiredFlow) {
                   actions.backFromAddCharacter();
@@ -255,7 +245,6 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           </button>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => actions.runTransitionToMode("import")}
             style={{
               background: "none",
@@ -267,7 +256,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
               color: theme.muted,
               textDecoration: "underline",
               textUnderlineOffset: "2px",
-              cursor: shell.isUiLocked ? "not-allowed" : "pointer",
+              cursor: "pointer",
             }}
           >
             {CHARACTERS_COPY.firstTimeSetup.importButton}
@@ -277,7 +266,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           <h1 style={titleStyle()}>{CHARACTERS_COPY.searchEntry.title}</h1>
           <p style={subtitleStyle()}>{CHARACTERS_COPY.searchEntry.subtitle}</p>
           {drafts.length > 0 && (
-            <DraftPicker drafts={drafts} disabled={shell.isUiLocked} actions={actions} />
+            <DraftPicker drafts={drafts} actions={actions} />
           )}
         </div>
       </div>
@@ -286,7 +275,6 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         <input
           type="text"
           aria-label="In-Game Name"
-          disabled={shell.isUiLocked}
           value={search.query}
           onChange={(event) => actions.queryChange(event.target.value)}
           placeholder="In-Game Name"
@@ -297,15 +285,12 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         />
         <button
           type="submit"
-          disabled={search.isSearching || search.queryInvalid || shell.isUiLocked}
+          disabled={search.isSearching || search.queryInvalid}
           style={{
             ...primaryButtonStyle("0.75rem 1rem"),
             borderRadius: "12px",
             background: search.isSearching || search.queryInvalid ? theme.muted : theme.accent,
-            cursor:
-              search.isSearching || search.queryInvalid || shell.isUiLocked
-                ? "not-allowed"
-                : "pointer",
+            cursor: search.isSearching || search.queryInvalid ? "not-allowed" : "pointer",
           }}
         >
           {search.isSearching

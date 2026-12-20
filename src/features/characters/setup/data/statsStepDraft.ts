@@ -1,8 +1,5 @@
 /*
-  Draft types and serialization for the stats setup step.
-  The step value in SetupStepInputById is a string, so we JSON.stringify/parse
-  the structured draft in and out of that slot.
-
+  Draft types and conversions for the stats setup step.
 */
 
 import type { CharacterMarriage, CharacterSoul, StoredCharacterStats, StoredHyperStat, StoredInnerAbility, StoredTripleStatField } from "../../model/charactersStore";
@@ -92,7 +89,7 @@ export interface StatsStepDraft {
   // Inner Ability (Full setup only): 3 swappable presets, each with 3 independently-
   // tiered lines. A Character Info fact (found in the in-game Stats window), so it
   // lives here rather than on the Equipment step. Committed to
-  // StoredCharacterEquipment.innerAbility on finish (see useCharacterSetupController).
+  // StoredCharacterEquipment.innerAbility on finish (see setupCommit.ts).
   innerAbility?: IADraft;
 
   // Character build options
@@ -482,7 +479,7 @@ export function isStatsSubstepAnyFieldFilled(
  *  isStatsSubstepAnyFieldFilled's doc comment for why.
  *
  *  The standalone Stats tab (stats_flow) always opens pre-seeded from the character's saved
- *  stats (see buildSeededStepTestByStep) and has no reliable just-typed-this signal to gate
+ *  stats (see buildSeededStepDrafts) and has no reliable just-typed-this signal to gate
  *  on, so it stays sanity-only however full the draft already is. An untouched substep, and
  *  stats_flow, require only that filled-in values be sane, not that blank fields be filled.
  *  That is the floor every flow shares: forceComplete and any-field-filled can add stricter

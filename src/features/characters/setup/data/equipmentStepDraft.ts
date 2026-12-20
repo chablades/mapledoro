@@ -91,7 +91,7 @@ export interface EquipmentLike {
  * The active preset's effective weapon/secondary from a live, not-yet-saved Equipment
  * step draft, accounting for presets 1-2 being sparse per-slot overlays on preset 0 (see
  * EquipmentDraft's own comment above). Same per-slot merge as draftPresetToStored in
- * useCharacterSetupController.ts. It lets the Stats step's Quick Questions re-derive Genesis
+ * setupCommit.ts. It lets the Stats step's Quick Questions re-derive Genesis
  * Liberation, Weapon Hand and Ruin Force Shield from this session's in-progress Equipment
  * edits rather than only what was persisted before this session. Without it, clearing the
  * weapon or secondary mid-session and going back to Quick Questions would keep showing the
@@ -134,7 +134,7 @@ export function storedPresetToDraft(preset: StoredEquipmentPreset): SlotMap {
 }
 
 /** Presets 1-2 are stored dense (every slot resolved, see draftPresetToStored's own
- *  fallback-to-base merge in useCharacterSetupController.ts), but the draft/activeGrid
+ *  fallback-to-base merge in setupCommit.ts), but the draft/activeGrid
  *  model needs them sparse, where only a slot diverged from preset 0 appears, so untouched
  *  slots keep mirroring preset 0 live. This diffs the stored preset against the stored base
  *  and keeps only the slots that differ. */

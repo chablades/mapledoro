@@ -21,7 +21,8 @@ import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTERS_COPY } from "../content";
 import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
-import { MAX_CHAMPIONS, type RosterRole } from "../useCharacterSetupController";
+import { MAX_CHAMPIONS } from "../../model/rosterActions";
+import type { RosterRole } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
 import ImportConflictDialog from "./ImportConflictDialog";
 import ChampionSwapDialog from "./ChampionSwapDialog";
@@ -43,7 +44,7 @@ const retryLinksRowStyle: CSSProperties = {
   marginBottom: "0.75rem",
 };
 
-function retryLinkStyle(color: string, locked: boolean): CSSProperties {
+function retryLinkStyle(color: string): CSSProperties {
   return {
     background: "none",
     border: "none",
@@ -53,7 +54,7 @@ function retryLinkStyle(color: string, locked: boolean): CSSProperties {
     fontSize: "0.78rem",
     fontWeight: 700,
     color,
-    cursor: locked ? "not-allowed" : "pointer",
+    cursor: "pointer",
   };
 }
 
@@ -204,7 +205,7 @@ function initialImport(): ImportFileResult | null {
 // above (previewRecordForState/ImportPreviewCard).
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function ImportModeScreen({ model, actions }: ImportModeScreenProps) {
-  const { shell, search, profile } = model;
+  const { search, profile } = model;
   const [initial] = useState(initialImport);
   const [state, setState] = useState<ImportState>(initial?.state ?? { status: "idle" });
   const [role, setRole] = useState<RosterRole>("mule");
@@ -219,7 +220,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
   useEffect(() => { clearPendingImport(); }, []);
 
   function handleBack() {
-    if (shell.isUiLocked) return;
     if (profile.isAddingCharacter) {
       actions.backFromAddCharacter();
       return;
@@ -301,7 +301,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.65rem", flexWrap: "wrap" }}>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={handleBack}
             style={{
               ...secondaryButtonStyle("0.38rem 0.62rem"),
@@ -316,7 +315,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
           </button>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => actions.runTransitionToMode("search")}
             style={{
               background: "none",
@@ -328,7 +326,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
               color: theme.muted,
               textDecoration: "underline",
               textUnderlineOffset: "2px",
-              cursor: shell.isUiLocked ? "not-allowed" : "pointer",
+              cursor: "pointer",
             }}
           >
             {CHARACTERS_COPY.firstTimeSetup.searchButton}
@@ -371,7 +369,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
                 key={option}
                 type="button"
                 aria-pressed={role === option}
-                disabled={shell.isUiLocked}
                 onClick={() => handleRoleChange(option)}
                 style={{
                   border: `1px solid ${role === option ? theme.accent : theme.border}`,
@@ -382,7 +379,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
                   fontWeight: 700,
                   fontSize: "0.78rem",
                   padding: "0.35rem 0.7rem",
-                  cursor: shell.isUiLocked ? "not-allowed" : "pointer",
+                  cursor: "pointer",
                 }}
               >
                 {option === "mule" && CHARACTERS_COPY.importCharacter.roleMule}
@@ -398,18 +395,16 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         <div style={retryLinksRowStyle}>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => fileInputRef.current?.click()}
-            style={retryLinkStyle(theme.muted, shell.isUiLocked)}
+            style={retryLinkStyle(theme.muted)}
           >
             {CHARACTERS_COPY.importCharacter.chooseDifferentFileButton}
           </button>
           {isTouch && (
             <button
               type="button"
-              disabled={shell.isUiLocked}
               onClick={() => scanInputRef.current?.click()}
-              style={retryLinkStyle(theme.muted, shell.isUiLocked)}
+              style={retryLinkStyle(theme.muted)}
             >
               {CHARACTERS_COPY.importCharacter.scanDifferentQrButton}
             </button>
@@ -421,7 +416,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {(state.status === "readyToAdd" || state.status === "championSwap" || state.status === "conflict") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || state.status === "championSwap"}
+            disabled={state.status === "championSwap"}
             onClick={handleAddCharacter}
             style={primaryButtonStyle()}
           >
@@ -431,7 +426,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {(state.status === "idle" || state.status === "error") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || search.isSearching}
+            disabled={search.isSearching}
             onClick={() => fileInputRef.current?.click()}
             style={secondaryButtonStyle()}
           >
@@ -441,7 +436,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {isTouch && (state.status === "idle" || state.status === "error") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || search.isSearching}
+            disabled={search.isSearching}
             onClick={() => scanInputRef.current?.click()}
             style={secondaryButtonStyle()}
           >

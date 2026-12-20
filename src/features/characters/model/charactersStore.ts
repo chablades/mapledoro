@@ -195,11 +195,11 @@ export interface StoredLegionCrystal {
  * `artifactFinalAttackDmg` are the 2 fields MapleScouter's API needs; MapleScouter setup
  * asks for them directly, full_setup derives them from the real Legion Artifact board
  * (`StoredLegionArtifact`, below) instead. See legionArtifactData.ts and
- * useCharacterSetupController.ts's applyScouterLegionForWorld.
+ * setupCommit.ts's applyScouterLegionForWorld.
  */
 export interface StoredScouterLegion {
   // "none" is a deliberate "No Wild Hunter" answer, distinct from `undefined`, which means the
-  // question was never answered. See resolveWhLegionRank in useCharacterSetupController.ts for
+  // question was never answered. See resolveWhLegionRank in setupCommit.ts for
   // why the distinction matters.
   wildHunterRank?: WhLegionRank | "none";
   /** "+1 targets hit on multi-target skills & EXP acquired" artifact is active. */

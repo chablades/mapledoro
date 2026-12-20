@@ -25,11 +25,10 @@ export default function CharacterProfileActionsScreen({
   actions,
   onRequestRemove,
 }: CharacterProfileActionsScreenProps) {
-  const { shell, profile } = model;
+  const { profile } = model;
   const canShow =
     profile.confirmedCharacter &&
     profile.canViewCharacterDirectory &&
-    !profile.showCharacterDirectory &&
     !profile.setupStepActive;
   if (!canShow) return null;
 
@@ -45,14 +44,7 @@ export default function CharacterProfileActionsScreen({
       }}
     >
       <div
-        className={[
-          "profile-actions-card",
-          !shell.isSwitchingToDirectory ? "profile-actions-fade-in" : "",
-          shell.isSwitchingToDirectory ? "profile-to-directory-fade" : "",
-          shell.isDeleteTransitioning ? "deleting" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        className="profile-actions-card profile-actions-fade-in"
         style={{ display: "grid", gap: "0.4rem" }}
       >
         <div
@@ -71,7 +63,6 @@ export default function CharacterProfileActionsScreen({
           <button
             className="profile-action-button tap-target-44"
             type="button"
-            disabled={shell.isUiLocked}
             onClick={profile.isCurrentMainCharacter ? actions.removeCurrentAsMain : actions.setCurrentAsMain}
             style={{
               ...secondaryButtonStyle("0.28rem 0.62rem"),
@@ -88,7 +79,6 @@ export default function CharacterProfileActionsScreen({
             <button
               className="profile-action-button tap-target-44"
               type="button"
-              disabled={shell.isUiLocked}
               onClick={actions.toggleCurrentChampion}
               style={{
                 ...secondaryButtonStyle("0.28rem 0.62rem"),
@@ -106,7 +96,6 @@ export default function CharacterProfileActionsScreen({
           <button
             className="profile-action-button profile-action-danger tap-target-44"
             type="button"
-            disabled={shell.isUiLocked}
             onClick={onRequestRemove}
             aria-label="Remove character"
             style={{ ...dangerButtonStyle(), display: "inline-flex", alignItems: "center", gap: "0.35rem" }}

@@ -18,6 +18,7 @@ const CHANGELOG: ChangelogEntry[] = [
       { type: "added", text: "The Scouter now counts your 3rd Node for most classes, and the Scouter Simulator can change its level." },
       { type: "fixed", text: "Fixed Boss Clear showing a far too low 100% Solo HEXA on characters with very little HEXA." },
       { type: "fixed", text: "Fixed a customized profile Overview layout resetting whenever the character refreshed." },
+      { type: "changed", text: "Each screen of the Characters page now has its own address, so the browser's Back and Forward buttons work there and a profile or setup step can be reloaded or bookmarked." },
     ],
   },
   {

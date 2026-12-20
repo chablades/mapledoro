@@ -1087,7 +1087,7 @@ function deriveStatsSubstepValidation({
   //
   // stats_flow, the profile's standalone Stats tab and showAllStats here, is excluded. Unlike
   // full_setup it opens pre-seeded from the character's saved stats (see
-  // buildSeededStepTestByStep), so any-field-filled would trip on open whether or not anything
+  // buildSeededStepDrafts), so any-field-filled would trip on open whether or not anything
   // was touched this session. There is no reliable just-typed signal to gate on, so it stays
   // sanity-only.
   const anyFieldFilled = !isScouter && !showAllStats

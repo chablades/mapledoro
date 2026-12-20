@@ -5,34 +5,26 @@ import type { MarriageDraft, SetupStepDrafts } from "../setup/types";
 import { clampFlowStepIndex, getRequiredSetupFlowId, type SetupFlowId } from "../setup/flows";
 import type { NormalizedCharacterData } from "./types";
 import { normalizeCharacterKey, normalizeCharacterName } from "./characterKeys";
-import { SETUP_DRAFT_STORAGE_PREFIX, type SetupMode } from "./constants";
+import { SETUP_DRAFT_STORAGE_PREFIX } from "./constants";
 
+/** A setup in progress for a character that is not saved yet: who it is, how far the player
+ *  got, and what they have entered. Removed once the character is saved. */
 export interface SetupDraft {
   version: 1;
   characterKey: string;
-  query: string;
-  setupMode: SetupMode;
-  setupFlowStarted: boolean;
-  autoResumeOnLoad: boolean;
+  /** The flow last open, and the position in it. Step 0 means no flow has been started. */
   activeFlowId: SetupFlowId;
-  completedFlowIds: SetupFlowId[];
-  showFlowOverview: boolean;
-  showCharacterDirectory: boolean;
   setupStepIndex: number;
   setupStepDirection: "forward" | "backward";
-  /** Which substep of the current step (Stats, Equipment, HEXA Matrix) was active. Without
-   *  this, resuming after a full page reload always fell back to substep 0, forgetting how far
-   *  into a multi-screen step the player was. Reported up via each step's onSubstepChange as it
-   *  navigates internally, and 0 for step types without substeps. */
+  /** Which substep of the current step (Stats, Equipment, HEXA Matrix) was active, so a
+   *  reload lands on the same screen of a multi-screen step. 0 for steps without substeps. */
   setupSubstepIndex: number;
   setupStepTestByStep: SetupStepDrafts;
   /** Last-known Next-button validity per "stepId:substepIndex" (or
-   *  "flowId:stepId:substepIndex" for the few steps whose rule differs by flow). See
-   *  SetupStepFrame's onValidityChange. Persisted alongside setupStepTestByStep so
-   *  resuming a draft that was left on invalid data doesn't silently forget that and
-   *  ungate the step-jump dropdown until the step happens to be revisited. */
+   *  "flowId:stepId:substepIndex" for the few steps whose rule differs by flow). Kept with the
+   *  step data so resuming on invalid data does not ungate the step-jump menu. */
   stepValidityById: Record<string, boolean>;
-  confirmedCharacter: NormalizedCharacterData | null;
+  confirmedCharacter: NormalizedCharacterData;
   savedAt: number;
 }
 
@@ -42,12 +34,6 @@ export function makeDraftCharacterKey(character: NormalizedCharacterData) {
 
 function parseDraftActiveFlowId(value: unknown): SetupFlowId {
   return typeof value === "string" ? (value as SetupFlowId) : getRequiredSetupFlowId();
-}
-
-function parseDraftCompletedFlowIds(value: unknown): SetupFlowId[] {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is SetupFlowId => typeof entry === "string")
-    : [];
 }
 
 function legacyMarriageDraft(raw: string): MarriageDraft | undefined {
@@ -98,21 +84,12 @@ function parseSetupDraft(raw: string): SetupDraft | null {
     const parsed = JSON.parse(raw) as Partial<SetupDraft>;
     if (parsed.version !== 1) return null;
     if (!parsed.confirmedCharacter) return null;
-    if (typeof parsed.query !== "string") return null;
     if (typeof parsed.characterKey !== "string" || !parsed.characterKey.trim()) return null;
     const activeFlowId = parseDraftActiveFlowId(parsed.activeFlowId);
-    const completedFlowIds = parseDraftCompletedFlowIds(parsed.completedFlowIds);
     return {
       version: 1,
       characterKey: normalizeCharacterKey(parsed.characterKey),
-      query: parsed.query,
-      setupMode: parsed.setupMode === "search" || parsed.setupMode === "import" ? parsed.setupMode : "search",
-      setupFlowStarted: Boolean(parsed.setupFlowStarted),
-      autoResumeOnLoad: parsed.autoResumeOnLoad !== false,
       activeFlowId,
-      completedFlowIds,
-      showFlowOverview: Boolean(parsed.showFlowOverview) && completedFlowIds.length > 0,
-      showCharacterDirectory: Boolean(parsed.showCharacterDirectory) && completedFlowIds.length > 0,
       setupStepIndex: clampFlowStepIndex(activeFlowId, Number(parsed.setupStepIndex ?? 0)),
       setupStepDirection: parsed.setupStepDirection === "backward" ? "backward" : "forward",
       setupSubstepIndex: parseDraftSetupSubstepIndex(parsed.setupSubstepIndex),
@@ -188,23 +165,6 @@ export function readSetupDraftByKey(characterKey: string): SetupDraft | null {
   return parseSetupDraft(raw);
 }
 
-export function readLastSetupDraft(): SetupDraft | null {
-  if (typeof window === "undefined") return null;
-  let newestDraft: SetupDraft | null = null;
-  for (let i = 0; i < window.localStorage.length; i += 1) {
-    const key = window.localStorage.key(i);
-    if (!key || !key.startsWith(SETUP_DRAFT_STORAGE_PREFIX)) continue;
-    const raw = window.localStorage.getItem(key);
-    if (!raw) continue;
-    const parsed = parseSetupDraft(raw);
-    if (!parsed) continue;
-    if (!newestDraft || parsed.savedAt > newestDraft.savedAt) {
-      newestDraft = parsed;
-    }
-  }
-  return newestDraft;
-}
-
 export function writeSetupDraft(draft: SetupDraft) {
   if (typeof window === "undefined") return;
   try {
@@ -221,7 +181,7 @@ export function removeSetupDraftForCharacter(character: NormalizedCharacterData)
     const characterKey = makeDraftCharacterKey(character);
     window.localStorage.removeItem(getSetupDraftStorageKey(characterKey));
   } catch {
-    return null;
+    // Ignore localStorage failures.
   }
 }
 

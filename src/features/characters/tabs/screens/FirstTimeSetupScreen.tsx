@@ -1,6 +1,6 @@
 import { CHARACTERS_COPY } from "../content";
 import BackToHubLink from "../components/BackToHubLink";
-import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
+import type { SearchPaneActions } from "../paneModels";
 import {
   primaryButtonStyle,
   secondaryButtonStyle,
@@ -9,12 +9,10 @@ import {
 } from "../components/uiStyles";
 
 interface IntroModeScreenProps {
-  model: SearchPaneModel;
   actions: SearchPaneActions;
 }
 
-export default function FirstTimeSetupScreen({ model, actions }: IntroModeScreenProps) {
-  const { shell } = model;
+export default function FirstTimeSetupScreen({ actions }: IntroModeScreenProps) {
 
   return (
     <>
@@ -28,7 +26,6 @@ export default function FirstTimeSetupScreen({ model, actions }: IntroModeScreen
       <div style={{ display: "grid", gap: "0.75rem" }}>
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={() => actions.runTransitionToMode("search")}
           style={{
             ...primaryButtonStyle("0.9rem 1rem"),
@@ -41,9 +38,7 @@ export default function FirstTimeSetupScreen({ model, actions }: IntroModeScreen
         </button>
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={() => {
-            if (shell.isUiLocked) return;
             actions.runTransitionToMode("import");
           }}
           style={{

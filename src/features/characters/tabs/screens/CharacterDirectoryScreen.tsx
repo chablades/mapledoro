@@ -110,12 +110,11 @@ function isCharacterStale(expiresAt: number): boolean {
 interface DirectoryCharacterCardProps {
   character: StoredCharacterRecord;
   showWorld: boolean;
-  isUiLocked: boolean;
   refreshingKeys: ReadonlySet<string>;
   onOpen: (character: StoredCharacterRecord) => void;
 }
 
-function DirectoryCharacterCard({ character, showWorld, isUiLocked, refreshingKeys, onOpen }: DirectoryCharacterCardProps) {
+function DirectoryCharacterCard({ character, showWorld, refreshingKeys, onOpen }: DirectoryCharacterCardProps) {
   const key = toCharacterKey(character);
   const isRefreshing = refreshingKeys.has(key);
   const stale = !isRefreshing && isCharacterStale(character.expiresAt);
@@ -133,7 +132,6 @@ function DirectoryCharacterCard({ character, showWorld, isUiLocked, refreshingKe
     >
       <button
         type="button"
-        disabled={isUiLocked}
         onClick={() => onOpen(character)}
         title={`Last updated: ${formatFetchedAt(character.fetchedAt)}`}
         style={directoryCardButtonStyle()}
@@ -177,7 +175,6 @@ function DirectoryCharacterCard({ character, showWorld, isUiLocked, refreshingKe
 }
 
 interface DirectoryControlsProps {
-  isUiLocked: boolean;
   hasMultipleWorlds: boolean;
   showAllWorlds: boolean;
   worldIds: number[];
@@ -191,7 +188,7 @@ interface DirectoryControlsProps {
 }
 
 function DirectoryControls({
-  isUiLocked, hasMultipleWorlds, showAllWorlds, worldIds, selectedWorldId,
+  hasMultipleWorlds, showAllWorlds, worldIds, selectedWorldId,
   directorySortBy, onWorldChange, onSortChange, activeWorldExportImport,
 }: DirectoryControlsProps) {
   // Both selects render borderless inside a theme.panel pill, so keeping theme.panel
@@ -232,7 +229,6 @@ function DirectoryControls({
           {hasMultipleWorlds ? (
             <select
               aria-label="Filter by world"
-              disabled={isUiLocked}
               value={selectedWorldId ?? "all"}
               onChange={(e) => {
                 const val = e.target.value;
@@ -258,7 +254,6 @@ function DirectoryControls({
         <span style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.muted }}>Sort</span>
         <select
           aria-label="Sort characters by"
-          disabled={isUiLocked}
           value={directorySortBy}
           onChange={(e) => onSortChange(e.target.value as DirectorySortBy)}
           style={{ ...selectStyle, border: "none", padding: "0 0.2rem" }}
@@ -434,7 +429,7 @@ function pagerButtonStyle(disabled: boolean): CSSProperties {
   };
 }
 
-function DirectoryPager({ isUiLocked, page, pageCount, onPageChange }: { isUiLocked: boolean; page: number; pageCount: number; onPageChange: (page: number) => void;
+function DirectoryPager({ page, pageCount, onPageChange }: { page: number; pageCount: number; onPageChange: (page: number) => void;
 }) {
   if (pageCount <= 1) return null;
   const atStart = page <= 0;
@@ -443,9 +438,9 @@ function DirectoryPager({ isUiLocked, page, pageCount, onPageChange }: { isUiLoc
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem", marginTop: "0.65rem" }}>
       <button
         type="button"
-        disabled={isUiLocked || atStart}
+        disabled={atStart}
         onClick={() => onPageChange(page - 1)}
-        style={{ ...pagerButtonStyle(isUiLocked || atStart), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+        style={{ ...pagerButtonStyle(atStart), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
       >
         <NavChevron direction="prev" size={12} /> Prev
       </button>
@@ -454,9 +449,9 @@ function DirectoryPager({ isUiLocked, page, pageCount, onPageChange }: { isUiLoc
       </span>
       <button
         type="button"
-        disabled={isUiLocked || atEnd}
+        disabled={atEnd}
         onClick={() => onPageChange(page + 1)}
-        style={{ ...pagerButtonStyle(isUiLocked || atEnd), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+        style={{ ...pagerButtonStyle(atEnd), display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
       >
         Next <NavChevron direction="next" size={12} />
       </button>
@@ -465,9 +460,6 @@ function DirectoryPager({ isUiLocked, page, pageCount, onPageChange }: { isUiLoc
 }
 
 interface DirectoryRoleViewProps {
-  isUiLocked: boolean;
-  shouldShow: boolean;
-  directoryRevealPhase: number;
   groups: ReturnType<typeof buildDirectoryGroups>;
   maxChampions: number;
   mulesPage: number;
@@ -478,7 +470,7 @@ interface DirectoryRoleViewProps {
 }
 
 function DirectoryRoleView({
-  isUiLocked, shouldShow, directoryRevealPhase, groups, maxChampions,
+  groups, maxChampions,
   mulesPage, onMulesPageChange, onOpen, onAddCharacter, refreshingKeys,
 }: DirectoryRoleViewProps) {
   const {
@@ -486,14 +478,14 @@ function DirectoryRoleView({
     championCharacters, championCharactersForDirectory, otherCharacters,
     sortedCharacters, muleCapacity, canAddCharacter,
   } = groups;
-  const cardProps = { isUiLocked, showWorld: false, onOpen, refreshingKeys };
+  const cardProps = { showWorld: false, onOpen, refreshingKeys };
   const { pageItems: mulesPageItems, pageCount: mulesPageCount, clampedPage: mulesClampedPage } =
     paginate(otherCharacters, mulesPage, DIRECTORY_PAGE_SIZE);
   const isLastMulesPage = mulesClampedPage === mulesPageCount - 1;
 
   return (
     <>
-      <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= 1)}>
+      <section style={getDirectoryRevealStyle(0)}>
         <p className="section-label" style={{ color: theme.muted }}>
           {CHARACTERS_COPY.characterDirectory.mainCharacterLabel}
         </p>
@@ -511,7 +503,7 @@ function DirectoryRoleView({
       </section>
 
       {hasChampionSection && (
-        <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= 2)}>
+        <section style={getDirectoryRevealStyle(1)}>
           <div style={{ borderTop: `1px solid ${theme.border}`, marginBottom: "0.7rem" }} />
           <p className="section-label" style={{ color: theme.muted }}>
             {CHARACTERS_COPY.characterDirectory.championsLabel} ({championCharacters.length}/{maxChampions})
@@ -529,7 +521,7 @@ function DirectoryRoleView({
         </section>
       )}
 
-      <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= (hasChampionSection ? 3 : 2))}>
+      <section style={getDirectoryRevealStyle(hasChampionSection ? 2 : 1)}>
         <div style={{ borderTop: `1px solid ${theme.border}`, marginBottom: "0.7rem" }} />
         <p className="section-label" style={{ color: theme.muted }}>
           {CHARACTERS_COPY.characterDirectory.mulesLabel} ({otherCharacters.length}/{muleCapacity})
@@ -542,7 +534,7 @@ function DirectoryRoleView({
             <button
               type="button"
               onClick={onAddCharacter}
-              disabled={!canAddCharacter || isUiLocked}
+              disabled={!canAddCharacter}
               style={addCharacterButtonStyle(canAddCharacter)}
             >
               <span>+</span>
@@ -552,17 +544,14 @@ function DirectoryRoleView({
             </button>
           )}
         </div>
-        <DirectoryPager isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
+        <DirectoryPager page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
       </section>
     </>
   );
 }
 
 interface DirectoryAllWorldsViewProps {
-  isUiLocked: boolean;
   mergedGroups: ReturnType<typeof buildMergedDirectoryGroups>;
-  shouldShow: boolean;
-  directoryRevealPhase: number;
   championsPage: number;
   onChampionsPageChange: (page: number) => void;
   mulesPage: number;
@@ -579,11 +568,11 @@ interface DirectoryAllWorldsViewProps {
 // real size once merged across several worlds (up to MAX_CHAMPIONS per world for Champions),
 // so both paginate the same way.
 function DirectoryAllWorldsView({
-  isUiLocked, mergedGroups, shouldShow, directoryRevealPhase,
+  mergedGroups,
   championsPage, onChampionsPageChange, mulesPage, onMulesPageChange, refreshingKeys, onOpen,
 }: DirectoryAllWorldsViewProps) {
   const { sortedCharacters, mainCharacters, championCharacters, otherCharacters } = mergedGroups;
-  const cardProps = { isUiLocked, showWorld: true, onOpen, refreshingKeys };
+  const cardProps = { showWorld: true, onOpen, refreshingKeys };
   const hasChampions = championCharacters.length > 0;
   const { pageItems: championsPageItems, pageCount: championsPageCount, clampedPage: championsClampedPage } =
     paginate(championCharacters, championsPage, DIRECTORY_PAGE_SIZE);
@@ -592,7 +581,7 @@ function DirectoryAllWorldsView({
 
   return (
     <>
-      <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= 1)}>
+      <section style={getDirectoryRevealStyle(0)}>
         <p className="section-label" style={{ color: theme.muted }}>
           {CHARACTERS_COPY.characterDirectory.mainCharacterLabel}
         </p>
@@ -612,7 +601,7 @@ function DirectoryAllWorldsView({
       </section>
 
       {hasChampions && (
-        <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= 2)}>
+        <section style={getDirectoryRevealStyle(1)}>
           <div style={{ borderTop: `1px solid ${theme.border}`, marginBottom: "0.7rem" }} />
           <p className="section-label" style={{ color: theme.muted }}>
             {CHARACTERS_COPY.characterDirectory.championsLabel} ({championCharacters.length})
@@ -622,12 +611,12 @@ function DirectoryAllWorldsView({
               <DirectoryCharacterCard key={toCharacterKey(c)} character={c} {...cardProps} />
             ))}
           </div>
-          <DirectoryPager isUiLocked={isUiLocked} page={championsClampedPage} pageCount={championsPageCount} onPageChange={onChampionsPageChange} />
+          <DirectoryPager page={championsClampedPage} pageCount={championsPageCount} onPageChange={onChampionsPageChange} />
         </section>
       )}
 
       {otherCharacters.length > 0 && (
-        <section style={getDirectoryRevealStyle(shouldShow && directoryRevealPhase >= (hasChampions ? 3 : 2))}>
+        <section style={getDirectoryRevealStyle(hasChampions ? 2 : 1)}>
           <div style={{ borderTop: `1px solid ${theme.border}`, marginBottom: "0.7rem" }} />
           <p className="section-label" style={{ color: theme.muted }}>
             {CHARACTERS_COPY.characterDirectory.mulesLabel} ({otherCharacters.length})
@@ -637,7 +626,7 @@ function DirectoryAllWorldsView({
               <DirectoryCharacterCard key={toCharacterKey(c)} character={c} {...cardProps} />
             ))}
           </div>
-          <DirectoryPager isUiLocked={isUiLocked} page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
+          <DirectoryPager page={mulesClampedPage} pageCount={mulesPageCount} onPageChange={onMulesPageChange} />
         </section>
       )}
     </>
@@ -653,7 +642,6 @@ interface CharacterDirectoryScreenProps {
   onDirectorySortByChange: (sortBy: DirectorySortBy) => void;
   directoryWorldFilter: number | null;
   onDirectoryWorldFilterChange: (worldId: number | null) => void;
-  directoryRevealPhase: number;
 }
 
 // This screen resolves between 3 mutually exclusive full-screen states (world import,
@@ -664,9 +652,9 @@ interface CharacterDirectoryScreenProps {
 /* oxlint-disable-next-line lucid/cognitive-complexity */ /* react-doctor-disable-next-line no-high-complexity-react-function */
 export default function CharacterDirectoryScreen({
   model, actions, directorySortBy, onDirectorySortByChange,
-  directoryWorldFilter, onDirectoryWorldFilterChange, directoryRevealPhase,
+  directoryWorldFilter, onDirectoryWorldFilterChange,
 }: CharacterDirectoryScreenProps) {
-  const { setup, directory } = model;
+  const { directory } = model;
   const [legionPanelOpen, setLegionPanelOpen] = useState(false);
   // Keyed on whatever view/sort is active, so switching worlds, toggling All Worlds, or
   // re-sorting naturally resets a section back to page 1 instead of clamping onto whatever
@@ -674,10 +662,6 @@ export default function CharacterDirectoryScreen({
   const [championsPagerState, setChampionsPagerState] = useState<{ key: string; page: number }>({ key: "", page: 0 });
   const [mulesPagerState, setMulesPagerState] = useState<{ key: string; page: number }>({ key: "", page: 0 });
 
-  const inCharacterDirectoryView = setup.showFlowOverview && setup.showCharacterDirectory;
-  if (!inCharacterDirectoryView) return null;
-
-  const shouldShowDirectoryPanel = !setup.isSwitchingToDirectory && directoryRevealPhase > 0;
   const hasMultipleWorlds = directory.worldIds.length > 1;
   const selectedWorldId = directoryWorldFilter;
   const showAllWorlds = selectedWorldId === null && hasMultipleWorlds;
@@ -731,7 +715,6 @@ export default function CharacterDirectoryScreen({
       </div>
       <div style={{ display: "grid", gap: "0.7rem" }}>
         <DirectoryControls
-          isUiLocked={setup.isUiLocked}
           hasMultipleWorlds={hasMultipleWorlds}
           showAllWorlds={showAllWorlds}
           worldIds={directory.worldIds}
@@ -747,10 +730,7 @@ export default function CharacterDirectoryScreen({
         <div style={{ borderTop: `1px solid ${theme.border}` }} />
         {showAllWorlds ? (
           <DirectoryAllWorldsView
-            isUiLocked={setup.isUiLocked}
             mergedGroups={mergedGroups}
-            shouldShow={shouldShowDirectoryPanel}
-            directoryRevealPhase={directoryRevealPhase}
             championsPage={championsPage}
             onChampionsPageChange={handleChampionsPageChange}
             mulesPage={mulesPage}
@@ -760,9 +740,6 @@ export default function CharacterDirectoryScreen({
           />
         ) : (
           <DirectoryRoleView
-            isUiLocked={setup.isUiLocked}
-            shouldShow={shouldShowDirectoryPanel}
-            directoryRevealPhase={directoryRevealPhase}
             groups={groups}
             maxChampions={directory.maxChampions}
             mulesPage={mulesPage}

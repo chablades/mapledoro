@@ -173,7 +173,7 @@ export default function CharacterProfileScreen({
   model,
   actions,
 }: CharacterProfileScreenProps) {
-  const { shell, profile } = model;
+  const { profile } = model;
   if (!profile.confirmedCharacter) return null;
   const roleChips = getProfileRoleChips(
     profile.isCurrentMainCharacter,
@@ -190,7 +190,6 @@ export default function CharacterProfileScreen({
         className={[
           "confirmed-summary-card",
           profile.isSetupContext ? "confirmed-summary-card--setup" : "",
-          shell.isBackTransitioning ? "preview-confirm-fade" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -198,7 +197,6 @@ export default function CharacterProfileScreen({
         <div className="character-profile-nav-row">
           <button
             type="button"
-            disabled={shell.isUiLocked}
             aria-label={CHARACTERS_COPY.characterProfile.viewYourCharactersButton}
             onClick={
               profile.canViewCharacterDirectory

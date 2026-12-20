@@ -257,8 +257,8 @@ export function parseMapleScouterExport(
 
 // ── Draft mapping ───────────────────────────────────────────────────────────
 //
-// Every value ends up in a setup-step draft string (the `stats`, `oz_rings`, `buffs`,
-// `link_skills`, `hexa_matrix` slots of SetupStepInputById). The account-level bits (Wild
+// Every value ends up in a setup-step draft (the `stats`, `oz_rings`, `buffs`,
+// `link_skills`, `hexa_matrix` slots of SetupStepDrafts). The account-level bits (Wild
 // Hunter Legion rank, Legion Artifact) ride in the stats draft's `scouterQuestions` block,
 // which the existing finish path (applyMapleScouterFlow / buildFullSetupRecord ->
 // applyScouterLegionForWorld) already persists per-world, so there is no separate

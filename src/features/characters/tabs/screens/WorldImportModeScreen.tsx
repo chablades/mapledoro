@@ -14,7 +14,8 @@ import {
   type WorldExportPayload,
 } from "../../model/charactersStore";
 import { toCharacterKey } from "../../model/characterKeys";
-import { MAX_CHAMPIONS, MAX_CHARACTERS_PER_WORLD } from "../useCharacterSetupController";
+import { MAX_CHARACTERS_PER_WORLD } from "../../model/constants";
+import { MAX_CHAMPIONS } from "../../model/rosterActions";
 import { WORLD_NAMES } from "../../model/constants";
 import {
   useWorldImportConflictState,
@@ -28,7 +29,7 @@ import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTERS_COPY } from "../content";
-import { formatRoles, type ProfileRole, type SearchPaneActions, type SearchPaneModel } from "../paneModels";
+import { formatRoles, type ProfileRole, type SearchPaneActions } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
 import ImportConflictDialog from "./ImportConflictDialog";
 import ExportMention from "../components/ExportMention";
@@ -274,7 +275,6 @@ function NewCharacterRow({
 }
 
 interface WorldImportConflictViewProps {
-  isUiLocked: boolean;
   payload: WorldExportPayload;
   onImportWorldBulk: (
     resolvedCharacters: StoredCharacterRecord[],
@@ -581,7 +581,7 @@ function partitionWorldImportPayload(payload: WorldExportPayload): {
 // between them (20+ destructured values) and one flat legion-data-conflict block, not nested
 // control flow.
 // react-doctor-disable-next-line no-high-complexity-react-function
-function WorldImportConflictView({ isUiLocked, payload, onImportWorldBulk, onChooseDifferentFile }: WorldImportConflictViewProps) {
+function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferentFile }: WorldImportConflictViewProps) {
 
   // Partitioned once per loaded file, not on every render. selectCharacterByIgn reads the
   // roster fresh from storage, and the conflict set this screen operates on should stay fixed
@@ -728,7 +728,6 @@ function WorldImportConflictView({ isUiLocked, payload, onImportWorldBulk, onCho
 
       <button
         type="button"
-        disabled={isUiLocked}
         onClick={onChooseDifferentFile}
         style={{
           display: "block",
@@ -740,7 +739,7 @@ function WorldImportConflictView({ isUiLocked, payload, onImportWorldBulk, onCho
           fontSize: "0.78rem",
           fontWeight: 700,
           color: theme.muted,
-          cursor: isUiLocked ? "not-allowed" : "pointer",
+          cursor: "pointer",
           marginBottom: "0.75rem",
         }}
       >
@@ -749,7 +748,7 @@ function WorldImportConflictView({ isUiLocked, payload, onImportWorldBulk, onCho
 
       <button
         type="button"
-        disabled={isUiLocked || isOverCap || Boolean(mainConflict) || championOverflowCount > 0}
+        disabled={isOverCap || Boolean(mainConflict) || championOverflowCount > 0}
         onClick={handleConfirm}
         style={{
           ...primaryButtonStyle(),
@@ -852,7 +851,6 @@ async function readWorldImportFile(file: File): Promise<WorldImportFileState> {
 }
 
 interface WorldImportModeScreenProps {
-  model: SearchPaneModel;
   actions: SearchPaneActions;
 }
 
@@ -864,8 +862,7 @@ interface WorldImportModeScreenProps {
 // real transition and narrow centered layout. No lookalike CSS is needed, unlike an earlier
 // attempt that rendered this inside the directory panel and imitated the look with a fade-in
 // class and a width cap.
-export default function WorldImportModeScreen({ model, actions }: WorldImportModeScreenProps) {
-  const { shell } = model;
+export default function WorldImportModeScreen({ actions }: WorldImportModeScreenProps) {
   const [state, setState] = useState<WorldImportFileState>({ status: "idle" });
   // Bumped on every file pick so WorldImportConflictView remounts with fresh resolution
   // state instead of reusing a previous file's stale conflicts and choices. payload alone
@@ -886,7 +883,6 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       <div style={{ marginBottom: "1rem" }}>
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={actions.backToCharactersDirectory}
           style={{
             ...secondaryButtonStyle("0.38rem 0.62rem"),
@@ -914,7 +910,6 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       {state.status === "loaded" ? (
         <WorldImportConflictView
           key={loadNonce}
-          isUiLocked={shell.isUiLocked}
           payload={state.payload}
           onImportWorldBulk={actions.importWorldBulk}
           onChooseDifferentFile={() => fileInputRef.current?.click()}
@@ -922,7 +917,6 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       ) : (
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={() => fileInputRef.current?.click()}
           style={secondaryButtonStyle()}
         >

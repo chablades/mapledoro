@@ -71,7 +71,7 @@ const viewerProfileActions: ProfileScreenActions = {
 };
 
 const viewerProfileSetup: ProfileScreenModel["setup"] = {
-  isUiLocked: false, isDeleteTransitioning: false, lastActiveBookmarkId: null, lastActiveBookmarkSubView: null,
+  lastActiveBookmarkId: null, lastActiveBookmarkSubView: null,
 };
 
 export default function CharacterViewerWorkspace() {

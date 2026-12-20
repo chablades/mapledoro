@@ -148,6 +148,10 @@ const SETUP_FLOW_IDS: readonly SetupFlowId[] = SETUP_FLOWS.map((flow) => flow.id
 
 const QUICK_FLOW_ID: SetupFlowId = "quick_setup";
 
+export function isSetupFlowId(value: string): value is SetupFlowId {
+  return FLOW_BY_ID.has(value as SetupFlowId);
+}
+
 function getSetupFlowById(flowId: SetupFlowId) {
   return FLOW_BY_ID.get(flowId) ?? FLOW_BY_ID.get(QUICK_FLOW_ID)!;
 }

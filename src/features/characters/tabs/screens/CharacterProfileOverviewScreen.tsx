@@ -77,7 +77,7 @@ import { useThemePalette } from "../../../../components/ThemeContext";
  *  read-only viewer (features/characters/viewer) builds just this much. */
 export interface ProfileScreenModel {
   profile: { confirmedCharacter: StoredCharacterRecord | null };
-  setup: Pick<PreviewPaneModel["setup"], "isUiLocked" | "isDeleteTransitioning" | "lastActiveBookmarkId" | "lastActiveBookmarkSubView">;
+  setup: Pick<PreviewPaneModel["setup"], "lastActiveBookmarkId" | "lastActiveBookmarkSubView">;
 }
 
 export type ProfileScreenActions = Pick<
@@ -175,7 +175,7 @@ const editMenuItemStyle = (): CSSProperties => ({
 
 /** The pencil for a bookmark whose inputs come from several setup steps: it opens a menu of them
  *  instead of one step. Closes when focus leaves it or on Escape. */
-function EditMenuButton({ label, items, disabled }: { label: string; items: EditMenuItem[]; disabled: boolean }) {
+function EditMenuButton({ label, items }: { label: string; items: EditMenuItem[] }) {
   const [open, setOpen] = useState(false);
   const readOnly = useContext(ProfileReadOnlyContext);
   if (readOnly) return null;
@@ -192,7 +192,6 @@ function EditMenuButton({ label, items, disabled }: { label: string; items: Edit
           className="tap-target-44"
           aria-label={`Edit ${label}`}
           aria-expanded={open}
-          disabled={disabled}
           onClick={() => setOpen((o) => !o)}
           style={pencilButtonStyle()}
         >
@@ -220,7 +219,7 @@ function EditMenuButton({ label, items, disabled }: { label: string; items: Edit
   );
 }
 
-function BookmarkPageHeader({ label, onEdit, disabled, extraAction, editMenu }: { label: string; onEdit: (() => void) | null; disabled: boolean; extraAction?: ReactNode;
+function BookmarkPageHeader({ label, onEdit, extraAction, editMenu }: { label: string; onEdit: (() => void) | null; extraAction?: ReactNode;
   /** In place of onEdit, a pencil that opens a menu of setup steps. */
   editMenu?: EditMenuItem[];
 }) {
@@ -231,14 +230,13 @@ function BookmarkPageHeader({ label, onEdit, disabled, extraAction, editMenu }: 
         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>{label}</h3>
         {extraAction}
       </div>
-      {editMenu && <EditMenuButton label={label} items={editMenu} disabled={disabled} />}
+      {editMenu && <EditMenuButton label={label} items={editMenu} />}
       {!readOnly && !editMenu && onEdit !== null && (
         <HoverTooltip label={`Edit ${label}`}>
           <button
             type="button"
             className="tap-target-44"
             aria-label={`Edit ${label}`}
-            disabled={disabled}
             onClick={onEdit}
             style={pencilButtonStyle()}
           >
@@ -438,7 +436,7 @@ function resolveGenderCaption(genderOverride: "male" | "female" | "none" | null 
 // Zero real control flow: independent value derivations (gender/marriage lock state, captions,
 // labels) feeding one flat JSX return, no if/loop/early-return.
 // react-doctor-disable-next-line no-high-complexity-react-function
-function BiographyPanel({ character, onEditStep, disabled }: { character: StoredCharacterRecord | null; onEditStep: (flowId: SetupFlowId) => void; disabled: boolean;
+function BiographyPanel({ character, onEditStep }: { character: StoredCharacterRecord | null; onEditStep: (flowId: SetupFlowId) => void;
 }) {
   const overrides = character ? getClassSetupOverrides(character.jobName) : null;
   // Both cards always show, since a class-level lock is a permanent state worth displaying
@@ -469,7 +467,7 @@ function BiographyPanel({ character, onEditStep, disabled }: { character: Stored
           label="Gender"
           caption={genderCaption}
           onClick={() => onEditStep("gender_flow")}
-          disabled={disabled || genderLocked}
+          disabled={genderLocked}
         />
         <BiographyBlock
           filled={hasMarriage}
@@ -477,7 +475,7 @@ function BiographyPanel({ character, onEditStep, disabled }: { character: Stored
           label="Partner"
           caption={marriageCaption}
           onClick={() => onEditStep("marriage_flow")}
-          disabled={disabled || marriageLocked}
+          disabled={marriageLocked}
         />
       </div>
       <div style={{ borderTop: `1px solid ${theme.border}`, width: "100%", maxWidth: 520 }} />
@@ -1408,7 +1406,7 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "10px 16px" }}>
         {mounted && character
           ? <ScouterFigure character={character} simulator={scouterSimulator}
-              editAction={<EditMenuButton label="Scouter" items={scouterEditMenu(character, onEditStep)} disabled={model.setup.isUiLocked} />} />
+              editAction={<EditMenuButton label="Scouter" items={scouterEditMenu(character, onEditStep)} />} />
           : <OverviewFigure label="Scouter" value="—" />}
         <div style={{ display: "flex", gap: 6 }}>
           <WseSlot label="Weapon" item={equipGrid?.weapon} onNavigate={() => onNavigateToGearSlot("weapon")} />
@@ -2354,7 +2352,7 @@ function FamiliarsBookmark({
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {/* Gated on `character`, not `data` -- Familiars is an optional standalone flow never
           bundled into required setup, so a character can exist with no saved familiars data
-          at all. onSetActivePreset (see useCharacterSetupController) builds an empty shell
+          at all. onSetActivePreset (see presetSwitch.ts) builds an empty shell
           on demand, so this works even before the step has ever been visited. */}
       <PresetTabs active={presetIdx} activePreset={activePresetStored} onSelect={setPresetIdx} onSetActive={character ? onSetActivePreset : null} count={FAMILIAR_PRESET_COUNT} />
       <div style={{ display: "flex", gap: 8 }}>
@@ -2657,7 +2655,7 @@ function HexaStatBookmarkView({ character, classData, hexaStatNodes, onSetActive
 
       {/* Gated on `character`, not `hexaStatNodes` -- HEXA Stat is a substep of an optional
           flow, so a character can exist with no saved HEXA Stat data at all. onSetActivePreset
-          (see useCharacterSetupController) builds an empty node shell on demand, so this works
+          (see presetSwitch.ts) builds an empty node shell on demand, so this works
           even before the substep has ever been visited. */}
       <PresetTabs
         active={presetIdx}
@@ -3273,14 +3271,14 @@ function scouterEditMenu(
  *  incomplete, engine data loading, calculation failed) plus the engine notice banner, kept in one
  *  place so Scouter and Stat Efficiency cannot drift apart. Also owns this bookmark's page header.
  *  The result always matches the character's current data, so there is no refresh step. */
-function ScouterResultGate({ character, label, disabled, onEditStep, children }: { character: StoredCharacterRecord; label: string; disabled: boolean;
+function ScouterResultGate({ character, label, onEditStep, children }: { character: StoredCharacterRecord; label: string;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
   children: (entry: ScouterResultEntry) => ReactNode;
 }) {
   const status = useScouterResult(character);
   const readOnly = useContext(ProfileReadOnlyContext);
   const editMenu = status.kind === "unsupported" ? undefined : scouterEditMenu(character, onEditStep);
-  const header = <BookmarkPageHeader label={label} onEdit={null} disabled={disabled} editMenu={editMenu} />;
+  const header = <BookmarkPageHeader label={label} onEdit={null} editMenu={editMenu} />;
 
   if (status.kind === "unsupported") {
     return (
@@ -3358,7 +3356,7 @@ function ScouterResultGate({ character, label, disabled, onEditStep, children }:
 // action-bar nav was removed: its forward direction duplicated clicking a boss banner or using
 // the Quick View dropdown, and the back-only button left over did not earn a dedicated row, so
 // it moved into BossSpotlight's header.
-function ScouterBookmark({ character, label, disabled, view, onViewChange, selectedBossIndex, onSelectedBossIndexChange, onEditStep, scouterSimulator }: { character: StoredCharacterRecord; label: string; disabled: boolean; view: ScouterBookmarkView; onViewChange: (v: ScouterBookmarkView) => void;
+function ScouterBookmark({ character, label, view, onViewChange, selectedBossIndex, onSelectedBossIndexChange, onEditStep, scouterSimulator }: { character: StoredCharacterRecord; label: string; view: ScouterBookmarkView; onViewChange: (v: ScouterBookmarkView) => void;
   selectedBossIndex: number; onSelectedBossIndexChange: (i: number) => void;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
   scouterSimulator: ScouterSimulatorController;
@@ -3366,7 +3364,7 @@ function ScouterBookmark({ character, label, disabled, view, onViewChange, selec
   const [simulatorDialogOpen, setSimulatorDialogOpen] = useState(false);
   const simulated = scouterSimulator.active;
   return (
-    <ScouterResultGate character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
+    <ScouterResultGate character={character} label={label} onEditStep={onEditStep}>
       {(entry) => (
         <>
           <SimulatedValuesMarker visible={simulated !== null} onReset={scouterSimulator.reset} />
@@ -3442,11 +3440,11 @@ function SimulatedValuesMarker({ visible, onReset }: { visible: boolean; onReset
 // figures are all present in that same entry. Keyed by character so the table's typed amounts
 // and unit choice do not carry onto the next one, the same guard EquipmentBookmark's key
 // provides.
-function StatEfficiencyBookmark({ character, label, disabled, onEditStep }: { character: StoredCharacterRecord; label: string; disabled: boolean;
+function StatEfficiencyBookmark({ character, label, onEditStep }: { character: StoredCharacterRecord; label: string;
   onEditStep: (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean, subView?: string) => void;
 }) {
   return (
-    <ScouterResultGate character={character} label={label} disabled={disabled} onEditStep={onEditStep}>
+    <ScouterResultGate character={character} label={label} onEditStep={onEditStep}>
       {(entry) => (entry.specEfficiency ? (
         <StatEfficiencyPanel key={character.characterName} character={character} eff={entry.specEfficiency} />
       ) : (
@@ -3558,7 +3556,7 @@ function BookmarkPageBody({
     const setupBookmarkActions: PreviewPaneActions = { ...setupTab.actions, startOptionalFlow: onEditStep };
     return (
       <>
-        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} />
         <SetupBookmark model={setupTab.model} actions={setupBookmarkActions} />
       </>
     );
@@ -3570,8 +3568,8 @@ function BookmarkPageBody({
   if (active.id === "gender_marriage") {
     return (
       <>
-        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
-        <BiographyPanel character={character} onEditStep={onEditStep} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} />
+        <BiographyPanel character={character} onEditStep={onEditStep} />
       </>
     );
   }
@@ -3586,7 +3584,7 @@ function BookmarkPageBody({
     const statsHeaderLabel = statsBookmarkHeaderLabel(statsView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader label={statsHeaderLabel} onEdit={editStats} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={statsHeaderLabel} onEdit={editStats} />
         <StatsBookmark
           character={character}
           view={statsView}
@@ -3605,7 +3603,7 @@ function BookmarkPageBody({
     const equipmentHeaderLabel = equipmentBookmarkHeaderLabel(equipmentView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader label={equipmentHeaderLabel} onEdit={editEquipment} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={equipmentHeaderLabel} onEdit={editEquipment} />
         <EquipmentBookmark
           key={character?.characterName}
           character={character}
@@ -3625,7 +3623,7 @@ function BookmarkPageBody({
   if (active.id === "v_matrix") {
     return (
       <>
-        <BookmarkPageHeader label={active.pageLabel} onEdit={isVMatrixAvailable(character) ? onEdit : null} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={isVMatrixAvailable(character) ? onEdit : null} />
         <VMatrixBookmark character={character} />
       </>
     );
@@ -3641,7 +3639,7 @@ function BookmarkPageBody({
     const hexaHeaderLabel = hexaMatrixBookmarkHeaderLabel(hexaView, active.pageLabel);
     return (
       <>
-        <BookmarkPageHeader label={hexaHeaderLabel} onEdit={hexaAvailable ? editHexa : null} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={hexaHeaderLabel} onEdit={hexaAvailable ? editHexa : null} />
         <HexaMatrixBookmark character={character} view={hexaView} onViewChange={setHexaView} onSetActivePreset={actions.setHexaStatActivePreset} />
       </>
     );
@@ -3653,7 +3651,7 @@ function BookmarkPageBody({
   if (active.id === "familiars") {
     return (
       <>
-        <BookmarkPageHeader label={active.pageLabel} onEdit={onEdit} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={onEdit} />
         <FamiliarsBookmark character={character} onSetActivePreset={actions.setFamiliarsActivePreset} />
       </>
     );
@@ -3664,7 +3662,7 @@ function BookmarkPageBody({
   if (active.id === "exp") {
     return (
       <>
-        <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />
+        <BookmarkPageHeader label={active.pageLabel} onEdit={null} />
         <ExpBookmark character={character} />
       </>
     );
@@ -3678,13 +3676,12 @@ function BookmarkPageBody({
     const scouterSpotlightBoss = resolveBossDisplayName(BOSS_CLEAR_GROUPS, scouterSelectedBossIndex);
     const scouterHeaderLabel = scouterBookmarkHeaderLabel(scouterView, active.pageLabel, scouterSpotlightBoss);
     if (!character) {
-      return <BookmarkPageHeader label={scouterHeaderLabel} onEdit={null} disabled={setup.isUiLocked} />;
+      return <BookmarkPageHeader label={scouterHeaderLabel} onEdit={null} />;
     }
     return (
       <ScouterBookmark
         character={character}
         label={scouterHeaderLabel}
-        disabled={setup.isUiLocked}
         view={scouterView}
         onViewChange={setScouterView}
         selectedBossIndex={scouterSelectedBossIndex}
@@ -3697,9 +3694,9 @@ function BookmarkPageBody({
 
   if (active.id === "efficiency") {
     if (!character) {
-      return <BookmarkPageHeader label={active.pageLabel} onEdit={null} disabled={setup.isUiLocked} />;
+      return <BookmarkPageHeader label={active.pageLabel} onEdit={null} />;
     }
-    return <StatEfficiencyBookmark character={character} label={active.pageLabel} disabled={setup.isUiLocked} onEditStep={onEditStep} />;
+    return <StatEfficiencyBookmark character={character} label={active.pageLabel} onEditStep={onEditStep} />;
   }
 
   // Every BookmarkId is handled by an explicit branch above; TS can't prove that
@@ -3855,7 +3852,7 @@ export default function CharacterProfileOverviewScreen({
 
   return (
     <ProfileReadOnlyContext value={readOnly}>
-    <div className={`profile-binder${model.setup.isDeleteTransitioning ? " profile-binder-closing" : ""}`}>
+    <div className="profile-binder">
       <div
         className="profile-binder-page"
         role="tabpanel"

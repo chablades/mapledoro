@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
 import ConfirmModal from "../../../../components/ConfirmModal";
 import FirstTimeSetupScreen from "../screens/FirstTimeSetupScreen";
@@ -18,8 +18,7 @@ interface SearchPaneCardProps {
 // delegation to its own pre-extracted screen component.
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) {
-  const { shell, profile } = model;
-  const searchCardRef = useRef<HTMLElement | null>(null);
+  const { profile } = model;
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
   // Reset the confirm-modal intent synchronously during render (not a watching effect)
@@ -31,17 +30,6 @@ export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) 
   }
 
   useEffect(() => {
-    const element = searchCardRef.current;
-    if (!element) return;
-    if (shell.isSwitchingToDirectory) {
-      const height = element.getBoundingClientRect().height;
-      Object.assign(element.style, { height: `${height}px`, minHeight: `${height}px` });
-      return;
-    }
-    Object.assign(element.style, { height: "", minHeight: "" });
-  }, [shell.isSwitchingToDirectory]);
-
-  useEffect(() => {
     document.documentElement.classList.toggle("scroll-locked", showRemoveConfirm);
     return () => {
       document.documentElement.classList.remove("scroll-locked");
@@ -51,39 +39,22 @@ export default function SearchPaneCard({ model, actions }: SearchPaneCardProps) 
   return (
     <>
       <section
-        ref={searchCardRef}
-        className={[
-          "character-search-panel",
-          "search-card",
-          shell.isConfirmFadeOut || shell.isModeTransitioning || shell.isBackTransitioning
-            ? "confirm-fade"
-            : "",
-          shell.isSwitchingToDirectory ? "profile-to-directory-fade" : "",
-          shell.isDeleteTransitioning ? "deleting" : "",
-          !shell.isConfirmFadeOut && !shell.isModeTransitioning && shell.isSearchFadeIn
-            ? "search-fade-in"
-            : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        style={{
-          ...panelCardStyle("1.5rem"),
-          visibility: shell.isDraftHydrated ? "visible" : "hidden",
-        }}
+        className="character-search-panel search-card search-fade-in"
+        style={panelCardStyle("1.5rem")}
       >
         {model.search.setupMode === "intro" && (
-          <FirstTimeSetupScreen model={model} actions={actions} />
+          <FirstTimeSetupScreen actions={actions} />
         )}
         {model.search.setupMode === "import" && (
           <ImportModeScreen model={model} actions={actions} />
         )}
         {model.search.setupMode === "worldImport" && (
-          <WorldImportModeScreen model={model} actions={actions} />
+          <WorldImportModeScreen actions={actions} />
         )}
-        {model.search.setupMode === "search" && !model.search.setupFlowStarted && (
+        {model.search.setupMode === "search" && !profile.confirmedCharacter && (
           <SearchEntryScreen model={model} actions={actions} />
         )}
-        {model.search.setupMode === "search" && model.search.setupFlowStarted && (
+        {model.search.setupMode === "search" && profile.confirmedCharacter && (
           <CharacterProfileScreen model={model} actions={actions} />
         )}
       </section>

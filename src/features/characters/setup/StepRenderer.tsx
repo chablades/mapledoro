@@ -137,7 +137,7 @@ export default function StepRenderer({
     case "v_matrix":
       return (
         <VMatrixSetupStep
-          key={key} {...frame} jobName={jobName} direction={direction} confirmedCharacterName={confirmedCharacterName}
+          key={key} {...frame} jobName={jobName} direction={direction}
           value={drafts.v_matrix} onChange={(levels) => onDraftChange({ v_matrix: levels })}
         />
       );
@@ -145,7 +145,7 @@ export default function StepRenderer({
       return (
         <HexaMatrixSetupStep
           key={key} {...frame} {...substeps} flowId={flowId} jobName={jobName}
-          onValidityChange={onValidityChange} confirmedCharacterName={confirmedCharacterName}
+          onValidityChange={onValidityChange}
           characterRoster={characterRoster} confirmedWorldId={confirmedWorldId} characterLevel={characterLevel}
           value={drafts.hexa_matrix} onChange={(hexa) => onDraftChange({ hexa_matrix: hexa })}
         />
@@ -153,7 +153,7 @@ export default function StepRenderer({
     case "familiars":
       return (
         <FamiliarsSetupStep
-          key={key} {...frame} confirmedCharacterName={confirmedCharacterName}
+          key={key} {...frame}
           value={drafts.familiars} onChange={(familiars) => onDraftChange({ familiars })}
         />
       );

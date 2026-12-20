@@ -1,4 +1,4 @@
-import { CHARACTERS_TRANSITION_MS } from "./useSetupFlowTransitions";
+import { CHARACTERS_TRANSITION_MS } from "./transitionTimings";
 import { theme } from "../../../components/themes";
 
 export function getCharacterSetupFlowStyles() {
@@ -50,11 +50,6 @@ export function getCharacterSetupFlowStyles() {
           align-items: start;
         }
 
-        .characters-content.suppress-layout .search-pane,
-        .characters-content.suppress-layout .preview-pane {
-          transition: none !important;
-        }
-
         .search-pane {
           flex: 1 1 auto;
           min-width: 0;
@@ -66,34 +61,6 @@ export function getCharacterSetupFlowStyles() {
           transition:
             opacity var(--characters-standard) ease,
             transform var(--characters-standard) ease;
-        }
-
-        .search-card.confirm-fade {
-          opacity: 0;
-          transform: translateY(8px);
-        }
-
-        .search-card.profile-to-directory-fade,
-        .setup-panel.profile-to-directory-fade {
-          animation: profileToDirectoryOut var(--characters-fast) ease forwards !important;
-        }
-
-        .profile-actions-card.profile-to-directory-fade {
-          animation: profileToDirectoryOut var(--characters-fast) ease forwards !important;
-        }
-
-        .setup-step-content.profile-to-directory-fade,
-        .confirmed-summary-card.profile-to-directory-fade {
-          animation: profileToDirectoryFadeOnly var(--characters-fast) ease forwards !important;
-        }
-
-        /* Deleting reuses these same profile-to-directory-fade elements, but slowed down to
-           match .profile-binder-closing's own duration below -- otherwise this fade reaches
-           opacity 0 at --characters-fast (160ms) and hides the rest of the binder's closing
-           animation before it's had a chance to actually be seen. Same specificity (2 classes)
-           as the rules above, so source order (this comes after) settles the tie. */
-        .profile-to-directory-fade.deleting {
-          animation-duration: var(--characters-slow) !important;
         }
 
         .profile-actions-card {
@@ -124,19 +91,9 @@ export function getCharacterSetupFlowStyles() {
           animation-timing-function: ease;
         }
 
+        /* Waits for the pane to finish widening before the card fades up into it. */
         .preview-card {
-          transition:
-            opacity var(--characters-standard) ease,
-            transform var(--characters-standard) ease;
-        }
-
-        .preview-card.confirm-fade {
-          opacity: 0;
-          transform: translateY(8px);
-        }
-
-        .preview-card.back-fade {
-          animation: previewBackFade var(--characters-standard) ease forwards;
+          animation: searchCardFadeIn var(--characters-standard) ease var(--characters-slow) both;
         }
 
         .image-skeleton-wrap {
@@ -249,19 +206,6 @@ export function getCharacterSetupFlowStyles() {
           max-width: 340px;
         }
 
-        .characters-content.profile-view .search-pane {
-          flex: 0 0 340px;
-          max-width: 340px;
-        }
-
-        .characters-content.profile-view .preview-pane {
-          flex: 0 0 0;
-          max-width: 0;
-          overflow: hidden;
-          opacity: 0;
-          transform: translateY(8px);
-        }
-
         .characters-content.has-preview .preview-pane {
           flex-basis: 360px;
           max-width: 360px;
@@ -315,38 +259,8 @@ export function getCharacterSetupFlowStyles() {
           animation: previewSwap var(--characters-standard) ease;
         }
 
-        .preview-confirm-fade {
-          opacity: 0 !important;
-          transform: none !important;
-          transition: opacity var(--characters-standard) ease;
-        }
-
-        .preview-content.back-fade-content {
-          animation: previewBackFade var(--characters-standard) ease forwards;
-        }
-
         .setup-panel {
-          opacity: 0;
-          transform: translateY(8px);
-          transition:
-            opacity var(--characters-standard) ease,
-            transform var(--characters-standard) ease;
-        }
-
-        .setup-panel.setup-panel-visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
-
-        .setup-panel.setup-panel-fade {
-          opacity: 0 !important;
-          transform: translateY(8px) !important;
-        }
-
-        .setup-panel.setup-finish-fade {
-          opacity: 0 !important;
-          transform: none !important;
-          transition: opacity var(--characters-standard) ease !important;
+          animation: searchCardFadeIn var(--characters-search-fade) ease;
         }
 
         .setup-step-content {
@@ -400,11 +314,6 @@ export function getCharacterSetupFlowStyles() {
           to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes previewBackFade {
-          from { opacity: 1; transform: translateY(0); }
-          to { opacity: 0; transform: translateY(8px); }
-        }
-
         @keyframes imageShimmer {
           100% { transform: translateX(120%); }
         }
@@ -427,35 +336,6 @@ export function getCharacterSetupFlowStyles() {
         @keyframes profileActionsFadeIn {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes profileToDirectoryOut {
-          from { opacity: 1; transform: translateY(0); }
-          to { opacity: 0; transform: translateY(8px); }
-        }
-
-        @keyframes profileToDirectoryFadeOnly {
-          from { opacity: 1; transform: none; }
-          to { opacity: 0; transform: none; }
-        }
-
-        /* Runs on the .profile-binder element itself alongside the ancestor panels' own
-           profile-to-directory-fade (slowed to match via the .deleting modifier above), so a
-           deletion reads as the binder itself closing rather than a generic cross-fade -- see
-           isDeleteTransitioning's own comment in useCharacterSetupController.ts. Collapses
-           toward the spine's edge (left on desktop, top on mobile via the --binder-close-s*
-           override below) like the pages folding shut into the binder's cover, using scale()
-           on both axes driven by CSS vars rather than two separate keyframes for the two
-           directions. Duration matches --characters-slow (not -fast) -- the first version used
-           -fast and was too quick to actually register as a deliberate animation. */
-        @keyframes profileBinderClose {
-          from { opacity: 1; transform: scale(1, 1); }
-          to { opacity: 0; transform: scale(var(--binder-close-sx, 0.05), var(--binder-close-sy, 1)); }
-        }
-
-        .profile-binder-closing {
-          transform-origin: left center;
-          animation: profileBinderClose var(--characters-slow) ease forwards;
         }
 
         @media (max-width: 860px) {
@@ -560,9 +440,7 @@ export function getCharacterSetupFlowStyles() {
           }
 
           .characters-content.setup-active .search-pane,
-          .characters-content.setup-active .preview-pane,
-          .characters-content.profile-view .search-pane,
-          .characters-content.profile-view .preview-pane {
+          .characters-content.setup-active .preview-pane {
             flex: 0 0 auto;
             max-width: 100%;
             width: 100%;
@@ -573,8 +451,7 @@ export function getCharacterSetupFlowStyles() {
             min-width: 0;
           }
 
-          .characters-content.setup-active .search-pane,
-          .characters-content.profile-view .search-pane {
+          .characters-content.setup-active .search-pane {
             order: 1;
           }
 
@@ -985,15 +862,9 @@ export function getCharacterSetupFlowStyles() {
             padding-bottom: 14px;
           }
 
-
           /* The binder's spine reorders to the top on mobile (.profile-binder-spine above),
              so the closing animation should collapse toward the top edge here instead of the
              left edge desktop uses. */
-          .profile-binder-closing {
-            transform-origin: top center;
-            --binder-close-sx: 1;
-            --binder-close-sy: 0.05;
-          }
 
           /* Familiars' "Equipped Badges" staggers its second row of 4 by half a badge width
              (matches the in-game brick-offset look) -- on a narrow viewport that offset alone

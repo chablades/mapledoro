@@ -11,7 +11,8 @@ import {
   type WorldExportPayload,
 } from "../model/charactersStore";
 import { toCharacterKey } from "../model/characterKeys";
-import { MAX_CHAMPIONS, MAX_CHARACTERS_PER_WORLD } from "./useCharacterSetupController";
+import { MAX_CHARACTERS_PER_WORLD } from "../model/constants";
+import { MAX_CHAMPIONS } from "../model/rosterActions";
 import type { ProfileRole } from "./paneModels";
 
 type Choice = "mine" | "imported";
@@ -224,8 +225,8 @@ export function useWorldImportConflictState(
   const resolvedCharacters = [...selectedNewCharacters, ...resolvedConflicts];
   const removedResidentKeys = Array.from(deselectedResidentKeys);
 
-  // Same "upsert by key, then drop removed" merge importWorldBulk itself performs (see
-  // useCharacterSetupController.ts), mirrored here purely to preview the resulting
+  // Same "upsert by key, then drop removed" merge importWorld itself performs (see
+  // rosterActions.ts), mirrored here purely to preview the resulting
   // per-world count before committing. Every resolved character's worldID already reflects
   // where it will end up: payload.worldID for imported or customized conflicts and new
   // characters, and wherever it already was for "keep mine" conflicts.

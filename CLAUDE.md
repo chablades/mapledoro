@@ -17,7 +17,7 @@ MapleDoro is a MapleStory community web app (character tracking, gameplay tools,
 
 Tool output stays in context for every later request, so one careless command inflates the whole session.
 
-- **Never Read whole**; grep for the entries you need. Data: anything under `manifests/` (up to 35 MB), `public/data/`, `*.generated.ts`, mystic-frontier `potentialsData.ts` and `familiarTraits.ts`, `familiarsData.ts`, `hexa-classes.ts`, `cubing-data.ts`, `exp-calculator-data.ts`. Components: `CharacterProfileOverviewScreen.tsx`, `useCharacterSetupController.ts`, `ExpCalculatorWorkspace.tsx`, `StatsSetupStep.tsx`, `EquipmentSetupStep.tsx`.
+- **Never Read whole**; grep for the entries you need. Data: anything under `manifests/` (up to 35 MB), `public/data/`, `*.generated.ts`, mystic-frontier `potentialsData.ts` and `familiarTraits.ts`, `familiarsData.ts`, `hexa-classes.ts`, `cubing-data.ts`, `exp-calculator-data.ts`. Components: `CharacterProfileOverviewScreen.tsx`, `ExpCalculatorWorkspace.tsx`, `StatsSetupStep.tsx`, `EquipmentSetupStep.tsx`.
 - **Anchor greps to a specific name**, never a family. Bash truncates long output *silently*, so a wide pattern returns a confidently incomplete answer rather than an error.
 - Prefer targeted `offset`/`limit` Reads once you know where you're going.
 

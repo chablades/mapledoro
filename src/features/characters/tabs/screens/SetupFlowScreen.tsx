@@ -6,7 +6,7 @@ import { readCharactersStore, selectCharacterById, type StoredScouterLegion, typ
 import { toCharacterKey } from "../../model/characterKeys";
 import { findScouterSetupGap } from "../../scouter/scouterApi";
 import { getClassSetupOverrides } from "../../setup/data/nexonJobMapping";
-import { getVisibleSteps, getVisibleStepInfo, getRequiredSetupFlowId, getStepSubsteps, getFirstInvalidStepIndex, getFirstInvalidSubstepIndex, getFlowStepByIndex, getStepValidityKey } from "../../setup/flows";
+import { getVisibleSteps, getVisibleStepInfo, getStepSubsteps, getFirstInvalidStepIndex, getFirstInvalidSubstepIndex, getFlowStepByIndex, getStepValidityKey } from "../../setup/flows";
 
 interface SetupFlowScreenProps {
   model: PreviewPaneModel;
@@ -43,7 +43,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   // quick flow hasn't been completed yet. Once it has, step 0 shows the character's profile
   // instead (see getActiveScreenId in PreviewSetupPane.tsx), so the "Setup selection" menu
   // entry would be a misleading label there and is omitted.
-  const canBackToIntro = !setup.completedFlowIds.includes(getRequiredSetupFlowId());
+  const canBackToIntro = !setup.characterIsSaved;
   // Mirrors the Next button's own gate (SetupStepFrame's nextDisabled, reported up via
   // onValidityChange): forward jumps are blocked past the earliest step (in this
   // flow's order) whose last-known validity is false. Recomputed from the persisted

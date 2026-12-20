@@ -19,7 +19,7 @@ interface SetupFlowButtonsProps extends SetupIntroScreenProps {
   isProfileBookmark?: boolean;
 }
 
-function skipButtonStyle(disabled: boolean): CSSProperties {
+function skipButtonStyle(): CSSProperties {
   return {
     position: "absolute",
     top: 0,
@@ -31,14 +31,13 @@ function skipButtonStyle(disabled: boolean): CSSProperties {
     fontWeight: 700,
     fontSize: "0.8rem",
     padding: "0.3rem 0.4rem",
-    cursor: disabled ? "not-allowed" : "pointer",
+    cursor: "pointer",
   };
 }
 
 /** The Quick, MapleScouter and Full setup flow picker. Shared between the first-run intro
  *  screen and the profile binder's Setup bookmark, used when re-entering setup later. */
 export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlowButtonsProps) {
-  const { setup } = model;
   const jobName = model.profile.confirmedCharacter?.jobName ?? "";
   const overrides = getClassSetupOverrides(jobName);
   const quickStepCount = getFlowStepCount("quick_setup");
@@ -65,7 +64,6 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
           </p>
           <button
             type="button"
-            disabled={setup.isUiLocked}
             onClick={() => actions.startOptionalFlow("quick_setup")}
             style={{
               ...secondaryButtonStyle("0.65rem 0.9rem"),
@@ -85,7 +83,6 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
       {!quickSetupAllSkipped && (
         <button
           type="button"
-          disabled={setup.isUiLocked}
           onClick={() => actions.startOptionalFlow("quick_setup")}
           style={{
             ...secondaryButtonStyle("0.65rem 0.9rem"),
@@ -103,7 +100,6 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
       )}
       <button
         type="button"
-        disabled={setup.isUiLocked}
         onClick={() => actions.startOptionalFlow("maplescouter_setup")}
         style={{
           ...secondaryButtonStyle("0.65rem 0.9rem"),
@@ -123,7 +119,6 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
       </button>
       <button
         type="button"
-        disabled={setup.isUiLocked}
         onClick={() => actions.startOptionalFlow("full_setup")}
         style={{
           ...primaryButtonStyle("0.65rem 0.9rem"),
@@ -143,9 +138,7 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
 }
 
 export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScreenProps) {
-  const { setup } = model;
-  if (setup.showFlowOverview || setup.setupStepIndex !== 0) return null;
-  const isAdditionalCharacterSetup = setup.hasCompletedRequiredSetupEver;
+  const isAdditionalCharacterSetup = model.setup.hasCompletedRequiredSetupEver;
   const title = isAdditionalCharacterSetup
     ? CHARACTERS_COPY.quickSetupIntro.additionalTitle
     : CHARACTERS_COPY.quickSetupIntro.firstTitle;
@@ -170,9 +163,8 @@ export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScre
       {!quickSetupAllSkipped && (
         <button
           type="button"
-          disabled={setup.isUiLocked}
           onClick={() => actions.skipSetupEntirely()}
-          style={skipButtonStyle(setup.isUiLocked)}
+          style={skipButtonStyle()}
           onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
           onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
         >

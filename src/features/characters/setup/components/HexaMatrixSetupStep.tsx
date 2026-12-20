@@ -17,7 +17,6 @@ import { resourceImageUrl } from "../../../../lib/mapleResource";
 import { getClassDataByNexonJobName } from "../data/classSkillData";
 import type { HexaStatEntry, HexaStatSlot, HexaStatNode } from "../data/hexaStatData";
 import { HEXA_STAT_OPTIONS, HEXA_STAT_NODE_MAX_LEVEL, getHexaStatBonus, getMainStatLabel, getAttackLabel, hexaStatSlotLevelSum } from "../data/hexaStatData";
-import { readSavedHexaValue } from "../data/hexaMatrixDraft";
 import SetupStepFrame from "./SetupStepFrame";
 import { CopyFromPreset } from "./CopyFromPreset";
 import { LeveledIconTile } from "./LeveledIconTile";
@@ -41,7 +40,6 @@ interface HexaMatrixSetupStepProps {
   characterRoster?: import("../../model/charactersStore").StoredCharacterRecord[];
   confirmedWorldId?: number;
   characterLevel?: number;
-  confirmedCharacterName?: string;
   value: HexaMatrixDraft | undefined;
   onChange: (value: HexaMatrixDraft) => void;
   onBack: () => void;
@@ -1039,7 +1037,7 @@ function hexaStatFrameProps(
 
 export default function HexaMatrixSetupStep({
   step, flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange,
-  confirmedCharacterName, characterLevel, value, onChange, onBack, onNext, onFinish,
+  characterLevel, value, onChange, onBack, onNext, onFinish,
 }: HexaMatrixSetupStepProps) {
   // MapleScouter only needs hexa skill levels, so the HEXA Stat substep is gated out
   // of that flow (mirrors how Stats gates its hyper-stat substep). Two substeps
@@ -1048,7 +1046,6 @@ export default function HexaMatrixSetupStep({
   const substepCount = showHexaStat ? 2 : 1;
   const classData = getClassDataByNexonJobName(jobName);
   const classDef = classData?.id ? findClassById(classData.id) : null;
-  const initialValueRef = useRef(value);
 
   const [substep, setSubstep] = useState(() => targetSubstep ?? (direction === "backward" && showHexaStat ? 1 : 0));
   // Reports the mount-time default once (so entering a step "backward," which starts
@@ -1080,18 +1077,6 @@ export default function HexaMatrixSetupStep({
   function markLevelTouched(key: string) {
     setTouchedLevels((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
   }
-
-  // One-shot mount-time backfill from the character's saved tools data, only when this step
-  // lands blank. It can't run during render, since it depends on a client-only localStorage
-  // read. Not worth lifting into the parent controller, which owns none of this step's
-  // domain logic, for a fetch that fires once at mount.
-  useEffect(() => {
-    if (initialValueRef.current) return;
-    const saved = readSavedHexaValue(classDef, confirmedCharacterName);
-    // react-doctor-disable-next-line no-pass-data-to-parent
-    if (saved) onChange(saved);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!classDef) {
     return (

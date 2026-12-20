@@ -24,7 +24,6 @@ import {
   ARCANE_AREAS, SACRED_AREAS, GRAND_SACRED_AREAS,
   ARCANE_MAX_LEVEL, SACRED_MAX_LEVEL, type SymbolArea,
 } from "../../../tools/symbols/symbol-data";
-import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import { getClassDataByNexonJobName } from "../data/classSkillData";
 import {
   equippedOzLevel, fitsSkillSlot, gridSkillSlotKind, isRingKey, isSpecialSkillRing, skillRingFits, skillRingHost,
@@ -35,11 +34,27 @@ import { statusText } from "../../../../components/statusColors";
 import { branchMaskForClass, weaponPrefixesForClass, secondarySpecForClass, isShieldId } from "../data/classBranch";
 import { readCharactersStore, selectCharacterByIgn, type StoredCharacterRecord } from "../../model/charactersStore";
 import {
-  hasEnhancements, isSharedSlot, sameItem, sameUpgradedItem, storedEquipmentToDraft,
-  SLOT_LABELS, SLOT_SIZE, CENTER_WIDTH, SYMBOL_TILE_SIZE, EQUIPMENT_PAGE_LABELS,
-  COL1_SLOTS, COL2_SLOTS, COL6_SLOTS, COL7_SLOTS, CENTER_BOTTOM_SLOTS,
-  slotCellStyle, navBtnStyle,
-  type SlotKey, type SharedSlotKey, type SlotMap, type EquipmentItem, type EquipmentDraft,
+  hasEnhancements,
+  isSharedSlot,
+  sameItem,
+  sameUpgradedItem,
+  SLOT_LABELS,
+  SLOT_SIZE,
+  CENTER_WIDTH,
+  SYMBOL_TILE_SIZE,
+  EQUIPMENT_PAGE_LABELS,
+  COL1_SLOTS,
+  COL2_SLOTS,
+  COL6_SLOTS,
+  COL7_SLOTS,
+  CENTER_BOTTOM_SLOTS,
+  slotCellStyle,
+  navBtnStyle,
+  type SlotKey,
+  type SharedSlotKey,
+  type SlotMap,
+  type EquipmentItem,
+  type EquipmentDraft,
 } from "../data/equipmentStepDraft";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -1503,7 +1518,6 @@ function useEquipmentStepState({
   // the backfill wrote to `value` without a matching setDraft, silently reintroducing
   // the wholesale-overwrite bug the backfill exists to fix.
   const draft = value ?? EMPTY_DRAFT;
-  const initialValueRef = useRef(value);
   const [activeSlot, setActiveSlot] = useState<SlotKey | null>(null);
   const activePreset = draft.activePreset ?? 0;
   // Preset 0 is the base. Presets 1-2 are sparse per-slot overrides on top of it: a
@@ -1519,19 +1533,6 @@ function useEquipmentStepState({
   function commitDraft(next: EquipmentDraft) {
     onChange(next);
   }
-
-  // One-shot mount-time backfill from the character's saved equipment/symbols, only
-  // when this step lands blank. Matches V Matrix/HEXA Matrix/Familiars' own pattern.
-  // Can't run during render since it depends on a client-only localStorage read.
-  useEffect(() => {
-    if (initialValueRef.current || !confirmedCharacterName) return;
-    const saved = selectCharacterByIgn(readCharactersStore(), confirmedCharacterName);
-    if (!saved) return;
-    const symbols = saved.tools?.symbols as { symbols?: Record<string, SymbolState> } | undefined;
-    // react-doctor-disable-next-line no-pass-data-to-parent
-    commitDraft(storedEquipmentToDraft(saved.equipment, symbols?.symbols));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // The saved Oz Rings step levels, read once like the backfill above. A level changed later in
   // this same setup run shows once it's saved.
