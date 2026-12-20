@@ -12,7 +12,7 @@ export type TripleStatFieldId =
   | "attackPower"
   | "magicAtt";
 
-export type SingleStatFieldId =
+type SingleStatFieldId =
   | "damage"
   | "bossDamage"
   | "ignoreDefense"
@@ -38,7 +38,7 @@ export type SingleStatFieldId =
 
 export type StatFieldId = TripleStatFieldId | "cooldownReduction" | SingleStatFieldId;
 
-export interface TripleStatFieldDef {
+interface TripleStatFieldDef {
   id: TripleStatFieldId;
   label: string;
   type: "triple";

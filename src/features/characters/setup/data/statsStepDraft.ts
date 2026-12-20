@@ -16,7 +16,7 @@ export interface TripleStatDraft {
   percentUnapplied: string;
 }
 
-export interface CooldownReductionDraft {
+interface CooldownReductionDraft {
   seconds: string;
   percent: string;
 }

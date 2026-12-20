@@ -31,7 +31,7 @@ interface LocalStoreOptions<T> {
   empty: () => T;
 }
 
-export interface LocalStore<T> {
+interface LocalStore<T> {
   read: () => T;
   write: (next: T) => void;
   /** Calls `listener` whenever the value changes, from this tab or another one. */

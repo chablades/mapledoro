@@ -19,7 +19,7 @@ interface BgmGuesserPuzzle {
   answer: string;
 }
 
-export interface BgmGuesserAnswer {
+interface BgmGuesserAnswer {
   name: string;
   /** ui-mark icon id (see markIconUrl). */
   mark: string;

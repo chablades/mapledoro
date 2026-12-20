@@ -4,7 +4,7 @@
 export type ErdaLinkClassKey = "erel" | "sia";
 
 /** One recommended level-up: [node key, target level, Sol Erda, fragments, FD gain as a fraction]. */
-export type ErdaLinkStepTuple = readonly [string, number, number, number, number];
+type ErdaLinkStepTuple = readonly [string, number, number, number, number];
 
 export const ERDA_LINK_ORDER: Record<ErdaLinkClassKey, readonly ErdaLinkStepTuple[]> = {
   erel: [

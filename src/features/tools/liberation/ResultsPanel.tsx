@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { statusText } from "../../../components/statusColors";
 import { theme } from "../../../components/themes";
 
-export interface ResultMetric {
+interface ResultMetric {
   label: string;
   value: string;
   /** Renders the value in the danger color: an unreachable date or week count. */
@@ -21,7 +21,7 @@ export interface ResultRow {
   valueNote?: string;
 }
 
-export interface ResultTotal {
+interface ResultTotal {
   label: string;
   value: string;
 }

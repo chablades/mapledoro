@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import Image from "next/image";
 import { numericKeyDown } from "../../../../lib/inputUtils";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
 import HoverTooltip from "../../../../components/HoverTooltip";
@@ -24,6 +23,7 @@ import {
 } from "../data/buffsData";
 import { SACRED_SYMBOL_BOSSES, savedMaxedSymbols } from "../../scouter/sacredSymbols";
 import SetupStepFrame from "./SetupStepFrame";
+import { InitialFallbackIcon } from "./EquipItemIcon";
 import { LeveledIconTile } from "./LeveledIconTile";
 import {
   boolTileStyle, renownInputStyle, pickOneGroupStyle, pickOneLabelStyle,
@@ -54,43 +54,16 @@ const sectionLabel: CSSProperties = {
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
 };
 
-// A missing/failed icon falls back to the buff's name-initial (mirrors VMatrixNodeIcon's
-// treatment) instead of a stray broken-image glyph. Handles both "item" and "skill" icon
-// kinds since bool buffs draw from either.
+// Handles both "item" and "skill" icon kinds, since bool buffs draw from either.
 export function BuffIconImage({ icon, name, size = 32 }: {
   icon: { kind: "item"; id: string; shadow?: boolean } | { kind: "skill"; id: string };
   name: string;
   size?: number;
 }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  let src: string;
-  if (icon.kind === "item") {
-    const base = icon.shadow ? "icon" : "iconRaw";
-    src = resourceImageUrl("item", icon.id, `${base}.png`);
-  } else {
-    src = resourceImageUrl("skill", icon.id, "icon.png");
-  }
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image src={src} alt={name} width={size} height={size} unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ objectFit: "contain", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {name.match(/[a-zA-Z0-9]/)?.[0] ?? "?"}
-      </div>
-    </>
-  );
+  const src = icon.kind === "item"
+    ? resourceImageUrl("item", icon.id, `${icon.shadow ? "icon" : "iconRaw"}.png`)
+    : resourceImageUrl("skill", icon.id, "icon.png");
+  return <InitialFallbackIcon src={src} name={name} size={size} />;
 }
 
 // ── BoolBuffTile ─────────────────────────────────────────────────────────────

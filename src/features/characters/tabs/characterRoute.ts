@@ -14,7 +14,7 @@ export const CHARACTERS_PATH: Route = "/characters/directory";
  * - search: the search screen itself.
  * - import / import-world: Import Character, or a whole world.
  */
-export type CharacterAction = "add" | "search" | "import" | "import-world";
+type CharacterAction = "add" | "search" | "import" | "import-world";
 
 export interface CharacterRoute {
   action?: CharacterAction;

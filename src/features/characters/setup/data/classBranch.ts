@@ -288,7 +288,7 @@ const CLASS_ASTRA_SHIELD: Record<string, string[]> = {
   // (lynn uses shields but has no distinct Astra shield in this data)
 };
 
-export interface SecondarySpec {
+interface SecondarySpec {
   /** Data file(s) to load and merge. Usually just ["secondary"]; Zero also reads "weapon"
    *  because its Lapis sub-sword is a 2H-flagged item that lives in weapon.json. */
   files: string[];

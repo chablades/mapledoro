@@ -19,7 +19,7 @@ import {
 
 // -- Types --------------------------------------------------------------------
 
-export interface BossSelection {
+interface BossSelection {
   difficultyIdx: number | null;
   partySize: number;
   clearedThisWeek: boolean;

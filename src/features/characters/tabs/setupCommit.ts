@@ -304,7 +304,7 @@ function finalizeQuickOrFullSetupRecord(
 // Seeded lazily, once per world, the first time any setup flow finishes for a character on a
 // world with no real Legion Artifact data yet. Not just full_setup, since the data is
 // per-world and independent of which flow touched it. Never overwrites real data.
-export function ensureLegionArtifactDefaultForWorld(worldId: number): void {
+function ensureLegionArtifactDefaultForWorld(worldId: number): void {
   const store = readCharactersStore();
   if (store.legionArtifactByWorld[String(worldId)]) return;
   writeLegionArtifactForWorld(worldId, buildDefaultLegionArtifact());

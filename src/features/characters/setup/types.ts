@@ -52,9 +52,3 @@ export interface SetupStepDrafts {
   buffs?: BuffsDraft;
   legion_artifacts?: LegionArtifactBoardDraft;
 }
-
-/** A step's `value` and `onChange` props. */
-export interface StepDraftProps<K extends keyof SetupStepDrafts> {
-  value: SetupStepDrafts[K];
-  onChange: (value: NonNullable<SetupStepDrafts[K]> | (null extends SetupStepDrafts[K] ? null : never)) => void;
-}

@@ -36,7 +36,7 @@ interface ResidentEntry {
 // via the same ImportConflictDialog the single-character flow already uses.
 type ConflictResolution = Choice | Record<ImportSectionId, Choice>;
 
-function isSectionChoiceMap(value: ConflictResolution): value is Record<ImportSectionId, Choice> {
+export function isSectionChoiceMap(value: ConflictResolution): value is Record<ImportSectionId, Choice> {
   return typeof value === "object";
 }
 

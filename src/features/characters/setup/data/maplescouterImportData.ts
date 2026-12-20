@@ -120,7 +120,7 @@ export interface MapleScouterImportResult {
   payload: ScouterUserStat;
 }
 
-export interface MapleScouterImportFailure {
+interface MapleScouterImportFailure {
   ok: false;
   error: MapleScouterImportError;
   /** For "class-mismatch"/"unknown-class": the class name we read out of the export. */
@@ -193,7 +193,7 @@ function buildImportWarnings({ payload, level, expectedLevel, expectedWorldId, c
 
 // ── Entry point ─────────────────────────────────────────────────────────────
 
-export interface ParseExportContext {
+interface ParseExportContext {
   /** The confirmed character's Nexon jobName. The export must be for the same class or it's
    *  refused, since importing a Bishop's numbers onto a Kanna is always a mistake. */
   jobName: string;
@@ -509,7 +509,7 @@ function buildHexaDraft(payload: ScouterUserStat): Record<string, unknown> | nul
   return { origin, ascent, skill3, mastery, enhancement, common };
 }
 
-export interface MapleScouterImportDrafts {
+interface MapleScouterImportDrafts {
   /** Merged onto the live setup drafts. */
   stepDrafts: SetupStepDrafts;
 }

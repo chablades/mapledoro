@@ -918,19 +918,29 @@ textarea:focus-visible {
   image-rendering: pixelated;
 }
 
-/* Equipment grid section group. On mobile, only the active .eq-page-N's
-   matching .eq-section-N is shown (see EquipmentSetupStep's media query). */
+/* Equipment grid (the Equipment setup step and the profile's Equipment bookmark). Once its
+   container is too narrow for the full grid (~500px, whichever page layout produced that
+   width), it becomes a carousel: only the active .eq-page-N's matching .eq-section-N shows,
+   with prev/next controls and a page label. */
+.eq-substep-root {
+  container-type: inline-size;
+}
+
 .eq-section {
   display: flex;
 }
 
-/* Prev/next controls and page label for the mobile equipment-grid carousel; hidden on desktop. */
-.eq-page-nav-btn {
+.eq-page-nav-btn,
+.eq-page-label {
   display: none;
 }
 
-.eq-page-label {
-  display: none;
+@container (max-width: 520px) {
+  .eq-page-0 .eq-section-1, .eq-page-0 .eq-section-2,
+  .eq-page-1 .eq-section-0, .eq-page-1 .eq-section-2,
+  .eq-page-2 .eq-section-0, .eq-page-2 .eq-section-1 { display: none; }
+  .eq-page-label { display: block; }
+  .eq-page-nav-btn { display: flex; align-items: center; justify-content: center; }
 }
 
 .settings-row-panel {

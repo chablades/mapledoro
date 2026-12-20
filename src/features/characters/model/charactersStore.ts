@@ -385,28 +385,9 @@ export type OverviewSectionId =
   | "expBar"
   | "expLevel";
 
-export interface StoredCharacterRecord {
+export interface StoredCharacterRecord extends NormalizedCharacterData {
   ign: string;
   worldId: number;
-  characterID: number;
-  characterName: string;
-  worldID: number;
-  level: number;
-  exp: number;
-  jobName: string;
-  characterImgURL: string;
-  isSearchTarget: boolean;
-  startRank: number;
-  overallRank: number;
-  overallGap: number;
-  legionRank: number;
-  legionGap: number;
-  legionLevel: number;
-  raidPower: number;
-  tierID: number;
-  score: number;
-  fetchedAt: number;
-  expiresAt: number;
   gender: "male" | "female" | null;
   marriage: CharacterMarriage | null;
   isLiberated: boolean | null;
@@ -869,7 +850,7 @@ function parseOverviewLayout(value: unknown): OverviewSectionId[] | undefined {
   return value.filter((id): id is OverviewSectionId => OVERVIEW_SECTION_IDS.includes(id as OverviewSectionId));
 }
 
-export function parseStoredCharacterRecord(
+function parseStoredCharacterRecord(
   value: unknown,
   idHint: string | null,
 ): StoredCharacterRecord | null {
@@ -1409,9 +1390,5 @@ export function selectMainCharacter(store: CharactersStore) {
     if (mainIds.has(id)) return store.charactersById[id] ?? null;
   }
   return null;
-}
-
-export function hasStoredCompletedRequiredSetup(store: CharactersStore) {
-  return selectCharactersList(store).length > 0;
 }
 

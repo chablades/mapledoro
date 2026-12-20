@@ -79,7 +79,7 @@ export function savedMaxedSymbols(character: StoredCharacterRecord): string[] | 
 }
 
 /** Saved Sacred Symbol levels by region, or null when none are saved. */
-export function savedSacredLevels(character: StoredCharacterRecord): Partial<Record<string, number>> | null {
+function savedSacredLevels(character: StoredCharacterRecord): Partial<Record<string, number>> | null {
   const symbols = savedSymbols(character);
   if (!symbols || !SACRED_SYMBOL_BOSSES.some((s) => symbols[s.area])) return null;
   return Object.fromEntries(SACRED_SYMBOL_BOSSES.map((s) => [s.area, symbols[s.area]?.level ?? 0]));

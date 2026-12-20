@@ -247,7 +247,7 @@ function writeHyperPreset(
   return { presets, activePreset: presetIndex };
 }
 
-export interface ApplyHyperInput {
+interface ApplyHyperInput {
   profile: ClassDamageProfile;
   target: OptimizeTarget;
   presetIndex: number;
@@ -372,7 +372,7 @@ function writeHexaNodes(
   });
 }
 
-export interface ApplyHexaInput {
+interface ApplyHexaInput {
   profile: ClassDamageProfile;
   /** The level on screen; see `withToolLevel`. HEXA spends no level-derived
    *  budget, but the figure reported after the write is recomputed off the

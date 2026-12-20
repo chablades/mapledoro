@@ -43,7 +43,7 @@ const WEAPON_JUMP_ICON_BY_STAT: Record<MainStatId, string> = {
 };
 
 /** The class's Weapon Jump ring variant: its display label and item icon id. */
-export interface OzWeaponJumpVariant {
+interface OzWeaponJumpVariant {
   /** Display label, e.g. "Weapon Jump I". */
   label: string;
   /** Item icon id for this variant. */

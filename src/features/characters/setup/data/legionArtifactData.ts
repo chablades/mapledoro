@@ -46,7 +46,7 @@ export type LegionArtifactStatId =
   | "criticalDamage" | "multiTargetExp" | "statusResistance" | "summonDuration"
   | "finalAttackDamage";
 
-export interface LegionArtifactStatDef {
+interface LegionArtifactStatDef {
   id: LegionArtifactStatId;
   label: string;
   /** Increment granted at each of the 10 effective levels (index 0 = level 1, index 9 =

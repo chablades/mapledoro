@@ -212,7 +212,7 @@ function resolvePotential(def: MfPotentialDef): ResolvedPotential {
 
 let resolvedCache: ResolvedPotential[] | null = null;
 
-export function allResolvedPotentials(): ResolvedPotential[] {
+function allResolvedPotentials(): ResolvedPotential[] {
   resolvedCache ??= MF_POTENTIALS.map(resolvePotential);
   return resolvedCache;
 }

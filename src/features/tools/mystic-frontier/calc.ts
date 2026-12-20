@@ -18,7 +18,7 @@ export interface CalcSlot {
   die: number; // rolled value (1..max); 0 when unset
 }
 
-export interface ActiveLine {
+interface ActiveLine {
   label: string;
   flat: number;
   mult: number;

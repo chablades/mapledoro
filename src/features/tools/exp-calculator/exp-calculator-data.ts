@@ -80,7 +80,7 @@ interface ResourceTable {
 
 /** One figure in the Resources breakdown. `detail` names which variant of the source it is (reward
  *  tier, box grade, day of the week) and is absent when its group produces only one figure. */
-export interface BreakdownValue {
+interface BreakdownValue {
   id: string;
   detail?: string;
   exp: number;
@@ -96,7 +96,7 @@ export interface BreakdownGroup {
   values: BreakdownValue[];
 }
 
-export interface BreakdownSection {
+interface BreakdownSection {
   id: string;
   title: string;
   /** Level this section's first source unlocks at. Every section is listed at every level, so one
@@ -119,7 +119,7 @@ export interface ResourceChartColumn {
   title?: string;
 }
 
-export interface ResourceChartRow {
+interface ResourceChartRow {
   level: number;
   /** One cell per column; `null` where the level cannot use that source yet. */
   cells: (number | null)[];
@@ -152,7 +152,7 @@ interface EpicDungeonOption {
   baseMultiplier: number;
 }
 
-export interface MonsterParkOption {
+interface MonsterParkOption {
   id: string;
   label: string;
   minLevel: number;
@@ -549,7 +549,7 @@ const RESOURCE_TABLES: ResourceTable[] = [
 export const SOL_ERDA_ICON: IconRef = { type: "item", id: "05066300" }; // Sol Erda, the Epic Dungeon reward
 export const MONSTER_PARK_ICON: IconRef = { type: "item", id: "05252030" }; // Monster Park entry ticket
 export const EXPRESS_BOOSTER_ICON: IconRef = { type: "mob", id: "9834700" }; // Intensifying Flame
-export const HASTE_INFERNO_ICON: IconRef = { type: "mob", id: "9834720" }; // Haste Inferno A
+const HASTE_INFERNO_ICON: IconRef = { type: "mob", id: "9834720" }; // Haste Inferno A
 export const EXP_TICKET_ICON: IconRef = { type: "item", id: "02637353" };
 export const ADV_EXP_TICKET_ICON: IconRef = { type: "item", id: "02638500" };
 export const PUNCH_KING_ICON: IconRef = { type: "item", id: "02637502" };
@@ -557,7 +557,6 @@ export const STRAWBERRY_FARM_ICON: IconRef = { type: "item", id: "02637501" };
 export const MECHABERRY_FARM_ICON: IconRef = { type: "item", id: "02831285" };
 export const BLUEBERRY_FARM_ICON: IconRef = { type: "item", id: "02832350" }; // Blueberry Farm Entry Pass (v272)
 export const CRIMSON_MECHABERRY_FARM_ICON: IconRef = { type: "item", id: "02832979" }; // Crimson Mechaberry Farm Entry Pass (v272)
-export const HASTE_FEVER_ICON: IconRef = { type: "item", id: "02831711" }; // Haste Fever Time Booster
 export const DOUBLE_UP_ICON: IconRef = { type: "item", id: "04310359" };
 export const LUXE_SAUNA_ICON: IconRef = { type: "mark", id: "mvpResort" };
 

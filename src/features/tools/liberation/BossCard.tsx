@@ -7,7 +7,7 @@ import { ToolNumberInput } from "../shared-ui";
 
 /** The shape both Liberation and Astra bosses share. Astra difficulties add a
  *  voucher marker; Liberation bosses add a monthly reset. */
-export interface BossCardDifficulty {
+interface BossCardDifficulty {
   label: string;
   traces: number;
   hasVoucher?: boolean;

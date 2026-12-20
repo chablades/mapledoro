@@ -1,15 +1,6 @@
-.eq-substep-root {
-  container-type: inline-size;
-}
-/* Carousel kicks in once the available width can't fit the full grid (~500px),
-   regardless of which page-layout breakpoint produced that width. */
+/* Matches the equipment grid's carousel breakpoint (globals.css). */
 .eq-enhance-short { display: none; }
 @container (max-width: 520px) {
-  .eq-page-0 .eq-section-1, .eq-page-0 .eq-section-2,
-  .eq-page-1 .eq-section-0, .eq-page-1 .eq-section-2,
-  .eq-page-2 .eq-section-0, .eq-page-2 .eq-section-1 { display: none; }
-  .eq-page-label.eq-page-label { display: block; }
-  .eq-page-nav-btn.eq-page-nav-btn { display: flex; align-items: center; justify-content: center; }
   .eq-enhance-label { display: none; }
   .eq-enhance-short.eq-enhance-short { display: inline; }
   .eq-enhance-btn.eq-enhance-btn { padding-left: 10px; padding-right: 8px; }

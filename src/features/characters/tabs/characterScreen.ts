@@ -27,7 +27,7 @@ import type { PreviewPaneModel, SearchPaneModel, SetupDraftSummary } from "./pan
 import type { useCharacterSearch } from "./useCharacterSearch";
 import { flowStart, type SetupWizardTarget, type useSetupWizard } from "./useSetupWizard";
 
-export type ScreenId = "intro" | "search" | "import" | "worldImport" | "directory" | "onboarding" | "wizard" | "profile";
+type ScreenId = "intro" | "search" | "import" | "worldImport" | "directory" | "onboarding" | "wizard" | "profile";
 
 const PREVIEW_SCREEN: Partial<Record<ScreenId, PreviewPaneModel["setup"]["screen"]>> = {
   directory: "directory",
@@ -101,7 +101,7 @@ export function useCharacterScreen() {
   return { mounted, store, roster, hasCharacters, ...character, openFlow, screen, inSetup, wizardTarget };
 }
 
-export type CharacterScreen = ReturnType<typeof useCharacterScreen>;
+type CharacterScreen = ReturnType<typeof useCharacterScreen>;
 
 /** Setups in progress for characters that are not saved yet, for the search screen's resume
  *  list. A draft whose character has since been saved has nothing left to resume. */

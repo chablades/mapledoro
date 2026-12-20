@@ -13,7 +13,7 @@ import {
 
 // -- Types --------------------------------------------------------------------
 
-export interface AstraBossSelection {
+interface AstraBossSelection {
   difficultyIdx: number | null;
   partySize: number;
   clearedThisWeek: boolean;

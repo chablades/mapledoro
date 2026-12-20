@@ -40,7 +40,7 @@ export type ErdaLinkNodeKind =
    *  but is not drawn. */
   | "lock";
 
-export interface ErdaLinkSlot {
+interface ErdaLinkSlot {
   col: number;
   row: number;
   kind: ErdaLinkNodeKind;
@@ -84,7 +84,7 @@ export function erdaLinkDisabledArtNeedsTint(icon: string): boolean {
   return icon === COLOURED_DISABLED_ART;
 }
 
-export interface ArtOffset {
+interface ArtOffset {
   x: number;
   y: number;
 }

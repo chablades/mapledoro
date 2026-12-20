@@ -73,7 +73,7 @@ export interface EquipmentDraft extends Partial<Record<SharedSlotKey, EquipmentI
 
 /** Minimal item shape both StoredEquipmentItem (id optional) and this file's own
  *  EquipmentItem (id required) satisfy structurally. */
-export interface EquipmentLikeItem {
+interface EquipmentLikeItem {
   id?: string;
   name: string;
 }

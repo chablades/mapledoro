@@ -210,7 +210,7 @@ function bestStep(
   return pick;
 }
 
-export interface OptimizeHyperInput {
+interface OptimizeHyperInput {
   profile: ClassDamageProfile;
   inputs: OptimizerStatInputs;
   currentHyper: HyperAllocation;

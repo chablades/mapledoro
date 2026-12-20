@@ -18,7 +18,7 @@ import { MF_RARITY_DICE, type MfRarity } from "./types";
 
 const STORAGE_KEY = "mysticFrontier";
 const SLOT_COUNT = 3;
-export const WAVE_COUNT = 3;
+const WAVE_COUNT = 3;
 
 export interface SlotState {
   familiarId: number | null;

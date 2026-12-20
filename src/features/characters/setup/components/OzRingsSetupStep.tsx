@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
-import Image from "next/image";
+import { type CSSProperties } from "react";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
 import type { SetupStepDefinition } from "../steps";
 import { CLASS_SKILL_DATA } from "../data/classSkillData";
@@ -16,6 +15,7 @@ import {
 } from "../data/ozRingData";
 import SetupStepFrame from "./SetupStepFrame";
 import InfoTooltip from "./InfoTooltip";
+import EquipItemIcon from "./EquipItemIcon";
 import { LeveledIconTile } from "./LeveledIconTile";
 import { theme } from "../../../../components/themes";
 
@@ -39,35 +39,6 @@ const OZ_RING_TOOLTIP = {
   imageUrls: BOSS_RING_BOX_ITEM_IDS.map(({ id, scale, offsetY }) => ({ src: resourceImageUrl("item", id, "iconRaw.png"), scale, offsetY })),
   link: { href: "https://maplestorywiki.net/w/Skill_Rings", label: "MapleStory Wiki: Skill Rings" },
 };
-
-// A missing/failed icon falls back to the ring's name-initial (mirrors VMatrixNodeIcon's
-// treatment) rather than a stray broken-image glyph. Each Oz Ring has a distinct name,
-// unlike HEXA Stat's shared-prefix case, which needed a slot number instead.
-function OzRingIcon({ id, name, size = 32 }: { id: string; name: string; size?: number }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  const src = resourceImageUrl("item", id, "iconRaw.png");
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image src={src} alt={name} width={size} height={size} unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ objectFit: "contain", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {name.match(/[a-zA-Z0-9]/)?.[0] ?? "?"}
-      </div>
-    </>
-  );
-}
 
 interface OzRingsSetupStepProps {
   step: SetupStepDefinition;
@@ -122,11 +93,11 @@ export default function OzRingsSetupStep({
         </div>
 
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <LeveledIconTile icon={<OzRingIcon id={OZ_RING_ICON_IDS.restraint} name="Ring of Restraint" />} name="Ring of Restraint"
+          <LeveledIconTile icon={<EquipItemIcon id={OZ_RING_ICON_IDS.restraint} name="Ring of Restraint" />} name="Ring of Restraint"
             level={draft.levels.restraint ?? ""} onLevel={(v) => setLevel("restraint", v)} max={OZ_RING_MAX_LEVEL.restraint} />
-          <LeveledIconTile icon={<OzRingIcon id={weaponJump.iconId} name={weaponJump.label} />} name={weaponJump.label}
+          <LeveledIconTile icon={<EquipItemIcon id={weaponJump.iconId} name={weaponJump.label} />} name={weaponJump.label}
             level={draft.levels.weaponJump ?? ""} onLevel={(v) => setLevel("weaponJump", v)} max={OZ_RING_MAX_LEVEL.weaponJump} />
-          <LeveledIconTile icon={<OzRingIcon id={OZ_RING_ICON_IDS.continuous} name="Continuous Ring" />} name="Continuous Ring"
+          <LeveledIconTile icon={<EquipItemIcon id={OZ_RING_ICON_IDS.continuous} name="Continuous Ring" />} name="Continuous Ring"
             level={draft.levels.continuous ?? ""} onLevel={(v) => setLevel("continuous", v)} max={OZ_RING_MAX_LEVEL.continuous} />
         </div>
       </div>

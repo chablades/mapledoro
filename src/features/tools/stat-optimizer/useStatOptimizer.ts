@@ -72,7 +72,7 @@ const STAT_OPTIMIZER_TOOL_KEY = "statOptimizer";
 /** Where the character's Boss 380 HEXA figure landed after an apply. It isn't ours
  *  to compute — MapleScouter derives it server-side — so the apply re-runs their
  *  lookup against the stat window it just wrote and reports what came back. */
-export type ApplyOutcome =
+type ApplyOutcome =
   | { kind: "figure"; before: number | null; after: number }
   /** Written, but the character has no MapleScouter setup to recompute against. */
   | { kind: "unsupported" }

@@ -5,6 +5,7 @@
 */
 import { NextRequest, NextResponse } from "next/server";
 import Redis from "ioredis";
+import type { NormalizedCharacterData } from "@/features/characters/model/types";
 
 const OVERALL_UPSTREAM_DELAY_MS = 5000;
 const MAX_PENDING_UPSTREAM_REQUESTS = 100;
@@ -64,28 +65,6 @@ interface MapleRankRow {
   tierID?: number;
   score?: number;
   starSum?: number;
-}
-
-interface NormalizedCharacterData {
-  characterID: number;
-  characterName: string;
-  worldID: number;
-  level: number;
-  exp: number;
-  jobName: string;
-  characterImgURL: string;
-  isSearchTarget: boolean;
-  startRank: number;
-  overallRank: number;
-  overallGap: number;
-  legionRank: number;
-  legionGap: number;
-  legionLevel: number;
-  raidPower: number;
-  tierID: number;
-  score: number;
-  fetchedAt: number;
-  expiresAt: number;
 }
 
 interface LookupFound {

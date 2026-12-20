@@ -22,7 +22,7 @@ function dropTitle(reading: boolean, isTouch: boolean): string {
   return isTouch ? COPY.pickerDropTouch : COPY.pickerDrop;
 }
 
-export type PickResult = "added" | "already" | "full";
+type PickResult = "added" | "already" | "full";
 
 /** A card or export as a party member: its own world data for Scouter, and the tool keys always
  *  present so nothing falls back to a saved character of the same name. */

@@ -13,7 +13,7 @@ export interface MfBonusItem {
   mult: number;
 }
 
-export const MF_BONUS_ITEMS: readonly MfBonusItem[] = [
+const MF_BONUS_ITEMS: readonly MfBonusItem[] = [
   { id: "03802169", name: "Blessed Dice", family: "Blessed", color: "White", flat: 3, mult: 0 },
   { id: "03802170", name: "Blessed Blue Dice", family: "Blessed", color: "Blue", flat: 6, mult: 0 },
   { id: "03802171", name: "Blessed Purple Dice", family: "Blessed", color: "Purple", flat: 9, mult: 0 },

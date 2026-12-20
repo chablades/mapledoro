@@ -198,7 +198,7 @@ export const COMMON_COSTS: LevelCost[] = [
 // Its own table: cheaper to unlock than Sol Janus/Sol Hecate but steeper past level 10,
 // so it can't reuse COMMON_COSTS. Source: the v271 patch notes' own cost table, checked
 // against their cumulative column (137 Sol Erda / 4,035 fragments to level 30).
-export const COMMON3_COSTS: LevelCost[] = [
+const COMMON3_COSTS: LevelCost[] = [
   { solErda: 4, fragments: 90 },   // unlock (0→1)
   { solErda: 1, fragments: 25 },
   { solErda: 1, fragments: 30 },

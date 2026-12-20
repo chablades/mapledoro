@@ -5,7 +5,7 @@ import { dropdownShadow } from "./shared-styles";
 import { theme } from "../../components/themes";
 
 /** One labelled group of rows. Pass a single section with an empty `label` for a flat list. */
-export interface SelectSection<T> {
+interface SelectSection<T> {
   id: string;
   label: string;
   items: T[];

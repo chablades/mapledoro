@@ -40,7 +40,7 @@ export interface ErdaLinkStep {
   fd: number;
 }
 
-export interface ErdaLinkTotals {
+interface ErdaLinkTotals {
   erda: number;
   frags: number;
   /** Percent, a plain sum of the steps' gains. */
@@ -91,7 +91,7 @@ export function erdaLinkEdges(cls: ErdaLinkClassKey): readonly (readonly [string
   return edges;
 }
 
-export function erdaLinkSteps(cls: ErdaLinkClassKey): readonly ErdaLinkStep[] {
+function erdaLinkSteps(cls: ErdaLinkClassKey): readonly ErdaLinkStep[] {
   let steps = stepCache.get(cls);
   if (!steps) {
     steps = ERDA_LINK_ORDER[cls].map(([key, level, erda, frags, fd], index) => ({

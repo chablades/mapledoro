@@ -12,7 +12,7 @@ interface DiscordApiMessage {
   timestamp: string;
 }
 
-export interface DiscordMessage {
+interface DiscordMessage {
   id: string;
   content: string;
   author: string;

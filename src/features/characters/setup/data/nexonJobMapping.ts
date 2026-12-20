@@ -31,7 +31,7 @@ export function resolveDisplayJobName(nexonJobName: string): string {
   return NEXON_JOB_NAME_TO_DISPLAY_NAME[nexonJobName] ?? nexonJobName;
 }
 
-export interface ClassSetupOverrides {
+interface ClassSetupOverrides {
   /** "male"/"female" = skip gender step and auto-fill; "none" = skip with no fill; null = show step normally */
   gender: "male" | "female" | "none" | null;
   skipMarriage: boolean;

@@ -177,11 +177,11 @@ export const IA_MULTI_TARGET_PLUS_ONE_LINE = "Number of enemies hit by multi-tar
 // Stats step's draft (StatsStepDraft.innerAbility), since it is a Character Info fact
 // found in the in-game Stats window, not an Equipment one.
 
-export interface IALineDraft {
+interface IALineDraft {
   tier?: IATier | "";
   value?: string;
 }
-export interface IAPresetDraft {
+interface IAPresetDraft {
   lines?: IALineDraft[];
 }
 export interface IADraft {

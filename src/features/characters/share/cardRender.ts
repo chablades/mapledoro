@@ -6,12 +6,12 @@ import { cardPaletteFor, type CardPalette } from "./cardPalette";
 
 /** One stretch of a QR's text, written in its own mode: alphanumeric packs the card data
  *  tighter than bytes, but only holds digits, capitals and a few symbols. */
-export interface QrPart {
+interface QrPart {
   text: string;
   mode: "Byte" | "Alphanumeric";
 }
 
-export interface CardContent {
+interface CardContent {
   ign: string;
   level: number;
   /** Display class name, e.g. "Dual Blade". */

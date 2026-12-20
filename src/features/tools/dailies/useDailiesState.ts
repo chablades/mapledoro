@@ -42,7 +42,7 @@ export interface CharDailyState {
 /** One manually-added tracker character: a name plus its daily state. Display
  *  info (avatar, level, job, world) is looked up live from the character store
  *  by name when a matching import exists. */
-export interface DailyCharacter {
+interface DailyCharacter {
   name: string;
   state: CharDailyState;
 }
@@ -52,7 +52,7 @@ interface SavedState {
   characters: DailyCharacter[];
 }
 
-export type DailyDialogState =
+type DailyDialogState =
   | null
   | { type: "add-name" }
   | { type: "add-tasks"; name: string }
@@ -64,7 +64,7 @@ function emptySelected(): SelectedTasks {
   return { arcane: [], sacred: [], bosses: [], activities: [], content: [] };
 }
 
-export function cloneSelectedTasks(selected: SelectedTasks): SelectedTasks {
+function cloneSelectedTasks(selected: SelectedTasks): SelectedTasks {
   return {
     arcane: [...selected.arcane],
     sacred: [...selected.sacred],

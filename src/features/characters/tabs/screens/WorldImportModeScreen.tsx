@@ -20,6 +20,7 @@ import { WORLD_NAMES } from "../../model/constants";
 import {
   useWorldImportConflictState,
   collapseUniformChoiceMap,
+  isSectionChoiceMap,
   type Choice,
   type ConflictResolution,
   type ConflictEntry,
@@ -42,10 +43,6 @@ import {
 } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 import "./WorldImportModeScreen.css";
-
-function isSectionChoiceMap(value: ConflictResolution): value is Record<string, Choice> {
-  return typeof value === "object";
-}
 
 // A character can hold both roles at once, Main and a Champion slot, so this returns every
 // role that applies rather than picking one. Mirrors getProfileRoleChips' own handling in
