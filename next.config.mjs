@@ -10,10 +10,13 @@ const nextConfig = {
   // /characters became the Characters hub and the directory moved to /characters/directory.
   // Links from before the move (bookmarks, the home page, shared profile links) carry the
   // directory's own query, so those go straight there; the query string passes through.
+  // Card QR codes hold mapledoro.com/i#<data>, a short path to keep the QR small. The browser
+  // carries the part after the # across the redirect itself; it never reaches the server.
   async redirects() {
     return [
       { source: "/characters", has: [{ type: "query", key: "character" }], destination: "/characters/directory", permanent: false },
       { source: "/characters", has: [{ type: "query", key: "action" }], destination: "/characters/directory", permanent: false },
+      { source: "/i", destination: "/characters/view", permanent: false },
     ];
   },
   async headers() {
