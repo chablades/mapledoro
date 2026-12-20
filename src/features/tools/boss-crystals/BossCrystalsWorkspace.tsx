@@ -660,13 +660,11 @@ function BossCrystalsControls({
   server,
   setServer,
   onClear,
-  exportXlsx,
 }: {
   theme: AppTheme;
   server: string;
   setServer: (s: string) => void;
   onClear: () => void;
-  exportXlsx: () => void;
 }) {
   return (
     <div className="fade-in panel-card bc-controls" style={bcControlsPanelStyle(theme)}>
@@ -712,23 +710,6 @@ function BossCrystalsControls({
           className="bc-btn bc-action-btn"
           style={{ padding: "6px 14px", borderRadius: "10px", fontSize: "0.75rem", textAlign: "center" }}
         />
-        <button
-          type="button"
-          className="btn-reset bc-btn bc-action-btn"
-          onClick={exportXlsx}
-          style={{
-            padding: "6px 14px",
-            borderRadius: "10px",
-            fontSize: "0.75rem",
-            fontWeight: 800,
-            textAlign: "center",
-            color: theme.accentText,
-            background: "transparent",
-            border: `1px solid ${theme.border}`,
-          }}
-        >
-          Export
-        </button>
       </div>
     </div>
   );
@@ -832,7 +813,7 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
     dialogTitle, showBossDialog, namePicker,
     openAdd, proceedToBosses, confirmAdd, openEdit, confirmEdit,
     deleteCharacter, toggleBossCleared, setAllBossesCleared, reorderCharacters, toggleDialogBoss, setDialogParty, applyPreset,
-    clearData, closeDialog, goBackToAddName, exportXlsx,
+    clearData, closeDialog, goBackToAddName,
   } = useBossCrystalsState(mounted);
 
   const { dragProps, isDragging, isDropTarget } = useCardReorder(reorderCharacters);
@@ -897,7 +878,6 @@ export default function BossCrystalsWorkspace({ theme }: { theme: AppTheme }) {
             server={server}
             setServer={setServer}
             onClear={clearData}
-            exportXlsx={exportXlsx}
           />
 
           {visibleCharacters.length > 0 ? (

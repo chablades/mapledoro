@@ -24,7 +24,6 @@ import {
   clearState,
 } from "./boss-crystals-types";
 import { MONTHLY_INDICES } from "./bosses";
-import { exportBossCrystals } from "./exportBossCrystals";
 
 // Module-level so the per-boss `.map` callbacks don't deepen hook nesting.
 // `monthly` selects which cadence rolled over: true wipes monthly bosses (Black
@@ -297,11 +296,6 @@ export function useBossCrystalsState(mounted: boolean) {
   const closeDialog = useCallback(() => setDialog(null), []);
   const goBackToAddName = useCallback(() => setDialog({ type: "add-name" }), []);
 
-  const exportXlsx = useCallback(() => {
-    // Export the world currently in view; its meso values use that server's mult.
-    exportBossCrystals(visibleCharacters.map((v) => v.char), server);
-  }, [server, visibleCharacters]);
-
   return {
     server,
     setServer: commitServer,
@@ -335,6 +329,5 @@ export function useBossCrystalsState(mounted: boolean) {
     clearData,
     closeDialog,
     goBackToAddName,
-    exportXlsx,
   };
 }

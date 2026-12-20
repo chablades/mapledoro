@@ -1,5 +1,4 @@
-// Standard CRC-32 (ISO-HDLC), as PNG chunks use it. The Boss Crystals xlsx export keeps its own
-// copy of the same function for its ZIP entries.
+// Standard CRC-32 (ISO-HDLC), as PNG chunks use it.
 const TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
