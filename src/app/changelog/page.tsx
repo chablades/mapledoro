@@ -12,6 +12,12 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-20",
+    changes: [
+      { type: "fixed", text: "Fixed Boss Clear showing a far too low 100% Solo HEXA on characters with very little HEXA." },
+    ],
+  },
+  {
     date: "2026-12-19",
     changes: [
       { type: "added", text: "Added Easy, Normal and Hard Bellona to the Boss Crystal Tracker." },
