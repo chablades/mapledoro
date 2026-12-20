@@ -6,7 +6,7 @@ import type { AppTheme } from "../../components/themes";
 
 function PrivacyContent({ theme }: { theme: AppTheme }) {
   return (
-    <LegalPageLayout theme={theme} title="Privacy Policy" lastUpdated="May 10, 2026">
+    <LegalPageLayout theme={theme} title="Privacy Policy" lastUpdated="December 20, 2026">
       <LegalSection theme={theme} title="Summary">
         MapleDoro does not collect personal information. There are no
         accounts and no tracking cookies. Everything you enter is stored
@@ -28,7 +28,8 @@ function PrivacyContent({ theme }: { theme: AppTheme }) {
         include any personally identifiable information, does not use
         cookies, and cannot be used to identify individual users. It is
         used solely to understand which features are popular and to
-        improve the site. You can learn more about how Vercel handles
+        improve the site. It is active for every visitor, with no opt-in
+        prompt. You can learn more about how Vercel handles
         this data in their{" "}
         <a
           href="https://vercel.com/docs/analytics/privacy-policy"

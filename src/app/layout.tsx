@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Nunito, Fredoka } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeContext";
 import { ACCENT_THEMES, composeTheme, type ColorMode } from "../components/themes";
-import CookieConsentBanner from "../components/CookieConsentBanner";
 import StorageWriteFailureBanner from "../components/StorageWriteFailureBanner";
 import { RESOURCE_BASE } from "../lib/mapleResource";
 
@@ -75,8 +75,8 @@ export default async function RootLayout({
         <ThemeProvider initialThemeKey={initialThemeKey} initialColorMode={initialColorMode}>
           {children}
           <StorageWriteFailureBanner />
-          <CookieConsentBanner />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
