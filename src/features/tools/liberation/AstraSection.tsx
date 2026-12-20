@@ -460,10 +460,10 @@ export default function AstraSection() {
         currentTraces={state.currentTraces}
         currentFragments={state.currentFragments}
         startDate={state.startDate}
-        onMissionIdxChange={state.setMissionIdx}
-        onCurrentTracesChange={state.setCurrentTraces}
-        onCurrentFragmentsChange={state.setCurrentFragments}
-        onStartDateChange={state.setStartDate}
+        onMissionIdxChange={(missionIdx) => state.patch({ missionIdx })}
+        onCurrentTracesChange={(currentTraces) => state.patch({ currentTraces })}
+        onCurrentFragmentsChange={(currentFragments) => state.patch({ currentFragments })}
+        onStartDateChange={(startDate) => state.patch({ startDate })}
       />
 
       <AstraDailyQuestSection
@@ -471,10 +471,10 @@ export default function AstraSection() {
         daysPerWeek={state.daysPerWeek}
         futureQuestDate={state.futureQuestDate}
         futureQuestId={state.futureQuestId}
-        onDailyQuestIdChange={state.setDailyQuestId}
-        onDaysPerWeekChange={state.setDaysPerWeek}
-        onFutureQuestDateChange={state.setFutureQuestDate}
-        onFutureQuestIdChange={state.setFutureQuestId}
+        onDailyQuestIdChange={(dailyQuestId) => state.patch({ dailyQuestId })}
+        onDaysPerWeekChange={(daysPerWeek) => state.patch({ daysPerWeek })}
+        onFutureQuestDateChange={(futureQuestDate) => state.patch({ futureQuestDate })}
+        onFutureQuestIdChange={(futureQuestId) => state.patch({ futureQuestId })}
       />
 
       <section className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
@@ -512,15 +512,15 @@ export default function AstraSection() {
                 clearedThisWeek={sel.clearedThisWeek}
                 traces={traces}
                 resetLabel="week"
-                onDifficultyChange={(diffIdx) => state.setDifficulty(boss.name, diffIdx)}
-                onPartySizeChange={(size) => state.setPartySize(boss.name, size)}
-                onClearedChange={(cleared) => state.setCleared(boss.name, cleared)}
+                onDifficultyChange={(difficultyIdx) => state.patchSelection(boss.name, { difficultyIdx, vouchersKept: 0 })}
+                onPartySizeChange={(partySize) => state.patchSelection(boss.name, { partySize })}
+                onClearedChange={(clearedThisWeek) => state.patchSelection(boss.name, { clearedThisWeek })}
               >
                 {activeDiff?.hasVoucher && (
                   <VoucherInput
                     activeDiff={activeDiff}
                     vouchersKept={sel.vouchersKept}
-                    onVouchersKeptChange={(count) => state.setVouchersKept(boss.name, count)}
+                    onVouchersKeptChange={(vouchersKept) => state.patchSelection(boss.name, { vouchersKept })}
                   />
                 )}
               </BossCard>

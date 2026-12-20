@@ -252,8 +252,7 @@ export default function LiberationWorkspace() {
   const {
     characters, selectedCharName, handleCharChange,
     type, questIdx, currentTraces, genesisPass, startDate, selections,
-    setQuestIdx, setCurrentTraces, setGenesisPass, setStartDate,
-    setDifficulty, setPartySize, setCleared, resetBosses, switchType,
+    patch, patchProgress, patchSelection, resetBosses,
     bosses, quests, totalNeeded, result, tracesCompleted, progressPct,
   } = liberation;
 
@@ -269,7 +268,7 @@ export default function LiberationWorkspace() {
       return;
     }
     setShowAstra(false);
-    switchType(tab);
+    patch({ type: tab });
   };
 
   const traceName = type === "genesis" ? "Traces of Darkness" : "Determination";
@@ -340,10 +339,10 @@ export default function LiberationWorkspace() {
             startDate={startDate}
             genesisPass={genesisPass}
             traceNameShort={traceNameShort}
-            onQuestIdxChange={setQuestIdx}
-            onCurrentTracesChange={setCurrentTraces}
-            onStartDateChange={setStartDate}
-            onGenesisPassToggle={() => setGenesisPass((p) => !p)}
+            onQuestIdxChange={(index) => patchProgress({ questIdx: index })}
+            onCurrentTracesChange={(traces) => patchProgress({ currentTraces: traces })}
+            onStartDateChange={(date) => patch({ startDate: date })}
+            onGenesisPassToggle={() => patch({ genesisPass: !genesisPass })}
           />
 
           <section className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
@@ -392,9 +391,9 @@ export default function LiberationWorkspace() {
                     clearedThisWeek={sel.clearedThisWeek}
                     traces={traces}
                     resetLabel={boss.reset === "monthly" ? "month" : "week"}
-                    onDifficultyChange={(diffIdx) => setDifficulty(boss.name, diffIdx)}
-                    onPartySizeChange={(size) => setPartySize(boss.name, size)}
-                    onClearedChange={(cleared) => setCleared(boss.name, cleared)}
+                    onDifficultyChange={(difficultyIdx) => patchSelection(boss.name, { difficultyIdx })}
+                    onPartySizeChange={(partySize) => patchSelection(boss.name, { partySize })}
+                    onClearedChange={(clearedThisWeek) => patchSelection(boss.name, { clearedThisWeek })}
                   />
                 );
               })}

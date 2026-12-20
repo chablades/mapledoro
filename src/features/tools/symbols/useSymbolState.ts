@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import { type StoredCharacterRecord } from "../../characters/model/charactersStore";
 import { usePerCharacterToolState } from "../usePerCharacterToolState";
 import {
@@ -183,12 +182,11 @@ export function useSymbolState() {
   const growth = type === "arcane" ? ARCANE_GROWTH : SACRED_GROWTH;
   const maxLevel = type === "arcane" ? ARCANE_MAX_LEVEL : SACRED_MAX_LEVEL;
 
-  const switchType = useCallback((t: SymbolType) => {
+  const switchType = (t: SymbolType) => {
     updateForm((f) => ({ ...f, type: t }));
-  }, [updateForm]);
+  };
 
-  const updateSymbol = useCallback(
-    (areaName: string, patch: Partial<SymbolState>) => {
+  const updateSymbol = (areaName: string, patch: Partial<SymbolState>) => {
       updateForm((f) => {
         const currentType = f.type;
         const currentAreas = currentType === "arcane" ? ARCANE_AREAS : ALL_SACRED_AREAS;
@@ -201,11 +199,9 @@ export function useSymbolState() {
           },
         };
       });
-    },
-    [updateForm],
-  );
+    };
 
-  const resetAll = useCallback(() => {
+  const resetAll = () => {
     updateForm((f) => {
       const currentAreas = f.type === "arcane" ? ARCANE_AREAS : ALL_SACRED_AREAS;
       const next = { ...f.symbols };
@@ -214,7 +210,7 @@ export function useSymbolState() {
       }
       return { ...f, symbols: next };
     });
-  }, [updateForm]);
+  };
 
   const charLevel = selectedCharName
     ? characters.find((c) => c.characterName === selectedCharName)?.level ?? null
