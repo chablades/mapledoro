@@ -10,7 +10,8 @@ gate), `GuessControls` (searchable picker + Guess button, or View Results once d
 hints, the answer pool, and the reveal card contents.
 
 **Puzzle numbering:** the puzzle advances at **00:00:00 UTC**; puzzle #1 is each game's
-`EPOCH_UTC_MS` day in its `puzzles.ts`, and day N maps to payload index `(N-1) % length`. Players
+epoch day in its `puzzles.ts`. Days already served come from the game's history payload and later
+days from its current payload, which repeats once it runs out (`puzzleForDay`). Players
 replay earlier days via the header arrows, clamped between #1 and today; the workspace keys the
 puzzle view by number so each day re-reads its own results.
 
@@ -32,11 +33,25 @@ the BGM panel is short enough (no hint cards, 3 guess slots) that the menu never
 input. Menu width is measured off the input when it opens, and the outside-click handler checks the
 portal too, since the menu is no longer a DOM descendant of the anchor.
 
-**Puzzle payloads** (each game's `puzzle-data.generated.ts`) are AUTO-GENERATED — never hand-edit.
-They are base64(XOR(json)) so the answer isn't readable in devtools; the XOR key in each
-`puzzles.ts` must match its script's. **Don't change a generator's `SEED` or reorder its inputs** —
-that reshuffles the daily order and breaks streaks mid-run. A game version bump is not a reason to
-regenerate either (see `scripts/CLAUDE.md`).
+**Puzzle payloads** are AUTO-GENERATED, never hand-edit. Each game has two, both base64(XOR(json))
+so the answer isn't readable in devtools (the XOR key in each `puzzles.ts` must match its
+script's):
+
+- `puzzle-history.generated.ts`: every day already served, in order. Append-only. **A served day
+  must stay the same puzzle**, because results are stored per puzzle number and never hold the
+  answer. `tests/games/puzzleHistory.test.mjs` pins the days served before the split.
+- `puzzle-data.generated.ts`: the days after those. Rebuilt from the current manifest on every
+  run, so its order is free to change.
+
+**Regenerate on every patch** (and whenever a game's pool or curation changes). A run first
+freezes every day through today plus a lead (7 days, `--lead-days=N`) into history, then rebuilds
+the rest: never-served puzzles first, and nothing from the last 90 served days within the first
+90 new ones. It prints the first rebuilt day; **the deploy must land before that day**, or days
+served in between would change under players. Running twice on the same day changes nothing.
+**Renaming an answer** needs an entry in that generator's rename map (BGM Guesser's
+`RENAMED_ANSWERS` is the example), which rewrites the name in history too; otherwise served days
+keep an answer the picker no longer offers. The Discord Activity port has to take both files.
+Shared generator code is in `scripts/daily-game-history.mjs`.
 
 **Results** live in `mapledoro_games_v1` (its own key, NOT `mapledoro_tools_v1`), one section per
 game, schema **version 2**. Reads/writes go through `gamesStore.ts`

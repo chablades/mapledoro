@@ -1,13 +1,15 @@
 /*
   Daily puzzle selection for the BGM Guesser game.
 
-  Puzzles come from the obfuscated payload in puzzle-data.generated.ts
-  (see scripts/generate-bgm-guesser-data.mjs). The active puzzle advances
+  Puzzles come from two obfuscated payloads written by
+  scripts/generate-bgm-guesser-data.mjs: puzzle-history.generated.ts holds every
+  day already served and puzzle-data.generated.ts the days after them. The active puzzle advances
   at 00:00:00 UTC; puzzle #1 ran on BGM_GUESSER_EPOCH day.
 */
 
-import { makePuzzleClock } from "../dailyGame";
+import { decodePuzzlePayload, makePuzzleClock, puzzleForDay } from "../dailyGame";
 import { BGM_GUESSER_ANSWER_DATA, BGM_GUESSER_PUZZLE_DATA } from "./puzzle-data.generated";
+import { BGM_GUESSER_PUZZLE_HISTORY } from "./puzzle-history.generated";
 
 interface BgmGuesserPuzzle {
   /** Manifest group, e.g. "Bgm53". Track names aren't unique without it. */
@@ -32,17 +34,13 @@ export const MAX_GUESSES = 3;
 export const PUZZLE_CLOCK = makePuzzleClock(Date.UTC(2026, 7, 4));
 const XOR_KEY = "mapledoro-bgm-guesser";
 
-let cache: BgmGuesserPuzzle[] | null = null;
+type PuzzleRow = [string, string, string, string];
 
-function decodePuzzles(): BgmGuesserPuzzle[] {
-  if (!cache) {
-    const bytes = Uint8Array.from(atob(BGM_GUESSER_PUZZLE_DATA), (c) => c.charCodeAt(0));
-    for (let i = 0; i < bytes.length; i++) bytes[i] ^= XOR_KEY.charCodeAt(i % XOR_KEY.length);
-    const raw = JSON.parse(new TextDecoder().decode(bytes)) as [string, string, string, string][];
-    cache = raw.map(([group, track, title, answer]) => ({ group, track, title, answer }));
-  }
-  return cache;
+function decode(payload: string): BgmGuesserPuzzle[] {
+  return decodePuzzlePayload<PuzzleRow>(payload, XOR_KEY).map(([group, track, title, answer]) => ({ group, track, title, answer }));
 }
+
+let cache: { history: BgmGuesserPuzzle[]; current: BgmGuesserPuzzle[] } | null = null;
 
 export const BGM_GUESSER_ANSWERS: BgmGuesserAnswer[] = BGM_GUESSER_ANSWER_DATA.map(
   ([name, mark, isBoss]) => ({ name, mark, isBoss: isBoss === 1 }),
@@ -55,6 +53,6 @@ export function findBgmGuesserAnswer(name: string): BgmGuesserAnswer | undefined
 }
 
 export function getPuzzle(puzzleNumber: number): BgmGuesserPuzzle {
-  const puzzles = decodePuzzles();
-  return puzzles[(puzzleNumber - 1) % puzzles.length];
+  cache ??= { history: decode(BGM_GUESSER_PUZZLE_HISTORY), current: decode(BGM_GUESSER_PUZZLE_DATA) };
+  return puzzleForDay(cache.history, cache.current, puzzleNumber);
 }

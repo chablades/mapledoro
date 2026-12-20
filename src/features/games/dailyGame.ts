@@ -80,3 +80,20 @@ export function makePuzzleClock(epochUtcMs: number): PuzzleClock {
     msUntilNextPuzzle: (nowMs = Date.now()) => DAY_MS - ((nowMs - epochUtcMs) % DAY_MS),
   };
 }
+
+/** A generated puzzle payload, base64(XOR(json)), back as its rows. */
+export function decodePuzzlePayload<Row>(payload: string, xorKey: string): Row[] {
+  const bytes = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0));
+  for (let i = 0; i < bytes.length; i++) bytes[i] ^= xorKey.charCodeAt(i % xorKey.length);
+  return JSON.parse(new TextDecoder().decode(bytes)) as Row[];
+}
+
+/**
+ * The puzzle for a day. Days already served come from `history`, which only ever grows, so a
+ * played day stays the puzzle it was. Later days come from `current`, the list each patch
+ * rebuilds, which repeats once it runs out.
+ */
+export function puzzleForDay<Puzzle>(history: Puzzle[], current: Puzzle[], puzzleNumber: number): Puzzle {
+  const index = puzzleNumber - 1;
+  return index < history.length ? history[index] : current[(index - history.length) % current.length];
+}

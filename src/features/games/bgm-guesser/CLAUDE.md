@@ -13,12 +13,15 @@ events (no effects, no mount-time setState), sets the starting volume in a callb
 these are in-game loops, not songs with an ending. The parent keys it by puzzle number so a new day
 gets a fresh element.
 
-**Puzzle payload:** regenerate with `node scripts/generate-bgm-guesser-data.mjs` (needs the dev-only
-`manifests/v270/bgm.json` + `ui-mark.json`, pinned by the script's `MANIFEST_VERSION`, and network
-access to fetch maplebgm-db). It exports `[group, track, title, answer]` tuples, plus the plain
-`BGM_GUESSER_ANSWER_DATA` pool (`[name, ui-mark id, isBoss]`) — the picker needs every answer anyway,
-so only the day's answer is worth hiding. Adding or removing an answer reshuffles every day, since
-`answerOrder` is a shuffle of the whole key set.
+**Puzzle payload:** regenerate with `node scripts/generate-bgm-guesser-data.mjs` on every patch or
+curation change (needs the current manifest's dev-only `bgm.json` + `ui-mark.json`, and network
+access to fetch maplebgm-db; see [`../CLAUDE.md`](../CLAUDE.md) for how served days are kept). It
+exports `[group, track, title, answer]` tuples, plus the plain `BGM_GUESSER_ANSWER_DATA` pool
+(`[name, ui-mark id, isBoss]`): the picker needs every answer anyway, so only the day's answer is
+worth hiding. Adding or removing an answer only changes days that have not been served; an answer
+dropped from the curation stays in the pool while a served day uses it. **A renamed answer goes in
+`RENAMED_ANSWERS`**: Nightmare Wonderland became Nightmare Paradise without one, which left days
+#86, #106 and #119 with an answer nobody could pick until the map was added.
 
 **Answers come from a hand-curated allowlist** (`ANSWERS` in the generator), not from any rule the
 data could supply: the manifest has no map names at all, and

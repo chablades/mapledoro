@@ -17,16 +17,16 @@ hidden everywhere until the player clears hard mode** (`results.hard.won`), so a
 only the class. Stats are per mode (`computeSkillGuesserStats(mode)`). Mirror behavior changes with
 the Discord Activity port.
 
-**Puzzle payload:** regenerate with `node scripts/generate-skill-guesser-data.mjs`. Tuples are
+**Puzzle payload:** regenerate with `node scripts/generate-skill-guesser-data.mjs` on every patch
+(see [`../CLAUDE.md`](../CLAUDE.md) for how served days are kept). Tuples are
 `[resourceType, skillId, skillName, className]` (0 = `skill`, 1 = `hexa-skill`, 2 = `erda-skill`,
-rendered via `PuzzleSkillIcon`). Don't reorder the generator's filters; that reshuffles the daily
-order the same way changing `SEED` would.
+rendered via `PuzzleSkillIcon`). The first 200 days are the original v269 list, so history holds
+skills a later revamp removed or renamed (four of Kinesis's by v273); they stay as served, and
+hard mode's picker offers both the old and the new name of a renamed skill.
 
-**The shipped payload was generated from v269 and is deliberately not re-run.** The script's manifest
-path was bumped to `manifests/v270/skill.json` with the rest of `scripts/` in the v270 sweep, but the
-payload was left alone: regenerating reshuffles the daily order and breaks every in-flight streak,
-the same reason `SEED` is frozen. **The v270 path in the script is not evidence the payload is v270
-data**, and a version bump alone is not a reason to re-run this one.
+**A class the game has not added yet is skipped with a warning**, not an error: a new class
+reaches `hexa-classes.ts` on patch day, before it has job ids in the generator's
+`CLASS_JOB_PREFIXES` and an entry in `classes.ts`. Lethe is waiting on both.
 
 **Class attribution** comes from skill-id job prefixes (`floor(id/10000)`), not the manifest, which
 has no class field. Excluded: branch-shared jobs (Explorer commons, beginners, 5th-job, removed
@@ -40,7 +40,7 @@ class pool loses its origin/ascent.
 **Answer pool + hints** (`classes.ts`): main stats follow
 `characters/setup/data/classSkillData.ts`; secondary/weapon types were verified against GMS sources.
 Renaming a class requires regenerating the payload, since the generator validates names against this
-file.
+file, and a rename map for the days already served (see [`../CLAUDE.md`](../CLAUDE.md)).
 
 **Results** live under the `skillGuesser` section of the shared games key, keyed by puzzle number to
 `{ normal?, hard? }`. In-progress guesses persist too (`done: false`) and are excluded from stats.
