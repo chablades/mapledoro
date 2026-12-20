@@ -72,6 +72,7 @@ import {
 import { ARCANE_AREAS, SACRED_AREAS, GRAND_SACRED_AREAS, type SymbolArea } from "../../../tools/symbols/symbol-data";
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import { useThemePalette } from "../../../../components/ThemeContext";
+import "./CharacterProfileOverviewScreen.css";
 
 /** What the binder reads from the page model: the full PreviewPaneModel satisfies it, and the
  *  read-only viewer (features/characters/viewer) builds just this much. */
@@ -2252,18 +2253,6 @@ function EquipmentBookmark({
               .eq-* global classes so a narrow Gear bookmark gets the identical prev/next,
               one-section-at-a-time behavior instead of trying to cram all 3 columns in. */}
           <div className="eq-substep-root" ref={gearGridRef}>
-            <style>{`
-              .eq-substep-root {
-                container-type: inline-size;
-              }
-              @container (max-width: 520px) {
-                .eq-page-0 .eq-section-1, .eq-page-0 .eq-section-2,
-                .eq-page-1 .eq-section-0, .eq-page-1 .eq-section-2,
-                .eq-page-2 .eq-section-0, .eq-page-2 .eq-section-1 { display: none; }
-                .eq-page-label.eq-page-label { display: block; }
-                .eq-page-nav-btn.eq-page-nav-btn { display: flex; align-items: center; justify-content: center; }
-              }
-            `}</style>
             <p className="eq-page-label" style={{ margin: "0 0 8px", fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "center" }}>
               {EQUIPMENT_PAGE_LABELS[mobileGridPage]}
             </p>
@@ -2454,16 +2443,6 @@ function VMatrixBookmark({ character }: { character: StoredCharacterRecord | nul
 
   return (
     <div className="vmatrix-root" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <style>{`
-        .vmatrix-root { container-type: inline-size; }
-        .vmatrix-grid { grid-template-columns: repeat(6, 68px); }
-        /* 6 tiles × 68px + 5 × 0.4rem gaps = 440px, plus StatBlock's own 14px padding + 1px
-           border on each side (30px) the grid sits inside here — the fixed 6-column grid needs
-           the container to be at least 470px before it fits without overflowing the card. */
-        @container (max-width: 480px) {
-          .vmatrix-grid { grid-template-columns: repeat(auto-fill, 68px); }
-        }
-      `}</style>
       <VMatrixNodeSection label="Job Nodes" nodes={catalog.job} levels={levels} />
       <VMatrixNodeSection label="Boost Nodes" nodes={catalog.boost} levels={levels} />
       <VMatrixNodeSection label="Common Nodes" nodes={catalog.common} levels={levels} />
@@ -2708,13 +2687,6 @@ function HexaSkillsBookmarkView({ hexaClassDef, hexaLevels }: { hexaClassDef: Re
 
   return (
     <div className="hexa-skills-root" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <style>{`
-        .hexa-skills-root { container-type: inline-size; }
-        .hexa-skill-grid { grid-template-columns: repeat(6, 68px); }
-        @container (max-width: 480px) {
-          .hexa-skill-grid { grid-template-columns: repeat(auto-fill, 68px); }
-        }
-      `}</style>
       <HexaSkillNodeSection label="Skill Nodes" skills={skillNodes} levels={skillLevels} />
       <HexaSkillNodeSection label="Mastery Nodes" skills={masteryNodes} levels={hexaLevels.mastery ?? []} />
       <HexaSkillNodeSection label="Boost Nodes" skills={boostNodes} levels={hexaLevels.enhancement ?? []} />

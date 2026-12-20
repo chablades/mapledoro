@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import CharacterAvatar from "../features/characters/tabs/components/CharacterAvatar";
 import type { StoredCharacterRecord } from "../features/characters/model/charactersStore";
 import { theme } from "./themes";
+import "./CharacterSyncPanel.css";
 
 interface CharacterSyncPanelProps {
   characters: StoredCharacterRecord[];
@@ -290,16 +291,6 @@ export function CharacterDropdown({
 
   return (
     <>
-      <style>{`
-        .csp-option { transition: background 0.15s; border-radius: 8px; }
-        .csp-option:not(.csp-option-selected):hover { background: rgba(127,127,127,0.14); }
-        .csp-trigger { transition: border-color 0.15s; }
-        .csp-trigger:hover { border-color: ${theme.accent} !important; }
-        .csp-dropdown { scrollbar-width: thin; scrollbar-color: rgba(127,127,127,0.45) transparent; }
-        .csp-dropdown::-webkit-scrollbar { width: 8px; }
-        .csp-dropdown::-webkit-scrollbar-track { background: transparent; }
-        .csp-dropdown::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.45); border-radius: 4px; }
-      `}</style>
       <button
         ref={triggerRef}
         type="button"

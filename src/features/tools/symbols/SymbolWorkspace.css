@@ -1,0 +1,4 @@
+.sym-btn { transition: background 0.15s, transform 0.1s; cursor: pointer; user-select: none; }
+@media (max-width: 860px) {
+  .sym-controls .segmented-toggle-track { margin-left: 0 !important; flex: 1 1 100%; }
+}

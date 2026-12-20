@@ -75,6 +75,7 @@ import { worldServerType } from "../boss-crystals/boss-crystals-types";
 import { readCharacterToolData, writeCharacterToolData } from "../characterToolStorage";
 import { readToolProgress, writeToolLevel } from "../toolLevel";
 import { theme } from "../../../components/themes";
+import "./ExpCalculatorWorkspace.css";
 
 type ExpTab = "buffs" | "all-in-one" | "resources";
 type AllInOneNumberKey =
@@ -463,41 +464,6 @@ export default function ExpCalculatorWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        .exp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-        .exp-coupon-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
-        /* Fixed at three equal columns so the Monster Park fields fill row one and Extreme opens
-           row two beside Epic Dungeon, instead of auto-fit reflowing the fields across whatever fits. */
-        .exp-dungeon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .exp-duo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
-        .exp-tile-row { display: flex; flex-wrap: wrap; gap: 10px; }
-        .exp-select-grid { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 12px; }
-        .exp-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-        .exp-overview-grid { display: grid; grid-template-columns: minmax(240px, 1.1fr) minmax(260px, 1fr); gap: 14px; }
-        /* Two lines per entry across as many columns as fit. Only one resource shows at a time, so
-           this runs the full panel width and lands three columns instead of the old card's one. */
-        .exp-breakdown-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 22px; padding: 6px 14px; align-items: start; }
-        .exp-buff-card { min-height: 48px; }
-        .exp-monster-dropdown, .exp-chart-scroll { scrollbar-width: thin; scrollbar-color: ${theme.muted} transparent; }
-        .exp-monster-dropdown::-webkit-scrollbar, .exp-chart-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-        .exp-monster-dropdown::-webkit-scrollbar-track, .exp-chart-scroll::-webkit-scrollbar-track { background: transparent; }
-        .exp-monster-dropdown::-webkit-scrollbar-thumb, .exp-chart-scroll::-webkit-scrollbar-thumb { background: ${theme.muted}; border-radius: 4px; }
-        .exp-monster-search::placeholder { color: ${theme.muted}; opacity: 1; }
-        /* The ring belongs on the bordered trigger, not the borderless input inside it. */
-        .exp-monster-trigger:focus-within { outline: 2px solid; outline-offset: 2px; }
-        .exp-monster-search:focus-visible { outline: none; }
-        @media (max-width: 900px) {
-          .exp-duo-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 760px) {
-          .exp-grid { grid-template-columns: 1fr; }
-          .exp-dungeon-grid { grid-template-columns: 1fr; }
-          .exp-breakdown-grid { grid-template-columns: 1fr; }
-          .exp-select-grid { grid-template-columns: 1fr; }
-          .exp-overview-grid { grid-template-columns: 1fr; }
-          .segmented-toggle-track { flex-wrap: wrap; }
-        }
-      `}</style>
       <div className="tool-container">
         <ToolHeader
           title="EXP Calculator"

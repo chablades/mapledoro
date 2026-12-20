@@ -23,6 +23,7 @@ import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils"
 import { statInputStyle } from "../../setup/components/QuestionControls";
 import CharacterAvatar, { FALLBACK_SRC } from "../components/CharacterAvatar";
 import { theme, alpha } from "../../../../components/themes";
+import "./LegionPanel.css";
 
 type LegionSection = "artifact" | "linkSkills";
 
@@ -338,20 +339,6 @@ function LegionArtifactSection({ worldId, editing, onEditDone, editorRef }: { wo
 
   return (
     <div className="legion-artifact-root" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <style>{`
-        .legion-artifact-root { container-type: inline-size; }
-        /* minmax(0, 116px) lets each column shrink past its 116px preferred size instead
-           of a fixed px track, which refuses to compress below its own content and forces
-           the whole grid to overflow on narrow phones no matter what breakpoint number a
-           fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
-           so this scales fluidly with zero breakpoints needed. */
-        .legion-artifact-crystal-grid { grid-template-columns: repeat(3, minmax(0, 116px)); min-width: 0; }
-        .legion-artifact-layout { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: stretch; }
-        .legion-artifact-crystal-col { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-        @container (max-width: 620px) {
-          .legion-artifact-layout { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div className="legion-artifact-layout">
         {/* Artifact Level travels with the crystal grid as one block, not a separate
             full-width header, so the two stay visually attached when this column gets
@@ -645,20 +632,6 @@ function LinkSkillBranchGrids({ active, dormant }: {
 
   return (
     <div className="legion-link-skills-root" style={{ display: "grid", gap: 10 }}>
-      <style>{`
-        .legion-link-skills-root { container-type: inline-size; }
-        .legion-single-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .legion-multi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        @container (max-width: 900px) {
-          .legion-single-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @container (max-width: 600px) {
-          .legion-multi-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-        @container (max-width: 480px) {
-          .legion-single-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-      `}</style>
       {activeSingle.length > 0 && (
         <div className="legion-single-grid" style={{ display: "grid", gap: 10 }}>
           {activeSingle.map(({ skill, eligible, level, handTotal }) => (
@@ -706,19 +679,6 @@ function LinkSkillCompactRow({ skill, level, eligible, handTotal }: { skill: (ty
     </div>
   );
 }
-
-// Shared by the "All" view and the hand-entry editor, which lay out the same skill list.
-const ALL_GRID_CSS = `
-  .legion-link-skills-all-root { container-type: inline-size; }
-  .legion-link-skills-all-grid { display: grid; gap: 2px 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @container (max-width: 860px) {
-    .legion-link-skills-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @container (max-width: 520px) {
-    .legion-link-skills-all-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-`;
-
 const totalsEditRowStyle: CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "0.4rem 0.6rem" };
 
 // Hand entry for players who don't track every character on the world. Each field opens at
@@ -759,7 +719,6 @@ function LinkSkillTotalsEditPanel({ rosterLevels, handTotals, onSave, ref }: { r
   }
   return (
     <div className="legion-link-skills-all-root" style={{ display: "grid", gap: 10 }}>
-      <style>{ALL_GRID_CSS}</style>
       <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
         Enter your link skill totals from in-game if you don&apos;t track every character on this world. A total can&apos;t go below what your tracked characters already prove.
       </p>
@@ -853,16 +812,6 @@ function LinkSkillsSection({ worldId, worldCharacters, editing, onEditDone, edit
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <style>{`
-        .legion-link-skill-tabs {
-          display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-          scrollbar-width: thin;
-          scrollbar-color: ${theme.border} transparent;
-        }
-        .legion-link-skill-tabs::-webkit-scrollbar { height: 6px; }
-        .legion-link-skill-tabs::-webkit-scrollbar-track { background: transparent; }
-        .legion-link-skill-tabs::-webkit-scrollbar-thumb { background: ${theme.border}; border-radius: 999px; }
-      `}</style>
       <div
         ref={tabsRef}
         className="legion-link-skill-tabs"
@@ -887,7 +836,6 @@ function LinkSkillsSection({ worldId, worldCharacters, editing, onEditDone, edit
       </div>
       {tab === "All" ? (
         <div className="legion-link-skills-all-root">
-          <style>{ALL_GRID_CSS}</style>
           <div className="legion-link-skills-all-grid">
             {withEligibility.map(({ skill, level, eligible, handTotal }) => (
               <LinkSkillCompactRow key={skill.id} skill={skill} level={level} eligible={eligible} handTotal={handTotal} />
@@ -961,16 +909,6 @@ export default function LegionPanel({ worldId, worldCharacters, onBack }: Legion
       {/* Same page-swap read as the profile binder's 0.2s fade-up: the key remount
           re-runs the entrance whenever the tab changes. Visible state is the default,
           the keyframes only animate toward it. */}
-      <style>{`
-        @keyframes legion-section-reveal {
-          from { opacity: 0; transform: translateY(4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .legion-section-content { animation: legion-section-reveal 0.2s ease-out both; }
-        @media (prefers-reduced-motion: reduce) {
-          .legion-section-content { animation: none !important; }
-        }
-      `}</style>
       <div key={section} className="legion-section-content">
         {section === "artifact"
           ? <LegionArtifactSection worldId={worldId} editing={editing} onEditDone={() => setEditing(false)} editorRef={editorRef} />

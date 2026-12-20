@@ -30,6 +30,7 @@ import {
 } from "../data/legionArtifactData";
 import SetupStepFrame from "./SetupStepFrame";
 import { theme, alpha } from "../../../../components/themes";
+import "./LegionArtifactsSetupStep.css";
 
 interface LegionArtifactsEditorProps {
   worldLegionArtifact?: StoredLegionArtifact;
@@ -48,7 +49,6 @@ interface LegionArtifactsSetupStepProps extends LegionArtifactsEditorProps {
 
 const PICKER_WIDTH = 230;
 const CARD_POPOVER_WIDTH = 240;
-const CRYSTAL_TILE_SIZE = 116;
 const CRYSTAL_ICON_SIZE = 80;
 // Keeps the value a string (blank until touched) instead of clamping through Number(),
 // which would collapse a typed "0" back to an indistinguishable empty state.
@@ -609,16 +609,6 @@ export function LegionArtifactsEditor({
         These are shared across all characters on your world, and inherited automatically by new characters.
       </p>
       <div className="legion-artifacts-root" style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: 460 }}>
-        <style>{`
-          .legion-artifacts-root { container-type: inline-size; }
-          /* minmax(0, ...) lets each column shrink past its preferred size instead of a
-             fixed px track, which refuses to compress below its own content and forces the
-             whole grid to overflow on narrow phones no matter what breakpoint number a
-             fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
-             so this scales fluidly with zero breakpoints needed. */
-          .legion-crystal-grid { grid-template-columns: repeat(3, minmax(0, ${CRYSTAL_TILE_SIZE}px)); min-width: 0; }
-          .legion-crystal-section { max-width: calc((${CRYSTAL_TILE_SIZE}px * 3) + (0.6rem * 2)); width: 100%; min-width: 0; }
-        `}</style>
         <div>
           <p style={sectionLabelStyle}>Artifact Level</p>
           <input

@@ -1,0 +1,53 @@
+.legion-artifact-root { container-type: inline-size; }
+/* minmax(0, 116px) lets each column shrink past its 116px preferred size instead
+   of a fixed px track, which refuses to compress below its own content and forces
+   the whole grid to overflow on narrow phones no matter what breakpoint number a
+   fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
+   so this scales fluidly with zero breakpoints needed. */
+.legion-artifact-crystal-grid { grid-template-columns: repeat(3, minmax(0, 116px)); min-width: 0; }
+.legion-artifact-layout { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: stretch; }
+.legion-artifact-crystal-col { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+@container (max-width: 620px) {
+  .legion-artifact-layout { grid-template-columns: 1fr; }
+}
+
+.legion-link-skills-root { container-type: inline-size; }
+.legion-single-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.legion-multi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (max-width: 900px) {
+  .legion-single-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 600px) {
+  .legion-multi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 480px) {
+  .legion-single-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.legion-link-skills-all-root { container-type: inline-size; }
+/* Shared by the "All" view and the hand-entry editor, which lay out the same skill list. */
+.legion-link-skills-all-grid { display: grid; gap: 2px 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 860px) {
+  .legion-link-skills-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 520px) {
+  .legion-link-skills-all-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.legion-link-skill-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.legion-link-skill-tabs::-webkit-scrollbar { height: 6px; }
+.legion-link-skill-tabs::-webkit-scrollbar-track { background: transparent; }
+.legion-link-skill-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+@keyframes legion-section-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.legion-section-content { animation: legion-section-reveal 0.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .legion-section-content { animation: none !important; }
+}

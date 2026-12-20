@@ -1,0 +1,8 @@
+.import-conflict-row { display: flex; flex-direction: column; align-items: flex-start; }
+.import-conflict-pills { width: 100%; }
+.import-conflict-pills button { flex: 1; }
+@media (min-width: 420px) {
+  .import-conflict-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .import-conflict-pills { width: auto; }
+  .import-conflict-pills button { flex: none; }
+}

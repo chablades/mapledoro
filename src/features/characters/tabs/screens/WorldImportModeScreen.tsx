@@ -41,6 +41,7 @@ import {
   titleStyle,
 } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
+import "./WorldImportModeScreen.css";
 
 function isSectionChoiceMap(value: ConflictResolution): value is Record<string, Choice> {
   return typeof value === "object";
@@ -632,14 +633,6 @@ function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferent
 
   return (
     <>
-      <style>{`
-        .world-import-conflict-row { display: flex; flex-direction: column; }
-        .world-import-conflict-actions { padding-left: calc(28px + 0.6rem); margin-top: 0.4rem; }
-        @media (min-width: 861px) {
-          .world-import-conflict-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.6rem; }
-          .world-import-conflict-actions { padding-left: 0; margin-top: 0; margin-left: auto; flex-wrap: nowrap; }
-        }
-      `}</style>
       <ConflictsSection
         payload={payload}
         conflicts={conflicts}

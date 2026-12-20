@@ -18,6 +18,7 @@ import {
 } from "./bugReportContract";
 import { theme } from "../../components/themes";
 import { useThemePalette } from "../../components/ThemeContext";
+import "./BugReportWorkspace.css";
 
 const NO_CHARACTER = "";
 
@@ -199,7 +200,6 @@ function BugReportForm() {
 
   return (
     <form className="fade-in panel-card" style={panelStyle} onSubmit={handleSubmit} noValidate>
-      <style>{`.bug-report-textarea::placeholder { color: ${theme.muted}; opacity: 1; }`}</style>
 
       <div style={controlGridStyle}>
         <Field label="Page or tool" htmlFor={`${ids}-page`}>

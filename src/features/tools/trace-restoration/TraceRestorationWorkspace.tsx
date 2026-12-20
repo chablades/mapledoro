@@ -27,6 +27,7 @@ import {
   type TraceBoss,
 } from "./trace-restoration-data";
 import { theme, alpha } from "../../../components/themes";
+import "./TraceRestorationWorkspace.css";
 
 /* ------------------------------------------------------------------ */
 /*  Indexes                                                            */
@@ -631,11 +632,6 @@ function TraceRestorationTab() {
 
   return (
     <>
-      <style>{`
-        .trace-preset-btn { transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-        .trace-preset-btn:hover { filter: brightness(1.08); transform: translateY(-1px); border-color: ${theme.accent}; }
-        .trace-preset-btn:active { transform: translateY(0); }
-      `}</style>
 
       {/* Target & progress */}
       <div className="tool-panel fade-in panel-card">
@@ -802,11 +798,6 @@ export default function TraceRestorationWorkspace() {
 
   return (
     <>
-      <style>{`
-        @media (max-width: 860px) {
-          .segmented-toggle-track { flex-wrap: wrap; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="tool-container">

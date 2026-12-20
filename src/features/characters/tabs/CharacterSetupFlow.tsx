@@ -8,7 +8,7 @@
 */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getCharacterSetupFlowStyles } from "./CharacterSetupFlow.styles";
+import "./CharacterSetupFlow.css";
 import PreviewSetupPane from "./components/PreviewSetupPane";
 import SearchPaneCard from "./components/SearchPaneCard";
 import type { PreviewPaneActions, RosterRole, SearchPaneActions } from "./paneModels";
@@ -338,7 +338,6 @@ export default function CharacterSetupFlow() {
 
   return (
     <>
-      <style>{getCharacterSetupFlowStyles()}</style>
 
       <main className="characters-main" style={{ flex: 1, position: "relative" }}>
         {/* Nothing is known about the roster until storage is read, so nothing is laid out

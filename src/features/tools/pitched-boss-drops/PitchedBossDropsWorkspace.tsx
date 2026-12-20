@@ -26,6 +26,7 @@ import LogDropDialog, { type LogDropPayload } from "./LogDropDialog";
 import { ActionButton } from "../shared-ui";
 import type { PitchedBossDrop } from "./types";
 import { theme } from "../../../components/themes";
+import "./PitchedBossDropsWorkspace.css";
 
 const PitchedBossCharts = dynamic(() => import("./PitchedBossCharts"), {
   ssr: false,
@@ -888,63 +889,6 @@ export default function PitchedBossDropsWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        .pbd-note:hover, .pbd-note:focus-visible { background: ${theme.timerBg}; }
-        .pbd-table tbody tr:last-child td { border-bottom: none; }
-
-        /* Keeps the columns readable rather than crushed. The wrapper's
-           overflow-x: auto scrolls it on a narrow screen. */
-        .pbd-table { min-width: 720px; }
-
-        .pbd-stat-strip {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1.25rem 3rem;
-          border-radius: 10px;
-          padding: 1rem 1.25rem;
-        }
-
-        .pbd-log-header {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin-bottom: 0.85rem;
-        }
-        .pbd-log-title { margin-right: auto; }
-        .pbd-log-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-        /* A flex item's automatic minimum size is its min-content width, and a
-           select's min-content is its widest option, so a long character name
-           would push the row wider than the screen instead of shrinking it. */
-        .pbd-log-controls > * { min-width: 0; }
-
-        /* Four stats ragged-wrap into an uneven second line well before they run out
-           of room, so hand them an even grid instead of letting flex break them up. */
-        @media (max-width: 700px) {
-          .pbd-stat-strip {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1rem;
-          }
-        }
-
-        /* Title above the controls, controls still side by side: stacking all three
-           full-width this early wastes most of the row. The upper bound matters:
-           once the row becomes a column below 560px, a flex-basis is read as the
-           item's *height*, which stretched every select to 140px tall. */
-        @media (max-width: 860px) and (min-width: 561px) {
-          .pbd-log-controls > .tool-select { flex: 1 1 140px; }
-        }
-
-        @media (max-width: 860px) {
-          .pbd-log-header { flex-direction: column; align-items: stretch; }
-          .pbd-log-title { margin-right: 0; }
-        }
-
-        @media (max-width: 560px) {
-          .pbd-log-controls { flex-direction: column; }
-          .pbd-log-controls > * { width: 100%; }
-        }
-      `}</style>
       <div className="tool-container">
         <ToolHeader
           title="Drop Tracker"

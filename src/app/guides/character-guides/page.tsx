@@ -12,6 +12,7 @@ import Link from "next/link";
 import AppShell from "../../../components/AppShell";
 import { CLASSES, CLASS_TYPES, type ClassEntry } from "./classData";
 import { theme } from "../../../components/themes";
+import "./page.css";
 
 /* ── Class card ───────────────────────────────────────────────── */
 
@@ -135,15 +136,6 @@ function CharacterGuidesContent() {
 
   return (
     <>
-      <style>{`
-        .class-card:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-        }
-        @media (max-width: 860px) {
-          .char-guides-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="page-container">

@@ -42,6 +42,7 @@ import {
   type TriplePart,
 } from "./useStatOptimizer";
 import { theme } from "../../../components/themes";
+import "./StatOptimizerWorkspace.css";
 
 const CORE_LABELS = ["Core I", "Core II", "Core III"];
 // Same art the character setup flow and the HEXA Skill Tracker use.
@@ -91,55 +92,6 @@ function hexaTypeLabel(type: HexaStatType | "", profile: ClassDamageProfile, sta
 }
 
 const gridTwo: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.85rem" };
-// The three cores share one row, then collapse straight to a single column on
-// narrow screens (skipping a lopsided 2 + 1 layout). See CORE_GRID_CSS below.
-const CORE_GRID_CSS = `
-  .stat-opt-core-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
-  @media (max-width: 760px) { .stat-opt-core-grid { grid-template-columns: 1fr; } }
-`;
-/* The character row: picker, level, and the three segmented pickers (preset,
-   optimize-for, Boss PDR). Compact options that size to their own text rather
-   than splitting the width like the mode switch above -- both class names are on
-   the element, so the selector is doubled up to win on specificity rather than on
-   the order this <style> happens to land in relative to globals.css.
-
-   Desktop holds it on one line with the target pickers against the right edge.
-   A phone stacks it one group per line, each group's columns splitting that line
-   evenly: the right anchor there only made a ragged edge, and Optimize for no
-   longer fit beside Boss PDR, so it wrapped and stranded itself on its own line
-   at the far right. Flex sizing therefore lives in these classes rather than
-   inline, so the media query can reach it. */
-const ROW_PICKER_CSS = `
-  .segmented-toggle-option.stat-opt-row-option { flex: 0 0 auto; padding: 0 14px; font-size: 0.82rem; }
-  .stat-opt-controls { display: flex; align-items: flex-end; gap: 0.75rem 1.5rem; flex-wrap: wrap; }
-  .stat-opt-char { flex: 0 1 auto; min-width: 0; }
-  .stat-opt-char-note { flex: 0 1 320px; }
-  .stat-opt-controls-end { margin-left: auto; justify-content: flex-end; }
-  .stat-opt-level-field { width: 72px; }
-  @media (max-width: 860px) {
-    .stat-opt-controls > .stat-opt-char,
-    .stat-opt-controls > .stat-opt-char-note,
-    .stat-opt-controls > .tool-control-row { flex: 1 1 100%; }
-    .stat-opt-controls > .stat-opt-controls-end { margin-left: 0; justify-content: flex-start; }
-    .stat-opt-controls .tool-control-row > * { flex: 1 1 0; min-width: 0; }
-    .stat-opt-level-field { width: auto; }
-    .segmented-toggle-option.stat-opt-row-option { flex: 1 1 auto; padding: 0 10px; }
-  }
-`;
-// Pre-mount panel heights (see LoadingPlaceholder). The 860px breakpoint is the
-// one `.page-content` drops its padding at, which is also where the character
-// row restacks (one control group per line, see ROW_PICKER_CSS) and the stat
-// grid collapses to a single column.
-const SKELETON_CSS = `
-  .stat-opt-skeleton-chars { height: 88px; }
-  .stat-opt-skeleton-stats { height: 482px; }
-  .stat-opt-skeleton-mode { height: 628px; }
-  @media (max-width: 860px) {
-    .stat-opt-skeleton-chars { height: 216px; }
-    .stat-opt-skeleton-stats { height: 895px; }
-    .stat-opt-skeleton-mode { height: 717px; }
-  }
-`;
 
 // ── Tooltips ──────────────────────────────────────────────────────────────────
 
@@ -684,14 +636,6 @@ function hyperLineLabel(id: HyperLineId, profile: ClassDamageProfile, standalone
    AND color plus an `.sr-only` suffix; don't reintroduce a `→` glyph, screen readers
    announce it inconsistently (the HEXA cards say "Best:" instead of `★` for the same
    reason). */
-const HYPER_TABLE_CSS = `
-  .hyper-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 0.4rem; }
-  .hyper-table thead th { padding: 0 0.7rem 0.2rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-  .hyper-table tbody th, .hyper-table tbody td { padding: 0.4rem 0; border-style: solid; border-width: 1px 0; }
-  .hyper-table tbody th { padding-left: 0.7rem; border-left-width: 1px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
-  .hyper-table tbody td.hyper-best { padding-right: 0.7rem; border-right-width: 1px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
-  .hyper-table td.hyper-now { padding-right: 0.6rem; }
-`;
 
 // In-game hyper stat window order. Display only: HYPER_LINES keeps scouter's
 // greedy iteration order, which the engine's tie-breaking depends on. Each list
@@ -1361,17 +1305,11 @@ function LoadingPlaceholder() {
   );
 }
 
-/* Concatenated once at module scope, not per render, and passed as a single text
-   child: two children serialize differently on server and client and trip a
-   hydration mismatch. */
-const STAT_OPT_CSS = CORE_GRID_CSS + HYPER_TABLE_CSS + ROW_PICKER_CSS + SKELETON_CSS;
-
 export default function StatOptimizerWorkspace() {
   const opt = useStatOptimizer();
 
   return (
     <div className="page-content">
-      <style>{STAT_OPT_CSS}</style>
       <div className="tool-container">
         <ToolHeader
           title="Stat Optimizer"

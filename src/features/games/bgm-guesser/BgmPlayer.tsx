@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { bgmTrackUrl } from "../../../lib/mapleResource";
 import { theme } from "../../../components/themes";
+import "./BgmPlayer.css";
 
 /*
   Audio player for the daily track. Everything is driven by the <audio> element's
@@ -89,17 +90,6 @@ export default function BgmPlayer({
       className="bgm-player"
       style={{ ...rowStyle, border: `1px solid ${theme.border}`, background: theme.timerBg }}
     >
-      <style>{`
-        .bgm-player input[type="range"] { accent-color: ${theme.accent}; height: 18px; margin: 0; cursor: pointer; }
-        .bgm-player .bgm-play { width: 52px; height: 52px; }
-        .bgm-player .bgm-volume { width: 76px; flex: none; }
-        @media (max-width: 520px) {
-          .bgm-player { gap: 0.5rem; padding: 0.7rem 0.75rem; }
-          .bgm-player .bgm-play { width: 44px; height: 44px; }
-          .bgm-player .bgm-volume { width: 54px; }
-          .bgm-player .bgm-duration { display: none; }
-        }
-      `}</style>
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- captions would name the track and give away the answer */}
       <audio
         // Callback ref rather than an effect: sets the starting volume the moment

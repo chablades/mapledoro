@@ -1,6 +1,5 @@
 import type { StoredCharacterRecord } from "../model/charactersStore";
 import { toCharacterKey } from "../model/characterKeys";
-import { CHARACTERS_TRANSITION_MS } from "./transitionTimings";
 
 export type DirectorySortBy = "name" | "level" | "class" | "world";
 
@@ -117,7 +116,7 @@ export function paginate<T>(items: T[], page: number, pageSize: number) {
  *  Champions, then Mules). */
 export function getDirectoryRevealStyle(order: number) {
   return {
-    animation: `searchCardFadeIn ${CHARACTERS_TRANSITION_MS.standard}ms ease both`,
+    animation: "searchCardFadeIn var(--characters-standard) ease both",
     animationDelay: `${order * 60}ms`,
   };
 }

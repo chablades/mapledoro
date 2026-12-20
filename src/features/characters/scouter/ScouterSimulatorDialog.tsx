@@ -40,6 +40,7 @@ import type { ScouterErrorReason } from "./scouterResult";
 import type { ScouterSimulatorApplyResult } from "./useScouterSimulator";
 import { useScouterSimulatorDraft, type InfoDraft, type ScouterSimulatorDraft, type SimulatorTab } from "./useScouterSimulatorDraft";
 import { hexaCoreFields } from "./hexaSimulatorFields";
+import "./ScouterSimulatorDialog.css";
 
 // Same copy this codebase already uses for the real result's failure states (ScouterFigure.tsx/
 // CharacterProfileOverviewScreen.tsx), kept as a small local copy rather than a shared export,
@@ -90,7 +91,7 @@ const dividedSectionLabelStyle: CSSProperties = { ...sectionLabelStyle, paddingB
 const levelRowLabelStyle: CSSProperties = { margin: "0 0 4px", fontSize: "0.75rem", fontWeight: 800, textTransform: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
 // Renders both the full and abbreviated label text and lets a container query (scoped to
-// .scouter-sim-level-grid, see the <style> block below) pick which one shows. It reacts to
+// .scouter-sim-level-grid, see ScouterSimulatorDialog.css) pick which one shows. It reacts to
 // the grid column's rendered width rather than a viewport breakpoint, so it abbreviates only
 // once the column is too narrow for the full text, not on screen size alone.
 function LevelRowLabel({ full, short }: { full: string; short: string }) {
@@ -895,28 +896,6 @@ export default function ScouterSimulatorDialog({
       {/* Mobile: the subtitle only matters the first time this dialog opens, and the level
           row/tab switcher's padding is generous enough on desktop to eat most of a phone
           viewport's height before any real tab content shows -- shrink both there. */}
-      <style>{`
-        .scouter-sim-level-grid { container-type: inline-size; }
-        .scouter-sim-label-short { display: none; }
-        @container (max-width: 340px) {
-          .scouter-sim-label-full { display: none; }
-          .scouter-sim-label-short { display: inline; }
-        }
-        @media (max-width: 480px) {
-          .scouter-simulator-dialog .scouter-sim-subtitle { display: none; }
-          .scouter-simulator-dialog .scouter-sim-header { padding: 0.7rem 0.85rem 0.55rem; }
-          .scouter-simulator-dialog .scouter-sim-level-row { padding: 0.5rem 0.85rem; gap: 0.45rem; }
-        }
-        /* The dialog itself is a fixed-width modal narrower than the viewport, so a viewport
-           @media query never crosses on a real phone -- needs its own container query, same
-           fix the real Links setup step's .link-skills-grid already uses (container-type on
-           the wrapping root, not the grid itself, matching that file's own structure). */
-        .scouter-sim-link-skills-root { container-type: inline-size; }
-        .scouter-sim-link-skills-grid { grid-template-columns: 1fr 1fr; }
-        @container (max-width: 480px) {
-          .scouter-sim-link-skills-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div className="scouter-sim-header" style={{ padding: "1rem 1.1rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
         <span className="panel-header-title" style={{ color: theme.text, fontSize: "1.05rem" }}>
           Scouter Simulation

@@ -28,6 +28,7 @@ import { useCardReorder, type CardDragProps } from "../useCardReorder";
 import { Z } from "../zIndex";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { theme, lightDark } from "../../../components/themes";
+import "./BossCrystalsWorkspace.css";
 
 // -- Style helpers ------------------------------------------------------------
 
@@ -787,46 +788,6 @@ export default function BossCrystalsWorkspace() {
 
   return (
     <>
-      <style>{`
-        .bc-card { transition: box-shadow 0.15s, opacity 0.15s, border-color 0.15s; }
-        .bc-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-        .bc-btn { transition: background 0.15s; cursor: pointer; user-select: none; }
-        .bc-boss-row:hover { background: ${theme.accentSoft} !important; }
-        @media (max-width: 860px) {
-          .bc-server-group { width: 100%; }
-          .bc-server-opt { flex: 1; }
-          .bc-actions { margin-left: 0 !important; width: 100%; }
-          .bc-action-btn { flex: 1; }
-          .bc-summary { padding: 0.85rem 1rem !important; gap: 0.85rem !important; }
-          .bc-weekly, .bc-progress {
-            width: 100%;
-            margin-left: 0 !important;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.1rem;
-            text-align: center;
-          }
-          .bc-summary-headline {
-            width: 100%;
-            justify-content: center;
-          }
-          .bc-summary-value { font-size: 1.15rem !important; }
-          .bc-pill {
-            padding: 0 !important;
-            border-radius: 0 !important;
-            background: transparent !important;
-            font-size: 0.8rem !important;
-            font-weight: 700 !important;
-            color: ${theme.muted} !important;
-          }
-          /* The dialog footer wraps to two lines here; center both instead of
-             leaving the world total pinned to the right edge of its own line. */
-          .bc-dialog-preview { justify-content: center; text-align: center; }
-          .bc-dialog-world { width: 100%; margin-left: 0 !important; }
-          .bc-presets-label { width: 100%; margin-right: 0 !important; margin-bottom: 0.1rem; }
-          .bc-preset-btn { flex: 1 1 28%; margin-left: 0 !important; text-align: center; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>

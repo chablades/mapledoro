@@ -45,6 +45,7 @@ import {
   type WorldType,
 } from "./newPlayerGuideData";
 import { theme } from "../../../components/themes";
+import "./page.css";
 
 /* ── Styles ───────────────────────────────────────────────────── */
 
@@ -934,11 +935,6 @@ function NewPlayersContent() {
 
   return (
     <>
-      <style>{`
-        @media (max-width: 500px) {
-          .class-card { flex-direction: column !important; align-items: center !important; text-align: center !important; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="page-container">

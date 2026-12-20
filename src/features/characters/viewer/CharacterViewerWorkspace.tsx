@@ -14,11 +14,11 @@ import { readCharacterFile, readCharacterQrData, type CharacterFileResult, type 
 import { stashPendingImport } from "../share/pendingImport";
 import { ScouterWorldContext } from "../scouter/scouterWorldContext";
 import type { ScouterPayloadContext } from "../scouter/scouterApi";
-import { getCharacterSetupFlowStyles } from "../tabs/CharacterSetupFlow.styles";
 import { fetchFreshCharacter } from "../tabs/useAutoRefresh";
 import { panelCardStyle } from "../tabs/components/uiStyles";
 import CharacterProfileOverviewScreen, { type ProfileScreenActions, type ProfileScreenModel } from "../tabs/screens/CharacterProfileOverviewScreen";
-import ViewerChooseCard, { viewerChooseStyles } from "./ViewerChooseCard";
+import ViewerChooseCard from "./ViewerChooseCard";
+import "../tabs/CharacterSetupFlow.css";
 import ViewerProfileCard from "./ViewerProfileCard";
 
 type ViewState =
@@ -137,8 +137,6 @@ export default function CharacterViewerWorkspace() {
 
   return (
     <>
-      <style>{getCharacterSetupFlowStyles()}</style>
-      <style>{viewerChooseStyles}</style>
       <main className="characters-main" style={{ flex: 1, position: "relative" }}>
         {shown && scouterContext ? (
           <div className="fade-in characters-content setup-active">

@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { theme } from "../../components/themes";
+import "./AddCharacterCard.css";
 
 const addCardStyle: CSSProperties = {
   background: theme.timerBg,
@@ -26,10 +27,6 @@ export function AddCharacterCard({
 }) {
   return (
     <>
-      <style>{`
-        .tool-add-card { transition: border-color 0.15s, background 0.15s; cursor: pointer; }
-        .tool-add-card:hover { border-color: ${theme.accent} !important; background: ${theme.accentSoft} !important; }
-      `}</style>
       <button
         type="button"
         className="btn-reset fade-in tool-add-card panel-card"

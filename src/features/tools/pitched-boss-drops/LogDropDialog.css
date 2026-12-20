@@ -1,0 +1,8 @@
+.pbd-char-list { scrollbar-width: none; -ms-overflow-style: none; }
+.pbd-char-list::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+.pbd-char-list::-webkit-scrollbar-thumb { background: transparent; }
+@media (max-width: 560px) {
+  .pbd-char-list { max-height: 176px !important; }
+}
+.pbd-option:hover { background: var(--accent-soft); }
+.char-pick-row:hover { border-color: var(--accent) !important; }

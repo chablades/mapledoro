@@ -15,7 +15,7 @@ import { WORLD_NAMES } from "../model/constants";
 import { readStoredWorldFilter, writeStoredWorldFilter } from "../model/directoryWorldFilter";
 import { CHARACTERS_COPY } from "../tabs/content";
 import CharacterAvatar from "../tabs/components/CharacterAvatar";
-import { hubStyles } from "./hubStyles";
+import "./CharactersHub.css";
 import { useSampleCard } from "./useSampleCard";
 import { ForwardLabel } from "../tabs/components/ArrowLabels";
 import { theme, lightDark } from "../../../components/themes";
@@ -187,7 +187,6 @@ export default function CharactersHub() {
   return (
     // The same page frame as Tools, Games and the Dashboard, including their fade-in entrance.
     <div className="page-content">
-      <style>{hubStyles}</style>
       <div className="page-container" style={vars}>
         <h1 className="page-title" style={{ color: theme.text, margin: "0 0 0.25rem" }}>{COPY.title}</h1>
         <p className="page-subtitle" style={{ color: theme.muted, marginTop: 0 }}>{COPY.subtitle}</p>

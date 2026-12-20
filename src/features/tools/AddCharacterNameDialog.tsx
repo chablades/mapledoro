@@ -6,6 +6,7 @@ import { CharacterPickerRow } from "./CharacterPickerRow";
 import { ToolDialog } from "./ToolDialog";
 import type { CharacterNamePicker } from "./useCharacterNamePicker";
 import { theme } from "../../components/themes";
+import "./AddCharacterNameDialog.css";
 
 /**
  * Step one of the "add a character" flow shared by the manually-populated
@@ -79,7 +80,6 @@ export function AddCharacterNameDialog({
 
   return (
     <ToolDialog title="Add Character" onClose={onClose} footer={footer}>
-      <style>{`.char-pick-row:hover { border-color: ${theme.accent} !important; }`}</style>
 
       {hasAvailable ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>

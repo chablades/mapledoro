@@ -20,6 +20,7 @@ import {
 import { formatBonusEffect, type MfBonusItem } from "./bonusItemsData";
 import type { RerollSuggestion, ScoreResult } from "./calc";
 import { theme, alpha } from "../../../components/themes";
+import "./MysticFrontierWorkspace.css";
 
 // ── palette ──────────────────────────────────────────────────────────────────
 
@@ -547,40 +548,6 @@ export default function MysticFrontierWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        .mf-wave { margin-left: auto; }
-        /* Also styles the portaled picker options: this sheet is global, the portals aren't scoped. */
-        .mf-option { background: transparent; }
-        .mf-option:hover, .mf-option:focus-visible { background: ${alpha(theme.accent, 0.13)}; }
-        /* The one moment worth animating: the verdict flipping between pass and fail. */
-        .mf-verdict { transition: background 180ms ease-out, border-color 180ms ease-out; }
-        /* A filled well, not a box: enough surface to read as an input at a glance, but
-           open at the bottom so the target still sits inside the score expression it
-           divides. Type scale is inline; everything structural lives here. */
-        .mf-target {
-          border: none;
-          border-bottom: 2px solid ${theme.muted};
-          border-radius: 6px 6px 0 0;
-          background: ${theme.panel};
-          padding: 3px 8px 3px;
-          text-align: center;
-          cursor: text;
-          caret-color: ${theme.accent};
-          font-family: inherit;
-          font-variant-numeric: tabular-nums;
-          transition: border-color 150ms ease-out, background 150ms ease-out;
-        }
-        .mf-target:hover { border-bottom-color: ${theme.text}; }
-        .mf-target:focus { border-bottom-color: ${theme.accent}; }
-        .mf-target::placeholder { color: ${theme.muted}; opacity: 1; }
-        @media (prefers-reduced-motion: reduce) {
-          .mf-verdict, .mf-target { transition: none; }
-        }
-        @media (max-width: 760px) {
-          .mf-lineup { grid-template-columns: 1fr !important; }
-          .mf-wave { margin-left: 0; flex-basis: 100%; }
-        }
-      `}</style>
       <div className="tool-container">
         <ToolHeader
           title="Mystic Frontier Solver"

@@ -22,6 +22,7 @@ import {
   type GameMode,
 } from "./storage";
 import { theme } from "../../../components/themes";
+import "./SkillGuesserWorkspace.css";
 
 const BASE_PATH = "/games/skill-guesser";
 const GAME_NAME = "Mapledle";
@@ -122,7 +123,6 @@ function HintCards({
   ];
   return (
     <div className="sg-hints" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.6rem" }}>
-      <style>{`@media (max-width: 560px) { .sg-hints { grid-template-columns: 1fr !important; } }`}</style>
       {hints.map((h) => {
         const unlocked = failedCount >= h.unlockAfter;
         return (

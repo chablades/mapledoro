@@ -25,6 +25,7 @@ import { ResultsPanel, type ResultRow } from "./ResultsPanel";
 import { CLEARED_HINT } from "./copy";
 import AstraSection from "./AstraSection";
 import { theme } from "../../../components/themes";
+import "./LiberationWorkspace.css";
 
 type LiberationTab = LiberationType | "astra";
 
@@ -278,11 +279,6 @@ export default function LiberationWorkspace() {
 
   return (
     <>
-      <style>{`
-        @media (max-width: 860px) {
-          .segmented-toggle-track { flex-wrap: wrap; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="tool-container">

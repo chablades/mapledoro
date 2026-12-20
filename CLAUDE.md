@@ -4,7 +4,7 @@
 
 MapleDoro is a MapleStory community web app (character tracking, gameplay tools, live event info). All user data lives in localStorage; server-side caching uses Redis.
 
-**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles plus global CSS, with every theme color a CSS variable (no Tailwind, no CSS-in-JS). State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) for the char-lookup cache and bug report rate limits, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via tsrs, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
+**Next.js 16** (App Router, typed routes), **React 19**, **TypeScript 7** (strict). Styling is inline styles plus plain CSS, with every theme color a CSS variable (no Tailwind, no CSS-in-JS): shared rules in `globals.css`, and a component's own rules in a `.css` file beside it that the component imports. No runtime `<style>` blocks; the one exception is the theme stylesheet in the root layout. State is hooks + Context (theme) + localStorage. Server side: Redis (ioredis) for the char-lookup cache and bug report rate limits, Nexon CDN patch notes, Discord Sunny Sunday + Miracle Time. Lint is oxlint (type-aware via tsrs, plus oxlint-plugin-lucid's recommended ruleset), configured in `.oxlintrc.json`. Charts use `react-chartjs-2` / `chart.js`, with hand-rolled SVG for small one-offs.
 
 ## Behavioral Guidelines
 

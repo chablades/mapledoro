@@ -30,6 +30,7 @@ import { CardActions } from "../TrackerCard";
 import { ToolDialog } from "../ToolDialog";
 import { useCardReorder, type CardDragProps } from "../useCardReorder";
 import { theme } from "../../../components/themes";
+import "./DailiesWorkspace.css";
 
 // -- Style helpers ------------------------------------------------------------
 
@@ -740,20 +741,6 @@ export default function DailiesWorkspace() {
 
   return (
     <>
-      <style>{`
-        .dailies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.1rem; align-items: start; }
-        .dailies-card { transition: box-shadow 0.15s, opacity 0.15s, border-color 0.15s; }
-        .dailies-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-        @media (max-width: 860px) {
-          .dailies-grid { grid-template-columns: 1fr !important; }
-        }
-        @media (max-width: 435px) {
-          .dailies-check-grid { grid-template-columns: 1fr !important; }
-          /* One column means each task is a full-width row, so give it the same
-             thumb-sized height the account-wide dailies get. */
-          .dailies-check-grid .tool-check-item { min-height: 44px; padding: 5px 12px; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>

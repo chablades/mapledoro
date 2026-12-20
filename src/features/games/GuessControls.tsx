@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePickerCoords } from "../../lib/usePickerCoords";
 import { ActionButton } from "../tools/shared-ui";
 import { theme } from "../../components/themes";
+import "./GuessControls.css";
 
 const optionBtn: CSSProperties = {
   display: "flex",
@@ -112,7 +113,6 @@ function GuessPicker({
 
   return (
     <div ref={ref} style={{ position: "relative", flex: 1, minWidth: 220 }}>
-      <style>{`.game-option:hover:not(:disabled) { background: ${theme.accentSoft}; }`}</style>
       <input
         type="text"
         role="combobox"

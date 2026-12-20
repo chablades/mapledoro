@@ -9,29 +9,9 @@ import { useTouchDevice } from "../share/useTouchDevice";
 import BackToHubLink from "../tabs/components/BackToHubLink";
 import CardOutline from "../share/CardOutline";
 import { theme } from "../../../components/themes";
+import "./ViewerChooseCard.css";
 
 const COPY = CHARACTERS_COPY.characterViewer;
-
-export const viewerChooseStyles = `
-  .viewer-drop {
-    display: grid; justify-items: center; gap: 0.55rem;
-    margin: 0.4rem auto 0; padding: 0.75rem 1rem 0.6rem;
-    background: none; border: none; border-radius: 14px;
-    font: inherit; color: inherit; cursor: pointer;
-  }
-  .viewer-drop:disabled { cursor: progress; }
-  .viewer-drop svg { width: 148px; height: auto; display: block; }
-  .viewer-card-outline { stroke: var(--viewer-line); transition: stroke 180ms ease; }
-  .viewer-drop:not(:disabled):hover .viewer-card-outline,
-  .viewer-drop:focus-visible .viewer-card-outline,
-  .viewer-drop.is-dragging .viewer-card-outline { stroke: var(--viewer-accent); }
-  .viewer-drop:focus-visible { outline: 2px solid var(--viewer-accent); outline-offset: 2px; }
-  .viewer-drop.is-reading .viewer-qr-finders { animation: viewerScan 0.9s ease-in-out infinite alternate; }
-  @keyframes viewerScan { from { stroke-opacity: 0.2; } to { stroke-opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) {
-    .viewer-drop.is-reading .viewer-qr-finders { animation: none; }
-  }
-`;
 
 const captionTitleStyle: CSSProperties = { fontSize: "0.92rem", fontWeight: 800 };
 

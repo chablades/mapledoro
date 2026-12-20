@@ -16,7 +16,7 @@ import PartyBossBoard from "./PartyBossBoard";
 import PartyPicker from "./PartyPicker";
 import PartyStage from "./PartyStage";
 import { partyBoard } from "./partyBoard";
-import { partyStyles } from "./partyStyles";
+import "./PartyScouterWorkspace.css";
 import { memberKey, usePartyMembers, type PartyMember } from "./usePartyMembers";
 import { theme } from "../../../components/themes";
 
@@ -62,7 +62,6 @@ export default function PartyScouterWorkspace() {
     // The theme variables sit on the outermost element, so the picker dialog (outside the page
     // container) gets them too.
     <div className="page-content" style={vars}>
-      <style>{partyStyles}</style>
       <div className="page-container">
         <div className="party-head">
           <BackToHubLink />

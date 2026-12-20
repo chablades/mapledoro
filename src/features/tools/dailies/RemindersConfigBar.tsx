@@ -7,6 +7,7 @@ import {
   type ReminderDef,
 } from "../../../lib/reminders";
 import { theme } from "../../../components/themes";
+import "./RemindersConfigBar.css";
 
 // Colors only; shape comes from the shared `.tool-check-item` class.
 function reminderItemStyle(
@@ -57,22 +58,6 @@ export default function RemindersConfigBar() {
 
   return (
     <>
-      <style>{`
-        .reminders-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-        .reminders-bar-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-        /* The label alone runs ~180px, so below this it can no longer share a
-           line with a check and leave room for the rest. */
-        @media (max-width: 700px) {
-          .reminders-bar { display: block; }
-          .reminders-bar-label { display: block; margin-bottom: 0.5rem; }
-        }
-        /* Narrow enough that the three checks stop fitting on one line, which
-           would strand one of them; full-width rows instead of a ragged wrap. */
-        @media (max-width: 560px) {
-          .reminders-bar-items { display: grid; grid-template-columns: 1fr; }
-          .reminders-bar-items .tool-check-item { min-height: 44px; padding: 5px 12px; }
-        }
-      `}</style>
 
       <div
         className="fade-in panel-card"

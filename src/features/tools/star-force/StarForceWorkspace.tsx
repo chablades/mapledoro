@@ -25,6 +25,7 @@ import { MVP_OPTIONS } from "../shared-data";
 import { dataTableTd, dataTableTh, statValueStyle, toggleControlStyle } from "../shared-styles";
 import { theme } from "../../../components/themes";
 import { useThemePalette } from "../../../components/ThemeContext";
+import "./StarForceWorkspace.css";
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -887,23 +888,6 @@ export default function StarForceWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        /* Shared gutter, so the first control of every row in a column starts on
-           the same vertical line. Sized for the longest label that uses it,
-           "Current Star" / "Replace Cost"; nowrap keeps a row one line high if a
-           font swap overruns it. The Enhancement Mode row opts out: its label is
-           wider than the gutter, and it spans the panel rather than a column. */
-        .sf-label { width: 116px; flex-shrink: 0; white-space: nowrap; }
-
-        @media (max-width: 860px) {
-          .sf-inputs-grid { grid-template-columns: 1fr !important; }
-          .sf-input-row .tool-input, .sf-input-row .tool-select { flex: 1; min-width: 0; }
-          .sf-option-row, .sf-slider-row { flex-direction: column; align-items: stretch !important; gap: 0.5rem; }
-          .sf-option-row .sf-label { width: auto; }
-          .sf-option-row .tool-btn { width: 100%; }
-          .sf-slider-row input[type="range"] { flex: 1; min-width: 0; }
-        }
-      `}</style>
 
       <div className="tool-container">
         <ToolHeader

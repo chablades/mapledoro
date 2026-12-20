@@ -74,7 +74,7 @@ const popoverVisualStyle: CSSProperties = {
 };
 
 // No `background` here: hover and focus-visible are handled by the `.mf-option` rule in
-// the workspace's <style> block, and an inline background would outrank it.
+// MysticFrontierWorkspace.css, and an inline background would outrank it.
 const optionButtonStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",

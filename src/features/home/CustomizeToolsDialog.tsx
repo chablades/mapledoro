@@ -5,6 +5,7 @@ import ModalShell from "../../components/ModalShell";
 import { theme, alpha } from "../../components/themes";
 import { ALL_QUICK_TOOLS, HOME_TOOLS_COUNT, type QuickLink } from "./quickTools";
 import { ToolIcon } from "./ToolIcon";
+import "./CustomizeToolsDialog.css";
 
 // Single selectable row in the customize dialog.
 function ToolOption({
@@ -117,12 +118,6 @@ export default function CustomizeToolsDialog({
       onClose={onClose}
       style={{ width: "min(560px, 100%)", maxHeight: "85vh", overflow: "hidden" }}
     >
-        <style>{`
-          dialog.customize-tools-dialog[open] { display: flex; flex-direction: column; }
-          @media (min-width: 540px) {
-            .customize-tools-grid { grid-template-columns: 1fr 1fr !important; }
-          }
-        `}</style>
         <div style={{ padding: "1rem 1.1rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <span className="panel-header-title" style={{ color: theme.text, fontSize: "1.05rem" }}>

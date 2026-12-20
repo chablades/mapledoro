@@ -1,0 +1,7 @@
+dialog.customize-overview-dialog[open] { display: flex; flex-direction: column; }
+.customize-overview-body { display: flex; flex-direction: column; }
+@media (min-width: 620px) {
+  .customize-overview-body { flex-direction: row; }
+  .customize-overview-choose { flex: 3; min-width: 0; }
+  .customize-overview-order { flex: 2; min-width: 0; border-left: 1px solid var(--border); padding-left: 1.1rem; margin-left: 1.1rem; }
+}

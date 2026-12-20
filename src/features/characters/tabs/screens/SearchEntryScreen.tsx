@@ -14,6 +14,7 @@ import {
   titleStyle,
 } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
+import "./SearchEntryScreen.css";
 
 interface SearchEntryScreenProps {
   model: SearchPaneModel;
@@ -206,9 +207,6 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
 
   return (
     <>
-      <style>{`
-        .draft-option:hover { background: rgba(127,127,127,0.14); }
-      `}</style>
       <div
         style={{
           marginBottom: "0.75rem",

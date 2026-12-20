@@ -26,6 +26,7 @@ import { edgeFadeMask, useScrollEdges } from "../../../../lib/useScrollEdges";
 import EquipItemIcon from "./EquipItemIcon";
 import FlameLines, { DetailsSwitch, TierBadge } from "./FlameLines";
 import { useFlameDetails } from "../data/flameDetailsPref";
+import "./EquipmentUpgradeDialog.css";
 
 export interface UpgradeEntry {
   slot: SlotKey;
@@ -41,28 +42,6 @@ export interface ItemUpgrades {
 }
 
 const upgradesOf = (item: EquipmentItem): ItemUpgrades => ({ starForce: item.starForce, flame: item.flame });
-
-const dialogCss = `
-  .upgrade-dialog { container-type: inline-size; }
-  .upgrade-body { display: grid; grid-template-columns: 200px 1fr; min-height: 0; flex: 1; }
-  .upgrade-rail { border-right: 1px solid var(--up-border); padding: 12px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-  .upgrade-tile { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
-  .upgrade-tile:hover { background: var(--up-hover); }
-  .upgrade-tile:focus-visible { outline: 2px solid var(--up-accent); outline-offset: 1px; }
-  .upgrade-tile.is-on { background: var(--up-soft); border-color: var(--up-accent); }
-  .upgrade-pane { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-  .upgrade-stat-input:focus { outline: 2px solid var(--up-accent); outline-offset: 2px; }
-  .upgrade-stat-input::placeholder { color: inherit; opacity: 0.6; }
-  @container (max-width: 560px) {
-    .upgrade-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    /* Fades whichever end still has more gear to scroll to, like the profile binder spine.
-       Only here: the desktop rail is a vertical list this horizontal mask would clip. */
-    .upgrade-rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--up-border); padding: 8px; mask-image: var(--rail-fade); -webkit-mask-image: var(--rail-fade); }
-    .upgrade-tile { flex-direction: column; gap: 2px; min-width: 58px; flex-shrink: 0; text-align: center; }
-    .upgrade-pane { padding: 14px 16px; }
-  }
-`;
-
 const labelStyle: CSSProperties = {
   display: "block", fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase",
   color: theme.muted, marginBottom: 5,
@@ -656,7 +635,6 @@ export default function EquipmentUpgradeDialog({ entries, initialSlot, onSave, o
     <ModalShell ariaLabel="Enhancements" onClose={onClose} className="upgrade-dialog"
       style={{ ...vars, width: "min(780px, 100%)", height: "min(640px, 88vh)", padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}
     >
-      <style>{dialogCss}</style>
       <div className="upgrade-body">
         <nav ref={railRef} className="upgrade-rail" aria-label="Equipped items" style={{ "--rail-fade": edgeFadeMask(atStart, atEnd) } as CSSProperties}>
           {rail.map((e) => (

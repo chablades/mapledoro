@@ -66,6 +66,7 @@ import { deriveLegionArtifactFields, type LegionArtifactBoardDraft, type LegionC
 import InnerAbilitySetupStep from "./InnerAbilitySetupStep";
 import type { StoredCharacterRecord, StoredLegionArtifact, StoredScouterLegion, WhLegionRank } from "../../model/charactersStore";
 import { findRosterCharacterByName } from "../../model/characterKeys";
+import "./StatsSetupStep.css";
 
 // Soul Weapon tooltip illustrations. Every stat variant of a Soul item, Beefy, Swift, Clever
 // and the rest, shares the same icon, so these are one representative id per family.
@@ -1120,7 +1121,7 @@ function wasHint(saved: ReadonlyMap<string, string>, key: string): string | null
  *  stylesheet turns into a bar down the box's left edge (a different shape and color from the
  *  focus ring, so a changed box never reads as selected). A class toggle rather than per-key CSS
  *  text regenerated on every keystroke: style-rewriting browser extensions (dark mode ones in
- *  particular) can miss a <style> element's text changing and keep painting a stale bar.
+ *  particular) can miss a stylesheet's text changing and keep painting a stale bar.
  *
  *  `hideBubble` keeps the bar but drops the "Was" bubble, for a box whose input warning bubble
  *  already sits in the same spot above it. */
@@ -1200,23 +1201,6 @@ function StatsWindowSubstep({
   });
   return (
     <div key={1} ref={rootRef} className="stats-substep-root" style={substepAnimStyle}>
-    <style>{`
-      .stats-substep-root { container-type: inline-size; }
-      /* Collapse to one column on the panel's own width rather than the viewport. The
-         setup panel is much narrower than the window, so a viewport query collapsed far
-         too late. Gap lives in CSS rather than inline so the query can tighten the column
-         seam to match the row gap when the two columns stack. */
-      .stats-combat-grid { gap: 0.75rem; }
-      /* Grid rather than flex, so a single visible symbol, meaning Arcane alone at Lv
-         200-259, stays pinned to the left column's width instead of a lone flex:1 item
-         stretching across the row and dragging its input far to the right. */
-      .stats-symbols-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-      @container (max-width: 520px) {
-        .stats-combat-grid { flex-direction: column; gap: 0.4rem; }
-        .stats-symbols-grid { grid-template-columns: 1fr; gap: 0.4rem; }
-      }
-      .stats-substep-root .stat-changed input { box-shadow: inset 3px 0 0 ${statusText("info")}; }
-    `}</style>
     <SavedStatValuesContext value={savedValues}>
     <SetupStepFrame
       substepIndex={frame.substepIndex}
@@ -1524,14 +1508,6 @@ function HyperStatSubstep({
   const anyPresetOverBudget = overBudgetPresetIndices.length > 0;
   return (
     <div key={2} className="stats-hyper-root" style={substepAnimStyle}>
-    <style>{`
-      .stats-hyper-root { container-type: inline-size; }
-      /* Gap lives in CSS rather than inline so the container query can override it. When
-         the two columns stack, the inter-column gap matches the row gap, so the seam
-         between columns isn't wider than the rest of the list. */
-      .stats-hyper-grid { gap: 0.75rem; }
-      @container (max-width: 520px) { .stats-hyper-grid { flex-direction: column; gap: 0.4rem; } }
-    `}</style>
     <SetupStepFrame
       substepIndex={substep}
       substepCount={substepCount}

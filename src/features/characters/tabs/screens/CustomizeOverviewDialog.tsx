@@ -5,6 +5,7 @@ import ModalShell from "../../../../components/ModalShell";
 import { theme } from "../../../../components/themes";
 import { useCardReorder, type CardDragProps } from "../../../tools/useCardReorder";
 import type { OverviewSectionId } from "../../model/charactersStore";
+import "./CustomizeOverviewDialog.css";
 
 export interface OverviewAnchorDef {
   id: string;
@@ -214,15 +215,6 @@ export default function CustomizeOverviewDialog({
       // The scrollable body below absorbs any content taller than this instead of growing it.
       style={{ width: "min(720px, 100%)", height: "min(520px, 85vh)", overflow: "hidden" }}
     >
-      <style>{`
-        dialog.customize-overview-dialog[open] { display: flex; flex-direction: column; }
-        .customize-overview-body { display: flex; flex-direction: column; }
-        @media (min-width: 620px) {
-          .customize-overview-body { flex-direction: row; }
-          .customize-overview-choose { flex: 3; min-width: 0; }
-          .customize-overview-order { flex: 2; min-width: 0; border-left: 1px solid ${theme.border}; padding-left: 1.1rem; margin-left: 1.1rem; }
-        }
-      `}</style>
       <div style={{ padding: "1rem 1.1rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
         <span className="panel-header-title" style={{ color: theme.text, fontSize: "1.05rem" }}>
           Customize Layout

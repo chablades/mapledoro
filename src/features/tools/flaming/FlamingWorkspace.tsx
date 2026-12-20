@@ -28,6 +28,7 @@ import {
   type FlameResults,
 } from "./flaming-data";
 import { theme } from "../../../components/themes";
+import "./FlamingWorkspace.css";
 
 /** Meso costs only exist for Powerful flames; the guild discount rides on them. */
 function usesMeso(flameType: FlameType): boolean {
@@ -485,15 +486,6 @@ export default function FlamingWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        @media (max-width: 640px) {
-          .flame-toggles { flex-direction: column; align-items: stretch !important; }
-          .flame-toggles .tool-btn { width: 100%; }
-        }
-        @media (max-width: 860px) {
-          .flame-eq-target-row { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
 
       <div className="tool-container">
         <ToolHeader

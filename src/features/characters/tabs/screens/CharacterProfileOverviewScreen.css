@@ -1,0 +1,25 @@
+.eq-substep-root {
+  container-type: inline-size;
+}
+@container (max-width: 520px) {
+  .eq-page-0 .eq-section-1, .eq-page-0 .eq-section-2,
+  .eq-page-1 .eq-section-0, .eq-page-1 .eq-section-2,
+  .eq-page-2 .eq-section-0, .eq-page-2 .eq-section-1 { display: none; }
+  .eq-page-label.eq-page-label { display: block; }
+  .eq-page-nav-btn.eq-page-nav-btn { display: flex; align-items: center; justify-content: center; }
+}
+
+.vmatrix-root { container-type: inline-size; }
+.vmatrix-grid { grid-template-columns: repeat(6, 68px); }
+/* 6 tiles × 68px + 5 × 0.4rem gaps = 440px, plus StatBlock's own 14px padding + 1px
+   border on each side (30px) the grid sits inside here — the fixed 6-column grid needs
+   the container to be at least 470px before it fits without overflowing the card. */
+@container (max-width: 480px) {
+  .vmatrix-grid { grid-template-columns: repeat(auto-fill, 68px); }
+}
+
+.hexa-skills-root { container-type: inline-size; }
+.hexa-skill-grid { grid-template-columns: repeat(6, 68px); }
+@container (max-width: 480px) {
+  .hexa-skill-grid { grid-template-columns: repeat(auto-fill, 68px); }
+}

@@ -10,6 +10,7 @@ import {
 } from "../../model/charactersStore";
 import { CHARACTERS_COPY } from "../content";
 import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
+import "./ImportConflictDialog.css";
 
 type Choice = "mine" | "imported";
 
@@ -134,16 +135,6 @@ export default function ImportConflictDialog({
       onClose={onClose}
       style={{ width: "min(480px, 100%)", maxHeight: "85vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
     >
-      <style>{`
-        .import-conflict-row { display: flex; flex-direction: column; align-items: flex-start; }
-        .import-conflict-pills { width: 100%; }
-        .import-conflict-pills button { flex: 1; }
-        @media (min-width: 420px) {
-          .import-conflict-row { flex-direction: row; align-items: center; justify-content: space-between; }
-          .import-conflict-pills { width: auto; }
-          .import-conflict-pills button { flex: none; }
-        }
-      `}</style>
       <div style={{ padding: "1rem 1.1rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
         <span className="panel-header-title" style={{ color: theme.text, fontSize: "1.05rem" }}>
           {existing.characterName} {CHARACTERS_COPY.importConflict.titleSuffix}

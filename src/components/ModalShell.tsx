@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from "react";
 import { theme } from "./themes";
+import "./ModalShell.css";
 
 /** Fired on `window` every time a ModalShell-based dialog opens -- see HoverTooltip.tsx,
  *  which listens for this to force-close a bubble stuck open by its own trigger. */
@@ -99,12 +100,6 @@ export default function ModalShell({
       onCancel={onClose}
       style={{ ...baseStyle, ...style }}
     >
-      <style>{`
-        dialog.modal-shell::backdrop { background: rgba(15, 23, 42, 0.42); }
-        /* The shell takes focus on open purely to keep the ring off the first
-           control, so it shouldn't paint a ring of its own. */
-        dialog.modal-shell:focus { outline: none; }
-      `}</style>
       {children}
     </dialog>
   );

@@ -14,6 +14,7 @@ import {
 } from "./pitched-items";
 import { SearchableSelect } from "../SearchableSelect";
 import { theme } from "../../../components/themes";
+import "./LogDropDialog.css";
 
 export interface LogDropPayload {
   character: StoredCharacterRecord;
@@ -158,16 +159,6 @@ export default function LogDropDialog({
         padding: "1.5rem 1.5rem 1.75rem",
       }}
     >
-      <style>{`
-        .pbd-char-list { scrollbar-width: none; -ms-overflow-style: none; }
-        .pbd-char-list::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
-        .pbd-char-list::-webkit-scrollbar-thumb { background: transparent; }
-        @media (max-width: 560px) {
-          .pbd-char-list { max-height: 176px !important; }
-        }
-        .pbd-option:hover { background: ${theme.accentSoft}; }
-        .char-pick-row:hover { border-color: ${theme.accent} !important; }
-      `}</style>
         <h2
           style={{
             fontFamily: "var(--font-heading)",

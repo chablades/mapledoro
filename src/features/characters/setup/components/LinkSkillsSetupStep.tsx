@@ -15,6 +15,7 @@ import { LINK_SKILL_TO_SCOUTER_KEY } from "../../scouter/scouterLinkSkills";
 import SetupStepFrame from "./SetupStepFrame";
 import InfoTooltip, { type TooltipContent } from "./InfoTooltip";
 import { theme } from "../../../../components/themes";
+import "./LinkSkillsSetupStep.css";
 
 interface LinkSkillsEditorProps {
   jobName?: string;
@@ -110,8 +111,8 @@ export function LinkSkillIcon({ iconId, name, size = 32 }: { iconId: string; nam
 // Reset a native button back to plain content so the icon reads the same as a static
 // image at rest. The accent ring on hover and focus is the only cue this is clickable,
 // matching the tap-target-friendly, chrome-at-rest-free style used elsewhere in setup.
-// Real CSS :hover/:focus-visible (see .link-skill-max-btn in LinkSkillsEditor's own
-// <style> block) for pointer/keyboard, plus LinkSkillRow's own JS-driven "flashing" state
+// Real CSS :hover/:focus-visible (see .link-skill-max-btn in
+// LinkSkillsSetupStep.css) for pointer/keyboard, plus LinkSkillRow's own JS-driven "flashing" state
 // for a guaranteed-visible tap flash (see MAX_BTN_FLASH_MS). Not JS mouseenter, mouseleave,
 // focus or blur handlers, since touch devices routinely fire a tap's synthetic mouseenter
 // and focus without a matching mouseleave or blur, leaving the ring lit permanently after a
@@ -443,22 +444,6 @@ function LinkSkillsEditor({
 
   return (
     <div className="link-skills-root">
-      <style>{`
-        .link-skills-root { container-type: inline-size; }
-        .link-skills-grid { grid-template-columns: 1fr 1fr; }
-        .link-skills-root .link-skill-max-btn:focus-visible,
-        .link-skills-root .link-skill-max-btn:active {
-          outline-color: ${theme.accent} !important;
-        }
-        @media (hover: hover) and (pointer: fine) {
-          .link-skills-root .link-skill-max-btn:hover {
-            outline-color: ${theme.accent} !important;
-          }
-        }
-        @container (max-width: 480px) {
-          .link-skills-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div style={{ marginBottom: "0.8rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.35rem" }}>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>Where can I find this?</p>

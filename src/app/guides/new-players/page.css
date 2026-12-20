@@ -1,0 +1,3 @@
+@media (max-width: 500px) {
+  .class-card { flex-direction: column !important; align-items: center !important; text-align: center !important; }
+}

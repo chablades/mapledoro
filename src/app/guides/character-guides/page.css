@@ -1,0 +1,7 @@
+.class-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+@media (max-width: 860px) {
+  .char-guides-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important; }
+}

@@ -1,0 +1,14 @@
+.link-skills-root { container-type: inline-size; }
+.link-skills-grid { grid-template-columns: 1fr 1fr; }
+.link-skills-root .link-skill-max-btn:focus-visible,
+.link-skills-root .link-skill-max-btn:active {
+  outline-color: var(--accent) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-skills-root .link-skill-max-btn:hover {
+    outline-color: var(--accent) !important;
+  }
+}
+@container (max-width: 480px) {
+  .link-skills-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,4 @@
+dialog.customize-tools-dialog[open] { display: flex; flex-direction: column; }
+@media (min-width: 540px) {
+  .customize-tools-grid { grid-template-columns: 1fr 1fr !important; }
+}

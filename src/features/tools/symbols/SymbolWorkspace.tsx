@@ -28,6 +28,7 @@ import {
   type SymbolStats,
 } from "./useSymbolState";
 import { useThemePalette } from "../../../components/ThemeContext";
+import "./SymbolWorkspace.css";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -844,12 +845,6 @@ export default function SymbolWorkspace() {
 
   return (
     <>
-      <style>{`
-        .sym-btn { transition: background 0.15s, transform 0.1s; cursor: pointer; user-select: none; }
-        @media (max-width: 860px) {
-          .sym-controls .segmented-toggle-track { margin-left: 0 !important; flex: 1 1 100%; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="tool-container">

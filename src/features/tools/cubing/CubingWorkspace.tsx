@@ -31,6 +31,7 @@ import {
   type TierStep,
 } from "./cubing-types";
 import { theme } from "../../../components/themes";
+import "./CubingWorkspace.css";
 
 // -- State --------------------------------------------------------------------
 
@@ -372,15 +373,6 @@ export default function CubingWorkspace() {
 
   return (
     <div className="page-content">
-      <style>{`
-        @media (max-width: 860px) {
-          .cubing-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-        }
-        @media (max-width: 560px) {
-          .cubing-fields { grid-template-columns: 1fr !important; }
-          .cubing-toggle-row .tool-btn { width: 100%; }
-        }
-      `}</style>
 
       <div className="tool-container">
         <ToolHeader
