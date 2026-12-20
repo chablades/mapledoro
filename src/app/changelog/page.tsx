@@ -14,6 +14,8 @@ const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-20",
     changes: [
+      { type: "added", text: "Added the 3rd Node to the HEXA Skills leveling guide and Final Damage breakdown." },
+      { type: "added", text: "The Scouter now counts your 3rd Node for most classes, and the Scouter Simulator can change its level." },
       { type: "fixed", text: "Fixed Boss Clear showing a far too low 100% Solo HEXA on characters with very little HEXA." },
     ],
   },
