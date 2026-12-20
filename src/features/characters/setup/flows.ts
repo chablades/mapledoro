@@ -5,7 +5,7 @@
 import type { SetupStepId } from "./steps";
 import { getSetupStepById, type SetupStepDefinition } from "./steps";
 import { isLegacyClass } from "./data/classSkillData";
-import { isHyperStatEligible, isStatsWindowSubstepValid } from "./data/statsStepDraft";
+import { isHyperStatEligible, isStatsWindowSubstepValid, type StatsStepDraft } from "./data/statsStepDraft";
 
 /** Substep index of the Stats step's "Character Info" screen (main stat/combat/symbol
  *  fields). Stable across every flow that includes Stats (see getStepSubsteps below).
@@ -292,7 +292,7 @@ function isSubstepKnownInvalid(
   substepIndex: number,
   stepValidityById: Record<string, boolean>,
   jobName: string | undefined,
-  statsRawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   characterLevel: number | undefined,
 ): boolean {
   if (stepId === "stats" && substepIndex === STATS_WINDOW_SUBSTEP_INDEX) {
@@ -300,7 +300,7 @@ function isSubstepKnownInvalid(
     // stats_flow always opens pre-seeded from already-saved data (see
     // isStatsWindowSubstepValid's doc comment), so it never checks any-field-filled.
     const checkAnyFieldFilled = flowId !== "stats_flow";
-    return !isStatsWindowSubstepValid(statsRawValue, jobName, characterLevel, forceComplete, checkAnyFieldFilled);
+    return !isStatsWindowSubstepValid(statsDraft, jobName, characterLevel, forceComplete, checkAnyFieldFilled);
   }
   const ownValue = stepValidityById[getStepValidityKey(stepId, substepIndex, flowId)];
   if (ownValue !== undefined) return ownValue === false;
@@ -321,10 +321,10 @@ function stepHasInvalidSubstep(
   flowId: SetupFlowId,
   stepValidityById: Record<string, boolean>,
   jobName: string | undefined,
-  statsRawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   characterLevel?: number,
 ): boolean {
-  return getFirstInvalidSubstepIndex(stepId, flowId, stepValidityById, jobName, statsRawValue, characterLevel) !== null;
+  return getFirstInvalidSubstepIndex(stepId, flowId, stepValidityById, jobName, statsDraft, characterLevel) !== null;
 }
 
 /** The earliest substep index (within one step) whose last-known validity is false,
@@ -332,19 +332,19 @@ function stepHasInvalidSubstep(
  *  step's OWN substep entries in the jump dropdown (substeps before the broken one
  *  stay reachable; only it and everything after are blocked).
  *
- *  jobName/statsRawValue are only needed for the Stats step's live-computed substep
- *  (see isSubstepKnownInvalid). Pass "" for statsRawValue when gating a non-Stats step. */
+ *  jobName/statsDraft are only needed for the Stats step's live-computed substep
+ *  (see isSubstepKnownInvalid). Pass undefined for statsDraft when gating a non-Stats step. */
 export function getFirstInvalidSubstepIndex(
   stepId: SetupStepId,
   flowId: SetupFlowId,
   stepValidityById: Record<string, boolean>,
   jobName: string | undefined,
-  statsRawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   characterLevel?: number,
 ): number | null {
   const substepCount = getStepSubsteps(stepId, flowId, characterLevel)?.length ?? 1;
   for (let i = 0; i < substepCount; i++) {
-    if (isSubstepKnownInvalid(stepId, flowId, i, stepValidityById, jobName, statsRawValue, characterLevel)) return i;
+    if (isSubstepKnownInvalid(stepId, flowId, i, stepValidityById, jobName, statsDraft, characterLevel)) return i;
   }
   return null;
 }
@@ -357,7 +357,7 @@ export function getFirstInvalidSubstepIndex(
  * walks the current flow's steps fresh each time rather than trusting whichever step was
  * mounted most recently.
  *
- * statsRawValue is the Stats step's persisted draft string, needed for its live-computed
+ * statsDraft is the Stats step's draft, needed for its live-computed
  * Character Info substep (see isSubstepKnownInvalid). Pass "" when unavailable or when the
  * flow doesn't include the Stats step.
  */
@@ -366,12 +366,12 @@ export function getFirstInvalidStepIndex(
   stepValidityById: Record<string, boolean>,
   gender: GenderOverride,
   skipMarriage: boolean,
-  statsRawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   characterLevel?: number,
   jobName?: string,
 ): number | null {
   const visible = getVisibleSteps(flowId, gender, skipMarriage, characterLevel, jobName);
-  const firstInvalid = visible.find((s) => stepHasInvalidSubstep(s.stepId, flowId, stepValidityById, jobName, statsRawValue, characterLevel));
+  const firstInvalid = visible.find((s) => stepHasInvalidSubstep(s.stepId, flowId, stepValidityById, jobName, statsDraft, characterLevel));
   return firstInvalid?.index ?? null;
 }
 

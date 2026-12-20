@@ -6,9 +6,10 @@ import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils"
 import Image from "next/image";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
 import type { SetupStepDefinition } from "../steps";
+import type { LinkSkillsDraft } from "../types";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { useMounted } from "../../../../lib/useMounted";
-import { linkSkillsStoredToDraftString, readCharactersStore, type StoredCharacterRecord, type LinkSkillId, type LinkSkillsData } from "../../model/charactersStore";
+import { linkSkillsStoredToDraft, readCharactersStore, type StoredCharacterRecord, type LinkSkillId, type LinkSkillsData } from "../../model/charactersStore";
 import { LINK_SKILLS, computeLinkSkillsFromRoster, linkSkillFloorsForCharacter, bestKnownLinkSkillFloors, linkSkillForClass, type LinkSkillDef } from "../data/linkSkillsData";
 import { LINK_SKILL_TO_SCOUTER_KEY } from "../../scouter/scouterLinkSkills";
 import SetupStepFrame from "./SetupStepFrame";
@@ -20,8 +21,8 @@ interface LinkSkillsEditorProps {
   characterRoster?: StoredCharacterRecord[];
   confirmedWorldId?: number;
   confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: LinkSkillsDraft | undefined;
+  onChange: (value: LinkSkillsDraft) => void;
 }
 
 interface LinkSkillsSetupStepProps extends LinkSkillsEditorProps {
@@ -34,7 +35,7 @@ interface LinkSkillsSetupStepProps extends LinkSkillsEditorProps {
   onFinish: () => void;
 }
 
-type LinkSkillsDraft = Partial<Record<LinkSkillId, string>>;
+const EMPTY_LINK_SKILLS_DRAFT: LinkSkillsDraft = {};
 
 // manifests/v<ver>/skill.json
 const LINK_MANAGER_SKILL_ID = "0001251"; // "Link Manager"
@@ -73,15 +74,6 @@ function masterLevelTooltip(): TooltipContent {
       </>
     ),
   };
-}
-
-function parseDraft(raw: string): LinkSkillsDraft {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as LinkSkillsDraft;
-  } catch { /* ignore */ }
-  return {};
 }
 
 // Exported for reuse by LegionPanel's Link Skills cards/chips.
@@ -362,7 +354,7 @@ function LinkSkillsEditor({
   jobName = "", value, onChange,
   characterRoster = [], confirmedWorldId, confirmedCharacterName,
 }: LinkSkillsEditorProps) {
-  const draft = parseDraft(value);
+  const draft = value ?? EMPTY_LINK_SKILLS_DRAFT;
   const initialValueRef = useRef(value);
 
   // This character's own floor: only the one skill its class belongs to, never every skill
@@ -432,13 +424,13 @@ function LinkSkillsEditor({
     }
     if (Object.keys(reconciled).length > 0) {
       // react-doctor-disable-next-line no-pass-data-to-parent
-      onChange(linkSkillsStoredToDraftString(reconciled));
+      onChange(linkSkillsStoredToDraft(reconciled));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleUpdate(id: LinkSkillId, val: string) {
-    onChange(JSON.stringify({ ...draft, [id]: val }));
+    onChange({ ...draft, [id]: val });
   }
 
   // This step asks only about the hand-picked link skills MapleScouter's payload accepts

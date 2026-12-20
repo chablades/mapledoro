@@ -7,6 +7,7 @@
 
 import type { CharacterMarriage, CharacterSoul, StoredCharacterStats, StoredHyperStat, StoredInnerAbility, StoredTripleStatField } from "../../model/charactersStore";
 import type { EquipmentLike } from "./equipmentStepDraft";
+import type { MarriageDraft } from "../types";
 import { HYPER_STAT_CATEGORIES, HYPER_STAT_PRESET_COUNT, parseStoredHyperStatLevel } from "./hyperStatData";
 import { convertInnerAbilityDraftToStored, type IADraft } from "./innerAbilityData";
 import { CLASS_SKILL_DATA, getRequiredStatsForClass, type ClassSkillData } from "./classSkillData";
@@ -182,23 +183,6 @@ export function isHyperStatEligible(characterLevel: number | undefined): boolean
   return characterLevel === undefined || characterLevel >= HYPER_STAT_LEVEL;
 }
 
-export function serializeStatsStepDraft(draft: StatsStepDraft): string {
-  return JSON.stringify(draft);
-}
-
-export function parseStatsStepDraft(value: string): StatsStepDraft {
-  if (!value) return {};
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as StatsStepDraft;
-    }
-    return {};
-  } catch {
-    return {};
-  }
-}
-
 function emptyTriple(): StoredTripleStatField {
   return { base: "", percent: "", percentUnapplied: "" };
 }
@@ -365,15 +349,10 @@ export function storedStatsToStatsStepDraft(record: {
   };
 }
 
-export function marriageDraftToStored(marriageRaw: string): CharacterMarriage | null {
-  if (!marriageRaw || marriageRaw === "") return null;
-  if (marriageRaw === "no") return { isMarried: false, partnerName: null };
-  if (marriageRaw.startsWith("yes")) {
-    const sep = marriageRaw.indexOf("|");
-    const partnerName = sep >= 0 ? marriageRaw.slice(sep + 1).trim() || null : null;
-    return { isMarried: true, partnerName };
-  }
-  return null;
+export function marriageDraftToStored(draft: MarriageDraft | undefined): CharacterMarriage | null {
+  if (!draft || draft.married === null) return null;
+  if (!draft.married) return { isMarried: false, partnerName: null };
+  return { isMarried: true, partnerName: draft.partnerName.trim() || null };
 }
 
 // ── Character-Info substep validity ─────────────────────────────────────────
@@ -509,14 +488,14 @@ export function isStatsSubstepAnyFieldFilled(
  *  That is the floor every flow shares: forceComplete and any-field-filled can add stricter
  *  requirements on top, never loosen it. */
 export function isStatsWindowSubstepValid(
-  rawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   jobName: string | undefined,
   characterLevel: number | undefined,
   forceComplete: boolean,
   checkAnyFieldFilled: boolean,
 ): boolean {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
-  const draft = parseStatsStepDraft(rawValue);
+  const draft = statsDraft ?? {};
   // A class with no known required stats (every legacy job with no branch to derive one from,
   // e.g. Noblesse, or any jobName not yet mapped in CLASS_SKILL_DATA) falls back to treating
   // every triple field as relevant, the same fallback StatsSetupStep.tsx's own tripleIds uses,

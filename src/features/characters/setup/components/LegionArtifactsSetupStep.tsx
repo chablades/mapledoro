@@ -23,19 +23,18 @@ import {
   isCrystalUnlocked,
   isCrystalUntouched,
   effectiveCrystal,
-  parseLegionArtifactBoardDraft,
-  serializeLegionArtifactBoardDraft,
   type LegionArtifactStatId,
   type LegionCrystalDef,
   type LegionCrystalDraft,
+  type LegionArtifactBoardDraft,
 } from "../data/legionArtifactData";
 import SetupStepFrame from "./SetupStepFrame";
 import { theme, alpha } from "../../../../components/themes";
 
 interface LegionArtifactsEditorProps {
   worldLegionArtifact?: StoredLegionArtifact;
-  value: string;
-  onChange: (value: string) => void;
+  value: LegionArtifactBoardDraft | undefined;
+  onChange: (value: LegionArtifactBoardDraft) => void;
 }
 
 interface LegionArtifactsSetupStepProps extends LegionArtifactsEditorProps {
@@ -507,7 +506,7 @@ function CrystalTile({
 export function LegionArtifactsEditor({
   worldLegionArtifact, value, onChange,
 }: LegionArtifactsEditorProps) {
-  const draft = parseLegionArtifactBoardDraft(value);
+  const draft = value ?? {};
   const artifactLevel = draft.artifactLevel
     ?? (worldLegionArtifact?.artifactLevel !== undefined ? String(worldLegionArtifact.artifactLevel) : "");
   const artifactLevelNum = Number(artifactLevel) || 0;
@@ -542,7 +541,7 @@ export function LegionArtifactsEditor({
   }, [openCardIndex, openId]);
 
   function updateArtifactLevel(next: string) {
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel: next, crystals }));
+    onChange({ artifactLevel: next, crystals });
   }
 
   function updateCrystal(index: number, patch: Partial<LegionCrystalDraft>) {
@@ -551,7 +550,7 @@ export function LegionArtifactsEditor({
     // which every downstream reader would then have to guard against.
     const nextCrystals = LEGION_CRYSTALS.map((_, i) => effectiveCrystal(crystals[i], isCrystalUnlocked(i, artifactLevelNum)));
     nextCrystals[index] = { ...nextCrystals[index], ...patch };
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel, crystals: nextCrystals }));
+    onChange({ artifactLevel, crystals: nextCrystals });
   }
 
   // Bulk-sets every unlocked crystal's level only. Stat picks stay per-crystal and untouched,
@@ -564,7 +563,7 @@ export function LegionArtifactsEditor({
       const current = effectiveCrystal(crystals[i], unlocked);
       return unlocked ? { ...current, level } : current;
     });
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel, crystals: nextCrystals }));
+    onChange({ artifactLevel, crystals: nextCrystals });
   }
 
   function resetCrystal(index: number) {

@@ -52,7 +52,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   // away from it, so the block has to hold even after backing out or switching flows, not
   // only while sitting on the broken step.
   const firstInvalidStepIndex = getFirstInvalidStepIndex(
-    setup.activeFlowId, setup.stepValidityById, gender, skipMarriage, setup.statsRawValue, confirmed?.level, jobName,
+    setup.activeFlowId, setup.stepValidityById, gender, skipMarriage, setup.stepDrafts.stats, confirmed?.level, jobName,
   );
   const saveAndFinish = canSaveAndFinishEarly(setup, confirmed, firstInvalidStepIndex) ? () => actions.finishSetupFlow() : null;
   const jumpSteps = visibleSteps.map((s) => {
@@ -62,7 +62,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
     // onward within it, and every step strictly after it, are blocked, since jumping between
     // substeps of the step being fixed skips past nothing.
     const firstInvalidSubstep = s.index === firstInvalidStepIndex
-      ? getFirstInvalidSubstepIndex(s.stepId, setup.activeFlowId, setup.stepValidityById, jobName, setup.statsRawValue, confirmed?.level)
+      ? getFirstInvalidSubstepIndex(s.stepId, setup.activeFlowId, setup.stepValidityById, jobName, setup.stepDrafts.stats, confirmed?.level)
       : null;
     const substeps = labels?.map((label, i) => ({
       label,
@@ -121,13 +121,11 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
           confirmedWorldId={confirmed?.worldID}
           worldScouterLegion={worldScouterLegion}
           worldLegionArtifact={worldLegionArtifact}
-          equipmentRawValue={setup.equipmentRawValue}
-          legionArtifactsRawValue={setup.legionArtifactsRawValue}
+          drafts={setup.stepDrafts}
+          onDraftChange={actions.updateStepDraft}
           characterLevel={confirmed?.level}
           confirmedCharacterName={confirmed?.characterName}
           confirmedCharacterImgURL={confirmed?.characterImgURL}
-          stepValue={setup.activeSetupStepValue}
-          onStepValueChange={actions.stepValueChange}
           onMapleScouterImport={actions.applyMapleScouterImport}
           onBackStep={() => actions.setSetupStepWithDirection(setup.setupStepIndex - 1)}
           onNextStep={() => actions.setSetupStepWithDirection(setup.setupStepIndex + 1)}

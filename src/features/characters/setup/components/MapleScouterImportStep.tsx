@@ -25,7 +25,7 @@ interface MapleScouterImportStepProps {
   worldScouterLegion?: StoredScouterLegion;
   /** The uploaded file's JSON text, persisted as this step's draft so a resumed setup can
    *  re-parse it. The player never sees or edits this directly, only uploads a file. */
-  value: string;
+  value: string | undefined;
   onChange: (value: string) => void;
   onBack: () => void;
   onNext: () => void;
@@ -360,7 +360,7 @@ export default function MapleScouterImportStep({
   // Re-parse a resumed draft's stored JSON once on mount so its summary card shows again
   // without re-uploading (the file name itself isn't persisted, only its contents).
   const [initialParse] = useState(() =>
-    value.trim() ? parseMapleScouterExport(value.trim(), parseCtx) : null,
+    value?.trim() ? parseMapleScouterExport(value.trim(), parseCtx) : null,
   );
   const [result, setResult] = useState<MapleScouterImportResult | null>(
     initialParse?.ok ? initialParse : null,

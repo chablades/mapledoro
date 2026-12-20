@@ -1,6 +1,7 @@
 import type { NormalizedCharacterData } from "../model/types";
 import type { ImportSectionId, OverviewSectionId, LinkSkillsData, StoredCharacterRecord, StoredLegionArtifact, StoredScouterLegion } from "../model/charactersStore";
 import type { SetupFlowId } from "../setup/flows";
+import type { SetupStepDrafts } from "../setup/types";
 import type { MapleScouterImportResult } from "../setup/data/maplescouterImportData";
 import type { SetupMode } from "../model/constants";
 import type { RosterRole } from "./useCharacterSetupController";
@@ -168,10 +169,7 @@ export interface PreviewPaneModel {
     setupConfineToSubstep: boolean;
     substepJumpNonce: number;
     stepValidityById: Record<string, boolean>;
-    activeSetupStepValue: string;
-    statsRawValue: string;
-    equipmentRawValue: string;
-    legionArtifactsRawValue: string;
+    stepDrafts: SetupStepDrafts;
   };
   profile: {
     confirmedCharacter: StoredCharacterRecord | null;
@@ -202,7 +200,7 @@ export interface PreviewPaneActions {
   jumpToSubstep: (step: number, substepIndex: number) => void;
   onValidityChange: (stepId: string, valid: boolean) => void;
   reportCurrentSubstep: (substepIndex: number) => void;
-  stepValueChange: (value: string) => void;
+  updateStepDraft: (patch: SetupStepDrafts) => void;
   applyMapleScouterImport: (result: MapleScouterImportResult) => void;
   finishSetupFlow: () => void;
   openCharacterSearch: () => void;

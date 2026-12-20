@@ -29,7 +29,7 @@ import {
 import { STAT_LABELS, TRIPLE_STAT_FIELDS, type StatFieldId, type TripleStatFieldId } from "../data/statFields";
 import { statChanges } from "../data/statsChanges";
 import { deriveWeaponHandFromWeapon } from "../data/classBranch";
-import { equipmentLikeFromDraft, parseEquipmentStepDraft, type EquipmentLike } from "../data/equipmentStepDraft";
+import { equipmentLikeFromDraft, type EquipmentDraft, type EquipmentLike } from "../data/equipmentStepDraft";
 import {
   GENESIS_LIBERATION_LEVEL,
   isArcaneEligible,
@@ -39,9 +39,7 @@ import {
   deriveHasRuinForceShield,
   getLiberationWeaponName,
   normalizeHyperStatDraft,
-  parseStatsStepDraft,
   storedStatsToStatsStepDraft,
-  serializeStatsStepDraft,
   isStatsSubstepSane,
   isBasicHpFilled,
   isStatsSubstepComplete,
@@ -64,7 +62,7 @@ import {
 } from "../data/hyperStatData";
 import { IA_LINE_OPTIONS, WH_RANK_OPTIONS, whAutofillSourceFromRoster, type WhAutofillSource } from "../data/scouterQuestionsData";
 import { deriveInnerAbilityLine, innerAbilityHasData, normalizeIA, type IADraft } from "../data/innerAbilityData";
-import { deriveLegionArtifactFields, parseLegionArtifactBoardDraft, type LegionArtifactBoardDraft, type LegionCrystalDraft } from "../data/legionArtifactData";
+import { deriveLegionArtifactFields, type LegionArtifactBoardDraft, type LegionCrystalDraft } from "../data/legionArtifactData";
 import InnerAbilitySetupStep from "./InnerAbilitySetupStep";
 import type { StoredCharacterRecord, StoredLegionArtifact, StoredScouterLegion, WhLegionRank } from "../../model/charactersStore";
 import { findRosterCharacterByName } from "../../model/characterKeys";
@@ -74,6 +72,8 @@ import { findRosterCharacterByName } from "../../model/characterKeys";
 const MU_GONG_SOUL_ITEM_ID = "02591038"; // "Beefy Mu Gong Soul"
 const EPHENIA_SOUL_ITEM_ID = "02591187"; // "Beefy Ephenia Soul"
 const RUIN_FORCE_SHIELD_ITEM_ID = "01099015"; // "Ruin Force Shield"
+
+const EMPTY_DRAFT: StatsStepDraft = {};
 
 interface StatsSetupStepProps {
   step: SetupStepDefinition;
@@ -99,10 +99,10 @@ interface StatsSetupStepProps {
    *  is active. Takes priority over worldLegionArtifact and the roster's persisted equipment
    *  when non-empty, so clearing a weapon or a Legion Artifact line mid-session shows up on
    *  returning to Quick Questions rather than only after a Finish and reopen. */
-  equipmentRawValue?: string;
-  legionArtifactsRawValue?: string;
-  value: string;
-  onChange: (value: string) => void;
+  equipmentDraft?: EquipmentDraft;
+  legionArtifactsDraft?: LegionArtifactBoardDraft;
+  value: StatsStepDraft | undefined;
+  onChange: (value: StatsStepDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -1343,11 +1343,11 @@ function incompleteStatsMessage(isScouter: boolean, anyFieldFilled: boolean): st
 // one. Falls back to the roster's persisted equipment when Equipment was never visited this
 // session.
 function resolveEffectiveEquipment(
-  equipmentRawValue: string | undefined,
+  equipmentDraft: EquipmentDraft | undefined,
   existingEquipment: EquipmentLike | null | undefined,
 ): EquipmentLike | null | undefined {
-  if (!equipmentRawValue?.trim()) return existingEquipment;
-  return equipmentLikeFromDraft(parseEquipmentStepDraft(equipmentRawValue));
+  if (!equipmentDraft) return existingEquipment;
+  return equipmentLikeFromDraft(equipmentDraft);
 }
 
 // Same reasoning as resolveEffectiveEquipment above, for Legion Artifacts. Once any crystal is
@@ -1355,10 +1355,10 @@ function resolveEffectiveEquipment(
 // through updateCrystal's dense rebuild (see LegionArtifactsSetupStep.tsx), making it a
 // complete snapshot safe to prefer wholesale.
 function resolveEffectiveLegionBoard(
-  legionArtifactsRawValue: string | undefined,
+  legionArtifactsDraft: LegionArtifactBoardDraft | undefined,
   worldLegionArtifact: StoredLegionArtifact | undefined,
 ): LegionArtifactBoardDraft | null {
-  if (legionArtifactsRawValue?.trim()) return parseLegionArtifactBoardDraft(legionArtifactsRawValue);
+  if (legionArtifactsDraft) return legionArtifactsDraft;
   if (!worldLegionArtifact) return null;
   return {
     artifactLevel: worldLegionArtifact.artifactLevel !== undefined ? String(worldLegionArtifact.artifactLevel) : undefined,
@@ -1369,7 +1369,7 @@ function resolveEffectiveLegionBoard(
 function QuickQuestionsSubstep({
   stepNumber, totalSteps, substepCount, substepAnimStyle,
   onBack, onNext, onFinish, onValidityChange, confined,
-  classData, draft, whSource, worldScouterLegion, worldLegionArtifact, equipmentRawValue, legionArtifactsRawValue,
+  classData, draft, whSource, worldScouterLegion, worldLegionArtifact, equipmentDraft, legionArtifactsDraft,
   isScouter, showWhLegion, characterLevel, existingRecord,
   handleSetupOptUpdate, handleScouterQUpdate,
 }: {
@@ -1386,8 +1386,8 @@ function QuickQuestionsSubstep({
   whSource: WhAutofillSource | null;
   worldScouterLegion: StoredScouterLegion | undefined;
   worldLegionArtifact: StoredLegionArtifact | undefined;
-  equipmentRawValue: string | undefined;
-  legionArtifactsRawValue: string | undefined;
+  equipmentDraft: EquipmentDraft | undefined;
+  legionArtifactsDraft: LegionArtifactBoardDraft | undefined;
   isScouter: boolean;
   showWhLegion: boolean;
   /** Opened on its own from the Scouter bookmark's pencil, as "Scouter Questions", finishing on
@@ -1398,8 +1398,8 @@ function QuickQuestionsSubstep({
   handleSetupOptUpdate: (patch: Partial<NonNullable<StatsStepDraft["setupOptions"]>>) => void;
   handleScouterQUpdate: (patch: Partial<NonNullable<StatsStepDraft["scouterQuestions"]>>) => void;
 }) {
-  const effectiveEquipment = resolveEffectiveEquipment(equipmentRawValue, existingRecord?.equipment);
-  const effectiveLegionBoard = resolveEffectiveLegionBoard(legionArtifactsRawValue, worldLegionArtifact);
+  const effectiveEquipment = resolveEffectiveEquipment(equipmentDraft, existingRecord?.equipment);
+  const effectiveLegionBoard = resolveEffectiveLegionBoard(legionArtifactsDraft, worldLegionArtifact);
   const derivedInnerAbilityLine = deriveKnownInnerAbilityLine(draft.innerAbility, existingRecord?.stats?.innerAbility?.activePreset);
   const derivedWeaponHand = deriveWeaponHandFromWeapon(effectiveEquipment);
   const questionnaireComplete = !isScouter || isScouterQuestionnaireComplete(
@@ -1634,10 +1634,10 @@ function InnerAbilitySubstep({
 // (CharacterProfileOverviewScreen.tsx).
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function StatsSetupStep({
-  flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange, characterLevel, characterRoster, confirmedWorldId, confirmedCharacterName, worldScouterLegion, worldLegionArtifact, equipmentRawValue, legionArtifactsRawValue, value, onChange, onBack, onNext, onFinish,
+  flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange, characterLevel, characterRoster, confirmedWorldId, confirmedCharacterName, worldScouterLegion, worldLegionArtifact, equipmentDraft, legionArtifactsDraft, value, onChange, onBack, onNext, onFinish,
 }: StatsSetupStepProps) {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
-  const draft = parseStatsStepDraft(value);
+  const draft = value ?? EMPTY_DRAFT;
   // This character's saved record, if any. The source for deriving already-known Genesis and
   // Destiny liberation and Inner Ability answers below, since Equipment is not part of this
   // step's draft.
@@ -1656,7 +1656,7 @@ export default function StatsSetupStep({
   const whSource = deriveScouterWhSource(showWhLegion, characterRoster, confirmedWorldId);
 
   function updateDraft(patch: Partial<StatsStepDraft>) {
-    onChange(serializeStatsStepDraft({ ...draft, ...patch }));
+    onChange({ ...draft, ...patch });
   }
 
   function handleTripleUpdate(id: TripleStatFieldId, field: keyof TripleStatDraft, val: string) {
@@ -1768,7 +1768,7 @@ export default function StatsSetupStep({
         onBack={onBack} onNext={() => goToSubstep(1)} onFinish={onFinish} onValidityChange={onValidityChange}
         confined={confineToSubstep === true}
         classData={classData} draft={draft} whSource={whSource} worldScouterLegion={worldScouterLegion} worldLegionArtifact={worldLegionArtifact}
-        equipmentRawValue={equipmentRawValue} legionArtifactsRawValue={legionArtifactsRawValue}
+        equipmentDraft={equipmentDraft} legionArtifactsDraft={legionArtifactsDraft}
         isScouter={isScouter} showWhLegion={showWhLegion} characterLevel={characterLevel} existingRecord={existingRecord}
         handleSetupOptUpdate={handleSetupOptUpdate} handleScouterQUpdate={handleScouterQUpdate}
       />

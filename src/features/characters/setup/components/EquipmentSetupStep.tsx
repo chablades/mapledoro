@@ -35,7 +35,7 @@ import { statusText } from "../../../../components/statusColors";
 import { branchMaskForClass, weaponPrefixesForClass, secondarySpecForClass, isShieldId } from "../data/classBranch";
 import { readCharactersStore, selectCharacterByIgn, type StoredCharacterRecord } from "../../model/charactersStore";
 import {
-  hasEnhancements, isSharedSlot, sameItem, sameUpgradedItem, parseEquipmentStepDraft, serializeEquipmentStepDraft, storedEquipmentToDraft,
+  hasEnhancements, isSharedSlot, sameItem, sameUpgradedItem, storedEquipmentToDraft,
   SLOT_LABELS, SLOT_SIZE, CENTER_WIDTH, SYMBOL_TILE_SIZE, EQUIPMENT_PAGE_LABELS,
   COL1_SLOTS, COL2_SLOTS, COL6_SLOTS, COL7_SLOTS, CENTER_BOTTOM_SLOTS,
   slotCellStyle, navBtnStyle,
@@ -89,6 +89,8 @@ function chainForSlot(slot: SlotKey): readonly SlotKey[] | null {
   return null;
 }
 
+const EMPTY_DRAFT: EquipmentDraft = {};
+
 interface EquipmentSetupStepProps {
   step: SetupStepDefinition;
   stepNumber: number;
@@ -104,8 +106,8 @@ interface EquipmentSetupStepProps {
   characterLevel?: number;
   confirmedCharacterName?: string;
   confirmedCharacterImgURL?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: EquipmentDraft | undefined;
+  onChange: (value: EquipmentDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -1482,8 +1484,8 @@ function useEquipmentStepState({
   direction: "forward" | "backward";
   targetSubstep?: number | null;
   onSubstepChange?: (substepIndex: number) => void;
-  value: string;
-  onChange: (value: string) => void;
+  value: EquipmentDraft | undefined;
+  onChange: (value: EquipmentDraft) => void;
 }): EquipmentStepState {
   const classData = getClassDataByNexonJobName(jobName);
   const classId = classData?.id;
@@ -1500,7 +1502,7 @@ function useEquipmentStepState({
   // V Matrix/HEXA Matrix/Familiars' pattern. A local mirror would go stale the moment
   // the backfill wrote to `value` without a matching setDraft, silently reintroducing
   // the wholesale-overwrite bug the backfill exists to fix.
-  const draft = parseEquipmentStepDraft(value);
+  const draft = value ?? EMPTY_DRAFT;
   const initialValueRef = useRef(value);
   const [activeSlot, setActiveSlot] = useState<SlotKey | null>(null);
   const activePreset = draft.activePreset ?? 0;
@@ -1515,7 +1517,7 @@ function useEquipmentStepState({
   const readSlot = (slot: SlotKey) => (isSharedSlot(slot) ? draft[slot] : activeGrid[slot]);
 
   function commitDraft(next: EquipmentDraft) {
-    onChange(serializeEquipmentStepDraft(next));
+    onChange(next);
   }
 
   // One-shot mount-time backfill from the character's saved equipment/symbols, only

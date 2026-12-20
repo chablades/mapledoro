@@ -1,7 +1,7 @@
 /*
   LocalStorage helpers for per-character setup draft persistence.
 */
-import type { SetupStepInputById } from "../setup/types";
+import type { MarriageDraft, SetupStepDrafts } from "../setup/types";
 import { clampFlowStepIndex, getRequiredSetupFlowId, type SetupFlowId } from "../setup/flows";
 import type { NormalizedCharacterData } from "./types";
 import { normalizeCharacterKey, normalizeCharacterName } from "./characterKeys";
@@ -25,7 +25,7 @@ export interface SetupDraft {
    *  into a multi-screen step the player was. Reported up via each step's onSubstepChange as it
    *  navigates internally, and 0 for step types without substeps. */
   setupSubstepIndex: number;
-  setupStepTestByStep: SetupStepInputById;
+  setupStepTestByStep: SetupStepDrafts;
   /** Last-known Next-button validity per "stepId:substepIndex" (or
    *  "flowId:stepId:substepIndex" for the few steps whose rule differs by flow). See
    *  SetupStepFrame's onValidityChange. Persisted alongside setupStepTestByStep so
@@ -50,8 +50,35 @@ function parseDraftCompletedFlowIds(value: unknown): SetupFlowId[] {
     : [];
 }
 
-function parseDraftStepTestByStep(value: unknown): SetupStepInputById {
-  return value && typeof value === "object" ? (value as SetupStepInputById) : {};
+function legacyMarriageDraft(raw: string): MarriageDraft | undefined {
+  if (raw === "no") return { married: false, partnerName: "" };
+  if (!raw.startsWith("yes")) return undefined;
+  const sep = raw.indexOf("|");
+  return { married: true, partnerName: sep >= 0 ? raw.slice(sep + 1) : "" };
+}
+
+/** Drafts saved before step data was typed held every step as a string: JSON for most, with
+ *  gender and marriage in their own text forms. Converts one such entry. */
+function legacyStepDraft(stepId: string, raw: string): unknown {
+  if (stepId === "maplescouter_import") return raw;
+  if (stepId === "gender") return raw === "male" || raw === "female" ? raw : null;
+  if (stepId === "marriage") return legacyMarriageDraft(raw);
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseDraftStepTestByStep(value: unknown): SetupStepDrafts {
+  if (!value || typeof value !== "object") return {};
+  const drafts: Record<string, unknown> = {};
+  for (const [stepId, entry] of Object.entries(value)) {
+    const draft = typeof entry === "string" ? legacyStepDraft(stepId, entry) : entry;
+    if (draft !== undefined) drafts[stepId] = draft;
+  }
+  return drafts as SetupStepDrafts;
 }
 
 function parseDraftStepValidityById(value: unknown): Record<string, boolean> {

@@ -22,20 +22,29 @@ import {
   type StoredVMatrixData,
   type WhLegionRank,
   selectCharactersList,
-  CHARACTERS_STORE_STORAGE_KEY,
   linkSkillsDraftToStored,
   writeScouterLegionForWorld,
-  writeLinkSkillTotalsForWorld,
   writeLegionArtifactForWorld,
-  writeCharactersStore,
 } from "../model/charactersStore";
-import { markIntentionalRemoval } from "../model/vanishGuard";
+import {
+  MAX_CHAMPIONS,
+  applyRefreshedCharacter,
+  importWorld,
+  raiseLinkSkillFloors,
+  removeCharacter,
+  removeMainCharacter,
+  setMainCharacter,
+  swapChampionCharacter,
+  toggleChampionCharacter,
+  upsertCharacter,
+} from "../model/rosterActions";
+import { useCharactersStore } from "../model/useCharactersStore";
 import { findClassById, type HexaSkillLevels } from "../../tools/hexa-skills/hexa-classes";
 import { getClassDataByNexonJobName } from "../setup/data/classSkillData";
 import { deriveWeaponHandFromWeapon } from "../setup/data/classBranch";
 import { hexaStatHasData, type HexaStatNode } from "../setup/data/hexaStatData";
 import { deriveInnerAbilityLine, innerAbilityHasData } from "../setup/data/innerAbilityData";
-import { propagateLinkSkillFloors, syncLinkSkillToSiblings } from "../setup/data/linkSkillsData";
+import { syncLinkSkillToSiblings } from "../setup/data/linkSkillsData";
 import { ARCANE_AREAS, ALL_SACRED_AREAS, type SymbolArea, type SymbolType } from "../../tools/symbols/symbol-data";
 import { maxedSymbolsFromLevels } from "../scouter/sacredSymbols";
 import type { SymbolState } from "../../tools/symbols/useSymbolState";
@@ -52,14 +61,13 @@ import {
 import type { ImportSectionId, OverviewSectionId, StoredCharacterRecord, StoredCharacterStats, StoredLegionArtifact, StoredScouterBuffs, StoredScouterLegion, LinkSkillsData } from "../model/charactersStore";
 import {
   convertStatsStepDraftToStored, deriveHasRuinForceShield, deriveIsLiberatedFromWeapon, marriageDraftToStored,
-  parseStatsStepDraft, serializeStatsStepDraft, storedStatsToStatsStepDraft,
+  storedStatsToStatsStepDraft, type StatsStepDraft,
 } from "../setup/data/statsStepDraft";
-import { itemUpgrades, serializeEquipmentStepDraft, storedEquipmentToDraft } from "../setup/data/equipmentStepDraft";
-import type { StoredFlameLine } from "../setup/data/flameData";
+import { itemUpgrades, storedEquipmentToDraft, type EquipmentDraft, type EquipmentItem } from "../setup/data/equipmentStepDraft";
 import { withEquipmentActivePreset, withFamiliarsActivePreset, withHexaStatActivePreset, withStatsActivePreset } from "../model/presetSwitch";
 import { mapImportToDrafts, type MapleScouterImportResult } from "../setup/data/maplescouterImportData";
-import { convertOzRingsDraftToStored, parseOzRingsDraft, serializeOzRingsDraft, storedOzRingsToOzRingsDraft } from "../setup/data/ozRingData";
-import { convertBuffsDraftToStored, parseBuffsDraft } from "../setup/data/buffsData";
+import { convertOzRingsDraftToStored, EMPTY_OZ_RINGS_DRAFT, storedOzRingsToOzRingsDraft } from "../setup/data/ozRingData";
+import { convertBuffsDraftToStored, normalizeBuffsDraft } from "../setup/data/buffsData";
 import {
   convertScouterQuestionsDraftToStored,
   resolveLegionArtifacts,
@@ -69,7 +77,6 @@ import {
 import {
   buildDefaultLegionArtifact,
   deriveLegionArtifactFields,
-  parseLegionArtifactBoardDraft,
   toStoredLegionCrystals,
   type LegionArtifactBoardDraft,
 } from "../setup/data/legionArtifactData";
@@ -79,7 +86,6 @@ import {
   computeEffectiveFlowStart,
   flowIncludesStep,
   getFirstInvalidStepIndex,
-  getFlowStepByIndex,
   getFlowStepCount,
   getRequiredSetupFlowId,
   getSetupFlowLabel,
@@ -88,55 +94,21 @@ import {
 } from "../setup/flows";
 import type { SetupDraftSummary } from "./paneModels";
 import { getClassSetupOverrides, validateNexonJobMapping } from "../setup/data/nexonJobMapping";
-import type { SetupStepInputById } from "../setup/types";
+import type { HexaMatrixDraft, LevelInput, MarriageDraft, SetupStepDrafts } from "../setup/types";
 import { useCharacterLookup } from "./useCharacterLookup";
 import {
   CHARACTERS_TRANSITION_MS,
   useSetupFlowTransitions,
 } from "./useSetupFlowTransitions";
 
-export const MAX_CHAMPIONS = 5;
-export { MAX_CHARACTERS_PER_WORLD };
+export { MAX_CHAMPIONS, MAX_CHARACTERS_PER_WORLD };
 
 // Role chosen on ImportModeScreen's role picker for a freshly-imported character.
 export type RosterRole = "mule" | "main" | "champion";
 
-function tryParseJson(raw: string): unknown {
-  try { return JSON.parse(raw); } catch { return null; }
-}
+type EquipmentPresetDraft = NonNullable<EquipmentDraft["presets"]>[number];
 
-type EquipmentDraftItem = { id?: string; name: string; starForce?: number; flame?: StoredFlameLine[] } | null;
-/** One preset's grid slots (the part that swaps between equipment presets). */
-interface EquipmentDraftPreset {
-  ring1?: EquipmentDraftItem; ring2?: EquipmentDraftItem; ring3?: EquipmentDraftItem; ring4?: EquipmentDraftItem;
-  skillRing?: EquipmentDraftItem;
-  face?: EquipmentDraftItem; eye?: EquipmentDraftItem; earring?: EquipmentDraftItem;
-  pendant1?: EquipmentDraftItem; pendant2?: EquipmentDraftItem;
-  belt?: EquipmentDraftItem; pocket?: EquipmentDraftItem;
-  hat?: EquipmentDraftItem; cape?: EquipmentDraftItem; top?: EquipmentDraftItem;
-  glove?: EquipmentDraftItem; bottom?: EquipmentDraftItem; shoe?: EquipmentDraftItem;
-  shoulder?: EquipmentDraftItem; medal?: EquipmentDraftItem;
-  weapon?: EquipmentDraftItem; secondary?: EquipmentDraftItem; emblem?: EquipmentDraftItem;
-  android?: EquipmentDraftItem; heart?: EquipmentDraftItem; badge?: EquipmentDraftItem;
-}
-interface EquipmentDraft {
-  /** Presets 1-2 are sparse per-slot overrides on top of preset 0. See draftPresetToStored,
-   *  which merges each slot individually rather than choosing one whole preset or the
-   *  other. */
-  presets?: EquipmentDraftPreset[];
-  activePreset?: number;
-  // Shared across presets:
-  title?: EquipmentDraftItem;
-  totem1?: EquipmentDraftItem; totem2?: EquipmentDraftItem; totem3?: EquipmentDraftItem;
-  pet1?: EquipmentDraftItem; pet2?: EquipmentDraftItem; pet3?: EquipmentDraftItem;
-  petEquip1?: EquipmentDraftItem; petEquip2?: EquipmentDraftItem; petEquip3?: EquipmentDraftItem;
-  /** Symbol levels keyed by region name, folded into tools.symbols (the calculator store).
-   *  String rather than number, since the setup step's draft keeps it blank until typed,
-   *  matching Oz Rings. Converted to real numbers below. */
-  symbolLevels?: Record<string, string>;
-}
-
-function draftItem(v: EquipmentDraftItem) {
+function draftItem(v: EquipmentItem | null | undefined) {
   if (!v?.name) return null;
   return { ...(v.id !== undefined && { id: v.id }), name: v.name, ...itemUpgrades(v) };
 }
@@ -148,12 +120,12 @@ function draftItem(v: EquipmentDraftItem) {
 // matches in-game behavior where each equipment slot mirrors independently rather
 // than a whole preset diverging at once.
 function draftPresetToStored(
-  overrides: EquipmentDraftPreset | undefined,
-  base: EquipmentDraftPreset | undefined,
+  overrides: EquipmentPresetDraft | undefined,
+  base: EquipmentPresetDraft | undefined,
 ): StoredEquipmentPreset {
   const o = overrides ?? {};
   const b = base ?? {};
-  const field = (key: keyof EquipmentDraftPreset) => draftItem((o[key] !== undefined ? o[key] : b[key]) ?? null);
+  const field = (key: keyof EquipmentPresetDraft) => draftItem((o[key] !== undefined ? o[key] : b[key]) ?? null);
   return {
     rings: [field("ring1"), field("ring2"), field("ring3"), field("ring4")],
     skillRing: field("skillRing"),
@@ -168,10 +140,8 @@ function draftPresetToStored(
   };
 }
 
-function parseEquipmentDraft(json: string): StoredCharacterEquipment | null {
-  try {
-    const d = tryParseJson(json) as EquipmentDraft | null;
-    if (!d || typeof d !== "object") return null;
+function equipmentDraftToStored(d: EquipmentDraft): StoredCharacterEquipment {
+  {
     const base = d.presets?.[0];
     const presetAt = (i: number) => draftPresetToStored(d.presets?.[i], base);
     return {
@@ -185,8 +155,6 @@ function parseEquipmentDraft(json: string): StoredCharacterEquipment | null {
       pets: [draftItem(d.pet1 ?? null), draftItem(d.pet2 ?? null), draftItem(d.pet3 ?? null)],
       petEquips: [draftItem(d.petEquip1 ?? null), draftItem(d.petEquip2 ?? null), draftItem(d.petEquip3 ?? null)],
     };
-  } catch {
-    return null;
   }
 }
 
@@ -200,12 +168,6 @@ function findSymbolArea(name: string): { area: SymbolArea; type: SymbolType } | 
   const sacred = ALL_SACRED_AREAS.find((a) => a.name === name);
   if (sacred) return { area: sacred, type: "sacred" };
   return null;
-}
-
-function extractSymbolLevels(json: string): Record<string, string> | null {
-  const d = tryParseJson(json) as EquipmentDraft | null;
-  if (!d || typeof d !== "object" || !d.symbolLevels) return null;
-  return d.symbolLevels;
 }
 
 /** Merge per region: set level, preserving existing calculator fields. */
@@ -233,22 +195,20 @@ function readExistingSymbols(character: NormalizedCharacterData): SavedSymbols |
   return saved && typeof saved === "object" ? (saved as SavedSymbols) : null;
 }
 
-function buildSymbolsToolDataForRecord(character: NormalizedCharacterData, equipmentJson: string): SavedSymbols | null {
-  const levels = extractSymbolLevels(equipmentJson);
-  if (!levels) return null;
-  return buildSymbolsToolData(readExistingSymbols(character), levels);
+function buildSymbolsToolDataForRecord(character: NormalizedCharacterData, equipment: EquipmentDraft): SavedSymbols | null {
+  if (!equipment.symbolLevels) return null;
+  return buildSymbolsToolData(readExistingSymbols(character), equipment.symbolLevels);
 }
 
 function applyStatsDraftToRoster(
   character: NormalizedCharacterData | null,
-  rawDraft: string,
+  statsDraft: StatsStepDraft,
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
   if (!character) return;
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
   if (!existing) return;
-  const statsDraft = parseStatsStepDraft(rawDraft);
   // Its Quick Questions (the Scouter bookmark's Scouter Questions) ask the world's Wild Hunter
   // rank and Legion Artifact lines too, saved as applyMapleScouterFlow saves them.
   applyScouterLegionForWorld(store, character, existing, statsDraft.scouterQuestions?.whLegion, statsDraft.scouterQuestions);
@@ -277,43 +237,6 @@ function applyStatsDraftToRoster(
   });
 }
 
-// Propagates a floor raise from a just-upserted character's link skills to same-world
-// siblings whose stored value is now too low, for example a second tracked magician raising
-// Empirical Knowledge's floor above what the first one saved.
-//
-// Folds `justUpserted` into `roster` rather than re-reading readCharactersStore(), because
-// the localStorage write for a same-tick upsertFn call happens later, in the
-// writeCharactersStore effect keyed off characterRoster state (see upsertRosterCharacter
-// above), so a disk read here would still see the pre-finish record. That is also why
-// linkSkills must fold into buildFullSetupRecord's and applyMapleScouterFlow's single
-// upsertFn call rather than a separate step that reads existing data from disk first: for a
-// new character nothing is on disk yet, so an `if (!existing) return` guard would no-op the
-// whole linkSkills write.
-function propagateLinkSkillFloorsAfterUpsert(
-  justUpserted: StoredCharacterRecord,
-  roster: StoredCharacterRecord[],
-  upsertFn: (c: StoredCharacterRecord) => void,
-) {
-  const key = toCharacterKey(justUpserted);
-  const existingIndex = roster.findIndex((c) => toCharacterKey(c) === key);
-  const effectiveRoster = existingIndex === -1
-    ? [...roster, justUpserted]
-    : roster.map((c, i) => (i === existingIndex ? justUpserted : c));
-  propagateLinkSkillFloors(effectiveRoster, justUpserted.worldID, upsertFn);
-}
-
-// Same propagation as propagateLinkSkillFloorsAfterUpsert, but mutates `roster` in place
-// instead of taking an upsertFn. For callers such as handleRefreshed that are already inside
-// a setCharacterRoster functional updater owning the array being built, routing through
-// upsertRosterCharacter is not in scope at that call site and is not needed, since the
-// functional update is itself the commit.
-function applyLinkSkillFloorsInPlace(roster: StoredCharacterRecord[], worldId: number): void {
-  propagateLinkSkillFloors(roster, worldId, (raised) => {
-    const i = roster.findIndex((c) => toCharacterKey(c) === toCharacterKey(raised));
-    if (i !== -1) roster[i] = raised;
-  });
-}
-
 // Shared by full and quick setup (finalizeQuickOrFullSetupRecord) and maplescouter_setup
 // (finishSetupFlow) after their own upsert. `link_skills` present in this run's step data
 // means someone looked at the pre-filled value and deliberately kept or changed it. In game
@@ -321,17 +244,12 @@ function applyLinkSkillFloorsInPlace(roster: StoredCharacterRecord[], worldId: n
 // that saved value becomes every same-world sibling's synced truth (syncLinkSkillToSiblings,
 // clamped at the level-proven floor). Absent, as in Quick Setup or a redo that skipped the
 // step, nobody made a deliberate choice, so a stale sibling is only raised and never pulled
-// down to a number nobody chose (propagateLinkSkillFloorsAfterUpsert, raise-only).
-function syncOrPropagateLinkSkills(
-  linkSkillsStepValue: string | undefined,
-  justUpserted: StoredCharacterRecord,
-  roster: StoredCharacterRecord[],
-  upsertFn: (c: StoredCharacterRecord) => void,
-): void {
+// down to a number nobody chose (raiseLinkSkillFloors, raise-only).
+function syncOrPropagateLinkSkills(linkSkillsStepValue: SetupStepDrafts["link_skills"], saved: StoredCharacterRecord): void {
   if (linkSkillsStepValue) {
-    syncLinkSkillToSiblings(justUpserted, roster, upsertFn);
+    syncLinkSkillToSiblings(saved, selectCharactersList(readCharactersStore()), upsertCharacter);
   } else {
-    propagateLinkSkillFloorsAfterUpsert(justUpserted, roster, upsertFn);
+    raiseLinkSkillFloors(saved.worldID);
   }
 }
 
@@ -398,16 +316,15 @@ function syncWhLegionRankAfterRefresh(record: StoredCharacterRecord | null): voi
 function finalizeQuickOrFullSetupRecord(
   isFullSetupFlow: boolean,
   confirmedCharacter: NormalizedCharacterData,
-  setupStepTestByStep: SetupStepInputById,
-  characterRoster: StoredCharacterRecord[],
+  setupStepTestByStep: SetupStepDrafts,
   upsertRosterCharacter: (c: StoredCharacterRecord) => void,
 ): void {
   let storedRecord: StoredCharacterRecord;
   if (isFullSetupFlow) {
     storedRecord = buildFullSetupRecord(confirmedCharacter, setupStepTestByStep);
   } else {
-    const gender = normalizeGenderValue(setupStepTestByStep.gender);
-    const marriage = marriageDraftToStored(setupStepTestByStep.marriage ?? "");
+    const gender = setupStepTestByStep.gender ?? null;
+    const marriage = marriageDraftToStored(setupStepTestByStep.marriage);
     // Quick Setup only collects gender and marriage, so merge those two fields onto
     // whatever's already on record for this character instead of building a bare record
     // and replacing it wholesale, which would silently wipe stats/equipment/hexa/v-matrix/
@@ -426,7 +343,7 @@ function finalizeQuickOrFullSetupRecord(
     ensureLegionArtifactDefaultForWorld(confirmedCharacter.worldID);
   }
   // See syncOrPropagateLinkSkills's own comment for the sync-vs-raise-only split.
-  syncOrPropagateLinkSkills(setupStepTestByStep.link_skills, storedRecord, characterRoster, upsertRosterCharacter);
+  syncOrPropagateLinkSkills(setupStepTestByStep.link_skills, storedRecord);
 }
 
 // A freshly unlocked Legion Artifact starts at Artifact Level 1, not 0, since namu.wiki's
@@ -511,7 +428,7 @@ function applyScouterLegionForWorld(
  */
 function applyMapleScouterFlow(
   character: NormalizedCharacterData | null,
-  stepData: import("../setup/types").SetupStepInputById,
+  stepData: SetupStepDrafts,
   upsertFn: (c: StoredCharacterRecord) => void,
 ): boolean {
   if (!character) return false;
@@ -523,15 +440,14 @@ function applyMapleScouterFlow(
   // over from an abandoned Quick or Full Setup attempt on this character.
   const base = existing ?? createStoredCharacterRecord({ character });
 
-  const statsDraft = parseStatsStepDraft(stepData.stats ?? "");
+  const statsDraft = stepData.stats ?? {};
   applyScouterLegionForWorld(store, character, base, statsDraft.scouterQuestions?.whLegion, statsDraft.scouterQuestions);
 
   const { stats, isLiberated, weaponHand, hasRuinForceShield, soul } =
     convertStatsStepDraftToStored(statsDraft, character.level);
   preserveExistingActivePresets(stats, existing);
-  const ozRingsDraft = parseOzRingsDraft(stepData.oz_rings ?? "");
-  const ozRings = convertOzRingsDraftToStored(ozRingsDraft);
-  const buffs = convertBuffsDraftToStored(parseBuffsDraft(stepData.buffs ?? ""));
+  const ozRings = convertOzRingsDraftToStored(stepData.oz_rings ?? EMPTY_OZ_RINGS_DRAFT);
+  const buffs = convertBuffsDraftToStored(normalizeBuffsDraft(stepData.buffs));
   const scouterQ = convertScouterQuestionsDraftToStored(statsDraft);
   // maplescouter_setup has no Inner Ability substep, so this is the only place that can
   // derive it, from whatever the character's Stats bookmark or full_setup already recorded.
@@ -551,8 +467,8 @@ function applyMapleScouterFlow(
   // The scouter flow reuses the full-setup HEXA Matrix step (skill-levels substep only),
   // persisting to the same tool homes as full setup. HEXA Stat isn't collected here, but
   // we still build it so any value the step autofilled from existing data is preserved.
-  const hexaSkillsToolData = buildHexaSkillsToolData(character.jobName, stepData.hexa_matrix ?? "");
-  const hexaStatToolData = buildHexaStatToolData(stepData.hexa_matrix ?? "");
+  const hexaSkillsToolData = buildHexaSkillsToolData(character.jobName, stepData.hexa_matrix);
+  const hexaStatToolData = buildHexaStatToolData(stepData.hexa_matrix);
   preserveExistingHexaStatActivePresets(hexaStatToolData, existing);
   const tools = {
     ...base.tools,
@@ -639,15 +555,15 @@ function preserveExistingHexaStatActivePresets(
 
 function buildFullSetupRecord(
   character: NormalizedCharacterData,
-  stepData: import("../setup/types").SetupStepInputById,
+  stepData: SetupStepDrafts,
 ): StoredCharacterRecord {
   const base = createStoredCharacterRecord({
     character,
-    gender: normalizeGenderValue(stepData.gender),
-    marriage: marriageDraftToStored(stepData.marriage ?? ""),
+    gender: stepData.gender ?? null,
+    marriage: marriageDraftToStored(stepData.marriage),
   });
-  const statsDraft = parseStatsStepDraft(stepData.stats ?? "");
-  const legionBoard = parseLegionArtifactBoardDraft(stepData.legion_artifacts ?? "");
+  const statsDraft = stepData.stats ?? {};
+  const legionBoard = stepData.legion_artifacts ?? {};
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
   applyScouterLegionForWorld(
@@ -670,19 +586,18 @@ function buildFullSetupRecord(
   const { stats, isLiberated, weaponHand, hasRuinForceShield, soul } =
     convertStatsStepDraftToStored(statsDraft, character.level);
   preserveExistingActivePresets(stats, existing);
-  const ozRingsDraft = parseOzRingsDraft(stepData.oz_rings ?? "");
-  const hexaSkillsToolData = buildHexaSkillsToolData(character.jobName, stepData.hexa_matrix ?? "");
-  const hexaStatToolData = buildHexaStatToolData(stepData.hexa_matrix ?? "");
+  const hexaSkillsToolData = buildHexaSkillsToolData(character.jobName, stepData.hexa_matrix);
+  const hexaStatToolData = buildHexaStatToolData(stepData.hexa_matrix);
   preserveExistingHexaStatActivePresets(hexaStatToolData, existing);
-  const vMatrixData = buildVMatrixDataForRecord(stepData.v_matrix ?? "");
+  const vMatrixData = buildVMatrixDataForRecord(stepData.v_matrix);
   // Falls back to existing.linkSkills, not base.linkSkills which is always undefined on a
   // fresh record, when this run's Link Skills step produced no draft data. Same rule as
   // equipment, familiars and vMatrix below, so a full-setup redo that skipped the step does
   // not wipe a previously saved value.
   const linkSkillsData = stepData.link_skills ? linkSkillsDraftToStored(stepData.link_skills) : null;
-  const familiarsData = buildFamiliarsDataForRecord(stepData.familiars ?? "");
+  const familiarsData = buildFamiliarsDataForRecord(stepData.familiars);
   preserveExistingFamiliarsActivePreset(familiarsData, existing);
-  const equipmentData = stepData.equipment ? parseEquipmentDraft(stepData.equipment) : null;
+  const equipmentData = stepData.equipment ? equipmentDraftToStored(stepData.equipment) : null;
   preserveExistingEquipmentActivePreset(equipmentData, existing);
   const symbolsData = stepData.equipment ? buildSymbolsToolDataForRecord(character, stepData.equipment) : null;
   // Spread existing.tools first, not just base.tools which is a fresh record's empty tools,
@@ -697,8 +612,8 @@ function buildFullSetupRecord(
     ...(symbolsData ? { symbols: symbolsData } : null),
   };
 
-  const ozRings = convertOzRingsDraftToStored(ozRingsDraft);
-  const buffsConverted = convertBuffsDraftToStored(parseBuffsDraft(stepData.buffs ?? ""));
+  const ozRings = convertOzRingsDraftToStored(stepData.oz_rings ?? EMPTY_OZ_RINGS_DRAFT);
+  const buffsConverted = convertBuffsDraftToStored(normalizeBuffsDraft(stepData.buffs));
   // Based on the existing stored buffs rather than buffsConverted alone. Buffs backfills on
   // mount (see BuffsSetupStep's own effect), so a step that was visited and finished already
   // has the full state in buffsConverted. But if Buffs was never visited this session,
@@ -751,17 +666,16 @@ function buildFullSetupRecord(
 
 function applyEquipmentDraftToRoster(
   character: NormalizedCharacterData | null,
-  equipmentJson: string,
+  equipmentDraft: EquipmentDraft,
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
-  if (!character || !equipmentJson) return;
-  const equipment = parseEquipmentDraft(equipmentJson);
-  if (!equipment) return;
+  if (!character) return;
+  const equipment = equipmentDraftToStored(equipmentDraft);
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
   if (!existing) return;
   preserveExistingEquipmentActivePreset(equipment, existing);
-  const symbolsData = buildSymbolsToolDataForRecord(character, equipmentJson);
+  const symbolsData = buildSymbolsToolDataForRecord(character, equipmentDraft);
   // Same resync buildFullSetupRecord does on a full Setup finish (see withDerivedMaxedSymbols).
   // Without it, editing Symbols from the Equipment bookmark's pencil, outside Setup entirely,
   // could cross Lv 11 and leave Maxed Symbols stale until the next full Setup run touched it.
@@ -784,7 +698,7 @@ function applyEquipmentDraftToRoster(
 
 function applyStandaloneToolDrafts(
   character: NormalizedCharacterData | null,
-  stepData: import("../setup/types").SetupStepInputById,
+  stepData: SetupStepDrafts,
   upsertFn: (c: StoredCharacterRecord) => void,
   flowId: SetupFlowId,
 ) {
@@ -819,10 +733,10 @@ function applyStandaloneToolDrafts(
 
 function applyGenderDraftToRoster(
   character: NormalizedCharacterData,
-  genderRaw: string | undefined,
+  genderDraft: SetupStepDrafts["gender"],
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
-  const gender = normalizeGenderValue(genderRaw);
+  const gender = genderDraft ?? null;
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
   upsertFn(existing ? { ...existing, gender } : createStoredCharacterRecord({ character, gender }));
@@ -830,10 +744,10 @@ function applyGenderDraftToRoster(
 
 function applyMarriageDraftToRoster(
   character: NormalizedCharacterData,
-  marriageRaw: string | undefined,
+  marriageDraft: MarriageDraft | undefined,
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
-  const marriage = marriageDraftToStored(marriageRaw ?? "");
+  const marriage = marriageDraftToStored(marriageDraft);
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
   upsertFn(existing ? { ...existing, marriage } : createStoredCharacterRecord({ character, marriage }));
@@ -842,10 +756,8 @@ function applyMarriageDraftToRoster(
 // The setup step's draft never carries an activePreset, since its preset tab is local React
 // state and is not serialized. Always save preset 1, the same policy as the other three
 // preset-based systems, rather than trusting whichever tab was last open.
-function buildFamiliarsDataForRecord(familiarsJson: string): StoredFamiliarsData | null {
-  const parsed = tryParseJson(familiarsJson);
-  if (!parsed || typeof parsed !== "object") return null;
-  return { ...(parsed as Omit<StoredFamiliarsData, "activePreset">), activePreset: 0 };
+function buildFamiliarsDataForRecord(familiars: SetupStepDrafts["familiars"]): StoredFamiliarsData | null {
+  return familiars ? { ...familiars, activePreset: 0 } : null;
 }
 
 /** The Scouter bookmark's single-step edits (oz_rings_flow, buffs_flow, link_skills_flow), saved
@@ -853,7 +765,7 @@ function buildFamiliarsDataForRecord(familiarsJson: string): StoredFamiliarsData
  *  the flow isn't one of them. */
 function applyScouterSingleStepDraft(
   character: NormalizedCharacterData | null,
-  stepData: import("../setup/types").SetupStepInputById,
+  stepData: SetupStepDrafts,
   upsertFn: (c: StoredCharacterRecord) => void,
   flowId: SetupFlowId,
 ): StoredCharacterRecord | null {
@@ -864,9 +776,9 @@ function applyScouterSingleStepDraft(
   // purpose and saves as nothing.
   let next: StoredCharacterRecord;
   if (flowId === "oz_rings_flow") {
-    next = { ...existing, scouter: { ...existing.scouter, ozRings: convertOzRingsDraftToStored(parseOzRingsDraft(stepData.oz_rings ?? "")) ?? undefined } };
+    next = { ...existing, scouter: { ...existing.scouter, ozRings: convertOzRingsDraftToStored(stepData.oz_rings ?? EMPTY_OZ_RINGS_DRAFT) ?? undefined } };
   } else if (flowId === "buffs_flow") {
-    next = { ...existing, scouter: { ...existing.scouter, buffs: convertBuffsDraftToStored(parseBuffsDraft(stepData.buffs ?? "")) ?? undefined } };
+    next = { ...existing, scouter: { ...existing.scouter, buffs: convertBuffsDraftToStored(normalizeBuffsDraft(stepData.buffs)) ?? undefined } };
   } else if (flowId === "link_skills_flow" && stepData.link_skills) {
     next = { ...existing, linkSkills: linkSkillsDraftToStored(stepData.link_skills) };
   } else {
@@ -878,11 +790,11 @@ function applyScouterSingleStepDraft(
 
 function applyFamiliarsDraftToRoster(
   character: NormalizedCharacterData | null,
-  familiarsJson: string,
+  familiarsDraft: SetupStepDrafts["familiars"],
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
   if (!character) return;
-  const data = buildFamiliarsDataForRecord(familiarsJson);
+  const data = buildFamiliarsDataForRecord(familiarsDraft);
   if (!data) return;
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
@@ -893,12 +805,12 @@ function applyFamiliarsDraftToRoster(
 
 function applyHexaDraftToRoster(
   character: NormalizedCharacterData | null,
-  hexaJson: string,
+  hexaDraft: HexaMatrixDraft,
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
   if (!character) return;
-  const hexaSkillsData = buildHexaSkillsToolData(character.jobName, hexaJson);
-  const hexaStatData = buildHexaStatToolData(hexaJson);
+  const hexaSkillsData = buildHexaSkillsToolData(character.jobName, hexaDraft);
+  const hexaStatData = buildHexaStatToolData(hexaDraft);
   if (!hexaSkillsData && !hexaStatData) return;
   const store = readCharactersStore();
   const existing = selectCharacterById(store, toCharacterKey(character));
@@ -916,11 +828,10 @@ function applyHexaDraftToRoster(
   });
 }
 
-function buildVMatrixDataForRecord(vMatrixJson: string): StoredVMatrixData | null {
-  const parsed = tryParseJson(vMatrixJson);
-  if (!parsed || typeof parsed !== "object") return null;
+function buildVMatrixDataForRecord(vMatrix: Record<string, LevelInput> | undefined): StoredVMatrixData | null {
+  if (!vMatrix) return null;
   const levels: Record<string, number> = {};
-  for (const [name, level] of Object.entries(parsed as Record<string, unknown>)) {
+  for (const [name, level] of Object.entries(vMatrix)) {
     const n = Math.round(Number(level));
     if (Number.isFinite(n) && n > 0) levels[name] = n;
   }
@@ -929,11 +840,11 @@ function buildVMatrixDataForRecord(vMatrixJson: string): StoredVMatrixData | nul
 
 function applyVMatrixDraftToRoster(
   character: NormalizedCharacterData | null,
-  vMatrixJson: string,
+  vMatrix: Record<string, LevelInput>,
   upsertFn: (c: StoredCharacterRecord) => void,
 ) {
   if (!character) return;
-  const vMatrixData = buildVMatrixDataForRecord(vMatrixJson);
+  const vMatrixData = buildVMatrixDataForRecord(vMatrix);
   if (!vMatrixData) return;
   const existing = selectCharacterById(readCharactersStore(), toCharacterKey(character));
   if (!existing) return;
@@ -942,7 +853,7 @@ function applyVMatrixDraftToRoster(
 
 // The setup step's own draft keeps skill levels as strings (blank until touched); the
 // calculator/profile side need real numbers, so convert here at the storage boundary.
-function toNumericHexaSkillLevels(raw: Record<string, unknown>): HexaSkillLevels {
+function toNumericHexaSkillLevels(raw: HexaMatrixDraft): HexaSkillLevels {
   const toNum = (v: unknown) => Number(v) || 0;
   const toNumArr = (v: unknown) => (Array.isArray(v) ? v.map(toNum) : []);
   return {
@@ -957,45 +868,31 @@ function toNumericHexaSkillLevels(raw: Record<string, unknown>): HexaSkillLevels
 
 // 6th-job HEXA Skills data (origin, mastery, enhancement, common, ascent), persisted to
 // tools.hexaSkills. HEXA Stat is stripped out and lives in its own key, see below.
-function buildHexaSkillsToolData(jobName: string, hexaJson: string): { className: string; levels: HexaSkillLevels } | null {
-  try {
-    const parsed = JSON.parse(hexaJson) as Record<string, unknown>;
-    const classData = getClassDataByNexonJobName(jobName);
-    const hexaClassId = classData?.id === "sia_astelle" ? "sia" : classData?.id;
-    const classDef = hexaClassId ? findClassById(hexaClassId) : null;
-    if (parsed && typeof parsed === "object" && classDef) {
-      return { className: classDef.className, levels: toNumericHexaSkillLevels(parsed) };
-    }
-  } catch { /* ignore */ }
-  return null;
+function buildHexaSkillsToolData(jobName: string, hexa: HexaMatrixDraft | undefined): { className: string; levels: HexaSkillLevels } | null {
+  const classData = getClassDataByNexonJobName(jobName);
+  const hexaClassId = classData?.id === "sia_astelle" ? "sia" : classData?.id;
+  const classDef = hexaClassId ? findClassById(hexaClassId) : null;
+  return hexa && classDef ? { className: classDef.className, levels: toNumericHexaSkillLevels(hexa) } : null;
 }
 
 // HEXA Stat is its own progression system, stored separately from the HEXA Skills calculator
 // under tools.hexaStat. Only persisted when at least one node has data.
-function buildHexaStatToolData(hexaJson: string): { nodes: HexaStatNode[] } | null {
-  try {
-    const parsed = JSON.parse(hexaJson) as { hexaStat?: unknown };
-    const nodes = parsed?.hexaStat;
-    if (Array.isArray(nodes) && hexaStatHasData(nodes as HexaStatNode[])) {
+function buildHexaStatToolData(hexa: HexaMatrixDraft | undefined): { nodes: HexaStatNode[] } | null {
+  {
+    const nodes = hexa?.hexaStat;
+    if (Array.isArray(nodes) && hexaStatHasData(nodes)) {
       // Always saved as preset 0 per node. The preset toggle used while editing is not an
       // explicit "this is what is live in game" choice, so trusting it would save whichever
       // one happened to be open. Correcting a node's real active preset happens on the
       // profile page instead, via setHexaStatActivePreset below.
-      return { nodes: (nodes as HexaStatNode[]).map((n) => ({ ...n, activePreset: 0 })) };
+      return { nodes: nodes.map((n) => ({ ...n, activePreset: 0 })) };
     }
-  } catch { /* ignore */ }
+  }
   return null;
 }
 
 function normalizeCompletedFlowIds(flowIds: SetupFlowId[]) {
   return Array.from(new Set(flowIds));
-}
-
-function normalizeGenderValue(value: string | undefined | null): "male" | "female" | null {
-  const raw = (value ?? "").toLowerCase();
-  if (raw === "male") return "male";
-  if (raw === "female") return "female";
-  return null;
 }
 
 
@@ -1049,28 +946,6 @@ function getChampionKeysForWorld(
   return championCharacterKeysByWorld[String(worldId)] ?? [];
 }
 
-function setMainKeyForWorld(
-  prev: Record<string, string>,
-  worldId: number,
-  key: string | null,
-): Record<string, string> {
-  const next = { ...prev };
-  if (key === null) {
-    delete next[String(worldId)];
-  } else {
-    next[String(worldId)] = key;
-  }
-  return next;
-}
-
-function setChampionKeysForWorld(
-  prev: Record<string, string[]>,
-  worldId: number,
-  keys: string[],
-): Record<string, string[]> {
-  return { ...prev, [String(worldId)]: keys };
-}
-
 interface InitialRouteIntent {
   characterName?: string;
   action?: string;
@@ -1090,47 +965,47 @@ interface InitialRouteIntent {
 // a separate effect at that point. Reading localStorage here instead would re-seed hexa_matrix
 // with the pre-Finish value, leaving the profile's HEXA edit pencil on a stale level right
 // after saving a new one.
-function hexaValueFromStoredCharacter(hexaClassDef: ReturnType<typeof findClassById>, storedCharacter: StoredCharacterRecord | null): string {
-  if (!hexaClassDef || !storedCharacter) return "";
+function hexaValueFromStoredCharacter(hexaClassDef: ReturnType<typeof findClassById>, storedCharacter: StoredCharacterRecord | null): HexaMatrixDraft | undefined {
+  if (!hexaClassDef || !storedCharacter) return undefined;
   const savedSkills = storedCharacter.tools?.hexaSkills as { levels?: HexaSkillLevels } | undefined;
   const savedStat = storedCharacter.tools?.hexaStat as { nodes?: HexaStatNode[] } | undefined;
-  if (!savedSkills?.levels && !savedStat?.nodes) return "";
-  return JSON.stringify({ ...savedSkills?.levels, hexaStat: savedStat?.nodes });
+  if (!savedSkills?.levels && !savedStat?.nodes) return undefined;
+  return { ...savedSkills?.levels, hexaStat: savedStat?.nodes };
 }
 
-function buildSeededStepTestByStep(jobName: string, storedCharacter: StoredCharacterRecord | null): SetupStepInputById {
+function buildSeededStepTestByStep(jobName: string, storedCharacter: StoredCharacterRecord | null): SetupStepDrafts {
   const savedMarriage = storedCharacter?.marriage;
-  let marriageValue = "";
-  if (savedMarriage?.isMarried === true) marriageValue = savedMarriage.partnerName ? `yes|${savedMarriage.partnerName}` : "yes";
-  else if (savedMarriage?.isMarried === false) marriageValue = "no";
+  const marriageValue: MarriageDraft | undefined = typeof savedMarriage?.isMarried === "boolean"
+    ? { married: savedMarriage.isMarried, partnerName: savedMarriage.isMarried ? savedMarriage.partnerName ?? "" : "" }
+    : undefined;
   const equipmentSymbols = storedCharacter?.tools?.symbols as { symbols?: Record<string, SymbolState> } | undefined;
   const classData = getClassDataByNexonJobName(jobName);
   const hexaClassDef = classData?.id ? findClassById(classData.id) : null;
   return {
-    gender: storedCharacter?.gender ?? "",
+    gender: storedCharacter?.gender ?? null,
     marriage: marriageValue,
     // Seeded from the character's saved stats rather than blank. The Stats step's finish
     // path merges its draft onto the existing record wholesale (see applyStatsDraftToRoster),
     // so starting blank meant finishing without retyping every field wiped whatever was not
     // retyped.
     stats: storedCharacter
-      ? serializeStatsStepDraft(storedStatsToStatsStepDraft({
+      ? storedStatsToStatsStepDraft({
           ...storedCharacter,
           innerAbilityLine: storedCharacter.scouter?.innerAbilityLine,
-        }))
-      : "",
+        })
+      : undefined,
     equipment: storedCharacter
-      ? serializeEquipmentStepDraft(storedEquipmentToDraft(storedCharacter.equipment, equipmentSymbols?.symbols))
-      : "",
+      ? storedEquipmentToDraft(storedCharacter.equipment, equipmentSymbols?.symbols)
+      : undefined,
     v_matrix: storedCharacter?.vMatrix?.levels && Object.keys(storedCharacter.vMatrix.levels).length > 0
-      ? JSON.stringify(Object.fromEntries(Object.entries(storedCharacter.vMatrix.levels).map(([k, v]) => [k, String(v)])))
-      : "",
+      ? storedCharacter.vMatrix.levels
+      : undefined,
     hexa_matrix: hexaValueFromStoredCharacter(hexaClassDef, storedCharacter),
-    familiars: storedCharacter?.familiars ? JSON.stringify(storedCharacter.familiars) : "",
+    familiars: storedCharacter?.familiars,
     // Seeded like every other step above. Without this, reopening Oz Rings on a character
     // that had already answered it started blank even though the stored ring levels were
     // intact.
-    oz_rings: storedCharacter ? serializeOzRingsDraft(storedOzRingsToOzRingsDraft(storedCharacter.scouter?.ozRings)) : "",
+    oz_rings: storedCharacter ? storedOzRingsToOzRingsDraft(storedCharacter.scouter?.ozRings) : undefined,
   };
 }
 
@@ -1178,20 +1053,11 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   const [isDeleteTransitioning, setIsDeleteTransitioning] = useState(false);
   const [isAddingCharacter, setIsAddingCharacter] = useState(false);
   const [fastDirectoryRevealOnce, setFastDirectoryRevealOnce] = useState(false);
-  const [characterRoster, setCharacterRoster] = useState<StoredCharacterRecord[]>([]);
-  const characterRosterRef = useRef(characterRoster);
-  useEffect(() => { characterRosterRef.current = characterRoster; });
-  // Last-seen in-memory `character.tools` reference per character key, so the persistence
-  // effect below can tell "unchanged since our last pass" apart from "this tick's
-  // setCharacterRoster actually changed it". Without that, one roster character's auto-refresh
-  // finishing re-persists EVERY character's tools from memory, clobbering another character's
-  // unrelated out-of-band write (e.g. a Scouter refresh) with memory's now-stale copy. See the
-  // tools merge below for the read side.
-  const lastSeenToolsRef = useRef<Record<string, StoredCharacterRecord["tools"]>>({});
-  // Set when the roster was just reloaded from another tab's save, so the persist effect skips
-  // the pass that reload triggers. Saving it back would be a no-op at best, and would fire the
-  // same storage event in the other tab, which would reload and save, and so on.
-  const skipNextPersistRef = useRef(false);
+  // The roster and its roles are read straight from the saved store, never copied into state.
+  const store = useCharactersStore();
+  const characterRoster = useMemo(() => selectCharactersList(store), [store]);
+  const mainCharacterKeyByWorld = store.mainCharacterIdByWorld;
+  const championCharacterKeysByWorld = store.championCharacterIdsByWorld;
   const [autoRefreshQueue, setAutoRefreshQueue] = useState<StoredCharacterRecord[]>([]);
 
   // Dev-only: surfaces malformed CLASS_SKILL_DATA entries (empty id/nexonJobName,
@@ -1199,10 +1065,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   useEffect(() => {
     validateNexonJobMapping();
   }, []);
-
-  // World-scoped main and champion keys
-  const [mainCharacterKeyByWorld, setMainCharacterKeyByWorld] = useState<Record<string, string>>({});
-  const [championCharacterKeysByWorld, setChampionCharacterKeysByWorld] = useState<Record<string, string[]>>({});
 
   // Which profile bookmark to return to after finishing an optional flow started from it,
   // such as a Biography block or any bookmark's edit pencil. The profile-overview screen
@@ -1238,7 +1100,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   // invalid step and switching flows instead of fixing it. Cleared only where
   // setupStepTestByStep itself resets, on switching character drafts or abandoning setup.
   const [stepValidityById, setStepValidityById] = useState<Record<string, boolean>>({});
-  const [setupStepTestByStep, setSetupStepTestByStep] = useState<SetupStepInputById>({});
+  const [setupStepTestByStep, setSetupStepTestByStep] = useState<SetupStepDrafts>({});
   const [draftSummaries, setDraftSummaries] = useState<SetupDraftSummary[]>([]);
   const [hasCompletedRequiredSetupEver, setHasCompletedRequiredSetupEver] = useState(false);
   const [isDraftHydrated, setIsDraftHydrated] = useState(false);
@@ -1249,54 +1111,9 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   });
 
   const handleRefreshed = useCallback((fresh: NormalizedCharacterData) => {
-    const key = toCharacterKey(fresh);
-    const existing = characterRosterRef.current.find((c) => toCharacterKey(c) === key);
-    if (!existing) return;
-    // Refreshing brings back only rank, level and exp-shaped data from Nexon (see
-    // NormalizedCharacterData). Everything else on the record, including marriage, the
-    // liberation, weapon-hand, Ruin Force Shield and soul flags, and scouter, familiars and
-    // V Matrix data, has to be carried over from `existing`, or createStoredCharacterRecord
-    // defaults it back to null and wipes it on every auto-refresh.
-    const updated: StoredCharacterRecord = {
-      ...createStoredCharacterRecord({
-        character: fresh,
-        gender: existing.gender,
-        marriage: existing.marriage,
-        isLiberated: existing.isLiberated,
-        weaponHand: existing.weaponHand,
-        hasRuinForceShield: existing.hasRuinForceShield,
-        soul: existing.soul,
-        stats: existing.stats,
-        equipment: existing.equipment,
-        tools: existing.tools,
-        expHistory: appendExpHistoryEntry(existing.expHistory, fresh.level, fresh.exp),
-        addedAt: existing.meta.addedAt,
-      }),
-      scouter: existing.scouter,
-      familiars: existing.familiars,
-      vMatrix: existing.vMatrix,
-      linkSkills: existing.linkSkills,
-    };
-    setCharacterRoster((prev) => {
-      const existingIndex = prev.findIndex((c) => toCharacterKey(c) === key);
-      if (existingIndex === -1) return prev;
-      const next = [...prev];
-      next[existingIndex] = updated;
-      // A level-up crossing 70, 120 or 210 can raise this character's own floor, and for a
-      // magician or thief a same-world sibling's floor too, by being the character that
-      // pushed Empirical Knowledge's total higher. Checked on every refresh rather than only
-      // on setup finishes, since a level-up is exactly the case where a sibling fact changes
-      // without anyone visiting Link Skills. Applied in place rather than through
-      // upsertRosterCharacter, which is not in scope yet at this point in the file, since
-      // this functional update already owns the array being mutated.
-      applyLinkSkillFloorsInPlace(next, updated.worldID);
-      return next;
-    });
     // A Wild Hunter leveling into a new legion bracket should update the world's derived
-    // rank the same way finishing a setup for it would. The refreshed record is passed
-    // explicitly as `base` because the roster in localStorage still holds this character's
-    // pre-refresh level, the persistence effect for `characterRoster` not having run yet.
-    syncWhLegionRankAfterRefresh(updated);
+    // rank the same way finishing a setup for it would.
+    syncWhLegionRankAfterRefresh(applyRefreshedCharacter(fresh));
   }, []);
 
   const { refreshingKeys, refreshSingle } = useAutoRefresh({
@@ -1311,18 +1128,16 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
    * get picked up the next time that world is selected.
    */
   const queueWorldRefresh = useCallback((worldId: number | null) => {
-    const byKey = new Map(
-      characterRosterRef.current.map((c) => [toCharacterKey(c), c] as const),
-    );
+    const current = readCharactersStore();
     setAutoRefreshQueue(
       collectStaleWorldCharacters(
         worldId,
-        mainCharacterKeyByWorld,
-        championCharacterKeysByWorld,
-        byKey,
+        current.mainCharacterIdByWorld,
+        current.championCharacterIdsByWorld,
+        new Map(Object.entries(current.charactersById)),
       ),
     );
-  }, [mainCharacterKeyByWorld, championCharacterKeysByWorld]);
+  }, []);
 
   const transitions = useSetupFlowTransitions();
   const {
@@ -1378,36 +1193,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     );
   }, [isResumableDraft]);
 
-  // Tracks the freshest record passed to upsertRosterCharacter this tick. The localStorage
-  // write happens later, in the writeCharactersStore effect below, keyed off the
-  // characterRoster state this schedules rather than written synchronously, so anything
-  // needing the just-upserted data immediately afterward (see finishSetupFlow's resync) would
-  // otherwise read stale storage.
-  const lastUpsertedCharacterRef = useRef<StoredCharacterRecord | null>(null);
-  const upsertRosterCharacter = useCallback((character: StoredCharacterRecord) => {
-    lastUpsertedCharacterRef.current = character;
-    const key = toCharacterKey(character);
-    setCharacterRoster((prev) => {
-      const existingIndex = prev.findIndex((entry) => toCharacterKey(entry) === key);
-      if (existingIndex === -1) return [...prev, character];
-      const next = [...prev];
-      next[existingIndex] = character;
-      return next;
-    });
-    // Set as main only when this is the world's first character, not merely when no main is
-    // set. The looser check also fired for a mule added after the main was removed, promoting
-    // whichever character happened to come next. A world that already has characters never
-    // gets an automatic main, leaving setMainCharacter as the only way to assign one.
-    const worldIsEmpty = !characterRoster.some(
-      (entry) => entry.worldID === character.worldID && toCharacterKey(entry) !== key,
-    );
-    if (!worldIsEmpty) return;
-    setMainCharacterKeyByWorld((prev) => {
-      const worldKey = String(character.worldID);
-      if (prev[worldKey]) return prev;
-      return { ...prev, [worldKey]: key };
-    });
-  }, [characterRoster]);
+  const upsertRosterCharacter = upsertCharacter;
 
   // Profile-page correction for which Hyper Stat or Inner Ability preset is equipped in game.
   // Setup never asks and saves preset 1 by default, so this is the only way that value
@@ -1529,13 +1315,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   }, [lookup]);
 
   const showCompletedDirectoryState = useCallback(
-    (
-      store: ReturnType<typeof readCharactersStore>,
-      roster: StoredCharacterRecord[],
-    ) => {
-      setCharacterRoster(roster);
-      setMainCharacterKeyByWorld(store.mainCharacterIdByWorld);
-      setChampionCharacterKeysByWorld(store.championCharacterIdsByWorld);
+    () => {
       setSetupMode("search");
       setSetupFlowStarted(true);
       setShowFlowOverview(true);
@@ -1565,8 +1345,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   const hydrateDraftCommonState = useCallback(
     (
       draft: SetupDraft,
-      store: ReturnType<typeof readCharactersStore>,
-      storedRoster: StoredCharacterRecord[],
       accountHasCompletedRequiredFlow: boolean,
     ) => {
       const nextCompletedFlowIds = normalizeCompletedFlowIds(draft.completedFlowIds ?? []);
@@ -1581,9 +1359,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       );
 
       setQuery(draft.query);
-      setCharacterRoster(storedRoster);
-      setMainCharacterKeyByWorld(store.mainCharacterIdByWorld);
-      setChampionCharacterKeysByWorld(store.championCharacterIdsByWorld);
 
       return { nextCompletedFlowIds, hasCompletedRequiredFlow };
     },
@@ -1593,7 +1368,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   const handleDraftHydration = useCallback(
     (
       draft: SetupDraft | null,
-      store: ReturnType<typeof readCharactersStore>,
       storedRoster: StoredCharacterRecord[],
       accountHasCompletedRequiredFlow: boolean,
     ) => {
@@ -1606,9 +1380,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
         const key = normalizeCharacterName(initialCharacterName);
         const character = storedRoster.find((c) => toCharacterKey(c) === key);
         if (character) {
-          setCharacterRoster(storedRoster);
-          setMainCharacterKeyByWorld(store.mainCharacterIdByWorld);
-          setChampionCharacterKeysByWorld(store.championCharacterIdsByWorld);
           setHasCompletedRequiredSetupEver(true);
           applyConfirmedProfileView(character);
           setSetupPanelVisible(true);
@@ -1619,9 +1390,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
         // into search mode. The homepage's empty-state "Add Character" link should land on
         // the intro screen's Import or Search choice, the same as visiting /characters
         // fresh, instead of skipping past it the way a returning user's action should.
-        setCharacterRoster(storedRoster);
-        setMainCharacterKeyByWorld(store.mainCharacterIdByWorld);
-        setChampionCharacterKeysByWorld(store.championCharacterIdsByWorld);
         setHasCompletedRequiredSetupEver(true);
         applyAddCharacterView();
         return;
@@ -1629,7 +1397,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
 
       if (!draft) {
         if (accountHasCompletedRequiredFlow) {
-          showCompletedDirectoryState(store, storedRoster);
+          showCompletedDirectoryState();
         } else {
           setHasCompletedRequiredSetupEver(false);
         }
@@ -1637,7 +1405,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       }
 
       const { nextCompletedFlowIds, hasCompletedRequiredFlow } =
-        hydrateDraftCommonState(draft, store, storedRoster, accountHasCompletedRequiredFlow);
+        hydrateDraftCommonState(draft, accountHasCompletedRequiredFlow);
 
       if (hasCompletedRequiredFlow || accountHasCompletedRequiredFlow) {
         restoreCompletedFlowState(draft, nextCompletedFlowIds);
@@ -1698,7 +1466,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     const accountHasCompletedRequiredFlow = hasStoredCompletedRequiredSetup(store);
 
     const hydrateTimer = window.setTimeout(() => {
-      handleDraftHydration(draft, store, storedRoster, accountHasCompletedRequiredFlow);
+      handleDraftHydration(draft, storedRoster, accountHasCompletedRequiredFlow);
       // A first-time visitor lands on the same Import screen the intro's Import button opens.
       if (initialAction === "import") setSetupMode("import");
       // handleDraftHydration's branches, such as showCompletedDirectoryState, reset this to
@@ -1743,115 +1511,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     const id = window.setTimeout(() => refreshDraftSummaries(), 0);
     return () => clearTimeout(id);
   }, [setupMode, setupFlowStarted, refreshDraftSummaries]);
-
-  // Persist store whenever roster or world-scoped keys change
-  useEffect(() => {
-    if (!hasHydratedSetupDraftRef.current) return;
-    if (typeof window === "undefined") return;
-    if (skipNextPersistRef.current) {
-      skipNextPersistRef.current = false;
-      return;
-    }
-
-    const existingStore = readCharactersStore();
-    // The pre-hydration race, where the roster is momentarily empty before load, is handled
-    // by the hasHydratedSetupDraftRef guard above. By this point hydration has run, so an
-    // empty roster is intentional, such as the user removing their last character, and must
-    // be persisted. Otherwise that final character would survive in storage and reappear.
-    const now = Date.now();
-    // characterRoster is already StoredCharacterRecord[]. Gender and marriage change only
-    // when the roster itself changes, via a setup flow's Finish calling upsertRosterCharacter,
-    // not live as the draft is typed. With multiple setup flows, a value typed into one flow
-    // should not count until that flow's own Finish commits it (see
-    // finalizeQuickOrFullSetupRecord and applyMapleScouterFlow). Also updates meta.updatedAt
-    // when the character data changed since the last save.
-    const nextCharactersById = characterRoster.reduce<Record<string, StoredCharacterRecord>>(
-      (acc, character) => {
-        const id = toCharacterKey(character);
-        const existingRecord = existingStore.charactersById[id];
-        // The same reference as last pass means nothing in-band changed this character's
-        // tools this tick, so trust disk as-is rather than re-merging, and an unrelated
-        // roster update cannot drag it back to a stale memory copy over a newer out-of-band
-        // write. Only a character whose tools reference changed, from an in-band write or
-        // its first pass, goes through the disk and memory merge below.
-        const toolsUnchangedSinceLastPass = lastSeenToolsRef.current[id] === character.tools;
-        lastSeenToolsRef.current[id] = character.tools;
-        const mergedTools = toolsUnchangedSinceLastPass && existingRecord
-          ? existingRecord.tools
-          // Two independent paths write `tools`. Out-of-band writes go through
-          // characterToolStorage.ts's writeCharacterToolData for symbols, liberation, hexa
-          // skills, scouterResult and the rest, edited from their own tool pages, patching
-          // disk directly and never syncing back into characterRoster. In-band writes come
-          // from a setup-flow finish, such as HEXA Matrix inside MapleScouter or Full Setup,
-          // which builds a fresh tools object and pushes it into characterRoster before this
-          // effect runs, this effect being what flushes it to disk. Picking either side
-          // outright breaks the other: disk alone discards the setup-flow finish in flight in
-          // `character.tools`, and memory alone discards an out-of-band write. Spread disk
-          // first so a key only an out-of-band write has survives, then overlay memory so a
-          // key the current character object carries wins.
-          : { ...existingRecord?.tools, ...character.tools };
-        acc[id] = {
-          ...character,
-          tools: mergedTools,
-          // `character`, the in-memory state from characterRoster, is authoritative for these
-          // two. Every upsert path either sets them explicitly, as
-          // applyGenderDraftToRoster, applyMarriageDraftToRoster and quick and full setup do,
-          // or carries them forward by spread, as handleRefreshed and every other upsert do.
-          // Falling back to existingRecord, the pre-write value on disk, needed `??`, which
-          // cannot tell an untouched field from one explicitly cleared to null, so an
-          // intentional clear from the Bio bookmark's Gender or Partner pencil was reverted
-          // on the next persist.
-          meta: {
-            addedAt: character.meta.addedAt,
-            updatedAt:
-              existingRecord && existingRecord.fetchedAt === character.fetchedAt
-                ? character.meta.updatedAt
-                : now,
-          },
-        };
-        return acc;
-      },
-      {},
-    );
-
-    // Filter world-scoped keys to only valid characters
-    const nextMainCharacterIdByWorld: Record<string, string> = {};
-    for (const [worldId, key] of Object.entries(mainCharacterKeyByWorld)) {
-      if (nextCharactersById[key]) nextMainCharacterIdByWorld[worldId] = key;
-    }
-    const nextChampionCharacterIdsByWorld: Record<string, string[]> = {};
-    for (const [worldId, keys] of Object.entries(championCharacterKeysByWorld)) {
-      const validKeys = keys.filter((id) => Boolean(nextCharactersById[id]));
-      if (validKeys.length > 0) nextChampionCharacterIdsByWorld[worldId] = validKeys;
-    }
-
-    // Re-read the world-scoped fields immediately before writing rather than reusing the
-    // earlier existingStore read. This effect fires on every setup-flow keystroke in any step
-    // and any open tab, and the roster rebuild above takes real time, leaving a window where
-    // a concurrent writeLegionArtifactForWorld call from another tab could land in between
-    // and be clobbered by this pass-through write. Link skills no longer need this, since
-    // they live on each character's own record and ride through nextCharactersById above,
-    // rather than in a world-scoped map that could race a separate writer.
-    const freshWorldFields = readCharactersStore();
-    const nextStore = {
-      version: existingStore.version,
-      order: characterRoster.map((character) => toCharacterKey(character)),
-      mainCharacterIdByWorld: nextMainCharacterIdByWorld,
-      championCharacterIdsByWorld: nextChampionCharacterIdsByWorld,
-      charactersById: nextCharactersById,
-      scouterLegionByWorld: freshWorldFields.scouterLegionByWorld,
-      legionArtifactByWorld: freshWorldFields.legionArtifactByWorld,
-      linkSkillTotalsByWorld: freshWorldFields.linkSkillTotalsByWorld,
-      scouterSeenByCharacter: freshWorldFields.scouterSeenByCharacter,
-      updatedAt: now,
-    };
-
-    writeCharactersStore(nextStore);
-  }, [
-    championCharacterKeysByWorld,
-    characterRoster,
-    mainCharacterKeyByWorld,
-  ]);
 
   // Persist draft
   useEffect(() => {
@@ -1928,7 +1587,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       stepIndex: number;
       stepDirection: "forward" | "backward";
       substepIndex: number;
-      stepData: SetupStepInputById;
+      stepData: SetupStepDrafts;
       stepValidityById: Record<string, boolean>;
     }) => {
       transitions.beginSetupFlowTransition(args, {
@@ -2061,35 +1720,20 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     }, CHARACTERS_TRANSITION_MS.slow);
   }, [transitions]);
 
-  // Another tab saved the store (or Settings cleared it, which reports a null key). Reload the
-  // roster and roles from disk so this tab shows the change, and so its next save builds on it
-  // rather than writing back its older copy: reverting edits, undoing role changes, bringing
-  // back removed characters, or letting a cap check pass against an out-of-date count.
+  // The character open here was removed in another tab. A character mid-setup that was never
+  // saved was not in the roster before either, so it stays put.
+  const confirmedWasSavedRef = useRef(false);
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== CHARACTERS_STORE_STORAGE_KEY) return;
-      if (!hasHydratedSetupDraftRef.current) return;
-      const store = readCharactersStore();
-      const roster = selectCharactersList(store);
-      // Treat the reloaded tools as already seen, so the next real save trusts disk for them.
-      for (const character of roster) lastSeenToolsRef.current[toCharacterKey(character)] = character.tools;
-      skipNextPersistRef.current = true;
-      setCharacterRoster(roster);
-      setMainCharacterKeyByWorld(store.mainCharacterIdByWorld);
-      setChampionCharacterKeysByWorld(store.championCharacterIdsByWorld);
-      // The character open here was removed in the other tab. A character mid-setup that was
-      // never saved isn't in either roster, so it stays put.
-      if (!confirmedCharacter) return;
-      const key = toCharacterKey(confirmedCharacter);
-      const wasSaved = characterRosterRef.current.some((c) => toCharacterKey(c) === key);
-      if (wasSaved && !store.charactersById[key]) {
-        setConfirmedCharacter(null);
-        backToCharactersDirectory();
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [backToCharactersDirectory, confirmedCharacter]);
+    const isSaved = Boolean(confirmedCharacter && store.charactersById[toCharacterKey(confirmedCharacter)]);
+    const wasSaved = confirmedWasSavedRef.current;
+    confirmedWasSavedRef.current = isSaved;
+    if (!confirmedCharacter || isSaved || !wasSaved) return;
+    const timer = window.setTimeout(() => {
+      setConfirmedCharacter(null);
+      backToCharactersDirectory();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [backToCharactersDirectory, confirmedCharacter, store]);
 
   const setSetupStepWithDirection = useCallback(
     (nextStep: number, forceDirection?: "forward" | "backward") => {
@@ -2113,7 +1757,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       // since a step's validity can outlive leaving it, is blocked the way advancing normally
       // is. Backward jumps, and jumping onto the broken step itself, are always allowed.
       if (target > setupStepIndex) {
-        const firstInvalid = getFirstInvalidStepIndex(activeFlowId, stepValidityById, gender, skipMarriage, setupStepTestByStep.stats ?? "", characterLevel, jobName);
+        const firstInvalid = getFirstInvalidStepIndex(activeFlowId, stepValidityById, gender, skipMarriage, setupStepTestByStep.stats, characterLevel, jobName);
         if (firstInvalid !== null && target > firstInvalid) return;
       }
       setSetupStepDirection(direction);
@@ -2146,7 +1790,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     const characterLevel = confirmedCharacter?.level;
     const stepCount = getFlowStepCount(activeFlowId);
     const target = Math.max(0, Math.min(stepCount, nextStep));
-    const firstInvalid = getFirstInvalidStepIndex(activeFlowId, stepValidityById, gender, skipMarriage, setupStepTestByStep.stats ?? "", characterLevel, jobName);
+    const firstInvalid = getFirstInvalidStepIndex(activeFlowId, stepValidityById, gender, skipMarriage, setupStepTestByStep.stats, characterLevel, jobName);
     if (firstInvalid !== null && target > firstInvalid) return;
     setSetupStepDirection("forward");
     setSetupStepIndex(target);
@@ -2321,35 +1965,32 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     confirmFoundCharacter();
   }, [confirmFoundCharacter, foundCharacter]);
 
-  const finishSetupFlow = useCallback((overrideFlowId?: SetupFlowId, overrideStepData?: Record<string, string>) => {
+  const finishSetupFlow = useCallback((overrideFlowId?: SetupFlowId, overrideStepData?: SetupStepDrafts) => {
     if (immediateUiLockRef.current) return;
     immediateUiLockRef.current = true;
     setIsFinishingSetup(true);
 
     transitions.queueTransitionTimer(() => {
-      // Reset so the post-commit resync below can tell whether this finish upserted
-      // anything, rather than reusing a leftover reference from an earlier finish.
-      lastUpsertedCharacterRef.current = null;
       const effectiveFlowId = typeof overrideFlowId === "string" ? overrideFlowId : activeFlowId;
       // overrideStepData lets a caller such as skipSetupEntirely force specific field values
       // instead of whatever sits in the ambient draft. Passing it as an argument, rather than
       // writing setupStepTestByStep and calling finishSetupFlow straight after, avoids
       // relying on a state update landing before this closure reads it, which is not
       // guaranteed.
-      const effectiveStepData: SetupStepInputById = overrideStepData
+      const effectiveStepData: SetupStepDrafts = overrideStepData
         ? { ...setupStepTestByStep, ...overrideStepData }
         : setupStepTestByStep;
       const isQuickSetupFlow = effectiveFlowId === requiredFlowId;
       const isFullSetupFlow = effectiveFlowId === "full_setup";
       if ((isQuickSetupFlow || isFullSetupFlow) && confirmedCharacter) {
-        finalizeQuickOrFullSetupRecord(isFullSetupFlow, confirmedCharacter, effectiveStepData, characterRoster, upsertRosterCharacter);
+        finalizeQuickOrFullSetupRecord(isFullSetupFlow, confirmedCharacter, effectiveStepData, upsertRosterCharacter);
         setHasCompletedRequiredSetupEver(true);
         removeSetupDraftForCharacter(confirmedCharacter);
       }
 
       // scouter_stats_flow is MapleScouter Setup's Stats step alone (the Scouter bookmark's pencil).
       if (effectiveFlowId === "stats_flow" || effectiveFlowId === "scouter_stats_flow") {
-        applyStatsDraftToRoster(confirmedCharacter, effectiveStepData.stats ?? "", upsertRosterCharacter);
+        applyStatsDraftToRoster(confirmedCharacter, effectiveStepData.stats ?? {}, upsertRosterCharacter);
       }
 
       if (effectiveFlowId === "maplescouter_setup"
@@ -2358,12 +1999,12 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
         // full_setup and quick_setup run their own sync and propagation inside
         // finalizeQuickOrFullSetupRecord above, where storedRecord is built.
         // maplescouter_setup's upsert happens inside applyMapleScouterFlow instead, so it
-        // needs its own call here. Uses lastUpsertedCharacterRef rather than a stale disk
-        // read, per propagateLinkSkillFloorsAfterUpsert's comment; syncOrPropagateLinkSkills
-        // explains the sync versus raise-only split.
-        if (lastUpsertedCharacterRef.current) {
-          syncOrPropagateLinkSkills(effectiveStepData.link_skills, lastUpsertedCharacterRef.current, characterRoster, upsertRosterCharacter);
-        }
+        // needs its own call here. syncOrPropagateLinkSkills explains the sync versus
+        // raise-only split.
+        const created = confirmedCharacter
+          ? selectCharacterById(readCharactersStore(), toCharacterKey(confirmedCharacter))
+          : null;
+        if (created) syncOrPropagateLinkSkills(effectiveStepData.link_skills, created);
       }
 
       // maplescouter_setup, like full_setup, handles every step it owns (stats, oz_rings,
@@ -2379,7 +2020,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       // Link Skills sync to same-world siblings after their own upsert, as in maplescouter_setup.
       const scouterStepRecord = applyScouterSingleStepDraft(confirmedCharacter, effectiveStepData, upsertRosterCharacter, effectiveFlowId);
       if (scouterStepRecord && effectiveFlowId === "link_skills_flow") {
-        syncOrPropagateLinkSkills(effectiveStepData.link_skills, scouterStepRecord, characterRoster, upsertRosterCharacter);
+        syncOrPropagateLinkSkills(effectiveStepData.link_skills, scouterStepRecord);
       }
 
       // Resyncs every step draft to the just-committed state. Without it, a stale or
@@ -2388,14 +2029,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       // Finish, resurfacing the next time another flow touches that step. Previously only a
       // page reload fixed it, being the only other place this seeding ran.
       if (confirmedCharacter) {
-        // Uses the just-upserted record via lastUpsertedCharacterRef rather than a fresh
-        // readCharactersStore() read. The localStorage write happens in a separate effect
-        // keyed off the characterRoster state upsertRosterCharacter just scheduled, which has
-        // not run yet in this synchronous tick, so reading storage here would see pre-finish
-        // data and seed the resync with stale values despite everything above committing
-        // correctly.
-        const freshStored = lastUpsertedCharacterRef.current
-          ?? selectCharacterById(readCharactersStore(), toCharacterKey(confirmedCharacter));
+        const freshStored = selectCharacterById(readCharactersStore(), toCharacterKey(confirmedCharacter));
         setSetupStepTestByStep(buildSeededStepTestByStep(confirmedCharacter.jobName, freshStored ?? null));
       }
 
@@ -2421,7 +2055,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     }, CHARACTERS_TRANSITION_MS.standard);
   }, [
     activeFlowId,
-    characterRoster,
     completedFlowIds,
     confirmedCharacter,
     requiredFlowId,
@@ -2445,30 +2078,6 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     },
     [applyConfirmedProfileView, transitions],
   );
-
-  const setMainCharacter = useCallback((character: StoredCharacterRecord) => {
-    setMainCharacterKeyByWorld((prev) =>
-      setMainKeyForWorld(prev, character.worldID, toCharacterKey(character)),
-    );
-  }, []);
-
-  const removeMainCharacter = useCallback((character: StoredCharacterRecord) => {
-    setMainCharacterKeyByWorld((prev) => {
-      if (getMainKeyForWorld(prev, character.worldID) !== toCharacterKey(character)) return prev;
-      return setMainKeyForWorld(prev, character.worldID, null);
-    });
-  }, []);
-
-  const toggleChampionCharacter = useCallback((character: StoredCharacterRecord) => {
-    const key = toCharacterKey(character);
-    const worldId = character.worldID;
-    setChampionCharacterKeysByWorld((prev) => {
-      const cur = getChampionKeysForWorld(prev, worldId);
-      if (cur.includes(key)) return setChampionKeysForWorld(prev, worldId, cur.filter((k) => k !== key));
-      if (cur.length >= MAX_CHAMPIONS) return prev;
-      return setChampionKeysForWorld(prev, worldId, [...cur, key]);
-    });
-  }, []);
 
   const toggleCharacterDirectory = useCallback(() => {
     if (immediateUiLockRef.current) return;
@@ -2502,33 +2111,13 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     const removedCharacter = confirmedCharacter;
     const removedKey = toCharacterKey(removedCharacter);
     const removedWorldId = removedCharacter.worldID;
-    const remainingRoster = characterRoster.filter(
-      (entry) => toCharacterKey(entry) !== removedKey,
-    );
-    const isLastCharacter = remainingRoster.length === 0;
+    const isLastCharacter = characterRoster.every((entry) => toCharacterKey(entry) === removedKey);
     // Re-derive the world's WH Legion rank excluding the character being removed, so
     // deleting the world's highest-ranked Wild Hunter correctly falls to the next-
     // highest one still in the roster instead of leaving the stale rank stuck.
     syncWhLegionRankForWorld(removedWorldId, undefined, removedKey);
 
-    // Clean up world-scoped champion keys
-    const nextChampionKeysByWorld = { ...championCharacterKeysByWorld };
-    const worldChampKeys = getChampionKeysForWorld(championCharacterKeysByWorld, removedWorldId);
-    const remainingWorldChampKeys = worldChampKeys.filter((k) => k !== removedKey);
-    if (remainingWorldChampKeys.length > 0) {
-      nextChampionKeysByWorld[String(removedWorldId)] = remainingWorldChampKeys;
-    } else {
-      delete nextChampionKeysByWorld[String(removedWorldId)];
-    }
-
-    // Clean up world-scoped main key if it was the removed character
-    const nextMainKeysByWorld = { ...mainCharacterKeyByWorld };
-    if (nextMainKeysByWorld[String(removedWorldId)] === removedKey) {
-      delete nextMainKeysByWorld[String(removedWorldId)];
-    }
-
     removeSetupDraftForCharacter(removedCharacter);
-    markIntentionalRemoval(removedKey);
     // isDeleteTransitioning drives the profile binder's own "closing" animation (see
     // CharacterProfileOverviewScreen's profile-binder-closing class) instead of the fade
     // every other isSwitchingToDirectory transition gets, so the deletion reads as the
@@ -2538,9 +2127,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     setSetupStepDirection("forward");
 
     transitions.queueTransitionTimer(() => {
-      setCharacterRoster(remainingRoster);
-      setChampionCharacterKeysByWorld(nextChampionKeysByWorld);
-      setMainCharacterKeyByWorld(nextMainKeysByWorld);
+      removeCharacter(removedKey);
       setConfirmedCharacter(null);
       setFoundCharacter(null);
       setQuery("");
@@ -2583,10 +2170,8 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
       immediateUiLockRef.current = false;
     }, CHARACTERS_TRANSITION_MS.slow + 30);
   }, [
-    championCharacterKeysByWorld,
     characterRoster,
     confirmedCharacter,
-    mainCharacterKeyByWorld,
     lookup,
     transitions,
   ]);
@@ -2614,7 +2199,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     // only need class/level, which an imported record always has regardless of whether
     // its own Link Skills field was ever exported/filled in, so a same-world sibling's
     // stored value can still go stale the moment this import lands.
-    propagateLinkSkillFloorsAfterUpsert(record, characterRoster, upsertRosterCharacter);
+    raiseLinkSkillFloors(record.worldID);
     // Import is as valid an entry path as search-based setup, per
     // ensureLegionArtifactDefaultForWorld's own comment about entry paths.
     ensureLegionArtifactDefaultForWorld(record.worldID);
@@ -2622,7 +2207,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     if (role === "champion") toggleChampionCharacter(record);
     switchToCharacterProfile(record);
     refreshImportedIfStale(record);
-  }, [characterRoster, refreshImportedIfStale, setMainCharacter, switchToCharacterProfile, toggleChampionCharacter, upsertRosterCharacter]);
+  }, [refreshImportedIfStale, switchToCharacterProfile, upsertRosterCharacter]);
 
   // Champion-slot-full path. Adds the imported character as a champion while removing
   // `swapOutKey` from the champion list in the same store update, rather than two separate
@@ -2630,16 +2215,12 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   // a race with the remove, one champion short.
   const importCharacterAsChampionSwap = useCallback((record: StoredCharacterRecord, swapOutKey: string) => {
     upsertRosterCharacter(record);
-    propagateLinkSkillFloorsAfterUpsert(record, characterRoster, upsertRosterCharacter);
+    raiseLinkSkillFloors(record.worldID);
     ensureLegionArtifactDefaultForWorld(record.worldID);
-    setChampionCharacterKeysByWorld((prev) => {
-      const worldId = record.worldID;
-      const cur = getChampionKeysForWorld(prev, worldId).filter((k) => k !== swapOutKey);
-      return setChampionKeysForWorld(prev, worldId, [...cur, toCharacterKey(record)]);
-    });
+    swapChampionCharacter(record, swapOutKey);
     switchToCharacterProfile(record);
     refreshImportedIfStale(record);
-  }, [characterRoster, refreshImportedIfStale, switchToCharacterProfile, upsertRosterCharacter]);
+  }, [refreshImportedIfStale, switchToCharacterProfile, upsertRosterCharacter]);
 
   // Conflict-resolved path, for an imported IGN that already exists. Applies the per-section
   // choices from the conflict dialog before upserting. Never touches main or champion status,
@@ -2652,93 +2233,27 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
   ) => {
     const merged = mergeImportedCharacterRecord(existing, imported, choices);
     upsertRosterCharacter(merged);
-    propagateLinkSkillFloorsAfterUpsert(merged, characterRoster, upsertRosterCharacter);
+    raiseLinkSkillFloors(merged.worldID);
     ensureLegionArtifactDefaultForWorld(merged.worldID);
     switchToCharacterProfile(merged);
     refreshImportedIfStale(merged);
-  }, [characterRoster, refreshImportedIfStale, switchToCharacterProfile, upsertRosterCharacter]);
+  }, [refreshImportedIfStale, switchToCharacterProfile, upsertRosterCharacter]);
 
   // World-import bulk apply. `resolvedCharacters` is already the caller's final answer per
-  // character, new adds plus conflicts merged via mergeImportedCharacterRecord, so this
-  // commits them in one setCharacterRoster update, the same pattern applyLinkSkillFloorsInPlace
-  // and handleRefreshed use. Looping upsertRosterCharacter would be wrong rather than merely
-  // slow: it reads characterRoster from this closure to decide whether the world is empty and
-  // a main should be auto-assigned, so every call in the loop would see the same pre-import
-  // snapshot and misfire that auto-assign for every character in a new world. Applying roleKeys
-  // afterward would overwrite those guesses, but building the roster in one shot avoids relying
-  // on that to paper over wrong intermediate states.
-  // Link Skill floor propagation runs once, after every character in the world is in the roster
-  // array, so a floor raised by the last character can still reach the first. Propagating per
-  // upsert would miss that depending on file order.
+  // character, new adds plus conflicts merged via mergeImportedCharacterRecord.
   const importWorldBulk = useCallback((
     resolvedCharacters: StoredCharacterRecord[],
     roleKeys: { mainCharacterKey: string | null; championCharacterKeys: string[] },
     worldId: number,
     legionData: { legionArtifact?: StoredLegionArtifact; scouterLegion?: StoredScouterLegion; linkSkillTotals?: LinkSkillsData } | null,
-    // Existing residents unchecked on the conflict-resolution screen to free room under
-    // MAX_CHARACTERS_PER_WORLD. Removed in the same roster update as the upserts below rather
-    // than a separate pass, so there is never an intermediate state still over cap or briefly
-    // missing a character mid-import.
     removedKeys: string[] = [],
   ) => {
-    removedKeys.forEach((key) => markIntentionalRemoval(key));
-    setCharacterRoster((prev) => {
-      const removedSet = new Set(removedKeys);
-      const byKey = new Map<string, StoredCharacterRecord>();
-      for (const character of prev) {
-        const key = toCharacterKey(character);
-        if (!removedSet.has(key)) byKey.set(key, character);
-      }
-      for (const character of resolvedCharacters) byKey.set(toCharacterKey(character), character);
-      const next = Array.from(byKey.values());
-      for (const character of resolvedCharacters) applyLinkSkillFloorsInPlace(next, character.worldID);
-      return next;
-    });
-
-    const worldKey = String(worldId);
-    // Role keys can point at an untouched resident, kept rather than imported or customized
-    // this pass, and resolvedCharacters covers only what this import actively upserted. So
-    // validKeys has to be the real post-import roster for the world rather than that subset,
-    // or an untouched resident's role assignment is rejected as invalid even though they are
-    // staying exactly where they are.
-    const removedSet = new Set(removedKeys);
-    const validKeys = new Set<string>();
-    for (const character of characterRoster) {
-      const key = toCharacterKey(character);
-      if (character.worldID === worldId && !removedSet.has(key)) validKeys.add(key);
-    }
-    for (const character of resolvedCharacters) validKeys.add(toCharacterKey(character));
-    setMainCharacterKeyByWorld((prev) => {
-      const base = removedSet.has(prev[worldKey])
-        ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== worldKey))
-        : prev;
-      if (roleKeys.mainCharacterKey === null || !validKeys.has(roleKeys.mainCharacterKey)) return base;
-      return { ...base, [worldKey]: roleKeys.mainCharacterKey };
-    });
-    setChampionCharacterKeysByWorld((prev) => {
-      const survivingChampions = (prev[worldKey] ?? []).filter((key) => !removedSet.has(key));
-      const validChampions = roleKeys.championCharacterKeys.filter((key) => validKeys.has(key));
-      const merged = validChampions.length > 0 ? validChampions : survivingChampions;
-      if (merged.length === 0) {
-        if (!(worldKey in prev)) return prev;
-        const next = { ...prev };
-        delete next[worldKey];
-        return next;
-      }
-      return { ...prev, [worldKey]: merged.slice(0, MAX_CHAMPIONS) };
-    });
-
-    if (legionData) {
-      if (legionData.legionArtifact) writeLegionArtifactForWorld(worldId, legionData.legionArtifact);
-      if (legionData.scouterLegion) writeScouterLegionForWorld(worldId, legionData.scouterLegion);
-      if (legionData.linkSkillTotals) writeLinkSkillTotalsForWorld(worldId, legionData.linkSkillTotals);
-    }
-    // Existence-checked, so this is a no-op whenever legionData above wrote real data or the
-    // world already had some. Same entry-path reasoning as every other import callback here.
+    importWorld({ characters: resolvedCharacters, roleKeys, worldId, legionData, removedKeys });
+    // Existence-checked, so this is a no-op whenever legionData wrote real data or the world
+    // already had some. Same entry-path reasoning as every other import callback here.
     ensureLegionArtifactDefaultForWorld(worldId);
-
     backToCharactersDirectory();
-  }, [backToCharactersDirectory, characterRoster]);
+  }, [backToCharactersDirectory]);
 
   const backFromAddCharacter = useCallback(() => {
     if (immediateUiLockRef.current) return;
@@ -2841,21 +2356,14 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     [characterRoster, isResumableDraft, lookup, transitions],
   );
 
-  const activeSetupStep = getFlowStepByIndex(activeFlowId, setupStepIndex);
-  const activeSetupStepValue = activeSetupStep
-    ? setupStepTestByStep[activeSetupStep.id] ?? ""
-    : "";
   // The Stats step's own draft, independent of which step is active, needed for its
   // live-computed Character Info substep gate (see getFirstInvalidStepIndex).
-  const statsRawValue = setupStepTestByStep.stats ?? "";
   // The Equipment and Legion Artifacts drafts, independent of which step is active. The
   // Stats step's Quick Questions derive Genesis Liberation, Weapon Hand, Ruin Force Shield
   // and Legion Artifacts from whichever of these is most current, and an in-session edit to
   // either step, not yet Finished, should win over what is still in storage from before this
   // session, rather than staying locked to a stale answer until a Finish and reopen round
   // trip.
-  const equipmentRawValue = setupStepTestByStep.equipment ?? "";
-  const legionArtifactsRawValue = setupStepTestByStep.legion_artifacts ?? "";
   const currentCharacterKey = confirmedCharacter ? toCharacterKey(confirmedCharacter) : null;
   const restorableBookmarkId = lastActiveBookmark && lastActiveBookmark.characterKey === currentCharacterKey
     ? lastActiveBookmark.bookmarkId
@@ -2923,10 +2431,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     hasCompletedRequiredSetupEver,
     isDraftHydrated,
     isUiLocked,
-    activeSetupStepValue,
-    statsRawValue,
-    equipmentRawValue,
-    legionArtifactsRawValue,
+    stepDrafts: setupStepTestByStep,
     isCurrentMainCharacter,
     isCurrentChampionCharacter,
     canSetCurrentChampion,
@@ -2947,12 +2452,8 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
     actions: {
       setPreviewImageLoaded,
       setConfirmedImageLoaded,
-      updateActiveStepValue: (value: string) => {
-        if (!activeSetupStep) return;
-        setSetupStepTestByStep((prev) => ({
-          ...prev,
-          [activeSetupStep.id]: value,
-        }));
+      updateStepDraft: (patch: SetupStepDrafts) => {
+        setSetupStepTestByStep((prev) => ({ ...prev, ...patch }));
       },
       // Applies a parsed MapleScouter export by seeding the other steps' drafts with its
       // values, the inverse of buildSeededStepTestByStep. Every later step then renders those
@@ -3065,7 +2566,7 @@ export function useCharacterSetupController(initialRouteIntent?: InitialRouteInt
         const overrides = confirmedCharacter ? getClassSetupOverrides(confirmedCharacter.jobName) : null;
         const fixedGender = overrides?.gender && overrides.gender !== "none" ? overrides.gender : null;
         setActiveFlowId(requiredFlowId);
-        finishSetupFlow(requiredFlowId, { gender: fixedGender ?? "", marriage: "" });
+        finishSetupFlow(requiredFlowId, { gender: fixedGender, marriage: undefined });
       },
     },
   };

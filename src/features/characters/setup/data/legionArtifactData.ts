@@ -142,20 +142,6 @@ export interface LegionArtifactBoardDraft {
   crystals?: LegionCrystalDraft[];
 }
 
-export function parseLegionArtifactBoardDraft(raw: string): LegionArtifactBoardDraft {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed as LegionArtifactBoardDraft : {};
-  } catch {
-    return {};
-  }
-}
-
-export function serializeLegionArtifactBoardDraft(draft: LegionArtifactBoardDraft): string {
-  return JSON.stringify(draft);
-}
-
 function sanitizeCrystalLevel(level: number | undefined): number {
   return Math.max(MIN_CRYSTAL_LEVEL, Math.min(MAX_CRYSTAL_LEVEL, Math.floor(level ?? MIN_CRYSTAL_LEVEL)));
 }

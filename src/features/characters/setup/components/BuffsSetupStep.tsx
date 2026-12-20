@@ -15,7 +15,7 @@ import {
   GUILD_BUFFS, GUILD_BUFF_MAX,
   BOOL_BUFFS, BUFF_GROUP_A, BUFF_GROUP_B, buffShownForClass,
   RENOWN_STATS, RENOWN_MAX, RENOWN_SKILL_ID,
-  parseBuffsDraft, serializeBuffsDraft, storedBuffsToDraft,
+  normalizeBuffsDraft, storedBuffsToDraft, type BuffsDraft,
   sanitizeGuildLevel, sanitizeRenownLevel, toggleBoolBuff,
   primaryStatForClass, mainStatsForClass, getStatPotionTiers,
   heroEchoName, isHurricaneClass,
@@ -40,8 +40,8 @@ interface BuffsSetupStepProps {
   confirmedCharacterName?: string;
   /** For Maxed Symbols' warning on symbols above it (symbolUnlock.ts). */
   characterLevel?: number;
-  value: string;
-  onChange: (value: string) => void;
+  value: BuffsDraft | undefined;
+  onChange: (value: BuffsDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -257,11 +257,11 @@ export default function BuffsSetupStep({
   // Never for a legacy class, who can't have Sacred Symbols.
   const showMaxedSymbols = (flowId === "maplescouter_setup" || flowId === "buffs_flow") && !classData?.isLegacy;
 
-  const draft = parseBuffsDraft(value);
+  const draft = normalizeBuffsDraft(value);
   const initialValueRef = useRef(value);
 
   function update(patch: Partial<typeof draft>) {
-    onChange(serializeBuffsDraft({ ...draft, ...patch }));
+    onChange({ ...draft, ...patch });
   }
 
   // One-shot mount-time backfill from the character's saved buffs, only when this step
@@ -276,7 +276,7 @@ export default function BuffsSetupStep({
     const saved = character?.scouter?.buffs;
     if (!character || !saved) return;
     // react-doctor-disable-next-line no-pass-data-to-parent
-    onChange(serializeBuffsDraft(storedBuffsToDraft(saved, savedMaxedSymbols(character))));
+    onChange(storedBuffsToDraft(saved, savedMaxedSymbols(character)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

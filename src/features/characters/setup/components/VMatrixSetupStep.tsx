@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { sanitizeDigitsInput } from "../../../../lib/inputUtils";
 import Image from "next/image";
 import type { SetupStepDefinition } from "../steps";
+import type { LevelInput } from "../types";
 import { getClassDataByNexonJobName } from "../data/classSkillData";
 import { readCharactersStore, selectCharacterByIgn } from "../../model/charactersStore";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
@@ -28,8 +29,8 @@ interface VMatrixSetupStepProps {
   jobName?: string;
   direction?: "forward" | "backward";
   confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: Record<string, LevelInput> | undefined;
+  onChange: (value: Record<string, string>) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -74,17 +75,8 @@ const sectionBtnStyle: React.CSSProperties = {
 // typed "0" doesn't collapse back into an indistinguishable empty state. Values are
 // normalized to strings here regardless of the raw JSON's own type, since a prefill
 // from saved tool data (real numbers) can land in the same draft as user-typed values.
-function parseLevels(raw: string): Record<string, string> {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === "object") {
-      return Object.fromEntries(
-        Object.entries(parsed as Record<string, unknown>).map(([k, v]) => [k, String(v)]),
-      );
-    }
-  } catch { /* ignore */ }
-  return {};
+function levelStrings(value: Record<string, LevelInput> | undefined): Record<string, string> {
+  return Object.fromEntries(Object.entries(value ?? {}).map(([k, v]) => [k, String(v)]));
 }
 
 // Clamps while preserving the string (see parseLevels above).
@@ -164,19 +156,19 @@ export default function VMatrixSetupStep({
     if (saved?.levels && Object.keys(saved.levels).length > 0) {
       const asStrings = Object.fromEntries(Object.entries(saved.levels).map(([k, v]) => [k, String(v)]));
       // react-doctor-disable-next-line no-pass-data-to-parent
-      onChange(JSON.stringify(asStrings));
+      onChange(asStrings);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const levels = parseLevels(value);
+  const levels = levelStrings(value);
 
   function setLevel(name: string, level: string) {
-    onChange(JSON.stringify({ ...levels, [name]: level }));
+    onChange({ ...levels, [name]: level });
   }
 
   function setLevels(updates: Record<string, string>) {
-    onChange(JSON.stringify({ ...levels, ...updates }));
+    onChange({ ...levels, ...updates });
   }
 
   if (!classId || loadFailed) {

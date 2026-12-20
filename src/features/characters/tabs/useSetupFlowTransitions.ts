@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SetupMode } from "../model/constants";
 import type { NormalizedCharacterData } from "../model/types";
 import { getRequiredSetupFlowId, type SetupFlowId } from "../setup/flows";
-import type { SetupStepInputById } from "../setup/types";
+import type { SetupStepDrafts } from "../setup/types";
 
 export const CHARACTERS_TRANSITION_MS = {
   fast: 160,
@@ -26,7 +26,7 @@ interface SetupTransitionSetters {
   setSetupTargetSubstep: (value: number | null) => void;
   setSetupConfineToSubstep: (value: boolean) => void;
   setSetupSubstepIndex: (value: number) => void;
-  setSetupStepTestByStep: (value: SetupStepInputById) => void;
+  setSetupStepTestByStep: (value: SetupStepDrafts) => void;
   setStepValidityById: (value: Record<string, boolean>) => void;
 }
 
@@ -46,7 +46,7 @@ interface SetupFlowTransitionArgs {
   /** Which substep of stepIndex, if any, to land on. See setupSubstepIndex in
    *  setupDraftStorage.ts for why this exists. */
   substepIndex: number;
-  stepData: SetupStepInputById;
+  stepData: SetupStepDrafts;
   stepValidityById: Record<string, boolean>;
 }
 

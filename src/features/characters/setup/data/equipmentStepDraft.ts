@@ -71,14 +71,6 @@ export interface EquipmentDraft extends Partial<Record<SharedSlotKey, EquipmentI
   symbolLevels?: Record<string, string>;
 }
 
-export function parseEquipmentStepDraft(raw: string): EquipmentDraft {
-  try { return JSON.parse(raw) as EquipmentDraft; } catch { return {}; }
-}
-
-export function serializeEquipmentStepDraft(draft: EquipmentDraft): string {
-  return JSON.stringify(draft);
-}
-
 /** Minimal item shape both StoredEquipmentItem (id optional) and this file's own
  *  EquipmentItem (id required) satisfy structurally. */
 export interface EquipmentLikeItem {

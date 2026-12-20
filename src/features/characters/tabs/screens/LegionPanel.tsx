@@ -11,7 +11,7 @@ import {
   LEGION_CRYSTALS, MAX_ARTIFACT_LEVEL, MIN_ARTIFACT_LEVEL, MIN_CRYSTAL_LEVEL, MAX_CRYSTAL_LEVEL, MAX_STAT_TOTAL_LEVEL,
   LEGION_ARTIFACT_STATS, getLegionArtifactStat, isCrystalUnlocked, effectiveCrystal,
   computeRawStatLevels, effectiveStatLevel, statBonusValue, toStoredLegionCrystals,
-  parseLegionArtifactBoardDraft, deriveLegionArtifactFields,
+  deriveLegionArtifactFields, type LegionArtifactBoardDraft,
   type LegionCrystalDraft, type LegionCrystalDef,
 } from "../../setup/data/legionArtifactData";
 import { LINK_SKILLS, LINK_SKILL_BRANCH_ORDER, computeLinkSkillsFromRoster, type LinkSkillBranch } from "../../setup/data/linkSkillsData";
@@ -227,9 +227,9 @@ function resolveResyncedField<T>(wasProvenBefore: boolean, after: T | undefined,
 // this component and discards it, same as backing out of the wizard mid-step.
 function LegionArtifactEditPanel({ worldId, worldLegionArtifact, onSave, ref }: { worldId: number; worldLegionArtifact?: StoredLegionArtifact; onSave: () => void; ref?: Ref<EditorHandle>;
 }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState<LegionArtifactBoardDraft>({});
   function handleSave() {
-    const parsed = parseLegionArtifactBoardDraft(value);
+    const parsed = value;
     // The level input allows a blank mid-typing state (see clampArtifactLevelInput's own
     // comment), which Number() would collapse to 0, a level below the minimum that wipes
     // the whole board back to "Not set up yet." A blank field on Save means untouched, not

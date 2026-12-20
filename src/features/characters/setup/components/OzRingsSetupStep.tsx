@@ -9,9 +9,8 @@ import {
   OZ_RING_ICON_IDS,
   OZ_RING_MAX_LEVEL,
   getOzWeaponJumpVariant,
-  parseOzRingsDraft,
+  EMPTY_OZ_RINGS_DRAFT,
   sanitizeOzRingLevel,
-  serializeOzRingsDraft,
   type OzRingId,
   type OzRingsDraft,
 } from "../data/ozRingData";
@@ -75,8 +74,8 @@ interface OzRingsSetupStepProps {
   stepNumber: number;
   totalSteps: number;
   jobName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: OzRingsDraft | undefined;
+  onChange: (value: OzRingsDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -93,11 +92,11 @@ export default function OzRingsSetupStep({
 }: OzRingsSetupStepProps) {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
   const weaponJump = getOzWeaponJumpVariant(classData?.requiredStats ?? []);
-  const draft = parseOzRingsDraft(value);
+  const draft = value ?? EMPTY_OZ_RINGS_DRAFT;
 
   function setLevel(ring: OzRingId, val: string) {
     const next: OzRingsDraft = { levels: { ...draft.levels, [ring]: sanitizeOzRingLevel(ring, val) } };
-    onChange(serializeOzRingsDraft(next));
+    onChange(next);
   }
 
   return (

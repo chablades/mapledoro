@@ -1,6 +1,7 @@
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTER_NAME_INPUT_FILTER_REGEX, MIN_QUERY_LENGTH } from "../../model/constants";
 import type { SetupStepDefinition } from "../steps";
+import type { MarriageDraft } from "../types";
 import SetupStepFrame from "./SetupStepFrame";
 import { theme } from "../../../../components/themes";
 
@@ -8,21 +9,12 @@ interface MarriageSetupStepProps {
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
-  value: string;
-  onChange: (value: string) => void;
+  value: MarriageDraft | undefined;
+  onChange: (value: MarriageDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
   onValidityChange?: (valid: boolean, substepIndex?: number) => void;
-}
-
-function parseMarriageValue(raw: string): { married: boolean | null; partnerName: string } {
-  if (raw === "no") return { married: false, partnerName: "" };
-  if (raw.startsWith("yes")) {
-    const sep = raw.indexOf("|");
-    return { married: true, partnerName: sep >= 0 ? raw.slice(sep + 1) : "" };
-  }
-  return { married: null, partnerName: "" };
 }
 
 function toggleButtonStyle(active: boolean, accent: string) {
@@ -59,21 +51,21 @@ function partnerInputStyle() {
 export default function MarriageSetupStep({
   step, stepNumber, totalSteps, value, onChange, onBack, onNext, onFinish, onValidityChange,
 }: MarriageSetupStepProps) {
-  const { married, partnerName } = parseMarriageValue(value);
+  const married = value?.married ?? null;
+  const partnerName = value?.partnerName ?? "";
   const partnerNameTooShort = married === true && partnerName.length > 0 && partnerName.length < MIN_QUERY_LENGTH;
 
   const handleMarriedToggle = (choice: boolean) => {
     if (married === choice) {
-      onChange("");
+      onChange({ married: null, partnerName: "" });
       return;
     }
-    if (!choice) { onChange("no"); return; }
-    onChange(partnerName ? `yes|${partnerName}` : "yes");
+    onChange({ married: choice, partnerName: choice ? partnerName : "" });
   };
 
   const handlePartnerName = (name: string) => {
     const sanitized = name.replace(CHARACTER_NAME_INPUT_FILTER_REGEX, "").slice(0, 12);
-    onChange(sanitized ? `yes|${sanitized}` : "yes");
+    onChange({ married: true, partnerName: sanitized });
   };
 
   return (

@@ -10,6 +10,7 @@ import { isStrayClick } from "../../../../lib/inputUtils";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { NavChevron } from "../../DropdownChevron";
 import type { SetupStepDefinition } from "../steps";
+import type { FamiliarsDraft } from "../types";
 import { readCharactersStore, selectCharacterByIgn, type StoredFamiliarSlot } from "../../model/charactersStore";
 import {
   TIER_LABELS, TIER_ORDER, TIER_COLORS, getLinesForTier, BADGE_NAMES, BADGE_ID_MAP,
@@ -48,8 +49,8 @@ interface FamiliarsSetupStepProps {
   stepNumber: number;
   totalSteps: number;
   confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: FamiliarsDraft | undefined;
+  onChange: (value: FamiliarsDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -118,13 +119,10 @@ function parsePreset(raw: unknown): FamiliarPreset {
   };
 }
 
-function parseValue(raw: string): FamiliarsValue {
-  if (!raw) return emptyValue();
-  try {
-    const parsed = JSON.parse(raw) as { presets?: unknown[] };
-    if (!parsed?.presets || !Array.isArray(parsed.presets)) return emptyValue();
-    return { presets: Array.from({ length: PRESET_COUNT }, (_, i) => parsePreset(parsed.presets![i])) };
-  } catch { return emptyValue(); }
+function normalizeValue(draft: FamiliarsDraft | undefined): FamiliarsValue {
+  const presets: unknown[] | undefined = draft?.presets;
+  if (!Array.isArray(presets)) return emptyValue();
+  return { presets: Array.from({ length: PRESET_COUNT }, (_, i) => parsePreset(presets[i])) };
 }
 
 function patchSlot(value: FamiliarsValue, pi: number, si: number, patch: Partial<FamiliarSlot>): FamiliarsValue {
@@ -1054,7 +1052,7 @@ export default function FamiliarsSetupStep({
     if (!confirmedCharacterName) return;
     const saved = selectCharacterByIgn(readCharactersStore(), confirmedCharacterName)?.familiars as FamiliarsValue | undefined;
     // react-doctor-disable-next-line no-pass-data-to-parent
-    if (saved) onChange(JSON.stringify(saved));
+    if (saved) onChange(saved);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1071,7 +1069,7 @@ export default function FamiliarsSetupStep({
     return () => document.removeEventListener("mousedown", handleMouseDown);
   }, [openId]);
 
-  const parsed = parseValue(value);
+  const parsed = normalizeValue(value);
   const preset = parsed.presets[activePreset];
 
   function openPicker(id: string) {
@@ -1087,16 +1085,16 @@ export default function FamiliarsSetupStep({
   }
 
   function copyPreset(from: number) {
-    onChange(JSON.stringify({
+    onChange({
       presets: parsed.presets.map((p, i) => i === activePreset ? parsed.presets[from] : p),
-    }));
+    });
     closePicker();
   }
 
   function clearPreset() {
-    onChange(JSON.stringify({
+    onChange({
       presets: parsed.presets.map((p, i) => i === activePreset ? emptyPreset() : p),
-    }));
+    });
     closePicker();
   }
 
@@ -1165,14 +1163,14 @@ export default function FamiliarsSetupStep({
                 onQueryChange={setPickerQuery}
                 onSetPending={setPendingFamiliar}
                 onSelect={(entry, tier, viaKeyboard) => {
-                  onChange(JSON.stringify(patchSlot(parsed, activePreset, i, { familiarId: entry.id, mobId: entry.mobId, name: entry.name, tier, line1: "", line2: "" })));
+                  onChange(patchSlot(parsed, activePreset, i, { familiarId: entry.id, mobId: entry.mobId, name: entry.name, tier, line1: "", line2: "" }));
                   // Only a keyboard pick (Enter) jumps to Line 1. A mouse click means the
                   // cursor is staying local, so close instead.
                   if (viaKeyboard) { openPicker(`${slotId}-line1`); } else { closePicker(); }
                 }}
-                onClear={() => { onChange(JSON.stringify(patchSlot(parsed, activePreset, i, emptySlot()))); closePicker(); }}
+                onClear={() => { onChange(patchSlot(parsed, activePreset, i, emptySlot())); closePicker(); }}
                 onLineChange={(field, val, viaKeyboard) => {
-                  onChange(JSON.stringify(patchSlot(parsed, activePreset, i, { [field]: val })));
+                  onChange(patchSlot(parsed, activePreset, i, { [field]: val }));
                   if (val === "") { closePicker(); return; }
                   // Only a keyboard pick (Enter) jumps to the next line or card. A mouse
                   // click means the cursor is staying local, so close instead.
@@ -1209,9 +1207,9 @@ export default function FamiliarsSetupStep({
                     usedBadges={usedBadges}
                     onOpen={() => openPicker(slotId)}
                     onQueryChange={setPickerQuery}
-                    onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, i, name)))}
+                    onPick={(name) => onChange(patchBadge(parsed, activePreset, i, name))}
                     onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
-                    onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, i, ""))); closePicker(); }}
+                    onClear={() => { onChange(patchBadge(parsed, activePreset, i, "")); closePicker(); }}
                     onPrev={i > 0 ? () => openPicker(`b${i - 1}`) : undefined}
                     onNext={goNext}
                     onClosePicker={closePicker}
@@ -1235,9 +1233,9 @@ export default function FamiliarsSetupStep({
                     usedBadges={usedBadges}
                     onOpen={() => openPicker(slotId)}
                     onQueryChange={setPickerQuery}
-                    onPick={(name) => onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, name)))}
+                    onPick={(name) => onChange(patchBadge(parsed, activePreset, bi, name))}
                     onAdvance={(viaKeyboard) => { if (viaKeyboard) goNext(); else closePicker(); }}
-                    onClear={() => { onChange(JSON.stringify(patchBadge(parsed, activePreset, bi, ""))); closePicker(); }}
+                    onClear={() => { onChange(patchBadge(parsed, activePreset, bi, "")); closePicker(); }}
                     onPrev={() => openPicker(`b${bi - 1}`)}
                     onNext={goNext}
                     onClosePicker={closePicker}

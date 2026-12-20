@@ -8,6 +8,7 @@ import { searchAndRank } from "../../../../lib/searchMatch";
 import Image from "next/image";
 import { STATUS, statusText } from "../../../../components/statusColors";
 import type { SetupStepDefinition } from "../steps";
+import type { HexaMatrixDraft } from "../types";
 import type { SetupFlowId } from "../flows";
 import { DropdownChevron } from "../../DropdownChevron";
 import type { HexaClassDef, HexaSkillDef } from "../../../../features/tools/hexa-skills/hexa-classes";
@@ -41,8 +42,8 @@ interface HexaMatrixSetupStepProps {
   confirmedWorldId?: number;
   characterLevel?: number;
   confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: HexaMatrixDraft | undefined;
+  onChange: (value: HexaMatrixDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -324,12 +325,9 @@ function levelText(v: unknown): string {
   return typeof v === "number" || typeof v === "string" ? String(v) : "";
 }
 
-function parseDraft(raw: string, classDef: HexaClassDef): HexaDraft {
-  const empty = emptyLevels(classDef);
-  if (!raw) return empty;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== "object") return empty;
+function normalizeDraft(parsed: HexaMatrixDraft | undefined, classDef: HexaClassDef): HexaDraft {
+  if (!parsed) return emptyLevels(classDef);
+  {
     // Normalizes to strings regardless of whether the source is a number (a prefill
     // from real saved tool data) or already a string (a prior draft). Both land here.
     const padBlank = (arr: unknown, len: number): string[] => {
@@ -348,7 +346,7 @@ function parseDraft(raw: string, classDef: HexaClassDef): HexaDraft {
       skill3: clampLevelInput(levelText(parsed.skill3), MAX_LEVEL),
       hexaStat: [parseNode(rawSlots[0]), parseNode(rawSlots[1]), parseNode(rawSlots[2])],
     };
-  } catch { return empty; }
+  }
 }
 
 function SkillIcon({ skill, size = 28 }: { skill: HexaSkillDef; size?: number }) {
@@ -1122,11 +1120,11 @@ export default function HexaMatrixSetupStep({
     animationFillMode: "both",
   } : {};
 
-  const levels = parseDraft(value, classDef);
+  const levels = normalizeDraft(value, classDef);
   const hexaStat = levels.hexaStat;
 
   function update(patch: Partial<HexaDraft>) {
-    onChange(JSON.stringify({ ...levels, ...patch }));
+    onChange({ ...levels, ...patch });
   }
 
   // Under confinement (opened from a profile bookmark's edit pencil for just one sub-view),

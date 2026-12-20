@@ -1,13 +1,12 @@
 /*
   Step renderer for setup flow.
-  Centralizes step-to-component mapping so each step can be specialized later.
+  Maps the active step to its component and hands it that step's own draft.
 */
-import type { ComponentType } from "react";
 import { getFlowStepByIndex, getVisibleStepInfo, type SetupFlowId } from "./flows";
 import { getClassSetupOverrides } from "./data/nexonJobMapping";
-import type { SetupStepId, SetupStepDefinition } from "./steps";
 import type { StoredCharacterRecord, StoredScouterLegion, StoredLegionArtifact } from "../model/charactersStore";
 import type { MapleScouterImportResult } from "./data/maplescouterImportData";
+import type { SetupStepDrafts } from "./types";
 import GenderSetupStep from "./components/GenderSetupStep";
 import MarriageSetupStep from "./components/MarriageSetupStep";
 import MapleScouterImportStep from "./components/MapleScouterImportStep";
@@ -35,72 +34,23 @@ interface StepRendererProps {
   /** Reports the current substep of Stats/Equipment/HEXA Matrix as it navigates
    *  internally, so the controller can persist it for resume across a full reload. */
   onSubstepChange?: (substepIndex: number) => void;
-  characterRoster?: import("../model/charactersStore").StoredCharacterRecord[];
+  characterRoster?: StoredCharacterRecord[];
   confirmedWorldId?: number;
-  worldScouterLegion?: import("../model/charactersStore").StoredScouterLegion;
-  worldLegionArtifact?: import("../model/charactersStore").StoredLegionArtifact;
-  /** This session's own live Equipment/Legion Artifacts step drafts, independent of
-   *  which step is currently active. Lets the Stats step's Quick Questions re-derive its
-   *  locked answers from this session's in-progress edits rather than only what's already
-   *  persisted. See StatsSetupStep.tsx's resolveEffectiveEquipment and
-   *  resolveEffectiveLegionBoard. */
-  equipmentRawValue?: string;
-  legionArtifactsRawValue?: string;
+  worldScouterLegion?: StoredScouterLegion;
+  worldLegionArtifact?: StoredLegionArtifact;
   characterLevel?: number;
   confirmedCharacterName?: string;
   confirmedCharacterImgURL?: string;
-  stepValue: string;
-  onStepValueChange: (value: string) => void;
+  /** Every step's draft. The active step edits its own; Stats also reads this session's
+   *  Equipment and Legion Artifacts drafts, so its Quick Questions follow edits made here
+   *  that are not saved yet. */
+  drafts: SetupStepDrafts;
+  onDraftChange: (patch: SetupStepDrafts) => void;
   onMapleScouterImport?: (result: MapleScouterImportResult) => void;
   onBackStep: () => void;
   onNextStep: () => void;
   onFinish: () => void;
 }
-
-/** Superset props shape every step component must be assignable from. Each concrete
- *  component destructures only the subset it needs. */
-interface SetupStepComponentProps {
-  step: SetupStepDefinition;
-  flowId?: SetupFlowId;
-  stepNumber: number;
-  totalSteps: number;
-  jobName?: string;
-  direction?: "forward" | "backward";
-  targetSubstep?: number | null;
-  confineToSubstep?: boolean;
-  onValidityChange?: (valid: boolean, substepIndex?: number) => void;
-  onSubstepChange?: (substepIndex: number) => void;
-  characterRoster?: StoredCharacterRecord[];
-  confirmedWorldId?: number;
-  worldScouterLegion?: StoredScouterLegion;
-  worldLegionArtifact?: StoredLegionArtifact;
-  equipmentRawValue?: string;
-  legionArtifactsRawValue?: string;
-  characterLevel?: number;
-  confirmedCharacterName?: string;
-  confirmedCharacterImgURL?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onImport?: (result: MapleScouterImportResult) => void;
-  onBack: () => void;
-  onNext: () => void;
-  onFinish: () => void;
-}
-
-const STEP_COMPONENTS: Record<SetupStepId, ComponentType<SetupStepComponentProps>> = {
-  gender: GenderSetupStep,
-  marriage: MarriageSetupStep,
-  maplescouter_import: MapleScouterImportStep,
-  stats: StatsSetupStep,
-  equipment: EquipmentSetupStep,
-  v_matrix: VMatrixSetupStep,
-  hexa_matrix: HexaMatrixSetupStep,
-  familiars: FamiliarsSetupStep,
-  link_skills: LinkSkillsSetupStep,
-  oz_rings: OzRingsSetupStep,
-  buffs: BuffsSetupStep,
-  legion_artifacts: LegionArtifactsSetupStep,
-};
 
 export default function StepRenderer({
   flowId,
@@ -116,13 +66,11 @@ export default function StepRenderer({
   confirmedWorldId,
   worldScouterLegion,
   worldLegionArtifact,
-  equipmentRawValue,
-  legionArtifactsRawValue,
   characterLevel,
   confirmedCharacterName,
   confirmedCharacterImgURL,
-  stepValue,
-  onStepValueChange,
+  drafts,
+  onDraftChange,
   onMapleScouterImport,
   onBackStep,
   onNextStep,
@@ -131,41 +79,113 @@ export default function StepRenderer({
   const step = getFlowStepByIndex(flowId, stepIndex);
   if (!step) return null;
 
-  const StepComponent = STEP_COMPONENTS[step.id];
   const { gender, skipMarriage } = getClassSetupOverrides(jobName);
   const { visibleNumber, visibleTotal } = getVisibleStepInfo(flowId, stepIndex, gender, skipMarriage, characterLevel, jobName);
 
-  return (
-    <StepComponent
-      // Remount on a substep jump even when stepIndex is unchanged, such as re-targeting
-      // Stats' Inner Ability while already on Stats. substepJumpNonce always changes when
-      // jumpToSubstep fires, forcing the lazy substep-index initializer to rerun.
-      key={`${step.id}-${substepJumpNonce ?? 0}`}
-      step={step}
-      flowId={flowId}
-      stepNumber={visibleNumber}
-      totalSteps={visibleTotal}
-      jobName={jobName}
-      direction={direction}
-      targetSubstep={targetSubstep}
-      confineToSubstep={confineToSubstep}
-      onValidityChange={onValidityChange}
-      onSubstepChange={onSubstepChange}
-      characterRoster={characterRoster}
-      confirmedWorldId={confirmedWorldId}
-      worldScouterLegion={worldScouterLegion}
-      worldLegionArtifact={worldLegionArtifact}
-      equipmentRawValue={equipmentRawValue}
-      legionArtifactsRawValue={legionArtifactsRawValue}
-      characterLevel={characterLevel}
-      confirmedCharacterName={confirmedCharacterName}
-      confirmedCharacterImgURL={confirmedCharacterImgURL}
-      value={stepValue}
-      onChange={onStepValueChange}
-      onImport={onMapleScouterImport}
-      onBack={onBackStep}
-      onNext={onNextStep}
-      onFinish={onFinish}
-    />
-  );
+  const frame = {
+    step,
+    stepNumber: visibleNumber,
+    totalSteps: visibleTotal,
+    onBack: onBackStep,
+    onNext: onNextStep,
+    onFinish,
+  };
+  // Remount on a substep jump even when stepIndex is unchanged, such as re-targeting
+  // Stats' Inner Ability while already on Stats. substepJumpNonce always changes when
+  // jumpToSubstep fires, forcing the lazy substep-index initializer to rerun.
+  const key = `${step.id}-${substepJumpNonce ?? 0}`;
+  const substeps = { direction, targetSubstep, confineToSubstep, onSubstepChange };
+
+  switch (step.id) {
+    case "gender":
+      return <GenderSetupStep key={key} {...frame} value={drafts.gender} onChange={(gender) => onDraftChange({ gender })} />;
+    case "marriage":
+      return (
+        <MarriageSetupStep
+          key={key} {...frame} onValidityChange={onValidityChange}
+          value={drafts.marriage} onChange={(marriage) => onDraftChange({ marriage })}
+        />
+      );
+    case "maplescouter_import":
+      return (
+        <MapleScouterImportStep
+          key={key} {...frame} jobName={jobName} characterLevel={characterLevel}
+          characterRoster={characterRoster} confirmedWorldId={confirmedWorldId} worldScouterLegion={worldScouterLegion}
+          confirmedCharacterName={confirmedCharacterName} onImport={onMapleScouterImport}
+          value={drafts.maplescouter_import} onChange={(text) => onDraftChange({ maplescouter_import: text })}
+        />
+      );
+    case "stats":
+      return (
+        <StatsSetupStep
+          key={key} {...frame} {...substeps} flowId={flowId} jobName={jobName} characterLevel={characterLevel}
+          onValidityChange={onValidityChange} characterRoster={characterRoster} confirmedWorldId={confirmedWorldId}
+          worldScouterLegion={worldScouterLegion} worldLegionArtifact={worldLegionArtifact}
+          confirmedCharacterName={confirmedCharacterName}
+          equipmentDraft={drafts.equipment} legionArtifactsDraft={drafts.legion_artifacts}
+          value={drafts.stats} onChange={(stats) => onDraftChange({ stats })}
+        />
+      );
+    case "equipment":
+      return (
+        <EquipmentSetupStep
+          key={key} {...frame} {...substeps} jobName={jobName} characterLevel={characterLevel}
+          confirmedCharacterName={confirmedCharacterName} confirmedCharacterImgURL={confirmedCharacterImgURL}
+          value={drafts.equipment} onChange={(equipment) => onDraftChange({ equipment })}
+        />
+      );
+    case "v_matrix":
+      return (
+        <VMatrixSetupStep
+          key={key} {...frame} jobName={jobName} direction={direction} confirmedCharacterName={confirmedCharacterName}
+          value={drafts.v_matrix} onChange={(levels) => onDraftChange({ v_matrix: levels })}
+        />
+      );
+    case "hexa_matrix":
+      return (
+        <HexaMatrixSetupStep
+          key={key} {...frame} {...substeps} flowId={flowId} jobName={jobName}
+          onValidityChange={onValidityChange} confirmedCharacterName={confirmedCharacterName}
+          characterRoster={characterRoster} confirmedWorldId={confirmedWorldId} characterLevel={characterLevel}
+          value={drafts.hexa_matrix} onChange={(hexa) => onDraftChange({ hexa_matrix: hexa })}
+        />
+      );
+    case "familiars":
+      return (
+        <FamiliarsSetupStep
+          key={key} {...frame} confirmedCharacterName={confirmedCharacterName}
+          value={drafts.familiars} onChange={(familiars) => onDraftChange({ familiars })}
+        />
+      );
+    case "link_skills":
+      return (
+        <LinkSkillsSetupStep
+          key={key} {...frame} jobName={jobName} direction={direction} characterRoster={characterRoster}
+          confirmedWorldId={confirmedWorldId} confirmedCharacterName={confirmedCharacterName}
+          value={drafts.link_skills} onChange={(linkSkills) => onDraftChange({ link_skills: linkSkills })}
+        />
+      );
+    case "oz_rings":
+      return (
+        <OzRingsSetupStep
+          key={key} {...frame} jobName={jobName} onValidityChange={onValidityChange}
+          value={drafts.oz_rings} onChange={(ozRings) => onDraftChange({ oz_rings: ozRings })}
+        />
+      );
+    case "buffs":
+      return (
+        <BuffsSetupStep
+          key={key} {...frame} flowId={flowId} jobName={jobName} characterLevel={characterLevel}
+          confirmedCharacterName={confirmedCharacterName}
+          value={drafts.buffs} onChange={(buffs) => onDraftChange({ buffs })}
+        />
+      );
+    case "legion_artifacts":
+      return (
+        <LegionArtifactsSetupStep
+          key={key} {...frame} worldLegionArtifact={worldLegionArtifact}
+          value={drafts.legion_artifacts} onChange={(board) => onDraftChange({ legion_artifacts: board })}
+        />
+      );
+  }
 }
