@@ -25,7 +25,7 @@ import {
   type EventItem,
 } from "./event-items";
 import { useEventPlannerState, type PlannerEntry, type EntryCost } from "./useEventPlannerState";
-import { useEventPlannerForm, type FormState, type FormAction } from "./useEventPlannerForm";
+import { useEventPlannerForm, type FormState } from "./useEventPlannerForm";
 import type { StoredCharacterRecord } from "../../characters/model/charactersStore";
 
 // ── Shared sub-components ────────────────────────────────────────────────────
@@ -535,11 +535,11 @@ function EventSettingsSection({
 // ── Add item form ─────────────────────────────────────────────────────────────
 
 function AddItemForm({
-  theme, form, dispatchForm, characters, itemMaxStar, canAdd, addHint, handleAdd, styles,
+  theme, form, patchForm, characters, itemMaxStar, canAdd, addHint, handleAdd, styles,
 }: {
   theme: AppTheme;
   form: FormState;
-  dispatchForm: React.Dispatch<FormAction>;
+  patchForm: (patch: Partial<FormState>) => void;
   characters: StoredCharacterRecord[];
   itemMaxStar: number;
   canAdd: boolean;
@@ -556,29 +556,29 @@ function AddItemForm({
             theme={theme}
             characters={characters}
             selectedCharName={form.char === "" ? null : form.char}
-            onCharChange={(name) => dispatchForm({ type: "setChar", value: name ?? "" })}
+            onCharChange={(name) => patchForm({ char: name ?? "" })}
             inputStyle={styles.inputStyle}
             nullOption={{ label: "Unspecified", subtitle: "No character" }}
             extraOption={{ value: "__custom__", label: "Other", subtitle: "Enter a name" }}
             triggerStyle={{ maxWidth: "none", minWidth: 160 }}
           />
           {form.char === "__custom__" && (
-            <input className="tool-input" type="text" value={form.charCustom} onChange={(e) => dispatchForm({ type: "setCharCustom", value: e.target.value })} placeholder="Character name" aria-label="Character name" style={{ ...styles.inputStyle, flex: 1, minWidth: 0, alignSelf: "stretch" }} />
+            <input className="tool-input" type="text" value={form.charCustom} onChange={(e) => patchForm({ charCustom: e.target.value })} placeholder="Character name" aria-label="Character name" style={{ ...styles.inputStyle, flex: 1, minWidth: 0, alignSelf: "stretch" }} />
           )}
         </div>
       </div>
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Item</div>
-        <ItemSelector theme={theme} value={form.item} onChange={(v) => dispatchForm({ type: "setItem", value: v })} inputStyle={styles.inputStyle} />
+        <ItemSelector theme={theme} value={form.item} onChange={(v) => patchForm({ item: v })} inputStyle={styles.inputStyle} />
       </div>
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Stars</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <select className="tool-select" value={form.currentStar} onChange={(e) => dispatchForm({ type: "setCurrentStar", value: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
+          <select className="tool-select" value={form.currentStar} onChange={(e) => patchForm({ currentStar: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
             {Array.from({ length: itemMaxStar }, (_, i) => i).map((s) => <option key={s} value={s}>{s}★</option>)}
           </select>
           <span style={{ color: theme.muted, fontWeight: 700, fontSize: "0.82rem" }}>→</span>
-          <select className="tool-select" value={form.targetStar} onChange={(e) => dispatchForm({ type: "setTargetStar", value: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
+          <select className="tool-select" value={form.targetStar} onChange={(e) => patchForm({ targetStar: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
             {Array.from({ length: itemMaxStar }, (_, i) => i + 1).map((s) => <option key={s} value={s}>{s}★</option>)}
           </select>
         </div>
@@ -586,7 +586,7 @@ function AddItemForm({
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Replace Cost</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <ToolNumberInput min={0} value={form.replaceCost} onKeyDown={replaceZeroOnDigit} onCommit={(value) => dispatchForm({ type: "setReplaceCost", value })} placeholder="0" style={{ ...styles.inputStyle, ...controlHeightStyle, width: 120 }} />
+          <ToolNumberInput min={0} value={form.replaceCost} onKeyDown={replaceZeroOnDigit} onCommit={(value) => patchForm({ replaceCost: value })} placeholder="0" style={{ ...styles.inputStyle, ...controlHeightStyle, width: 120 }} />
           <ActionButton theme={theme} label="+ Add" disabled={!canAdd} onClick={handleAdd} style={{ marginLeft: "auto", ...controlHeightStyle, padding: "0 22px" }} />
         </div>
         {addHint && (
@@ -620,7 +620,7 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
 
   // ── Add-item form state ──
 
-  const { form, dispatchForm, itemMaxStar, canAdd, addHint, handleAdd } =
+  const { form, patchForm, itemMaxStar, canAdd, addHint, handleAdd } =
     useEventPlannerForm(addEntry);
 
   // ── Group entries by character ──
@@ -707,16 +707,16 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
             boomTier={form.boomTier}
             setCostDiscount={setCostDiscount}
             setBoomReduction={setBoomReduction}
-            setSafeguard={(v) => dispatchForm({ type: "setSafeguard", value: v })}
+            setSafeguard={(v) => patchForm({ safeguard: v })}
             setMvp={setMvp}
-            setBoomTier={(v) => dispatchForm({ type: "setBoomTier", value: v })}
+            setBoomTier={(v) => patchForm({ boomTier: v })}
             selectStyle={styles.selectStyle}
           />
           <PanelDivider theme={theme} />
           <AddItemForm
             theme={theme}
             form={form}
-            dispatchForm={dispatchForm}
+            patchForm={patchForm}
             characters={characters}
             itemMaxStar={itemMaxStar}
             canAdd={canAdd}
