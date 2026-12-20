@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { statusText } from "../../../components/statusColors";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ConfirmButton } from "../../../components/ConfirmButton";
@@ -296,9 +296,10 @@ function NodeGlyph({ node, active, level }: { node: ErdaLinkNode; active: boolea
   );
 }
 
-/** Stones with disabled art carry the locked look themselves; the rest dim instead. */
+/** Stones with disabled art carry the locked look themselves; the rest dim instead. A
+ *  shinestone's slot art does the same, so only an unavailable one dims. */
 function isDimmed(node: ErdaLinkNode, active: boolean, isNext: boolean): boolean {
-  if (node.kind === "shinestone") return false;
+  if (node.kind === "shinestone") return node.maxLevel === 0;
   return !active && !isNext && !(node.icon != null && erdaLinkHasDisabledArt(node.icon));
 }
 
@@ -338,24 +339,34 @@ function TreeNode({
   level: number;
   isNext: boolean;
   isSelected: boolean;
-  onClick: () => void;
+  /** Gets the click count (2 on the second click of a double click, 0 from the keyboard). */
+  onClick: (clicks: number) => void;
 }) {
-  const inert = node.kind === "core" || node.kind === "lock";
-  const active = inert || level > node.minLevel || (node.kind !== "rush" && node.kind !== "boost" && level > 0);
+  // Nothing to level: the core, and a shinestone slot the game doesn't offer yet.
+  const inert = node.maxLevel === 0;
+  const unavailable = inert && node.kind === "shinestone";
+  const active = node.kind === "core" || level > node.minLevel || (node.kind !== "rush" && node.kind !== "boost" && level > 0);
   const frame = frameColor(node.kind);
   const style = treeNodeStyle(node, { active, isNext, isSelected, inert, frame });
   const showBadge = !inert && level > 0;
   const badge = node.maxLevel === 1 ? "✓" : String(level);
   const nextSuffix = isNext ? " (next)" : "";
-  const title = inert ? node.label : `${node.label} — Lv. ${level}/${node.maxLevel}${nextSuffix}`;
+  const inertTitle = unavailable ? `${node.label} (not available yet)` : node.label;
+  const title = inert ? inertTitle : `${node.label} — Lv. ${level}/${node.maxLevel}${nextSuffix}`;
   const badgeEl = showBadge && (
     <span style={{ ...badgeBase, background: theme.panel, border: `1px solid ${frame}`, color: theme.text }}>{badge}</span>
+  );
+
+  const glyph = (
+    <span style={{ display: "inline-flex", opacity: isDimmed(node, active, isNext) ? 0.45 : 1 }}>
+      <NodeGlyph node={node} active={active} level={level} />
+    </span>
   );
 
   if (inert) {
     return (
       <div style={style} title={title}>
-        <NodeGlyph node={node} active level={level} />
+        {glyph}
       </div>
     );
   }
@@ -367,11 +378,9 @@ function TreeNode({
       title={title}
       aria-label={title}
       aria-pressed={isSelected}
-      onClick={onClick}
+      onClick={(e) => onClick(e.detail)}
     >
-      <span style={{ display: "inline-flex", opacity: isDimmed(node, active, isNext) ? 0.45 : 1 }}>
-        <NodeGlyph node={node} active={active} level={level} />
-      </span>
+      {glyph}
       {badgeEl}
     </button>
   );
@@ -388,7 +397,7 @@ function ErdaLinkTree({
   levels: ErdaLinkLevels;
   nextKey: string | null;
   selectedKey: string | null;
-  onSelect: (node: ErdaLinkNode) => void;
+  onSelect: (node: ErdaLinkNode, clicks: number) => void;
 }) {
   const nodes = erdaLinkNodes(classKey);
   const edges = erdaLinkEdges(classKey);
@@ -420,8 +429,8 @@ function ErdaLinkTree({
             const nb = byKey.get(b);
             if (!na || !nb) return null;
             const lit = isLit(na) && isLit(nb);
-            // Origin and Ascent sit diagonally off the core, so their spokes run straight into it
-            // rather than elbowing (an elbow's bar would hang just above the core).
+            // Origin, Ascent and the third skill core sit diagonally off the core, so their spokes
+            // run straight into it rather than elbowing (an elbow's bar would hang beside the core).
             const straight = na.kind === "core" || nb.kind === "core";
             return (
               <path
@@ -444,7 +453,7 @@ function ErdaLinkTree({
             level={erdaLinkLevel(levels, node)}
             isNext={node.key === nextKey}
             isSelected={node.key === selectedKey}
-            onClick={() => onSelect(node)}
+            onClick={(clicks) => onSelect(node, clicks)}
           />
         ))}
       </div>
@@ -534,12 +543,12 @@ function SelectedStone({
   const inGuide = progress.steps.some((s) => s.key === node.key);
   const inputId = "erda-link-level";
   let guideNote: React.ReactNode = " · not in the guide";
+  // This is the stone's own next step, wherever the guide places it. It is worded as the
+  // price of that step, not as "next in guide", which read as the guide's current pick.
   if (step) {
     guideNote = (
       <>
-        {" · next in guide: "}
-        {node.maxLevel === 1 ? "unlock" : `Lv. ${step.level}`}
-        {", "}
+        {node.maxLevel === 1 ? " · to unlock: " : ` · to Lv. ${step.level}: `}
         <StepCosts step={step} />
       </>
     );
@@ -598,12 +607,23 @@ export function ErdaLinkTracker({
   const selected = selectedKey ? byKey.get(selectedKey) ?? null : null;
 
   const applyStep = (step: ErdaLinkStep) => onLevels(applyErdaLinkStep(levels, step));
+  // The stone the last click marked done, for the double click that click may be half of.
+  const clickAppliedKey = useRef<string | null>(null);
 
   // Clicking the highlighted stone is the quick path: it marks that step done. Any other
   // stone just becomes the selection, editable below the tree.
-  const handleSelect = (node: ErdaLinkNode) => {
+  const handleSelect = (node: ErdaLinkNode, clicks: number) => {
+    // An even count is the closing click of a double click, which toggles a one-level stone.
+    // When the opening click already marked it done (it was the highlighted stone), the
+    // double click has had its effect: toggling here would undo it.
+    if (node.maxLevel === 1 && clicks > 0 && clicks % 2 === 0) {
+      if (clickAppliedKey.current !== node.key) onLevel(node.key, erdaLinkLevel(levels, node) >= 1 ? 0 : 1);
+      return;
+    }
     setSelectedKey(node.key);
-    if (nextStep && node.key === nextStep.key) applyStep(nextStep);
+    const applies = nextStep != null && node.key === nextStep.key;
+    clickAppliedKey.current = applies ? node.key : null;
+    if (applies) applyStep(nextStep);
   };
 
   return (
@@ -617,7 +637,7 @@ export function ErdaLinkTracker({
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "6px" }}>
           <h2 className="tool-panel-title">Erda Link</h2>
           <span style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
-            Click the glowing stone to mark it done, or any stone to set its level.
+            Click the glowing stone to mark it done, or any stone to set its level. Double-click a stat stone to toggle it.
           </span>
         </div>
         <ErdaLinkTree

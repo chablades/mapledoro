@@ -7,7 +7,7 @@ route of its own: `HexaSkillsWorkspace` swaps in `ErdaLinkSummary` + `ErdaLinkTr
 
 **Every Erda Link write also rewrites the blob's `levels`** (the HEXA tracker's shape, which
 the character overview and the Scouter read) through `erdaLinkToHexaLevels`, using
-`ERDA_LINK_HEXA_SLOTS` to place each stone: the v273 3rd skill node ("3RD NODE") is `skill3`, the ultimate stones are the two mastery slots, the
+`ERDA_LINK_HEXA_SLOTS` to place each stone: the v273 third skill core (`GEIS OF LUGH` / `STELLAR REMNANTS`) is `skill3`, the ultimate stones are the two mastery slots, the
 four skill stones the enhancement slots (a split pair sums), Sol Janus / Sol Hecate / Tree of
 Stars the common slots. The reverse runs when the tracker loads a character
 (`parseHexaSkills`): if `levels` disagrees with the stones, it was edited elsewhere (setup, the
@@ -28,17 +28,22 @@ must be declared there, or that step has no stone in the tree.
 step's target (so steps can complete out of order); "next" is the first undone step; spent/total
 are sums over done/all steps. `computeErdaLinkProgress` is the one place this lives. Clicking the
 highlighted stone applies the next step; any other click selects the stone for manual editing.
-Nodes absent from the order (locked slot, Tree of Stars, the 3rd skill node until the sheet adds
-it, spare shinestones, some drop/meso stones) are still levelable but carry no cost or FD.
+A double click toggles a one-level stone (rush, boost); levelled stones ignore it, since
+there is no level to toggle back to.
+Nodes absent from the order (locked slot, Tree of Stars, the third skill core until the sheet
+adds it, some drop/meso stones) are still levelable but carry no cost or FD.
+
+**Shinestones 5 and 6 are not in the game yet.** `ERDA_LINK_UNAVAILABLE` gives those nodes a
+`maxLevel` of 0, which the tree draws as a dimmed, non-clickable slot and which clamps any
+level already saved for them to 0. Drop a key from the set when its slot opens.
 
 **Layout units** are a lattice scaled by `COL_W`/`ROW_H` on the canvas. Edges are drawn as
 V-H-V elbows so a stone feeding several neighbours renders as one junction bar. Ultimate
-(M1/M2), boost and shinestone slots unlock on conditions, so they have no edges; the 3rd skill
-node has none on the upgrade-order spreadsheet either.
+(M1/M2), boost and shinestone slots unlock on conditions, so they have no edges.
 
 **Icons** come from the `erda-skill` resource type with a per-class `outerId` folder
 (18112 Erel, 18212 Sia), through `erdaLinkIconUrl`: the in-game `iconDisabled.png` until the
-stone is activated, `icon.png` after (Origin/Ascent/3rd node have no disabled art, so they dim instead).
+stone is activated, `icon.png` after (Origin, Ascent and the third skill core have no disabled art, so they dim instead).
 Only Erel's folder has the full rush-stone set; Sia borrows Erel's generic stat art and uses its
 own for LUK/INT/Magic ATT/Summon Duration. Sol Janus, Sol Hecate and Tree of Stars live under
 Erel's folder for both classes. Fragment of Distorted Time uses Fruits of Mastery's boost icon,

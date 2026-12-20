@@ -8,7 +8,7 @@
  *
  * Positions are lattice coordinates; the canvas scales them. Edges follow the in-game tree.
  * Ultimate stones (M1/M2), boost stones and shinestones unlock on conditions rather than
- * adjacency, so they float unconnected. The 3rd skill node has no connector on the spreadsheet either.
+ * adjacency, so they float unconnected.
  *
  * Icons: `erda-skill` ids (manifests/v271/erda-skill.json), rendered through
  * `erdaLinkIconUrl`, which picks the in-game `iconDisabled.png` for a stone that isn't
@@ -68,7 +68,8 @@ function erda(outerId: string, path: string): string {
   return `${outerId}/${path}`;
 }
 
-// Origin and Ascent are the one type the host serves no `iconDisabled.png` for.
+// The origin type (Origin, Ascent, the third skill core) is the one the host serves no
+// `iconDisabled.png` for.
 const NO_DISABLED_ART = /\/origin\//;
 
 export function erdaLinkHasDisabledArt(icon: string): boolean {
@@ -165,9 +166,9 @@ export const ERDA_LINK_SLOTS: readonly ErdaLinkSlot[] = [
   slot(8, 6, "core", "CORE", "Erda Link", null),
   slot(7, 5, "skill", "ORIGIN", { erel: "Fall of Melin", sia: "Celestial Design" }, { erel: erda(EREL, "origin/10000"), sia: erda(SIA, "origin/10000") }),
   slot(9, 5, "skill", "ASCENT", { erel: "Radiant Spear", sia: "Starlit Cosmos" }, { erel: erda(EREL, "origin/10001"), sia: erda(SIA, "origin/10001") }),
-  // The v273 3rd skill node, placed as the upgrade-order spreadsheet draws it: right of Ascent,
-  // above Tree of Stars, with no connector.
-  slot(10, 5, "skill", "3RD NODE", { erel: "Geis of Lugh", sia: "Stellar Remnants" }, { erel: erda(EREL, "origin/10002"), sia: erda(SIA, "origin/10002") }),
+  // The v273 third skill core (manifests/v273/erda-skill.json). Keyed by its name, as the source
+  // sheets list it; they have no upgrade steps for it yet.
+  slot(9, 7, "skill", { erel: "GEIS OF LUGH", sia: "STELLAR REMNANTS" }, { erel: "Geis of Lugh", sia: "Stellar Remnants" }, { erel: erda(EREL, "origin/10002"), sia: erda(SIA, "origin/10002") }),
   slot(8, 4, "skill", "SOL HECATE", "Sol Hecate", erda(EREL, "skill/108")),
   slot(6, 6, "skill", "SOL JANUS", "Sol Janus", erda(EREL, "skill/100")),
   slot(10, 6, "skill", "TREE OF STARS", "SHINE Tree of Stars", erda(EREL, "skill/111")),
@@ -261,6 +262,9 @@ export const ERDA_LINK_SLOTS: readonly ErdaLinkSlot[] = [
   slot(15, 12, "shinestone", "SHINESTONE 6", "Shinestone 6", null),
 ];
 
+/** Shinestone slots the game doesn't offer yet: drawn locked, and not levelable. */
+export const ERDA_LINK_UNAVAILABLE: ReadonlySet<string> = new Set(["SHINESTONE 5", "SHINESTONE 6"]);
+
 /**
  * Connectors, as pairs of Erel keys (the Sia key is whatever sits in the same slot).
  * Grouped by area; a stone listed against several neighbours is a
@@ -270,6 +274,7 @@ export const ERDA_LINK_EDGES: readonly (readonly [string, string])[] = [
   // Hub
   ["ORIGIN", "CORE"],
   ["ASCENT", "CORE"],
+  ["GEIS OF LUGH", "CORE"],
   ["SOL HECATE", "CORE"],
   ["SOL JANUS", "CORE"],
   ["TREE OF STARS", "CORE"],
@@ -352,7 +357,7 @@ export const ERDA_LINK_EDGES: readonly (readonly [string, string])[] = [
 /**
  * Which stones fill each slot of the HEXA tracker's level shape (`HexaSkillLevels`), which the
  * character overview and the Scouter read. Order matches the class's entry in
- * `hexa-classes.ts`: skill3 = the 3rd skill node, mastery = the two ultimate stones, enhancement = the four skill stones
+ * `hexa-classes.ts`: skill3 = the third skill core, mastery = the two ultimate stones, enhancement = the four skill stones
  * (a split pair sums to the skill's level), common = Sol Janus, Sol Hecate, Tree of Stars.
  */
 export const ERDA_LINK_HEXA_SLOTS: Record<
@@ -362,7 +367,7 @@ export const ERDA_LINK_HEXA_SLOTS: Record<
   erel: {
     origin: "ORIGIN",
     ascent: "ASCENT",
-    skill3: "3RD NODE",
+    skill3: "GEIS OF LUGH",
     mastery: [["M1"], ["M2"]],
     enhancement: [["ETERNAL LIGHT"], ["SENTINEL RISE 1", "SENTINEL RISE 2"], ["ETERNAL GUARDIAN 1", "ETERNAL GUARDIAN 2"], ["DESTRUCTION OF ROAN 1", "DESTRUCTION OF ROAN 2"]],
     common: [["SOL JANUS"], ["SOL HECATE"], ["TREE OF STARS"]],
@@ -370,7 +375,7 @@ export const ERDA_LINK_HEXA_SLOTS: Record<
   sia: {
     origin: "ORIGIN",
     ascent: "ASCENT",
-    skill3: "3RD NODE",
+    skill3: "STELLAR REMNANTS",
     mastery: [["M1"], ["M2"]],
     enhancement: [["SHINE BOOST 1", "SHINE BOOST 2"], ["SIRIUS BOOST"], ["SADALSUUD 1", "SADALSUUD 2"], ["SAVIOR'S CIRCLE 1", "SAVIOR'S CIRCLE 2"]],
     common: [["SOL JANUS"], ["SOL HECATE"], ["TREE OF STARS"]],
