@@ -541,16 +541,19 @@ export function minimumClearHexa(entry: BossCutEntry, inputs: BossClearInputs): 
   const rateOf = (result: BossClearResult) =>
     result.isPartyBoss && result.soloScalePercent !== null ? result.soloScalePercent / 100 : result.clearRate;
   if (!resultAt(1)) return null;
-  // Damage scale, searched on a log scale between 1/1000x and 1000x the character's own.
-  let lo = Math.log(1e-3);
-  let hi = Math.log(1e3);
-  for (let i = 0; i < 50; i++) {
+  // Damage scale, searched on a log scale between 1/1,000,000x and 1,000,000x the character's own
+  // (a barely built character, around 50 HEXA, needs over 1000x for a top boss).
+  let lo = Math.log(1e-6);
+  let hi = Math.log(1e6);
+  for (let i = 0; i < 60; i++) {
     const mid = (lo + hi) / 2;
     const result = resultAt(Math.exp(mid));
     if (!result || rateOf(result) < 1) lo = mid;
     else hi = mid;
   }
-  return resultAt(Math.exp(hi))?.bossStat ?? null;
+  // If even the top of the range never reaches 100%, there's no answer to show.
+  const found = resultAt(Math.exp(hi));
+  return found && rateOf(found) >= 1 ? found.bossStat : null;
 }
 
 // --- Party Scouter ----------------------------------------------------------------------------
