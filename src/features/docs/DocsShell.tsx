@@ -1,23 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import AppShell from "../../components/AppShell";
 import { formatShortDate } from "../tools/date";
 import { DOC_SECTIONS, findDocPage, type DocPage } from "./docsNav";
-import { theme } from "../../components/themes";
-
-// Docs shape lives in globals.css (`.docs-*`); the theme colors reach it as custom properties.
-const themeVars: CSSProperties = {
-  "--docs-text": theme.text,
-  "--docs-muted": theme.muted,
-  "--docs-border": theme.border,
-  "--docs-panel": theme.panel,
-  "--docs-accent": theme.accent,
-  "--docs-accent-soft": theme.accentSoft,
-  "--docs-accent-text": theme.accentText,
-} as CSSProperties;
+import "./docs.css";
 
 function NavPage({ page, active }: { page: DocPage; active: boolean }) {
   if (!page.href) {
@@ -152,25 +141,24 @@ function DocPager({ activeHref }: { activeHref: Route }) {
 
 interface DocsShellProps {
   activeHref: Route;
-  /** The landing page is itself the contents, so it hides the sidebar. */
-  showNav?: boolean;
   children: () => ReactNode;
 }
 
-export default function DocsShell({ activeHref, showNav = true, children }: DocsShellProps) {
+/** A docs page: the contents sidebar beside the article. */
+export default function DocsShell({ activeHref, children }: DocsShellProps) {
   const page = findDocPage(activeHref);
   return (
     <AppShell currentPath="/docs">
       <div className="page-content">
-          <div className={showNav ? "docs-layout" : "docs-layout docs-layout-wide"} style={themeVars}>
-            {showNav && <DocsNav activeHref={activeHref} />}
-            <article className="docs-article fade-in">
-              {page && <DocMeta page={page} />}
-              {children()}
-              <DocPager activeHref={activeHref} />
-            </article>
-          </div>
+        <div className="docs-layout">
+          <DocsNav activeHref={activeHref} />
+          <article className="docs-article fade-in">
+            {page && <DocMeta page={page} />}
+            {children()}
+            <DocPager activeHref={activeHref} />
+          </article>
         </div>
+      </div>
     </AppShell>
   );
 }

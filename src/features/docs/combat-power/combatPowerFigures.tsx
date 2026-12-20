@@ -664,7 +664,7 @@ function ClassPanel() {
 
 export function RefPanel({ tab }: { tab: RefTab }) {
   return (
-    <div className="docs-figure" role="tabpanel" id="cp-panel" aria-labelledby={`cp-tab-${tab}`}>
+    <div className="tool-panel panel-card docs-figure" role="tabpanel" id="cp-panel" aria-labelledby={`cp-tab-${tab}`}>
       {tab === "stat" && <StatPanel />}
       {tab === "attack" && <AttackPanel />}
       {tab === "damage" && <DamagePanel />}

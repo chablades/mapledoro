@@ -1,36 +1,42 @@
 "use client";
 
-import Link from "next/link";
-import { DOC_SECTIONS } from "./docsNav";
+import { LinkRow, LinkRowPanel } from "../../components/LinkRow";
+import { theme } from "../../components/themes";
+import { DOC_SECTIONS, type DocPage } from "./docsNav";
 
-/** Docs landing: a block per category, its pages listed inside. */
+/** What a page covers, in a line: its own section headings. */
+function pageSummary(page: DocPage): string {
+  return page.headings?.map((heading) => heading.title).join(", ") ?? "";
+}
+
+/** Docs landing: the same page as the Tools, Games and Guides landings, a panel per category
+ *  with its pages listed inside. A page without a link yet is listed dimmed. */
 export default function DocsLanding() {
   return (
-    <>
-      <header className="docs-landing-head">
-        <h1 className="docs-title">Doro Docs</h1>
-      </header>
-      <div className="docs-blocks">
-        {DOC_SECTIONS.map((section) => (
-          <section key={section.title} className="docs-block">
-            <h2>{section.title}</h2>
-            <p>{section.summary}</p>
-            <ul>
-              {section.pages.map((p) => (
-                <li key={p.title}>
-                  {p.href ? (
-                    <Link href={p.href}>{p.title}</Link>
-                  ) : (
-                    <span data-planned="true">
-                      {p.title} <span className="docs-toc-soon">planned</span>
-                    </span>
-                  )}
-                </li>
+    <div className="page-content">
+      <div className="page-container">
+        <h1 className="page-title" style={{ color: theme.text }}>
+          Doro Docs
+        </h1>
+        <div className="page-subtitle" style={{ color: theme.muted }}>
+          How MapleStory&apos;s numbers are calculated
+        </div>
+        <div className="fade-in" style={{ display: "grid", gap: "1.25rem" }}>
+          {DOC_SECTIONS.map((section) => (
+            <LinkRowPanel key={section.title} label={section.title}>
+              {section.pages.map((page) => (
+                <LinkRow
+                  key={page.title}
+                  href={page.href ?? "/docs"}
+                  title={page.title}
+                  description={pageSummary(page)}
+                  disabled={!page.href}
+                />
               ))}
-            </ul>
-          </section>
-        ))}
+            </LinkRowPanel>
+          ))}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

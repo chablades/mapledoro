@@ -24,7 +24,7 @@ export function LinkRowPanel({
   );
 }
 
-/** One compact linked row: icon tile, title (plus optional badge), one-line description, hover arrow. */
+/** One compact linked row: optional icon tile, title (plus optional badge), one-line description, hover arrow. */
 export function LinkRow({
   href,
   icon,
@@ -34,7 +34,7 @@ export function LinkRow({
   disabled = false,
 }: {
   href: Route;
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
   description: string;
   badge?: ReactNode;
@@ -43,9 +43,11 @@ export function LinkRow({
 }) {
   const inner = (
     <>
-      <div className="link-row-icon" style={{ background: theme.bg }}>
-        {icon}
-      </div>
+      {icon !== undefined && (
+        <div className="link-row-icon" style={{ background: theme.bg }}>
+          {icon}
+        </div>
+      )}
       <div style={{ minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <span className="link-row-title" style={{ color: theme.text }}>

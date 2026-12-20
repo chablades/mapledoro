@@ -1,12 +1,12 @@
 "use client";
 
-import DocsShell from "../../features/docs/DocsShell";
+import AppShell from "../../components/AppShell";
 import DocsLanding from "../../features/docs/DocsLanding";
 
 export default function DocsIndexPage() {
   return (
-    <DocsShell activeHref="/docs" showNav={false}>
-      {() => <DocsLanding />}
-    </DocsShell>
+    <AppShell currentPath="/docs">
+      <DocsLanding />
+    </AppShell>
   );
 }
