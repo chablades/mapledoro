@@ -25,7 +25,6 @@ const skipButtonStyle: CSSProperties = {
   right: 0,
   border: "none",
   background: "none",
-  color: theme.muted,
   fontFamily: "inherit",
   fontWeight: 700,
   fontSize: "0.8rem",
@@ -162,9 +161,8 @@ export default function QuickSetupIntroScreen({ model, actions }: SetupIntroScre
         <button
           type="button"
           onClick={() => actions.skipSetupEntirely()}
+          className="hover-text"
           style={skipButtonStyle}
-          onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
         >
           Skip for now
         </button>

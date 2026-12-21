@@ -21,7 +21,7 @@ import SetupStepFrame from "./SetupStepFrame";
 import { CopyFromPreset } from "./CopyFromPreset";
 import { LeveledIconTile } from "./LeveledIconTile";
 import SectionLabel from "./SectionLabel";
-import { theme, alpha } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 
 interface HexaMatrixSetupStepProps {
   step: SetupStepDefinition;
@@ -113,9 +113,6 @@ const levelRowInputStyle: React.CSSProperties = {
   fontWeight: 700,
   padding: "0.25rem 0.35rem",
   textAlign: "center",
-  outline: "2px solid transparent",
-  outlineOffset: "2px",
-  transition: "outline-color 0.15s ease",
 };
 
 const statDropdownMenuStyle = (openUpward: boolean): React.CSSProperties => ({
@@ -140,21 +137,7 @@ const statDropdownSearchInputStyle: React.CSSProperties = {
   background: theme.bg, color: theme.text,
 };
 
-function statDropdownOptionBackground(isSelected: boolean, isHighlighted: boolean): string {
-  if (isSelected) return alpha(theme.accent, 0.2);
-  if (isHighlighted) return alpha(theme.accent, 0.13);
-  return "transparent";
-}
-
-const statDropdownOptionStyle = (isSelected: boolean, isHighlighted: boolean): React.CSSProperties => ({
-  display: "block", width: "100%", textAlign: "left",
-  padding: "0.35rem 0.6rem", border: "none",
-  borderBottom: `1px solid ${theme.border}`,
-  background: statDropdownOptionBackground(isSelected, isHighlighted),
-  color: theme.text,
-  fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 700,
-  cursor: "pointer",
-});
+const statDropdownOptionStyle: React.CSSProperties = { padding: "0.35rem 0.6rem", fontSize: "0.82rem", fontWeight: 700 };
 
 const presetToggleButtonStyle = (isActive: boolean): React.CSSProperties => ({
   border: "none", borderRadius: "8px", cursor: "pointer",
@@ -384,14 +367,13 @@ function LevelInput({ value, onChange, min = 0, max = MAX_LEVEL, label, touched 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexShrink: 0 }}>
       <input
+        className="focus-ring"
         type="text"
         inputMode="numeric"
         aria-label={label}
         value={showBlank ? "" : String(value)}
         placeholder={String(min)}
         onChange={(e) => { onTouch?.(); onChange(clampNumber(Number(e.target.value) || 0, max, min)); }}
-        onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-        onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         onKeyDown={numericKeyDown}
         style={levelRowInputStyle}
       />
@@ -507,18 +489,15 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
     color: selected ? theme.text : theme.muted,
     fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 700,
     padding: "0.25rem 0.5rem", cursor: "pointer",
-    outline: "2px solid transparent", outlineOffset: "2px",
-    transition: "outline-color 0.15s ease",
   };
 
   return (
     <div ref={containerRef} style={{ position: "relative", flex: 1, minWidth: 0 }}>
       <button
+        className="focus-ring"
         type="button"
         onClick={(e) => { if (isStrayClick(e)) { return; } onToggle(); }}
         onKeyDown={handleTriggerKeyDown}
-        onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-        onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         style={triggerStyle}
       >
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -561,9 +540,10 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
                   ref={itemRef(i)}
                   type="button"
                   onClick={() => pick(o.value, false)}
-                  style={statDropdownOptionStyle(isSelected, isHighlighted)}
-                  onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                  onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
+                  className="menu-option"
+                  data-current={isSelected}
+                  data-highlighted={isHighlighted}
+                  style={statDropdownOptionStyle}
                 >
                   {o.label}
                 </button>

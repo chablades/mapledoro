@@ -186,14 +186,6 @@ const clearRowStyle: CSSProperties = {
   fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
 };
 
-const lineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
-  display: "block", width: "100%", padding: "0.3rem 0.5rem",
-  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent",
-  border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.text, textAlign: "left",
-});
-
 const tierBackButtonStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 6,
   background: "transparent", border: "none", cursor: "pointer",
@@ -209,34 +201,12 @@ const tierOptionStyle = (c: TierColor, isHighlighted: boolean): CSSProperties =>
   boxShadow: isHighlighted ? `0 0 0 2px ${theme.accent}` : "none",
 });
 
-const selectedFamiliarRowStyle: CSSProperties = {
-  display: "flex", alignItems: "center", gap: 8, width: "100%",
-  padding: "0.4rem 0.6rem", border: "none", borderBottom: `1px solid ${theme.border}`,
-  background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-};
+const optionRowStyle: CSSProperties = { display: "flex", alignItems: "center", gap: 8 };
 
 const tierBadgeStyle = (c: TierColor): CSSProperties => ({
   flexShrink: 0, padding: "0.1rem 0.4rem", borderRadius: 4,
   fontSize: "0.75rem", fontWeight: 800,
   background: c.bg, border: `1px solid ${c.border}`, color: c.text,
-});
-
-const familiarOptionStyle = (isHighlighted: boolean): CSSProperties => ({
-  display: "flex", alignItems: "center", gap: 8,
-  width: "100%", padding: "0.3rem 0.6rem",
-  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent", border: "none",
-  borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-});
-
-const badgeOptionStyle = (isHighlighted: boolean): CSSProperties => ({
-  display: "flex", alignItems: "center", gap: 6,
-  width: "100%", padding: "0.3rem 0.6rem",
-  background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent", border: "none",
-  borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  textAlign: "left",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.text,
 });
 
 const presetSquareStyle = (active: boolean): CSSProperties => ({
@@ -419,9 +389,8 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => select(line, false)}
-                style={lineOptionStyle(i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                className="menu-option"
+                data-highlighted={i === highlightedIndex}
               >
                 {line}
               </button>
@@ -707,9 +676,8 @@ function FamiliarSlotCard({
                 const entry = FAMILIARS.find((f) => f.id === slot.familiarId);
                 if (entry) onSetPending(entry);
               }}
-              style={selectedFamiliarRowStyle}
-              onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+              className="menu-option"
+              style={{ ...optionRowStyle, padding: "0.4rem 0.6rem" }}
             >
               <FamiliarCardSprite mobId={spriteMobId} familiarId={slot.familiarId} cardId={cardId} name={displayName} size={28} />
               <div style={{ overflow: "hidden", flex: 1 }}>
@@ -768,9 +736,9 @@ function FamiliarSlotCard({
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onSetPending(entry); }}
                     title={getFamiliarDisplayLabel(entry)}
-                    style={familiarOptionStyle(i === highlightedIndex)}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                    className="menu-option"
+                    data-highlighted={i === highlightedIndex}
+                    style={optionRowStyle}
                   >
                     <FamiliarCardSprite mobId={entry.spriteMobId ?? entry.mobId} familiarId={entry.id} cardId={entry.cardId} name={getFamiliarDisplayLabel(entry)} size={FAM_LIST_SIZE} />
                     <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -999,9 +967,9 @@ function BadgeSlot({
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => { onPick(name); onAdvance(false); }}
-                style={badgeOptionStyle(i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                className="menu-option"
+                data-highlighted={i === highlightedIndex}
+                style={{ ...optionRowStyle, gap: 6 }}
               >
                 <FamiliarBadgeImage badge={name} size={20} style={{ objectFit: "contain" }} />
                 {name}

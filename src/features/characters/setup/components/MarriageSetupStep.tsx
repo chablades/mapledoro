@@ -43,7 +43,6 @@ const partnerInputStyle = {
   fontSize: "0.88rem",
   padding: "0.5rem 0.75rem",
   marginBottom: "0.8rem",
-  outlineColor: "transparent",
 } as const;
 
 export default function MarriageSetupStep({
@@ -97,13 +96,12 @@ export default function MarriageSetupStep({
       {married === true && (
         <>
           <input
+            className="focus-ring"
             type="text"
             aria-label="Partner's IGN"
             placeholder="Partner's IGN (optional)"
             value={partnerName}
             onChange={(e) => handlePartnerName(e.target.value)}
-            onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-            onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
             minLength={MIN_QUERY_LENGTH}
             maxLength={12}
             style={partnerInputStyle}

@@ -186,9 +186,11 @@ const equippedHeaderStyle: CSSProperties = {
 };
 
 // A bare chevron, not a boxed button: it reads as "there's more behind this item".
+const pickerItemStyle: CSSProperties = { display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.8rem" };
+
 const upgradeOpenStyle: CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, padding: 0, flexShrink: 0,
-  border: "none", borderRadius: 8, background: "none", color: theme.muted, cursor: "pointer",
+  border: "none", borderRadius: 8, cursor: "pointer",
 };
 
 const equippedHeaderLabelStyle: CSSProperties = {
@@ -223,21 +225,6 @@ const pickerSearchInputStyle = (hasQuery: boolean): CSSProperties => ({
   borderRadius: 0, background: theme.bg, color: theme.text,
   fontFamily: "inherit", fontSize: "0.85rem", fontWeight: 600,
   padding: "0.45rem 0.6rem", outline: "none", boxSizing: "border-box",
-});
-
-function pickerItemBackground(isCurrent: boolean, isHighlighted: boolean): string {
-  if (isCurrent) return alpha(theme.accent, 0.2);
-  if (isHighlighted) return alpha(theme.accent, 0.13);
-  return "transparent";
-}
-
-const pickerItemStyle = (isCurrent: boolean, isHighlighted: boolean): CSSProperties => ({
-  display: "flex", alignItems: "center", gap: "0.45rem",
-  width: "100%", padding: "0.3rem 0.6rem",
-  background: pickerItemBackground(isCurrent, isHighlighted),
-  border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.8rem", fontWeight: 600, color: theme.text, textAlign: "left",
 });
 
 // Deliberately no opacity on this container: it wraps a HoverTooltip bubble (a real DOM
@@ -532,9 +519,7 @@ function ItemPicker({
           {onUpgrade && (
             <HoverTooltip label="Enhancements">
               <button
-                type="button" aria-label="Enhancements" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle}
-                onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; e.currentTarget.style.background = "rgba(127,127,127,0.14)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; e.currentTarget.style.background = "none"; }}
+                type="button" aria-label="Enhancements" className="hover-text hover-wash" onClick={() => { onClose(); onUpgrade(); }} style={upgradeOpenStyle}
               >
                 <NavChevron direction="next" size={16} />
               </button>
@@ -595,9 +580,10 @@ function ItemPicker({
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => selectItem({ id: item.id, name: item.name }, false)}
-                style={pickerItemStyle(isCurrent, isHighlighted)}
-                onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                onMouseLeave={(e) => { if (!isCurrent) e.currentTarget.style.background = "transparent"; }}
+                className="menu-option"
+                data-current={isCurrent}
+                data-highlighted={isHighlighted}
+                style={pickerItemStyle}
               >
                 <EquipItemIcon id={item.id} name={item.name} size={28} revealed={isAndroid} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.name}</span>
@@ -702,15 +688,13 @@ function SlotCell({ slotKey, item, isActive, onClick, picker, skillRing, level }
   const { ref: wrapperRef, portalRef } = usePickerCoords(isActive || skillOpen, PICKER_WIDTH);
   const button = (
     <button
+      className="eq-slot-cell focus-ring"
       type="button"
       data-slot={slotKey}
       aria-label={item ? `${SLOT_LABELS[slotKey]}: ${item.name}` : `Set ${SLOT_LABELS[slotKey]}`}
       onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } onClick(); }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.borderColor = alpha(theme.accent, 0.53); }}
-      onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.borderColor = theme.border; }}
-      onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-      onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
-      style={slotCellStyle(isActive)}
+      data-active={isActive}
+      style={slotCellStyle}
     >
       {item ? (
         <EquipItemIcon id={item.id} name={item.name} size={48} revealed={slotKey === "android"} />
@@ -770,7 +754,7 @@ export function ReadOnlySlotTile({ slotKey, item, skillRing, ozLevels, character
 }) {
   const level = equippedOzLevel(item?.id, ozLevels);
   const box = (
-    <div data-slot-key={slotKey} style={{ ...slotCellStyle(false), cursor: "default", width: SLOT_SIZE, flexShrink: 0 }}>
+    <div className="eq-slot-cell" data-slot-key={slotKey} style={{ ...slotCellStyle, cursor: "default", width: SLOT_SIZE, flexShrink: 0 }}>
       {item ? (
         <EquipItemIcon id={item.id} name={item.name} size={48} revealed={slotKey === "android"} />
       ) : (

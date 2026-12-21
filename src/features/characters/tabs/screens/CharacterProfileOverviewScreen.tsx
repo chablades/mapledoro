@@ -168,7 +168,7 @@ const editMenuStyle: CSSProperties = {
 };
 
 const editMenuItemStyle: CSSProperties = {
-  border: "none", background: "none", padding: "6px 10px", borderRadius: 6, textAlign: "left",
+  border: "none", padding: "6px 10px", borderRadius: 6, textAlign: "left",
   fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 700, color: theme.text, cursor: "pointer",
 };
 
@@ -205,9 +205,8 @@ function EditMenuButton({ label, items }: { label: string; items: EditMenuItem[]
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); item.onSelect(); }}
+              className="hover-tint"
               style={editMenuItemStyle}
-              onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
             >
               {item.label}
             </button>

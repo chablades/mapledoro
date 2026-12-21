@@ -1,0 +1,22 @@
+/* The grade picker is the grade's own color, handed over inline as --ia-color. With no grade
+   picked the variable is unset and the neutral fallbacks apply. */
+.ia-grade-trigger {
+  border: 1px solid var(--ia-color, var(--border));
+  background: var(--ia-color, var(--bg));
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ia-grade-trigger:hover {
+  border-color: var(--accent);
+}
+.ia-grade-trigger[data-empty="true"]:hover {
+  background: var(--panel);
+}
+
+.menu-option.ia-grade-option[data-highlighted="true"] {
+  background: color-mix(in srgb, var(--ia-color) 20%, transparent);
+}
+.menu-option.ia-grade-option:hover,
+.menu-option.ia-grade-option[data-current="true"] {
+  background: var(--ia-color);
+  color: #fff;
+}

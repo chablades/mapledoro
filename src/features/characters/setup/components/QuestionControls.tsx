@@ -23,9 +23,6 @@ export function statInputStyle(width?: string): CSSProperties {
     fontSize: "0.82rem",
     fontWeight: 600,
     padding: "0.3rem 0.4rem",
-    outline: "2px solid transparent",
-    outlineOffset: "2px",
-    transition: "outline-color 0.15s ease",
     width: width ?? "100%",
     minWidth: 0,
     boxSizing: "border-box" as const,
@@ -378,6 +375,7 @@ export function LegionFinalAttackField({ value, onUpdate, required, locked, lock
       </div>
       <div style={{ position: "relative", width: "5rem" }}>
         <input
+          className="focus-ring"
           type="text"
           inputMode="numeric"
           aria-label={label}
@@ -386,8 +384,6 @@ export function LegionFinalAttackField({ value, onUpdate, required, locked, lock
           readOnly={locked}
           style={{ ...statInputStyle("100%"), paddingRight: "1.15rem", ...(locked ? { borderColor: theme.muted, cursor: "default" } : {}) }}
           onChange={(e) => { if (!locked) onUpdate(clampFinalAttackInput(e.target.value)); }}
-          onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-          onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
           onKeyDown={numericKeyDown}
         />
         <span style={inputSuffixStyle}>%</span>

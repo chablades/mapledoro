@@ -75,6 +75,8 @@ const sectionBtnStyle: CSSProperties = {
   cursor: "pointer",
 };
 
+const popoverOptionStyle: CSSProperties = { borderBottom: "none", padding: "0.4rem 0.6rem", fontSize: "0.78rem" };
+
 function levelInputStyle(width: number): CSSProperties {
   return {
     width, textAlign: "center",
@@ -205,21 +207,6 @@ const levelRowStyle: CSSProperties = {
 };
 
 const levelRowLabelStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
-
-function popoverOptionBackground(active: boolean, isHighlighted: boolean): string {
-  if (active) return alpha(theme.accent, 0.2);
-  if (isHighlighted) return alpha(theme.accent, 0.13);
-  return "transparent";
-}
-
-function popoverOptionStyle(active: boolean, isHighlighted: boolean): CSSProperties {
-  return {
-    display: "block", width: "100%", textAlign: "left",
-    background: popoverOptionBackground(active, isHighlighted), border: "none",
-    color: theme.text, fontFamily: "inherit", fontWeight: 600, fontSize: "0.78rem",
-    padding: "0.4rem 0.6rem", cursor: "pointer",
-  };
-}
 
 const popoverClearRowStyle: CSSProperties = {
   display: "block", width: "100%", textAlign: "left",
@@ -368,9 +355,10 @@ function StatSlotChip({
                   ref={itemRef(i)}
                   type="button"
                   onClick={() => { onPick(opt.id); onAdvance(false); }}
-                  style={popoverOptionStyle(isCurrent, i === highlightedIndex)}
-                  onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                  onMouseLeave={(e) => { if (!isCurrent) e.currentTarget.style.background = "transparent"; }}
+                  className="menu-option"
+                  data-current={isCurrent}
+                  data-highlighted={i === highlightedIndex}
+                  style={popoverOptionStyle}
                 >
                   {opt.label}
                 </button>

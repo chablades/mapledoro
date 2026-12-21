@@ -5,3 +5,18 @@
   .eq-enhance-short.eq-enhance-short { display: inline; }
   .eq-enhance-btn.eq-enhance-btn { padding-left: 10px; padding-right: 8px; }
 }
+
+/* One gear slot. The button form tints its border under the pointer and fills when its
+   picker is open; the read-only form (a div) does neither. */
+.eq-slot-cell {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
+}
+button.eq-slot-cell:hover {
+  border-color: color-mix(in srgb, var(--accent) 53%, transparent);
+}
+button.eq-slot-cell[data-active="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}

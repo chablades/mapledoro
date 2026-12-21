@@ -37,12 +37,8 @@ const searchInputStyle: CSSProperties = {
   fontSize: "0.85rem",
   fontWeight: 600,
   borderRadius: "12px",
-  border: `1px solid ${theme.border}`,
   background: theme.panel,
   color: theme.text,
-  outline: "2px solid transparent",
-  outlineOffset: "2px",
-  transition: "border-color 0.2s ease, outline-color 0.2s ease",
 };
 
 const portraitContainerStyle: CSSProperties = {
@@ -200,13 +196,8 @@ function CharacterGuidesContent() {
               aria-label="Search classes"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              className="class-search-input focus-ring"
               style={searchInputStyle}
-              onFocus={(e) => {
-                Object.assign(e.currentTarget.style, { borderColor: theme.accent, outlineColor: theme.accent });
-              }}
-              onBlur={(e) => {
-                Object.assign(e.currentTarget.style, { borderColor: theme.border, outlineColor: "transparent" });
-              }}
             />
           </div>
 

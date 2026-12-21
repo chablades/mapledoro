@@ -8,7 +8,6 @@ import { theme } from "../../../../components/themes";
 const quietLinkStyle: CSSProperties = {
   border: "none",
   background: "none",
-  color: theme.muted,
   fontFamily: "inherit",
   fontWeight: 700,
   fontSize: "0.85rem",
@@ -22,11 +21,9 @@ function QuietButton({ label, onClick, className }: { label: ReactNode; onClick:
   return (
     <button
       type="button"
-      className={className}
+      className={className ? `hover-text ${className}` : "hover-text"}
       onClick={onClick}
       style={quietLinkStyle}
-      onMouseEnter={(e) => { e.currentTarget.style.color = theme.text; }}
-      onMouseLeave={(e) => { e.currentTarget.style.color = theme.muted; }}
     >
       {label}
     </button>

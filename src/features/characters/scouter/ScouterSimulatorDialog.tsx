@@ -479,17 +479,17 @@ function LimitedNumberInput({ value, limit, onChange, style, ariaLabel }: { valu
   };
   return (
     <input
+      className="focus-ring"
       type="text" inputMode={limit.decimal ? "decimal" : "numeric"} aria-label={ariaLabel}
       value={draft ?? (value === 0 ? "" : String(value))} placeholder="0" style={style}
       onKeyDown={keyDown}
-      onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; e.currentTarget.select(); }}
+      onFocus={(e) => { e.currentTarget.select(); }}
       onChange={(e) => {
         const sanitized = sanitizeLimitedInput(e.target.value, limit);
         setDraft(sanitized);
         commit(sanitized);
       }}
       onBlur={(e) => {
-        e.currentTarget.style.outlineColor = "transparent";
         setDraft(null);
         commit(e.target.value);
       }}

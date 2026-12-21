@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import type { StoredCharacterEquipment, StoredEquipmentItem, StoredEquipmentPreset } from "../../model/charactersStore";
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import type { StoredFlameLine } from "./flameData";
-import { theme, alpha } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
 
 export type SlotKey =
   | "ring1" | "ring2" | "ring3" | "ring4" | "skillRing"
@@ -208,18 +208,15 @@ export const COL6_SLOTS: SlotKey[] = ["hat", "top", "bottom", "shoulder", "andro
 export const COL7_SLOTS: SlotKey[] = ["cape", "glove", "shoe", "medal", "heart", "badge"];
 export const CENTER_BOTTOM_SLOTS: SlotKey[] = ["weapon", "secondary", "emblem"];
 
-export const slotCellStyle = (isActive: boolean): CSSProperties => ({
+/** Size and layout of one gear slot. Its border, fill and hover are `.eq-slot-cell`. */
+export const slotCellStyle: CSSProperties = {
   width: SLOT_SIZE, height: SLOT_SIZE,
-  border: `1px solid ${isActive ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: isActive ? alpha(theme.accent, 0.08) : theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
   gap: 2, cursor: "pointer",
-  outline: "2px solid transparent", outlineOffset: 2,
-  transition: "border-color 0.15s, background 0.15s",
   overflow: "hidden", padding: "2px 3px", boxSizing: "border-box",
   font: "inherit", textAlign: "inherit",
-});
+};
 
 // No display here: globals.css hides the carousel arrows by default and the grid's narrow-width
 // container query shows them as flex. An inline display would beat that rule and show them on

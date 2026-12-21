@@ -52,7 +52,7 @@ function menuItemStyle(active: boolean, disabled: boolean): CSSProperties {
     gap: "0.4rem",
     width: "100%",
     border: "none",
-    background: !disabled && active ? alpha(theme.accent, 0.09) : "none",
+    background: !disabled && active ? alpha(theme.accent, 0.09) : undefined,
     color: disabled ? theme.muted : activeColor,
     opacity: disabled ? 0.5 : 1,
     fontFamily: "inherit",
@@ -135,7 +135,6 @@ function substepItemStyle(disabled: boolean): CSSProperties {
     display: "block",
     width: "100%",
     border: "none",
-    background: "none",
     color: disabled ? theme.muted : theme.text,
     opacity: disabled ? 0.5 : 1,
     fontFamily: "inherit",
@@ -199,7 +198,6 @@ const backToIntroItemStyle: CSSProperties = {
   border: "none",
   borderBottom: `1px solid ${theme.border}`,
   borderRadius: 0,
-  background: "none",
   color: theme.muted,
   fontFamily: "inherit",
   fontWeight: 700,
@@ -224,9 +222,8 @@ function MenuActionItem({ label, onSelect, onClose, onKeyDown, atEnd = false }: 
     <button
       type="button"
       onClick={() => { onSelect(); onClose(); }}
+      className="hover-tint"
       style={atEnd ? { ...style, borderBottom: "none", borderTop: `1px solid ${theme.border}`, marginBottom: 0, marginTop: "0.3rem" } : style}
-      onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
       onKeyDown={onKeyDown}
       data-jump-row="true"
     >
@@ -346,6 +343,7 @@ function HoverStepRow({
       type="button"
       disabled={step.disabled}
       onClick={onRowClick}
+      className="hover-tint"
       style={menuItemStyle(isActive, step.disabled)}
       onMouseEnter={onRowEnter}
       onMouseLeave={onRowLeave}
@@ -392,9 +390,8 @@ function SubstepFlyout({
           type="button"
           disabled={substep.disabled}
           onClick={() => onSelect(substepIndex)}
+          className="hover-tint"
           style={substepItemStyle(substep.disabled)}
-          onMouseEnter={(e) => { if (!substep.disabled) e.currentTarget.style.background = alpha(theme.accent, 0.09); }}
-          onMouseLeave={(e) => { if (!substep.disabled) e.currentTarget.style.background = "none"; }}
           onKeyDown={(e) => handleSubstepKeyDown(e, flyoutRef.current, rowButtonRefs.current.get(activeStepIndex))}
         >
           {substep.label}
@@ -638,14 +635,8 @@ export default function StepJumpMenu({
                 key={step.index} step={step} isActive={isActive} isFlyoutActive={isFlyoutActive}
                 rowButtonRefs={rowButtonRefs}
                 onRowClick={() => { onJumpStep(step.index); setOpen(false); }}
-                onRowEnter={(e) => {
-                  if (!step.disabled && !isActive) e.currentTarget.style.background = alpha(theme.accent, 0.09);
-                  handleRowEnter(step, e);
-                }}
-                onRowLeave={(e) => {
-                  if (!step.disabled && !isActive) e.currentTarget.style.background = "none";
-                  if (step.substeps) scheduleFlyoutClose();
-                }}
+                onRowEnter={(e) => handleRowEnter(step, e)}
+                onRowLeave={() => { if (step.substeps) scheduleFlyoutClose(); }}
                 onRowFocus={(e) => handleRowEnter(step, e)}
                 onRowBlur={() => { if (step.substeps) scheduleFlyoutClose(); }}
                 onRowKeyDown={(e) => handleRowKeyDown(e, step)}

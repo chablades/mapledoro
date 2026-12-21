@@ -591,6 +591,7 @@ function ItemPane({ entry, info, upgrades, onChange }: { entry: UpgradeEntry; in
             {/* Same box as the Stats step: digits only, capped as you type, so it can never read
                 past the item's limit. */}
             <input
+              className="focus-ring"
               type="text" inputMode="numeric" aria-label="Star Force" placeholder="0"
               value={upgrades.starForce ? String(upgrades.starForce) : ""}
               onChange={(e) => {
@@ -598,8 +599,6 @@ function ItemPane({ entry, info, upgrades, onChange }: { entry: UpgradeEntry; in
                 onChange({ ...upgrades, starForce: digits === "" ? undefined : clampNumber(Number(digits), info.maxStars) });
               }}
               onKeyDown={numericKeyDown}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               style={{ ...statInputStyle("3.4rem"), textAlign: "center" }}
             />
             <span style={{ fontSize: "0.85rem", fontWeight: 700, color: theme.muted }}>/ {info.maxStars}</span>

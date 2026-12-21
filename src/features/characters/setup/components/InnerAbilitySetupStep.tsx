@@ -12,7 +12,8 @@ import {
 } from "../data/innerAbilityData";
 import { TIER_COLORS as IA_TIER_COLORS } from "../data/familiarsData";
 import { PresetBar } from "./PresetBar";
-import { theme, alpha } from "../../../../components/themes";
+import { theme } from "../../../../components/themes";
+import "./InnerAbilitySetupStep.css";
 
 const PRESET_COUNT = 3;
 
@@ -51,31 +52,12 @@ const pickerClearRowStyle: CSSProperties = {
 const iaGradeButtonStyle = (c: SwatchColor | null): CSSProperties => ({
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.5rem 0.7rem", borderRadius: 8,
-  border: `1px solid ${c ? c.border : theme.border}`,
-  background: c ? c.border : theme.bg,
   color: c ? "#fff" : theme.muted,
   fontFamily: "inherit", fontWeight: 800, fontSize: "0.9rem", cursor: "pointer", textAlign: "left",
-  transition: "border-color 0.15s ease, background 0.15s ease",
-});
+  "--ia-color": c?.border,
+} as CSSProperties);
 
-function iaGradeOptionBackground(tc: SwatchColor, active: boolean, isHighlighted: boolean): string {
-  if (active) return tc.border;
-  if (isHighlighted) return `${tc.border}33`;
-  return "transparent";
-}
-
-const iaGradeOptionStyle = (tc: SwatchColor, active: boolean, isHighlighted: boolean): CSSProperties => ({
-  display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "0.45rem 0.6rem",
-  background: iaGradeOptionBackground(tc, active, isHighlighted), color: active ? "#fff" : theme.text,
-  border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
-  fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem", textAlign: "left",
-});
-
-const iaLineOptionStyle = (isHighlighted: boolean): CSSProperties => ({
-  display: "block", width: "100%", padding: "0.3rem 0.5rem", background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent",
-  border: "none", borderBottom: `1px solid ${theme.border}`, cursor: "pointer",
-  fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 600, color: theme.text, textAlign: "left",
-});
+const iaGradeOptionStyle: CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "0.45rem 0.6rem", fontWeight: 800, fontSize: "0.8rem" };
 
 const iaLineBarStyle = (c: SwatchColor | null, grade: IATier | ""): CSSProperties => ({
   display: "block", width: "100%", padding: "0.5rem 0.7rem", borderRadius: 8,
@@ -138,8 +120,8 @@ function IAGradeHeader({ grade, openId, onToggle, onClose, onPick, onClear, onNe
         type="button"
         onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } onToggle(); }}
         onKeyDown={handleTriggerKeyDown}
-        onMouseEnter={(e) => { e.currentTarget.style.borderColor = theme.accent; if (!c) e.currentTarget.style.background = theme.panel; }}
-        onMouseLeave={(e) => { e.currentTarget.style.borderColor = c ? c.border : theme.border; if (!c) e.currentTarget.style.background = theme.bg; }}
+        className="ia-grade-trigger"
+        data-empty={!c}
         style={iaGradeButtonStyle(c)}
       >
         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
@@ -164,9 +146,8 @@ function IAGradeHeader({ grade, openId, onToggle, onClose, onPick, onClear, onNe
             const active = grade === t;
             return (
               <button key={t} ref={itemRef(i)} type="button" onClick={() => onPick(t, false)}
-                style={iaGradeOptionStyle(tc, active, i === highlightedIndex)}
-                onMouseEnter={(e) => { if (!active) { e.currentTarget.style.background = tc.border; e.currentTarget.style.color = "#fff"; } }}
-                onMouseLeave={(e) => { if (!active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = theme.text; } }}>
+                className="menu-option ia-grade-option" data-current={active} data-highlighted={i === highlightedIndex}
+                style={{ ...iaGradeOptionStyle, "--ia-color": tc.border } as CSSProperties}>
                 <span style={{ width: 10, height: 10, borderRadius: 3, background: tc.border, flexShrink: 0 }} />
                 {IA_TIER_LABELS[t]} Ability
               </button>
@@ -232,9 +213,8 @@ function IALineOptions({ tier, currentValue, onPick, onClose, onPrev, onNext }: 
       <div style={{ maxHeight: 200, overflowY: "auto" }}>
         {filtered.map((line, i) => (
           <button key={line} ref={itemRef(i)} type="button" onClick={() => onPick(line, false)}
-            style={iaLineOptionStyle(i === highlightedIndex)}
-            onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
+            className="menu-option"
+            data-highlighted={i === highlightedIndex}>
             {line}
           </button>
         ))}

@@ -178,6 +178,7 @@ function AmountInput({ label, amount, style, onCommit }: { label: string; amount
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <input
+      className="focus-ring"
       type="text"
       inputMode="numeric"
       aria-label={`${label} amount`}
@@ -188,11 +189,8 @@ function AmountInput({ label, amount, style, onCommit }: { label: string; amount
         onCommit(clampNumber(Number(e.target.value) || 0, 9999, -9999));
       }}
       onKeyDown={signedNumericKeyDown}
-      onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; e.currentTarget.select(); }}
-      onBlur={(e) => {
-        e.currentTarget.style.outlineColor = "transparent";
-        setDraft(null);
-      }}
+      onFocus={(e) => { e.currentTarget.select(); }}
+      onBlur={() => setDraft(null)}
     />
   );
 }

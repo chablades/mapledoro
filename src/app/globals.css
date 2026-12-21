@@ -581,6 +581,66 @@ textarea:focus-visible {
   text-align: inherit;
 }
 
+/* Accent focus ring that fades in, for controls that draw their own border. */
+.focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s ease;
+}
+.focus-ring:focus {
+  outline-color: var(--accent);
+}
+
+/* Hover states for borderless buttons. The resting value has to come from the class as
+   well: an inline color or background would beat the :hover rule. */
+.hover-text {
+  color: var(--muted);
+}
+.hover-text:hover {
+  color: var(--text);
+}
+.hover-tint,
+.hover-wash {
+  background: none;
+}
+.hover-tint:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.hover-wash:hover {
+  background: rgba(127, 127, 127, 0.14);
+}
+.hover-grow {
+  transition: transform 0.1s ease;
+}
+.hover-grow:hover {
+  transform: scale(1.03);
+}
+
+/* A row in a dropdown or picker menu. `data-highlighted` is the keyboard cursor and shares
+   the pointer's tint; `data-current` is the value already picked. A menu whose rows are
+   laid out or sized differently says so inline. */
+.menu-option {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.6rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-option:hover,
+.menu-option[data-highlighted="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.menu-option[data-current="true"] {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
 /* Interactive control base: pointer + hover transition. Colors stay inline. */
 .tool-btn {
   cursor: pointer;
@@ -891,6 +951,10 @@ textarea:focus-visible {
   gap: 0.4rem;
   cursor: pointer;
   transition: transform 0.15s ease;
+}
+.class-picker-tile:hover,
+.class-picker-tile[aria-expanded="true"] {
+  transform: scale(1.05);
 }
 
 .class-picker-icon {

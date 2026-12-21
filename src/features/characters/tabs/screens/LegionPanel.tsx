@@ -641,7 +641,6 @@ function LinkSkillTotalsEditPanel({ rosterLevels, handTotals, onSave, ref }: { r
     setDraft((prev) => ({ ...prev, [skill.id]: !isNaN(n) && n > skill.maxLevel ? String(skill.maxLevel) : sanitized }));
   }
   function handleBlur(skill: (typeof LINK_SKILLS)[number], input: HTMLInputElement) {
-    input.style.outlineColor = "transparent";
     const floor = rosterLevels[skill.id] ?? 0;
     const n = parseInt(input.value, 10);
     if (isNaN(n) || n < floor) setDraft((prev) => ({ ...prev, [skill.id]: String(floor) }));
@@ -659,13 +658,13 @@ function LinkSkillTotalsEditPanel({ rosterLevels, handTotals, onSave, ref }: { r
               {skill.name}
             </span>
             <input
+              className="focus-ring"
               type="text"
               inputMode="numeric"
               aria-label={`${skill.name} total`}
               value={draft[skill.id] ?? ""}
               placeholder="0"
               onChange={(e) => handleChange(skill, e.target.value)}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
               onBlur={(e) => handleBlur(skill, e.currentTarget)}
               onKeyDown={numericKeyDown}
               style={{ ...statInputStyle("3rem"), flexShrink: 0, textAlign: "center" }}

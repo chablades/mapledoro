@@ -106,7 +106,7 @@ function rowStyle(isLast: boolean): CSSProperties {
 // row's click target, so the target was scoped down.
 const bannerButtonStyle: CSSProperties = {
   background: "none", border: "none", padding: 0, font: "inherit", cursor: "pointer", flexShrink: 0,
-  borderRadius: 10, transition: "transform 0.1s ease",
+  borderRadius: 10,
 };
 
 type BossFilter = "relevant" | "all";
@@ -294,8 +294,7 @@ function BossQuickViewRow({
         type="button"
         aria-label={`View ${displayName} in Spotlight`}
         onClick={() => onSelect(boss)}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.03)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = "none"; }}
+        className="hover-grow"
         style={bannerButtonStyle}
       >
         <BossBanner boss={boss} iconId={iconId} displayName={displayName} />
@@ -443,16 +442,6 @@ const bossPickerSearchInputStyle: CSSProperties = {
   fontSize: "0.78rem", fontWeight: 600, padding: "0.3rem 0.5rem", outline: "none", border: "1px solid",
 };
 const bossPickerPopoverStyle: CSSProperties = { borderRadius: 10, boxShadow: "0 6px 24px rgba(0,0,0,0.28)", overflow: "hidden" };
-function bossOptionStyle(isHighlighted: boolean): CSSProperties {
-  return {
-    display: "block", width: "100%", padding: "0.3rem 0.5rem",
-    background: isHighlighted ? alpha(theme.accent, 0.13) : "transparent",
-    border: "none", borderBottom: `1px solid ${theme.border}`,
-    cursor: "pointer", fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 600,
-    color: theme.text, textAlign: "left",
-  };
-}
-
 /** Searchable replacement for the old plain <select>, letting a player type a boss name instead
  *  of scrolling a native dropdown of 15 to 17 bosses. Reuses the same shared pieces as the
  *  setup flow's own search pickers: usePickerCoords for portal positioning, useKeyboardListNav
@@ -546,9 +535,8 @@ function BossPicker({ grouped, onSelectBoss }: { grouped: BossEntryList[]; onSel
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => select(o.boss)}
-                style={bossOptionStyle(i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = alpha(theme.accent, 0.13); }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                className="menu-option"
+                data-highlighted={i === highlightedIndex}
               >
                 {o.label}
               </button>

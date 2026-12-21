@@ -409,11 +409,9 @@ function TripleStatRow({
         <div style={{ gridColumn: 1, position: "relative" }}>
           {showBaseWarning && <InputWarningBubble message={`That looks like your total ${label}, enter your Base Value for ${label}.`} />}
           <WasHint hint={wasHint(saved, `${id}.base`)} hideBubble={showBaseWarning} block>
-            <input type="text" inputMode="numeric" aria-label={`${label} base value`} data-stat-key={`${id}.base`} value={d.base} style={sub}
+            <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} base value`} data-stat-key={`${id}.base`} value={d.base} style={sub}
               data-flagged-field={showBaseWarning || (requireFilled && !d.base.trim()) ? "true" : undefined}
               onChange={(e) => onUpdate(id, "base", sanitizeDigitsInput(e.target.value))}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               onKeyDown={numericKeyDown}
             />
           </WasHint>
@@ -422,11 +420,9 @@ function TripleStatRow({
         <div style={{ gridColumn: 2 }}>
           <div style={{ position: "relative" }}>
             <WasHint hint={wasHint(saved, `${id}.percent`)} block>
-              <input type="text" inputMode="numeric" aria-label={`${label} percent value`} data-stat-key={`${id}.percent`} value={d.percent} style={sub}
+              <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} percent value`} data-stat-key={`${id}.percent`} value={d.percent} style={sub}
                 data-flagged-field={requireFilled && !d.percent.trim() ? "true" : undefined}
                 onChange={(e) => onUpdate(id, "percent", sanitizeDigitsInput(e.target.value))}
-                onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-                onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
                 onKeyDown={numericKeyDown}
               />
             </WasHint>
@@ -438,11 +434,9 @@ function TripleStatRow({
             <div style={{ position: "relative" }}>
               {showPercentUnappliedWarning && <InputWarningBubble message={`That % looks too large, enter your % Value Not Applied for ${label}.`} />}
               <WasHint hint={wasHint(saved, `${id}.percentUnapplied`)} hideBubble={showPercentUnappliedWarning} block>
-                <input type="text" inputMode="numeric" aria-label={`${label} percent not applied`} data-stat-key={`${id}.percentUnapplied`} value={d.percentUnapplied} style={sub}
+                <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} percent not applied`} data-stat-key={`${id}.percentUnapplied`} value={d.percentUnapplied} style={sub}
                   data-flagged-field={showPercentUnappliedWarning || (requireFilled && !d.percentUnapplied.trim()) ? "true" : undefined}
                   onChange={(e) => onUpdate(id, "percentUnapplied", sanitizeDigitsInput(e.target.value))}
-                  onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-                  onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
                   onKeyDown={numericKeyDown}
                 />
               </WasHint>
@@ -479,11 +473,9 @@ function SingleStatRow({
       <div style={tripleStatGridStyle}>
         <div style={{ gridColumn: 1 }}>
           <WasHint hint={wasHint(saved, id)} block>
-            <input type="text" inputMode="numeric" aria-label={`${label} value`} data-stat-key={id} value={value} style={statInputStyle()}
+            <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} value`} data-stat-key={id} value={value} style={statInputStyle()}
               data-flagged-field={requireFilled && !value.trim() ? "true" : undefined}
               onChange={(e) => onUpdate(id, sanitizeDigitsInput(e.target.value))}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               onKeyDown={numericKeyDown}
             />
           </WasHint>
@@ -505,6 +497,7 @@ function HyperStatCell({
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
       <span style={{ fontSize: "0.82rem", fontWeight: 700, color: theme.text, minWidth: 0 }}>{cat.label}</span>
       <input
+        className="focus-ring"
         type="text"
         inputMode="numeric"
         aria-label={`${cat.label} hyper stat level`}
@@ -512,8 +505,6 @@ function HyperStatCell({
         placeholder="0"
         style={{ ...statInputStyle("3.4rem"), textAlign: "center", flexShrink: 0 }}
         onChange={(e) => onUpdate(cat.id, e.target.value)}
-        onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-        onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         onKeyDown={numericKeyDown}
       />
     </div>
@@ -538,11 +529,9 @@ function CooldownReductionCell({
       <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexShrink: 0 }}>
         <div style={{ position: "relative" }}>
           <WasHint hint={wasHint(saved, "cooldownReduction.seconds")}>
-            <input type="text" inputMode="numeric" aria-label={`${label} seconds`} data-stat-key="cooldownReduction.seconds" value={cd.seconds} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
+            <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} seconds`} data-stat-key="cooldownReduction.seconds" value={cd.seconds} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
               data-flagged-field={requireFilled && !cd.seconds.trim() ? "true" : undefined}
               onChange={(e) => onUpdateCooldown("seconds", sanitizeDigitsInput(e.target.value))}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               onKeyDown={numericKeyDown}
             />
           </WasHint>
@@ -550,11 +539,9 @@ function CooldownReductionCell({
         </div>
         <div style={{ position: "relative" }}>
           <WasHint hint={wasHint(saved, "cooldownReduction.percent")}>
-            <input type="text" inputMode="numeric" aria-label={`${label} percent`} data-stat-key="cooldownReduction.percent" value={cd.percent} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
+            <input className="focus-ring" type="text" inputMode="numeric" aria-label={`${label} percent`} data-stat-key="cooldownReduction.percent" value={cd.percent} style={{ ...statInputStyle("2.9rem"), paddingRight: "1.05rem" }}
               data-flagged-field={requireFilled && !cd.percent.trim() ? "true" : undefined}
               onChange={(e) => onUpdateCooldown("percent", sanitizeDigitsInput(e.target.value))}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
               onKeyDown={numericKeyDown}
             />
           </WasHint>
@@ -591,7 +578,7 @@ function CombatStatCell({
       <span style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
       <div style={{ position: "relative", flexShrink: 0 }}>
         <WasHint hint={wasHint(saved, id)}>
-          <input type="text" inputMode={allowsDecimal ? "decimal" : "numeric"} aria-label={label} data-stat-key={id} value={val}
+          <input className="focus-ring" type="text" inputMode={allowsDecimal ? "decimal" : "numeric"} aria-label={label} data-stat-key={id} value={val}
             style={isRaw ? statInputStyle("4.6rem") : { ...statInputStyle("4.6rem"), paddingRight: "1.15rem" }}
             data-flagged-field={requireFilled && !val.trim() ? "true" : undefined}
             onChange={(e) => {
@@ -602,8 +589,6 @@ function CombatStatCell({
               else if (allowsDecimal) onUpdate(id, sanitizeDecimalInput(e.target.value));
               else onUpdate(id, sanitizeDigitsInput(e.target.value));
             }}
-            onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-            onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
             onKeyDown={allowsDecimal ? decimalKeyDown : numericKeyDown}
           />
         </WasHint>

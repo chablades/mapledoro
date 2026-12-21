@@ -62,9 +62,6 @@ const searchInputStyle: CSSProperties = {
   fontSize: "0.95rem",
   fontWeight: 600,
   padding: "0.8rem 0.9rem",
-  outline: "2px solid transparent",
-  outlineOffset: "2px",
-  transition: "outline-color 0.2s ease",
 };
 
 const draftResumeButtonStyle: CSSProperties = {
@@ -271,6 +268,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
 
       <form onSubmit={actions.searchSubmit} className="characters-search-row">
         <input
+          className="focus-ring"
           type="text"
           aria-label="In-Game Name"
           value={search.query}
@@ -278,8 +276,6 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           placeholder="In-Game Name"
           maxLength={MAX_QUERY_LENGTH}
           style={searchInputStyle}
-          onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-          onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         />
         <button
           type="submit"
