@@ -3,7 +3,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils";
-import Image from "next/image";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
 import type { SetupStepDefinition } from "../steps";
 import type { LinkSkillsDraft } from "../types";
@@ -13,6 +12,7 @@ import { linkSkillsStoredToDraft, readCharactersStore, type StoredCharacterRecor
 import { LINK_SKILLS, computeLinkSkillsFromRoster, linkSkillFloorsForCharacter, bestKnownLinkSkillFloors, linkSkillForClass, type LinkSkillDef } from "../data/linkSkillsData";
 import { LINK_SKILL_TO_SCOUTER_KEY } from "../../scouter/scouterLinkSkills";
 import SetupStepFrame from "./SetupStepFrame";
+import { LinkSkillIcon } from "./LinkSkillIcon";
 import InfoTooltip, { type TooltipContent } from "./InfoTooltip";
 import { theme } from "../../../../components/themes";
 import "./LinkSkillsSetupStep.css";
@@ -75,37 +75,6 @@ function masterLevelTooltip(): TooltipContent {
       </>
     ),
   };
-}
-
-// Exported for reuse by LegionPanel's Link Skills cards/chips.
-export function LinkSkillIcon({ iconId, name, size = 32 }: { iconId: string; name: string; size?: number }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image
-          src={resourceImageUrl("skill", iconId, "icon.png")}
-          alt={name}
-          width={size}
-          height={size}
-          unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ borderRadius: "6px", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {name.match(/[a-zA-Z0-9]/)?.[0] ?? "?"}
-      </div>
-    </>
-  );
 }
 
 // Reset a native button back to plain content so the icon reads the same as a static

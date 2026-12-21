@@ -15,7 +15,7 @@ import {
   type LegionCrystalDraft, type LegionCrystalDef,
 } from "../../setup/data/legionArtifactData";
 import { LINK_SKILLS, LINK_SKILL_BRANCH_ORDER, computeLinkSkillsFromRoster, type LinkSkillBranch } from "../../setup/data/linkSkillsData";
-import { LinkSkillIcon } from "../../setup/components/LinkSkillsSetupStep";
+import { LinkSkillIcon } from "../../setup/components/LinkSkillIcon";
 import { LegionArtifactsEditor, CrystalIcon } from "../../setup/components/LegionArtifactsSetupStep";
 import { statusText } from "../../../../components/statusColors";
 import { legionCrystalIconUrl } from "../../../../lib/mapleResource";

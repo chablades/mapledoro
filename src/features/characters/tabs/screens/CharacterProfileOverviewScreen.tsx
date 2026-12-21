@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { classPortraitUrl } from "../../../../lib/classPortraits";
 import { worldIconUrl } from "../../../../lib/mapleResource";
 import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
@@ -47,19 +48,19 @@ import { useScouterResult, type ScouterErrorReason } from "../../scouter/useScou
 import BossClearGrid, { type ScouterBookmarkView } from "../../scouter/BossClearGrid";
 import StatEfficiencyPanel from "../../scouter/StatEfficiencyPanel";
 import { useScouterSimulator, type ScouterSimulatorController } from "../../scouter/useScouterSimulator";
-import ScouterSimulatorDialog from "../../scouter/ScouterSimulatorDialog";
 import { theme, alpha } from "../../../../components/themes";
 import type { ScouterResultEntry } from "../../scouter/scouterResult";
 import { BOSS_CLEAR_GROUPS, resolveBossDisplayName } from "../../scouter/bossGrouping";
 import InfoTooltip, { type TooltipContent } from "../../setup/components/InfoTooltip";
-import { ReadOnlySlotTile, ReadOnlySymbolTile } from "../../setup/components/EquipmentSetupStep";
+import { ReadOnlySlotTile, ReadOnlySymbolTile } from "../../setup/components/EquipmentTiles";
 import { skillRingHost, type OzRingLevels } from "../../setup/data/specialRingData";
 import { DetailsSwitch } from "../../setup/components/FlameLines";
 import { useFlameDetails } from "../../setup/data/flameDetailsPref";
 import { ReadOnlyLeveledIconTile } from "../../setup/components/LeveledIconTile";
 import { VMatrixNodeIcon, useVMatrixCatalog, type VMatrixNode } from "../../setup/components/VMatrixSetupStep";
-import { HexaStatNodeIcon } from "../../setup/components/HexaMatrixSetupStep";
-import { ReadOnlyFamiliarSlotCard, ReadOnlyBadgeSlot, PRESET_COUNT as FAMILIAR_PRESET_COUNT, BADGE_SIZE as FAMILIAR_BADGE_SIZE, BADGE_BORDER as FAMILIAR_BADGE_BORDER } from "../../setup/components/FamiliarsSetupStep";
+import { HexaStatNodeIcon } from "../../setup/components/HexaStatNodeIcon";
+import { ReadOnlyFamiliarSlotCard, ReadOnlyBadgeSlot } from "../../setup/components/FamiliarTiles";
+import { FAMILIAR_PRESET_COUNT, BADGE_SIZE as FAMILIAR_BADGE_SIZE, BADGE_BORDER as FAMILIAR_BADGE_BORDER } from "../../setup/data/familiarCard";
 import { FamiliarCardSprite } from "../../../../components/FamiliarCardSprite";
 import {
   storedPresetToDraft, toDraftItem, type SlotMap, type SlotKey,
@@ -71,6 +72,9 @@ import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import { useThemePalette } from "../../../../components/ThemeContext";
 import "./CharacterProfileOverviewScreen.css";
 import PencilIcon from "../components/PencilIcon";
+
+// The simulator brings the Link Skills and Buffs steps with it. Loaded when it is first opened.
+const ScouterSimulatorDialog = dynamic(() => import("../../scouter/ScouterSimulatorDialog"));
 
 /** What the binder reads from the page model: the full PreviewPaneModel satisfies it, and the
  *  read-only viewer (features/characters/viewer) builds just this much. */

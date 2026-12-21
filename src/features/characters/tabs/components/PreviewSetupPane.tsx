@@ -1,4 +1,5 @@
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import type { DirectorySortBy } from "../charactersDirectory";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
 import {
@@ -9,10 +10,13 @@ import {
 } from "../../model/directoryWorldFilter";
 import CharacterDirectoryScreen from "../screens/CharacterDirectoryScreen";
 import CharacterProfileOverviewScreen from "../screens/CharacterProfileOverviewScreen";
-import SetupFlowScreen from "../screens/SetupFlowScreen";
 import QuickSetupIntroScreen from "../screens/QuickSetupIntroScreen";
 import SearchResultPreviewScreen from "../screens/SearchResultPreviewScreen";
 import { panelCardStyle } from "./uiStyles";
+
+// Every setup step sits behind this screen, about a third of the page's script, and most visits
+// never open one. Loaded the first time a flow starts.
+const SetupFlowScreen = dynamic(() => import("../screens/SetupFlowScreen"));
 
 interface PreviewSetupPaneProps {
   model: PreviewPaneModel;

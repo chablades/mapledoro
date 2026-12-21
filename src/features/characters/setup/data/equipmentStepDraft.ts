@@ -228,3 +228,24 @@ export const navBtnStyle: CSSProperties = {
   color: theme.text,
   width: 44, height: 48, cursor: "pointer",
 };
+
+// ── The skill ring cog on a ring's tile (the setup grid and the profile's read-only one) ──
+
+// On the tooltip wrapper, not the cog: HoverTooltip wraps the cog in its own div, which is
+// what has to sit in the tile's corner.
+export const cogCornerStyle: CSSProperties = { position: "absolute", right: 4, bottom: 4, zIndex: 1, lineHeight: 0 };
+
+/** Solid once a skill ring is in, an outline while the slot is empty. */
+export function cogStyle(filled: boolean, isActive: boolean): CSSProperties {
+  return {
+    width: 22, height: 22, padding: 0, borderRadius: "50%",
+    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", font: "inherit",
+    background: filled ? theme.accent : theme.panel,
+    color: filled ? theme.accentOn : theme.accentText,
+    border: `1.5px solid ${isActive ? theme.text : theme.accent}`,
+  };
+}
+
+export const levelSuffix = (level: number | null) => (level ? ` (Lv. ${level})` : "");
+export const skillRingLabel = (item: EquipmentItem, level: number | null) => `Skill Ring: ${item.name}${levelSuffix(level)}`;
+export const EMPTY_SKILL_RING_LABEL = "Skill Ring: empty (needs Lv. 4+)";
