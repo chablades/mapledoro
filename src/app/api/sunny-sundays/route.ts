@@ -17,9 +17,11 @@ export async function GET() {
     const data = await fetchSunnySunday();
 
     if (!data) {
+      // Nothing upcoming is an answer too, and a common one between events. Cached for an
+      // hour: uncached, every home page visit in that stretch would call Discord again.
       return NextResponse.json(
         { error: "No Sunny Sunday data available" },
-        { status: 404 },
+        { status: 404, headers: { "Cache-Control": "s-maxage=3600" } },
       );
     }
 
