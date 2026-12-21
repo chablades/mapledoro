@@ -7,12 +7,7 @@ import { statusText } from "../../../../components/statusColors";
 import CharacterAvatar from "../components/CharacterAvatar";
 import { DropdownChevron } from "../../DropdownChevron";
 import { BackLabel } from "../components/ArrowLabels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 import "./SearchEntryScreen.css";
 
@@ -158,7 +153,7 @@ function DraftPicker({
   }, [open]);
 
   const triggerStyle: CSSProperties = {
-    ...secondaryButtonStyle("0.5rem 0.7rem"),
+    padding: "0.5rem 0.7rem",
     width: "100%",
     display: "flex",
     alignItems: "center",
@@ -174,6 +169,7 @@ function DraftPicker({
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
+        className="btn"
         style={triggerStyle}
       >
         <span>Resume a setup in progress ({drafts.length})</span>
@@ -227,12 +223,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
               }
               actions.runBackToIntroTransition();
             }}
-            style={{
-              ...secondaryButtonStyle("0.38rem 0.62rem"),
-              fontSize: "0.76rem",
-              fontWeight: 800,
-              borderRadius: "999px",
-            }}
+            className="btn btn-pill"
           >
             {search.hasCompletedRequiredFlow
               ? <BackLabel>{CHARACTERS_COPY.searchEntry.backToCharactersButton}</BackLabel>
@@ -241,18 +232,7 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
           <button
             type="button"
             onClick={() => actions.runTransitionToMode("import")}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              font: "inherit",
-              fontSize: "0.76rem",
-              fontWeight: 700,
-              color: theme.muted,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-              cursor: "pointer",
-            }}
+            className="link-btn"
           >
             {CHARACTERS_COPY.firstTimeSetup.importButton}
           </button>
@@ -280,12 +260,8 @@ export default function SearchEntryScreen({ model, actions }: SearchEntryScreenP
         <button
           type="submit"
           disabled={search.isSearching || search.queryInvalid}
-          style={{
-            ...primaryButtonStyle("0.75rem 1rem"),
-            borderRadius: "12px",
-            background: search.isSearching || search.queryInvalid ? theme.muted : theme.accent,
-            cursor: search.isSearching || search.queryInvalid ? "not-allowed" : "pointer",
-          }}
+          className="btn btn-primary"
+          style={{ padding: "0.75rem 1rem", borderRadius: "12px" }}
         >
           {search.isSearching
             ? CHARACTERS_COPY.searchEntry.searchingButton

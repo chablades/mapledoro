@@ -35,12 +35,7 @@ import CharacterAvatar from "../components/CharacterAvatar";
 import ImportConflictDialog from "./ImportConflictDialog";
 import ExportMention from "../components/ExportMention";
 import { InlineArrow } from "../components/ArrowLabels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 import "./WorldImportModeScreen.css";
 
@@ -123,18 +118,7 @@ function ConflictRow({
             type="button"
             aria-pressed={!isCustomized && resolution === "mine"}
             onClick={() => onSetBulkChoice("mine")}
-            style={{
-              border: `1px solid ${!isCustomized && resolution === "mine" ? theme.accent : theme.border}`,
-              borderRadius: "999px",
-              background: !isCustomized && resolution === "mine" ? theme.accentSoft : theme.bg,
-              color: theme.text,
-              fontFamily: "inherit",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              padding: "0.25rem 0.55rem",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="btn btn-pill"
           >
             {CHARACTERS_COPY.importConflict.keepMine}
           </button>
@@ -142,18 +126,7 @@ function ConflictRow({
             type="button"
             aria-pressed={!isCustomized && resolution === "imported"}
             onClick={() => onSetBulkChoice("imported")}
-            style={{
-              border: `1px solid ${!isCustomized && resolution === "imported" ? theme.accent : theme.border}`,
-              borderRadius: "999px",
-              background: !isCustomized && resolution === "imported" ? theme.accentSoft : theme.bg,
-              color: theme.text,
-              fontFamily: "inherit",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              padding: "0.25rem 0.55rem",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="btn btn-pill"
           >
             {CHARACTERS_COPY.importConflict.takeImported}
           </button>
@@ -248,19 +221,7 @@ function NewCharacterRow({
           <button
             type="button"
             onClick={onToggleDropRole}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              font: "inherit",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              color: theme.muted,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="link-btn"
           >
             {roleDropped
               ? CHARACTERS_COPY.worldImport.restoreNewCharacterRoleButton
@@ -320,10 +281,10 @@ function ConflictsSection({
         {conflicts.length} {CHARACTERS_COPY.worldImport.conflictSummaryPrefix} {payload.characters.length} {CHARACTERS_COPY.worldImport.conflictSummarySuffix}
       </p>
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
-        <button type="button" onClick={() => applyBulkChoiceToAll("mine")} style={secondaryButtonStyle("0.5rem 0.8rem")}>
+        <button type="button" onClick={() => applyBulkChoiceToAll("mine")} className="btn" style={{ padding: "0.5rem 0.8rem" }}>
           {CHARACTERS_COPY.worldImport.keepAllMine}
         </button>
-        <button type="button" onClick={() => applyBulkChoiceToAll("imported")} style={secondaryButtonStyle("0.5rem 0.8rem")}>
+        <button type="button" onClick={() => applyBulkChoiceToAll("imported")} className="btn" style={{ padding: "0.5rem 0.8rem" }}>
           {CHARACTERS_COPY.worldImport.takeAllImported}
         </button>
       </div>
@@ -680,17 +641,7 @@ function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferent
               type="button"
               aria-pressed={keepMyWorldData}
               onClick={() => setKeepMyWorldData(true)}
-              style={{
-                border: `1px solid ${keepMyWorldData ? theme.accent : theme.border}`,
-                borderRadius: "999px",
-                background: keepMyWorldData ? theme.accentSoft : theme.bg,
-                color: theme.text,
-                fontFamily: "inherit",
-                fontWeight: 700,
-                fontSize: "0.76rem",
-                padding: "0.35rem 0.7rem",
-                cursor: "pointer",
-              }}
+              className="btn btn-pill"
             >
               {CHARACTERS_COPY.importConflict.keepMine}
             </button>
@@ -698,17 +649,7 @@ function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferent
               type="button"
               aria-pressed={!keepMyWorldData}
               onClick={() => setKeepMyWorldData(false)}
-              style={{
-                border: `1px solid ${!keepMyWorldData ? theme.accent : theme.border}`,
-                borderRadius: "999px",
-                background: !keepMyWorldData ? theme.accentSoft : theme.bg,
-                color: theme.text,
-                fontFamily: "inherit",
-                fontWeight: 700,
-                fontSize: "0.76rem",
-                padding: "0.35rem 0.7rem",
-                cursor: "pointer",
-              }}
+              className="btn btn-pill"
             >
               {CHARACTERS_COPY.importConflict.takeImported}
             </button>
@@ -740,11 +681,7 @@ function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferent
         type="button"
         disabled={isOverCap || Boolean(mainConflict) || championOverflowCount > 0}
         onClick={handleConfirm}
-        style={{
-          ...primaryButtonStyle(),
-          opacity: isOverCap || mainConflict || championOverflowCount > 0 ? 0.5 : 1,
-          cursor: isOverCap || mainConflict || championOverflowCount > 0 ? "not-allowed" : "pointer",
-        }}
+        className="btn btn-primary"
       >
         {CHARACTERS_COPY.worldImport.confirmButton}
       </button>
@@ -874,11 +811,8 @@ export default function WorldImportModeScreen({ actions }: WorldImportModeScreen
         <button
           type="button"
           onClick={actions.backToCharactersDirectory}
+          className="btn btn-pill"
           style={{
-            ...secondaryButtonStyle("0.38rem 0.62rem"),
-            fontSize: "0.76rem",
-            fontWeight: 800,
-            borderRadius: "999px",
             marginBottom: "0.65rem",
           }}
         >
@@ -908,7 +842,7 @@ export default function WorldImportModeScreen({ actions }: WorldImportModeScreen
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          style={secondaryButtonStyle()}
+          className="btn"
         >
           {CHARACTERS_COPY.importCharacter.pickFileButton}
         </button>

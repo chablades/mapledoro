@@ -640,6 +640,32 @@ textarea:focus-visible {
 .menu-option[data-current="true"] {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
+/* The row that empties the pick. */
+.menu-option-clear {
+  color: var(--muted);
+}
+
+/* A text button in a section header (Clear, Max All). Its padding and the matching
+   negative margin grow the clickable box toward a 44px touch target without moving
+   anything around it; `-tight` is for rows too dense for that. */
+.section-btn {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 15px 6px;
+  margin: -15px -6px;
+  cursor: pointer;
+}
+.section-btn-tight {
+  padding: 0;
+  margin: 0;
+}
+.section-btn-accent {
+  color: var(--accent);
+}
 
 /* Interactive control base: pointer + hover transition. Colors stay inline. */
 .tool-btn {
@@ -647,6 +673,112 @@ textarea:focus-visible {
   user-select: none;
   transition: background 0.15s, border-color 0.15s;
   font-family: var(--font-body); /* native <button> doesn't inherit it */
+}
+
+/* Buttons on the Characters pages. `btn` alone is the bordered neutral button. Add
+   `btn-primary` for the accent fill, `btn-sm` for the compact form, `btn-pill` for the small
+   rounded one (back links, profile actions), and `btn-danger` or `btn-success` to color a pill by status. A call
+   site that needs other padding sets it inline. */
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+}
+.btn-primary {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 800;
+}
+.btn-primary:disabled {
+  background: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.btn-sm {
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+}
+.btn-pill {
+  border-radius: 999px;
+  padding: 0.38rem 0.62rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* The chosen option when buttons work as an either/or choice. */
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.btn-danger {
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+}
+.btn-success {
+  border-color: var(--status-success);
+  color: var(--status-success);
+}
+
+/* A button that reads as an underlined text link. */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* A tab or preset button that fills with the accent when it is the active one
+   (`aria-pressed`). `tab-btn-square` is the 32px numbered form. */
+.tab-btn {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+.tab-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.tab-btn-square {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+/* A small square button holding one icon: 26px unless the call site sets a size. */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
 }
 
 /* Dialog / modal action button. Secondary by default (muted neutral); `-primary`
@@ -722,15 +854,59 @@ textarea:focus-visible {
   border-radius: 4px;
 }
 
-/* Pill-shaped toggle button */
+/* Pill-shaped toggle button; `aria-pressed` is the picked one. */
 .pill-btn {
   padding: 6px 14px;
+  border: 1px solid var(--border);
   border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
   user-select: none;
   transition: all 0.15s;
+}
+.pill-btn[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* On/off button with a check mark (`Toggle` in shared-ui). */
+.tool-toggle {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--timer-bg);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.tool-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.tool-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* One option in a `PillGroup`. */
+.pill-group-option {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.pill-group-option[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-on);
 }
 
 /* Inner content container of a tool workspace (sits inside `.page-content`) */
@@ -749,28 +925,48 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-/* Small toggle chip (Cleared / Track, …); colors and cursor inline */
+/* Small toggle chip (Cleared / Track, …); `aria-pressed` is on. */
 .tool-chip-btn {
   padding: 4px 10px;
+  border: 1px solid var(--border);
   border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 800;
+  cursor: pointer;
+}
+.tool-chip-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 27%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.tool-chip-btn:disabled {
+  cursor: not-allowed;
 }
 
-/* Checkbox pill in a tool checklist (daily tasks, account-wide dailies); colors
-   inline. Callers give it a `min-height` in their own single-column breakpoint,
+/* Checkbox pill in a tool checklist (daily tasks, account-wide dailies); `data-on` is
+   checked. Callers give it a `min-height` in their own single-column breakpoint,
    where the pill becomes a full-width row and needs a thumb-sized target. */
 .tool-check-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 5px 8px;
+  border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--timer-bg);
+  color: var(--text);
   cursor: pointer;
   font-size: 0.75rem;
   font-weight: 700;
   user-select: none;
   transition: background 0.15s, border-color 0.15s;
+}
+.tool-check-item[data-on="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 /* Responsive grid of selectable tool cards (bosses, symbols). Lives here rather

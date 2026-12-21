@@ -130,32 +130,6 @@ function CharacterRow({
   );
 }
 
-const reorderButtonStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 26,
-  height: 26,
-  padding: 0,
-  color: theme.muted,
-  background: theme.bg,
-  border: `1px solid ${theme.border}`,
-  borderRadius: 8,
-  cursor: "pointer",
-};
-
-const doneButtonStyle: CSSProperties = {
-  padding: "0.25rem 0.75rem",
-  borderRadius: 8,
-  border: "none",
-  background: theme.accent,
-  color: theme.accentOn,
-  fontFamily: "inherit",
-  fontSize: "0.75rem",
-  fontWeight: 800,
-  cursor: "pointer",
-};
-
 function ReorderIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -181,12 +155,12 @@ export default function CharactersPanel({ characters, onReorder }: {
         </Link>
       )}
       {characters.length > 1 && <div style={{ marginLeft: "auto" }}>{reordering ? (
-        <button type="button" onClick={() => setReordering(false)} style={doneButtonStyle}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setReordering(false)} style={{ padding: "0.25rem 0.75rem" }}>
           Done
         </button>
       ) : (
         <HoverTooltip label="Reorder characters">
-          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} style={reorderButtonStyle}>
+          <button type="button" aria-label="Reorder characters" onClick={() => setReordering(true)} className="icon-btn">
             <ReorderIcon />
           </button>
         </HoverTooltip>

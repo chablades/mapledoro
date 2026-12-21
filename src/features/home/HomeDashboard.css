@@ -61,7 +61,7 @@
 .sec-sunny { margin-bottom: 0.75rem; }
 
 .customize-btn { transition: border-color 0.15s ease, color 0.15s ease; }
-.customize-btn:hover { border-color: var(--accent) !important; color: var(--accent-text) !important; }
+.customize-btn:hover { border-color: var(--accent); color: var(--accent-text); }
 
 .hover-lift-card:hover { border-color: var(--accent) !important; }
 

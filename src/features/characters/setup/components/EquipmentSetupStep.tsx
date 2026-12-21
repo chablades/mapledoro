@@ -201,13 +201,6 @@ const equippedHeaderNameStyle: CSSProperties = {
   margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
 };
 
-const pickerClearRowStyle: CSSProperties = {
-  display: "block", width: "100%", padding: "0.3rem 0.6rem",
-  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-};
-
 const presetBaseItemStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, width: "100%",
   padding: "0.4rem 0.6rem", background: alpha(theme.accent, 0.1),
@@ -253,16 +246,6 @@ const readOnlySymbolTileStyle = (locked?: boolean): CSSProperties => ({
   padding: "8px 9px", boxSizing: "border-box",
 });
 
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const symbolSectionBtnStyle: CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
-};
-
 const symbolTileInputStyle: CSSProperties = {
   width: 56, textAlign: "center",
   border: `1px solid ${theme.border}`, borderRadius: 6,
@@ -270,15 +253,6 @@ const symbolTileInputStyle: CSSProperties = {
   fontFamily: "inherit", fontWeight: 700, fontSize: "0.8rem",
   padding: "0.25rem", boxSizing: "border-box",
 };
-
-const symbolTabStyle = (isActive: boolean): CSSProperties => ({
-  border: `1px solid ${isActive ? theme.accent : theme.border}`,
-  borderRadius: 8,
-  background: isActive ? theme.accent : theme.bg,
-  color: isActive ? theme.accentOn : theme.text,
-  fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem",
-  padding: "0.4rem 0.8rem", cursor: "pointer",
-});
 
 const spritePreviewStyle: CSSProperties = {
   flex: 1,
@@ -531,7 +505,7 @@ function ItemPicker({
         <button
           type="button"
           onClick={() => { onSelect(null); onClose(); }}
-          style={pickerClearRowStyle}
+          className="menu-option menu-option-clear"
         >
           — Clear slot —
         </button>
@@ -908,9 +882,9 @@ function SymbolGroupHeader({ label, onMaxAll, onClear }: {
         {label}
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-        <button type="button" onClick={onClear} style={{ ...symbolSectionBtnStyle, color: theme.muted }}>Clear</button>
+        <button type="button" className="section-btn" onClick={onClear}>Clear</button>
         <span style={{ width: 1, alignSelf: "stretch", background: theme.border, flexShrink: 0 }} />
-        <button type="button" onClick={onMaxAll} style={{ ...symbolSectionBtnStyle, color: theme.accent }}>Max All</button>
+        <button type="button" className="section-btn section-btn-accent" onClick={onMaxAll}>Max All</button>
       </div>
     </div>
   );
@@ -971,7 +945,8 @@ function SymbolSection({ symbolLevels, activeTab, availableTabs, characterLevel,
               key={tab.key}
               type="button"
               onClick={() => onTabChange(tab.key)}
-              style={symbolTabStyle(isActive)}
+              className="tab-btn"
+              aria-pressed={isActive}
             >
               {tab.label}
             </button>

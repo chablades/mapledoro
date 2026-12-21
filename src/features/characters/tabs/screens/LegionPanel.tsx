@@ -24,6 +24,7 @@ import { statInputStyle } from "../../setup/components/QuestionControls";
 import CharacterAvatar, { FALLBACK_SRC } from "../components/CharacterAvatar";
 import { theme, alpha } from "../../../../components/themes";
 import HoverTooltip from "../../../../components/HoverTooltip";
+import PencilIcon from "../components/PencilIcon";
 import "./LegionPanel.css";
 
 type LegionSection = "artifact" | "linkSkills";
@@ -38,13 +39,6 @@ interface LegionPanelProps {
   worldCharacters: StoredCharacterRecord[];
   onBack: () => void;
 }
-
-const backButtonStyle: CSSProperties = {
-  display: "flex", alignItems: "center", justifyContent: "center",
-  width: 30, height: 30, flexShrink: 0,
-  color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-  borderRadius: 8, cursor: "pointer",
-};
 
 function BackIcon() {
   return (
@@ -66,29 +60,6 @@ function segmentButtonStyle(active: boolean): CSSProperties {
 
 // Same pencil affordance as the profile binder's BookmarkPageHeader
 // (CharacterProfileOverviewScreen.tsx), re-declared here since it isn't exported.
-const pencilButtonStyle: CSSProperties = {
-  display: "flex", alignItems: "center", justifyContent: "center",
-  width: 26, height: 26, flexShrink: 0,
-  color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-  borderRadius: 8, cursor: "pointer",
-};
-
-function PencilIcon() {
-  return (
-    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-  );
-}
-
-const saveButtonStyle: CSSProperties = {
-  border: "none", borderRadius: 8,
-  background: theme.accent, color: theme.accentOn,
-  fontFamily: "inherit", fontWeight: 800, fontSize: "0.75rem",
-  padding: "0.4rem 0.7rem", cursor: "pointer",
-};
-
 function ArtifactStatRow({ label, level, wasted, wastedCrystals, value }: { label: string; level?: number; wasted?: number;
   wastedCrystals?: string[]; value: string;
 }) {
@@ -800,7 +771,7 @@ export default function LegionPanel({ worldId, worldCharacters, onBack }: Legion
   return (
     <div className="fade-in">
       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
-        <button type="button" onClick={onBack} aria-label="Back to directory" style={backButtonStyle}>
+        <button type="button" onClick={onBack} aria-label="Back to directory" className="icon-btn" style={{ width: 30, height: 30 }}>
           <BackIcon />
         </button>
         <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0, flex: 1 }}>
@@ -815,10 +786,10 @@ export default function LegionPanel({ worldId, worldCharacters, onBack }: Legion
             section's own content, so opening the editor (and its Save button replacing
             this one) never shifts anything below it. */}
         {(editing
-          ? <button type="button" onClick={() => editorRef.current?.save()} style={saveButtonStyle}>Save</button>
+          ? <button type="button" className="btn btn-primary btn-sm" onClick={() => editorRef.current?.save()}>Save</button>
           : (
             <HoverTooltip label={`Edit ${sectionLabel}`}>
-              <button type="button" aria-label={`Edit ${sectionLabel}`} onClick={() => setEditing(true)} style={pencilButtonStyle}>
+              <button type="button" aria-label={`Edit ${sectionLabel}`} onClick={() => setEditing(true)} className="icon-btn">
                 <PencilIcon />
               </button>
             </HoverTooltip>

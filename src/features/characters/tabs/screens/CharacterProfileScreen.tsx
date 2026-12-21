@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { CHARACTERS_COPY } from "../content";
 import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import type { ProfileRole, SearchPaneActions, SearchPaneModel } from "../paneModels";
-import { secondaryButtonStyle } from "../components/uiStyles";
 import CharacterAvatar from "../components/CharacterAvatar";
 import RefreshSpinnerIcon from "../components/RefreshSpinnerIcon";
 import WarningIcon from "../../../../components/WarningIcon";
@@ -12,10 +11,7 @@ import { characterExpPercent, isExpTrackingAvailable, resolveExpDelta, type ExpD
 import { BackLabel } from "../components/ArrowLabels";
 import { theme, lightDark } from "../../../../components/themes";
 
-function navBackButtonColorStyle(): CSSProperties {
-  const { border, background, color } = secondaryButtonStyle();
-  return { border, background, color };
-}
+const backPillStyle: CSSProperties = { whiteSpace: "nowrap", alignSelf: "flex-start" };
 
 function isCharacterStale(expiresAt: number): boolean {
   return Date.now() > expiresAt;
@@ -203,15 +199,8 @@ export default function CharacterProfileScreen({
                 ? actions.toggleCharacterDirectory
                 : actions.backFromSetupFlow
             }
-            className="char-profile-back-btn tap-target-44"
-            style={{
-              ...navBackButtonColorStyle(),
-              fontFamily: "inherit",
-              cursor: "pointer",
-              fontWeight: 800,
-              whiteSpace: "nowrap",
-              alignSelf: "flex-start",
-            }}
+            className="btn btn-pill char-profile-back-btn tap-target-44"
+            style={backPillStyle}
           >
             {profile.canViewCharacterDirectory ? (
               <>

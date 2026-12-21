@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { CHARACTERS_COPY } from "../content";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
-import { primaryButtonStyle, secondaryButtonStyle } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 import { getClassSetupOverrides } from "../../setup/data/nexonJobMapping";
 import { computeEffectiveFlowStart, getFlowStepCount } from "../../setup/flows";
@@ -62,8 +61,8 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
           <button
             type="button"
             onClick={() => actions.startOptionalFlow("quick_setup")}
+            className="btn"
             style={{
-              ...secondaryButtonStyle("0.65rem 0.9rem"),
               textAlign: "left",
               display: "flex",
               flexDirection: "column",
@@ -81,8 +80,8 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
         <button
           type="button"
           onClick={() => actions.startOptionalFlow("quick_setup")}
+          className="btn"
           style={{
-            ...secondaryButtonStyle("0.65rem 0.9rem"),
             textAlign: "left",
             display: "flex",
             flexDirection: "column",
@@ -98,8 +97,8 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
       <button
         type="button"
         onClick={() => actions.startOptionalFlow("maplescouter_setup")}
+        className="btn"
         style={{
-          ...secondaryButtonStyle("0.65rem 0.9rem"),
           background: theme.accentSoft,
           color: theme.text,
           borderColor: theme.border,
@@ -117,8 +116,8 @@ export function SetupFlowButtons({ model, actions, isProfileBookmark }: SetupFlo
       <button
         type="button"
         onClick={() => actions.startOptionalFlow("full_setup")}
+        className="btn btn-primary"
         style={{
-          ...primaryButtonStyle("0.65rem 0.9rem"),
           textAlign: "left",
           display: "flex",
           flexDirection: "column",

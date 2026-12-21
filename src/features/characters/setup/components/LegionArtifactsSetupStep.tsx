@@ -65,16 +65,6 @@ const sectionLabelStyle: CSSProperties = {
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
 };
 
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const sectionBtnStyle: CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
-};
-
 const popoverOptionStyle: CSSProperties = { borderBottom: "none", padding: "0.4rem 0.6rem", fontSize: "0.78rem" };
 
 function levelInputStyle(width: number): CSSProperties {
@@ -144,9 +134,9 @@ function CrystalsSectionHeader({ onMaxAll, onClear }: { onMaxAll: () => void; on
         Crystals
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-        <button type="button" onClick={onClear} style={{ ...sectionBtnStyle, color: theme.muted }}>Min All</button>
+        <button type="button" className="section-btn" onClick={onClear}>Min All</button>
         <span style={{ width: 1, alignSelf: "stretch", background: theme.border, flexShrink: 0 }} />
-        <button type="button" onClick={onMaxAll} style={{ ...sectionBtnStyle, color: theme.accent }}>Max All</button>
+        <button type="button" className="section-btn section-btn-accent" onClick={onMaxAll}>Max All</button>
       </div>
     </div>
   );
@@ -207,13 +197,6 @@ const levelRowStyle: CSSProperties = {
 };
 
 const levelRowLabelStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
-
-const popoverClearRowStyle: CSSProperties = {
-  display: "block", width: "100%", textAlign: "left",
-  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-  color: theme.muted, fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem",
-  padding: "0.4rem 0.6rem", cursor: "pointer",
-};
 
 // ── Level pips (5-diamond indicator, mirrors the in-game crystal card) ─────────
 
@@ -330,7 +313,7 @@ function StatSlotChip({
           style={{ ...popoverShellStyle, background: theme.panel, border: `1px solid ${theme.accent}` }}
         >
           {def && (
-            <button type="button" onClick={() => { onPick(null); onClose(); }} style={popoverClearRowStyle}>
+            <button type="button" className="menu-option menu-option-clear" onClick={() => { onPick(null); onClose(); }}>
               — Clear —
             </button>
           )}
@@ -440,7 +423,7 @@ function CrystalTile({
         >
           <div style={cardPopoverHeaderRowStyle}>
             <p style={cardPopoverTitleStyle}>{def.name}</p>
-            <button type="button" onClick={onReset} style={{ ...sectionBtnStyle, color: theme.muted }}>Reset</button>
+            <button type="button" className="section-btn" onClick={onReset}>Reset</button>
           </div>
           <div style={levelRowStyle}>
             <span style={levelRowLabelStyle}>Level</span>

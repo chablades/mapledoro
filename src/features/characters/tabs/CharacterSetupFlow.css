@@ -146,12 +146,6 @@
   justify-content: center;
 }
 
-.char-profile-back-btn {
-  border-radius: 999px;
-  font-size: 0.76rem;
-  padding: 0.38rem 0.62rem;
-}
-
 .image-skeleton-wrap::after {
   content: "";
   position: absolute;

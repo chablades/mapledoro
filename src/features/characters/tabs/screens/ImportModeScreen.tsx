@@ -28,12 +28,7 @@ import ImportConflictDialog from "./ImportConflictDialog";
 import ChampionSwapDialog from "./ChampionSwapDialog";
 import ExportMention from "../components/ExportMention";
 import { BackLabel } from "../components/ArrowLabels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 
 const retryLinksRowStyle: CSSProperties = {
@@ -302,12 +297,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
           <button
             type="button"
             onClick={handleBack}
-            style={{
-              ...secondaryButtonStyle("0.38rem 0.62rem"),
-              fontSize: "0.76rem",
-              fontWeight: 800,
-              borderRadius: "999px",
-            }}
+            className="btn btn-pill"
           >
             {search.hasCompletedRequiredFlow
               ? <BackLabel>{CHARACTERS_COPY.searchEntry.backToCharactersButton}</BackLabel>
@@ -316,18 +306,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
           <button
             type="button"
             onClick={() => actions.runTransitionToMode("search")}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              font: "inherit",
-              fontSize: "0.76rem",
-              fontWeight: 700,
-              color: theme.muted,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-              cursor: "pointer",
-            }}
+            className="link-btn"
           >
             {CHARACTERS_COPY.firstTimeSetup.searchButton}
           </button>
@@ -370,17 +349,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
                 type="button"
                 aria-pressed={role === option}
                 onClick={() => handleRoleChange(option)}
-                style={{
-                  border: `1px solid ${role === option ? theme.accent : theme.border}`,
-                  borderRadius: "999px",
-                  background: role === option ? theme.accentSoft : theme.bg,
-                  color: theme.text,
-                  fontFamily: "inherit",
-                  fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.35rem 0.7rem",
-                  cursor: "pointer",
-                }}
+                className="btn btn-pill"
               >
                 {option === "mule" && CHARACTERS_COPY.importCharacter.roleMule}
                 {option === "main" && CHARACTERS_COPY.importCharacter.roleMain}
@@ -418,7 +387,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
             type="button"
             disabled={state.status === "championSwap"}
             onClick={handleAddCharacter}
-            style={primaryButtonStyle()}
+            className="btn btn-primary"
           >
             {CHARACTERS_COPY.importCharacter.addCharacterButton}
           </button>
@@ -428,7 +397,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
             type="button"
             disabled={search.isSearching}
             onClick={() => fileInputRef.current?.click()}
-            style={secondaryButtonStyle()}
+            className="btn"
           >
             {CHARACTERS_COPY.importCharacter.pickFileButton}
           </button>
@@ -438,7 +407,7 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
             type="button"
             disabled={search.isSearching}
             onClick={() => scanInputRef.current?.click()}
-            style={secondaryButtonStyle()}
+            className="btn"
           >
             {CHARACTERS_COPY.importCharacter.scanQrButton}
           </button>

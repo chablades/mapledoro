@@ -3,7 +3,7 @@ import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { CHARACTERS_COPY } from "../content";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
-import { panelCardStyle, primaryButtonStyle, secondaryButtonStyle } from "../components/uiStyles";
+import { panelCardStyle } from "../components/uiStyles";
 import { statusText } from "../../../../components/statusColors";
 import { theme } from "../../../../components/themes";
 
@@ -40,14 +40,14 @@ function ResumableDraftActions({ foundCharacter, isStaleFallbackPreview, actions
       <button
         type="button"
         onClick={actions.resumeFoundCharacterDraft}
-        style={{ ...primaryButtonStyle("0.7rem 0.9rem"), width: "100%" }}
+        className="btn btn-primary" style={{ padding: "0.7rem 0.9rem", width: "100%" }}
       >
         Resume setup
       </button>
       <button
         type="button"
         onClick={actions.startFreshSetup}
-        style={{ ...secondaryButtonStyle("0.7rem 0.9rem"), width: "100%", marginTop: "0.5rem" }}
+        className="btn" style={{ padding: "0.7rem 0.9rem", width: "100%", marginTop: "0.5rem" }}
       >
         Start fresh
       </button>
@@ -117,7 +117,7 @@ export default function SearchResultPreviewScreen({
               <button
                 type="button"
                 onClick={actions.confirmFoundCharacter}
-                style={{ ...primaryButtonStyle("0.7rem 0.9rem"), width: "100%" }}
+                className="btn btn-primary" style={{ padding: "0.7rem 0.9rem", width: "100%" }}
               >
                 {CHARACTERS_COPY.searchResultPreview.confirmButton}
               </button>

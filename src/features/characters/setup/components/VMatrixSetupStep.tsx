@@ -60,16 +60,6 @@ export function useVMatrixCatalog(classId: string | undefined): { catalog: VMatr
   return { catalog, loadFailed };
 }
 
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const sectionBtnStyle: React.CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
-};
-
 // Draft levels are strings (blank until touched), matching Oz Rings' pattern so a
 // typed "0" doesn't collapse back into an indistinguishable empty state. Values are
 // normalized to strings here regardless of the raw JSON's own type, since a prefill
@@ -123,7 +113,7 @@ function NodeSection({ label, nodes, levels, onSet, onSetMany }: {
   if (nodes.length === 0) return null;
   return (
     <div>
-      <SectionLabel label={label} btnStyle={sectionBtnStyle}
+      <SectionLabel label={label}
         onMaxAll={() => onSetMany(Object.fromEntries(nodes.map(([, name, max]) => [name, String(max)])))}
         onClear={() => onSetMany(Object.fromEntries(nodes.map(([, name]) => [name, ""])))} />
       <div className="vmatrix-grid" style={{ display: "grid", gap: "0.4rem" }}>

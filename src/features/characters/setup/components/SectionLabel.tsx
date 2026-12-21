@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { theme } from "../../../../components/themes";
 
 // Shared by every editable-node-list section, meaning V Matrix, HEXA Matrix and the Scouter
@@ -8,19 +7,15 @@ import { theme } from "../../../../components/themes";
 // divider. onMaxAll, onClear and btnStyle are all optional, since HexaMatrixSetupStep also uses
 // this as a bare section header for Main Stat and Alternative Stats with no controls.
 //
-// The button style is passed in rather than baked in here. V Matrix and HEXA Matrix's own
-// sectionBtnStyle expands the click target via negative-margin padding, which the Simulator's
-// tighter flex layout can't use without compressing its tiles (see hexaSectionBtnStyle's own
-// comment), so each caller keeps its own tuned style.
-export default function SectionLabel({ label, onMaxAll, onClear, btnStyle }: {
+// `tight` drops the buttons' enlarged tap area (see `.section-btn` in globals.css), for the
+// Simulator's denser layout, where it would squeeze the tiles.
+export default function SectionLabel({ label, onMaxAll, onClear, tight }: {
   label: string;
   onMaxAll?: () => void;
   onClear?: () => void;
-  /** Base button style covering background, border, font, padding and margin, but no color.
-   *  theme.muted and theme.accent are applied per-button on top of this. Required whenever
-   *  onMaxAll or onClear is passed. */
-  btnStyle?: CSSProperties;
+  tight?: boolean;
 }) {
+  const btnClass = tight ? "section-btn section-btn-tight" : "section-btn";
   return (
     <div style={{
       display: "flex", justifyContent: "space-between", alignItems: "baseline",
@@ -31,9 +26,9 @@ export default function SectionLabel({ label, onMaxAll, onClear, btnStyle }: {
       </p>
       {(onMaxAll || onClear) && (
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          {onClear && <button type="button" onClick={onClear} style={{ ...btnStyle, color: theme.muted }}>Clear</button>}
+          {onClear && <button type="button" className={btnClass} onClick={onClear}>Clear</button>}
           {onClear && onMaxAll && <span style={{ width: 1, alignSelf: "stretch", background: theme.border, flexShrink: 0 }} />}
-          {onMaxAll && <button type="button" onClick={onMaxAll} style={{ ...btnStyle, color: theme.accent }}>Max All</button>}
+          {onMaxAll && <button type="button" className={`${btnClass} section-btn-accent`} onClick={onMaxAll}>Max All</button>}
         </div>
       )}
     </div>

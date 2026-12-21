@@ -1,12 +1,7 @@
 import { CHARACTERS_COPY } from "../content";
 import BackToHubLink from "../components/BackToHubLink";
 import type { SearchPaneActions } from "../paneModels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
 
 interface IntroModeScreenProps {
   actions: SearchPaneActions;
@@ -27,8 +22,9 @@ export default function FirstTimeSetupScreen({ actions }: IntroModeScreenProps) 
         <button
           type="button"
           onClick={() => actions.runTransitionToMode("search")}
+          className="btn btn-primary"
           style={{
-            ...primaryButtonStyle("0.9rem 1rem"),
+            padding: "0.9rem 1rem",
             borderRadius: "12px",
             fontSize: "0.95rem",
             textAlign: "left",
@@ -41,8 +37,9 @@ export default function FirstTimeSetupScreen({ actions }: IntroModeScreenProps) 
           onClick={() => {
             actions.runTransitionToMode("import");
           }}
+          className="btn"
           style={{
-            ...secondaryButtonStyle("0.9rem 1rem"),
+            padding: "0.9rem 1rem",
             borderRadius: "12px",
             fontWeight: 800,
             fontSize: "0.95rem",

@@ -179,13 +179,6 @@ const popoverVisualStyle: CSSProperties = {
 
 type TierColor = { bg: string; border: string; text: string };
 
-const clearRowStyle: CSSProperties = {
-  display: "block", width: "100%", padding: "0.3rem 0.6rem",
-  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-};
-
 const tierBackButtonStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 6,
   background: "transparent", border: "none", cursor: "pointer",
@@ -207,15 +200,6 @@ const tierBadgeStyle = (c: TierColor): CSSProperties => ({
   flexShrink: 0, padding: "0.1rem 0.4rem", borderRadius: 4,
   fontSize: "0.75rem", fontWeight: 800,
   background: c.bg, border: `1px solid ${c.border}`, color: c.text,
-});
-
-const presetSquareStyle = (active: boolean): CSSProperties => ({
-  width: 32, height: 32, borderRadius: 7, padding: 0,
-  border: `2px solid ${active ? theme.accent : theme.border}`,
-  background: active ? theme.accent : "transparent",
-  color: active ? "#fff" : theme.muted,
-  fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem",
-  cursor: "pointer",
 });
 
 // A missing/failed badge icon falls back to the badge's name-initial (mirrors
@@ -363,9 +347,8 @@ function LinePicker({ id, openId, onToggle, onClose, onPrev, onNext, value, tier
           {value && (
             <button
               type="button"
-              className="tap-target-44"
+              className="menu-option menu-option-clear tap-target-44"
               onClick={() => select("", false)}
-              style={clearRowStyle}
             >
               — Clear —
             </button>
@@ -695,9 +678,8 @@ function FamiliarSlotCard({
           {!isEmpty && !pendingEntry && (
             <button
               type="button"
-              className="tap-target-44"
+              className="menu-option menu-option-clear tap-target-44"
               onClick={onClear}
-              style={clearRowStyle}
             >
               — Clear slot —
             </button>
@@ -936,9 +918,8 @@ function BadgeSlot({
           {badge && (
             <button
               type="button"
-              className="tap-target-44"
+              className="menu-option menu-option-clear tap-target-44"
               onClick={onClear}
-              style={clearRowStyle}
             >
               — Clear slot —
             </button>
@@ -1078,9 +1059,9 @@ export default function FamiliarsSetupStep({
           <button
             key={i}
             type="button"
-            className="tap-target-44"
+            className="tab-btn tab-btn-square tap-target-44"
+            aria-pressed={i === activePreset}
             onClick={() => { setActivePreset(i); closePicker(); }}
-            style={presetSquareStyle(i === activePreset)}
           >
             {i + 1}
           </button>

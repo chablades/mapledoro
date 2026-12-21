@@ -14,7 +14,6 @@ import { usePickerCoords } from "../../../lib/usePickerCoords";
 import { DropdownChevron, NavChevron } from "../DropdownChevron";
 import InfoTooltip, { type TooltipContent } from "../setup/components/InfoTooltip";
 import type { StoredCharacterRecord } from "../model/charactersStore";
-import { secondaryButtonStyle } from "../tabs/components/uiStyles";
 import type { BossCutEntry } from "./bosscut-data.generated";
 import BossThresholdsNote from "./BossThresholdsNote";
 import { BOSS_CLEAR_GROUPS, BOSS_DISPLAY_NAME, bossIconId, sortByDifficulty, type BossEntryList } from "./bossGrouping";
@@ -118,22 +117,14 @@ const BOSS_FILTER_OPTIONS: { value: BossFilter; label: string }[] = [
 // The same on/off color swap the old Full HEXA toggle had in noGapLossToggleStyle, removed when
 // the Scouter Simulator popup replaced it. Same slot in the filter row and same visual
 // treatment, but it opens the popup rather than flipping a flag directly.
-function openSimulatorButtonStyle(active: boolean): React.CSSProperties {
-  return {
-    padding: "8px 16px", borderRadius: "10px", fontSize: "0.82rem", lineHeight: 1, fontWeight: 700,
-    cursor: "pointer", userSelect: "none", color: active ? theme.accentText : theme.muted,
-    background: active ? theme.accentSoft : theme.timerBg, border: `1px solid ${active ? theme.accent : theme.border}`,
-  };
-}
 function OpenSimulatorButton({ simulated, onOpen }: { simulated: boolean; onOpen: () => void }) {
   return (
     <HoverTooltip label={simulated ? "Edit your custom stats set." : "Preview your HEXA with custom stats set."}>
       <button
         type="button"
-        className="tool-btn"
+        className="tool-btn tool-toggle"
         aria-pressed={simulated}
         onClick={onOpen}
-        style={openSimulatorButtonStyle(simulated)}
       >
         {simulated ? "Edit Simulator" : "Simulator"}
       </button>
@@ -591,7 +582,7 @@ function BossQuickView({
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
-            style={{ ...secondaryButtonStyle("0.38rem 0.62rem"), fontSize: "0.76rem", minWidth: 96, textAlign: "center" }}
+            className="btn" style={{ padding: "0.38rem 0.62rem", fontSize: "0.76rem", minWidth: 96, textAlign: "center" }}
           >
             {expanded ? "Collapse list" : "Expand list"}
           </button>
@@ -784,14 +775,14 @@ function SpotlightTile({ iconId, displayName, entry, result }: { iconId: string 
 // A full-bleed backdrop version of BossBanner's fade trick, using a radial mask like the Bio
 // bookmark's ClassPortrait fade rather than a linear one, since this backdrop has content
 // overlaid on all sides rather than only needing to fade into what sits to its right.
-// Matches the "Characters" back pill's look (secondaryButtonStyle and the drawn back arrow).
+// Matches the "Characters" back pill's look (the `btn` class and the drawn back arrow).
 function BackToQuickViewButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="tap-target-44"
+      className="tap-target-44 btn"
       onClick={onClick}
-      style={{ ...secondaryButtonStyle("0.38rem 0.62rem"), fontSize: "0.76rem" }}
+      style={{ padding: "0.38rem 0.62rem", fontSize: "0.76rem" }}
     >
       <BackLabel>Quick View</BackLabel>
     </button>

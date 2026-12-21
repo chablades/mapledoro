@@ -22,21 +22,6 @@ function rowStyle(isLast: boolean): CSSProperties {
   };
 }
 
-function pillStyle(active: boolean): CSSProperties {
-  return {
-    border: `1px solid ${active ? theme.accent : theme.border}`,
-    borderRadius: "999px",
-    background: active ? theme.accentSoft : theme.bg,
-    color: theme.text,
-    fontFamily: "inherit",
-    fontWeight: 700,
-    fontSize: "0.78rem",
-    padding: "0.35rem 0.7rem",
-    cursor: "pointer",
-    whiteSpace: "nowrap",
-  };
-}
-
 function ChoiceRow({
   label,
   value,
@@ -56,7 +41,7 @@ function ChoiceRow({
           type="button"
           aria-pressed={value === "mine"}
           onClick={() => onChange("mine")}
-          style={pillStyle(value === "mine")}
+          className="btn btn-pill"
         >
           {CHARACTERS_COPY.importConflict.keepMine}
         </button>
@@ -64,7 +49,7 @@ function ChoiceRow({
           type="button"
           aria-pressed={value === "imported"}
           onClick={() => onChange("imported")}
-          style={pillStyle(value === "imported")}
+          className="btn btn-pill"
         >
           {CHARACTERS_COPY.importConflict.takeImported}
         </button>

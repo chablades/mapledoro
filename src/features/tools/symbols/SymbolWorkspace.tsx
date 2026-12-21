@@ -341,12 +341,6 @@ function SymbolIncomeControls({
           onClick={() =>
             updateSymbol(area.name, { weeklyEnabled: !state.weeklyEnabled })
           }
-          style={{
-            cursor: disabled ? "not-allowed" : "pointer",
-            color: state.weeklyEnabled ? theme.accentText : theme.muted,
-            background: state.weeklyEnabled ? theme.accentSoft : "transparent",
-            border: `1px solid ${state.weeklyEnabled ? alpha(theme.accent, 0.27) : theme.border}`,
-          }}
         >
           Weekly {state.weeklyEnabled ? WEEKLY_SYMBOLS : "OFF"}
         </button>

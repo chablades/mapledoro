@@ -8,15 +8,6 @@ import { theme } from "../../../../components/themes";
  *  readable on whichever accent fills the active tab, per the accent/accentText/
  *  accentOn split documented in themes.ts. .tap-target-44 (globals.css) grows the
  *  clickable area to the WCAG 2.5.5 minimum without changing the visible box. */
-const presetButtonStyle = (on: boolean): CSSProperties => ({
-  border: `1px solid ${on ? theme.accent : theme.border}`,
-  borderRadius: 8,
-  background: on ? theme.accent : theme.bg,
-  color: on ? theme.accentOn : theme.text,
-  fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem",
-  width: 32, height: 32, cursor: "pointer",
-});
-
 const labelStyle: CSSProperties = {
   fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase",
   letterSpacing: "0.05em", color: theme.muted,
@@ -57,9 +48,9 @@ export function PresetBar({ count, active, onSwitch, onCopy, onClear, trailing, 
             <button
               key={i}
               type="button"
-              className="tap-target-44"
+              className="tab-btn tab-btn-square tap-target-44"
+              aria-pressed={i === active}
               onClick={() => onSwitch(i)}
-              style={presetButtonStyle(i === active)}
             >
               {i + 1}
             </button>

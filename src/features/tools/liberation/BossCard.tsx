@@ -37,14 +37,6 @@ const affixStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 700 };
 
 /** Difficulty pill. `accent` is a fill, never ink: the label takes `accentText`
  *  on the soft tint so it stays readable in both color modes. */
-function pillStyle(active: boolean): CSSProperties {
-  return {
-    color: active ? theme.accentText : theme.muted,
-    background: active ? theme.accentSoft : "transparent",
-    border: active ? "none" : `1px solid ${theme.border}`,
-  };
-}
-
 export function BossCard({
   name,
   icon,
@@ -117,7 +109,6 @@ export function BossCard({
             className="btn-reset pill-btn"
             aria-pressed={difficultyIdx === di}
             onClick={() => onDifficultyChange(difficultyIdx === di ? null : di)}
-            style={pillStyle(difficultyIdx === di)}
           >
             {diff.label} ({diff.traces}){diff.hasVoucher && " ★"}
           </button>
@@ -145,12 +136,6 @@ export function BossCard({
           disabled={!isActive}
           aria-pressed={cleared}
           onClick={() => onClearedChange(!clearedThisWeek)}
-          style={{
-            cursor: isActive ? "pointer" : "not-allowed",
-            color: cleared ? theme.accentText : theme.muted,
-            background: cleared ? theme.accentSoft : "transparent",
-            border: `1px solid ${cleared ? alpha(theme.accent, 0.27) : theme.border}`,
-          }}
         >
           {cleared ? "Cleared" : "Not cleared"}
         </button>

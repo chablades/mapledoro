@@ -3,7 +3,7 @@
 import { useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { statusText } from "../../../components/statusColors";
 import { CHARACTERS_COPY } from "../tabs/content";
-import { secondaryButtonStyle, subtitleStyle, titleStyle } from "../tabs/components/uiStyles";
+import { subtitleStyle, titleStyle } from "../tabs/components/uiStyles";
 import ExportMention from "../tabs/components/ExportMention";
 import { useTouchDevice } from "../share/useTouchDevice";
 import BackToHubLink from "../tabs/components/BackToHubLink";
@@ -90,7 +90,7 @@ export default function ViewerChooseCard({ reading, error, onFile }: {
             type="button"
             disabled={reading}
             onClick={() => scanInputRef.current?.click()}
-            style={secondaryButtonStyle()}
+            className="btn"
           >
             {COPY.scanQrButton}
           </button>

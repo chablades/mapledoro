@@ -9,17 +9,6 @@ import {
 import { theme } from "../../../components/themes";
 import "./RemindersConfigBar.css";
 
-// Colors only; shape comes from the shared `.tool-check-item` class.
-function reminderItemStyle(
-  done: boolean,
-): React.CSSProperties {
-  return {
-    background: done ? theme.accentSoft : theme.timerBg,
-    border: `1px solid ${done ? theme.accent : theme.border}`,
-    color: done ? theme.accentText : theme.text,
-  };
-}
-
 function ReminderCheckItem({
   def,
   done,
@@ -30,7 +19,7 @@ function ReminderCheckItem({
   onToggle: () => void;
 }) {
   return (
-    <label className="tool-check-item" style={reminderItemStyle(done)}>
+    <label className="tool-check-item" data-on={done}>
       <input
         type="checkbox"
         checked={done}

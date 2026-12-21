@@ -1,6 +1,5 @@
 import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
 import { CHARACTERS_COPY } from "../content";
-import { secondaryButtonStyle, dangerButtonStyle } from "../components/uiStyles";
 import { theme } from "../../../../components/themes";
 
 function TrashIcon() {
@@ -61,14 +60,11 @@ export default function CharacterProfileActionsScreen({
           }}
         >
           <button
-            className="profile-action-button tap-target-44"
+            className="profile-action-button tap-target-44 btn btn-pill"
             type="button"
             onClick={profile.isCurrentMainCharacter ? actions.removeCurrentAsMain : actions.setCurrentAsMain}
             style={{
-              ...secondaryButtonStyle("0.28rem 0.62rem"),
-              borderRadius: "999px",
               width: "fit-content",
-              fontSize: "0.78rem",
             }}
           >
             {profile.isCurrentMainCharacter
@@ -77,14 +73,11 @@ export default function CharacterProfileActionsScreen({
           </button>
           {(profile.isCurrentChampionCharacter || profile.canSetCurrentChampion) && (
             <button
-              className="profile-action-button tap-target-44"
+              className="profile-action-button tap-target-44 btn btn-pill"
               type="button"
               onClick={actions.toggleCurrentChampion}
               style={{
-                ...secondaryButtonStyle("0.28rem 0.62rem"),
-                borderRadius: "999px",
                 width: "fit-content",
-                fontSize: "0.78rem",
               }}
               >
               {profile.isCurrentChampionCharacter
@@ -94,11 +87,11 @@ export default function CharacterProfileActionsScreen({
           )}
           <div className="profile-actions-divider" aria-hidden="true" />
           <button
-            className="profile-action-button profile-action-danger tap-target-44"
+            className="profile-action-button profile-action-danger tap-target-44 btn btn-pill btn-danger"
             type="button"
             onClick={onRequestRemove}
             aria-label="Remove character"
-            style={{ ...dangerButtonStyle(), display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+            style={{ width: "fit-content", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
             >
             <TrashIcon />
             {CHARACTERS_COPY.characterProfileActions.removeCharacterButton}

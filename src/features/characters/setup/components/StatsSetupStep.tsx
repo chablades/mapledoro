@@ -1278,6 +1278,7 @@ function StatsWindowSubstep({
         <button
           type="button"
           onClick={() => scrollToFlaggedField(rootRef.current)}
+          className="link-btn"
           style={flaggedValueLinkStyle}
         >
           {incompleteStatsMessage(isScouter, anyFieldFilled)}

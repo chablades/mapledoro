@@ -11,7 +11,6 @@ import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import type { SetupFlowId } from "../../setup/flows";
 import type { SetupStepId } from "../../setup/steps";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
-import { secondaryButtonStyle, successButtonStyle } from "../components/uiStyles";
 import { findClassById, commonSkillsFor, type HexaSkillDef, type HexaSkillLevels, type HexaMasteryNode } from "../../../tools/hexa-skills/hexa-classes";
 import { NavChevron } from "../../DropdownChevron";
 import { SkillIcon as HexaSkillTileIcon } from "../../../tools/hexa-skills/hexa-ui";
@@ -73,6 +72,7 @@ import { ARCANE_AREAS, SACRED_AREAS, GRAND_SACRED_AREAS, type SymbolArea } from 
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import { useThemePalette } from "../../../../components/ThemeContext";
 import "./CharacterProfileOverviewScreen.css";
+import PencilIcon from "../components/PencilIcon";
 
 /** What the binder reads from the page model: the full PreviewPaneModel satisfies it, and the
  *  read-only viewer (features/characters/viewer) builds just this much. */
@@ -123,22 +123,6 @@ const ALL_BOOKMARKS: BookmarkDef[] = [
 
 const GENDER_LABELS: Record<"male" | "female", string> = { male: "Male", female: "Female" };
 
-const pencilButtonStyle: CSSProperties = {
-  display: "flex", alignItems: "center", justifyContent: "center",
-  width: 26, height: 26, flexShrink: 0,
-  color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-  borderRadius: 8, cursor: "pointer",
-};
-
-function PencilIcon() {
-  return (
-    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-    </svg>
-  );
-}
-
 function SetupTabIcon() {
   return (
     <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -188,11 +172,10 @@ function EditMenuButton({ label, items }: { label: string; items: EditMenuItem[]
       <HoverTooltip label={`Edit ${label}`}>
         <button
           type="button"
-          className="tap-target-44"
+          className="icon-btn tap-target-44"
           aria-label={`Edit ${label}`}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          style={pencilButtonStyle}
         >
           <PencilIcon />
         </button>
@@ -233,10 +216,9 @@ function BookmarkPageHeader({ label, onEdit, extraAction, editMenu }: { label: s
         <HoverTooltip label={`Edit ${label}`}>
           <button
             type="button"
-            className="tap-target-44"
+            className="icon-btn tap-target-44"
             aria-label={`Edit ${label}`}
             onClick={onEdit}
-            style={pencilButtonStyle}
           >
             <PencilIcon />
           </button>
@@ -353,7 +335,7 @@ function biographyBlockStyle(filled: boolean): CSSProperties {
 }
 
 // Every other bookmark's edit affordance is a pencil button, and BookmarkPageHeader's
-// pencilButtonStyle and PencilIcon are reused here. Only the pencil is clickable rather than
+// The `icon-btn` class and PencilIcon are reused here. Only the pencil is clickable rather than
 // the whole card, so label and caption text such as a partner's name stays plain selectable
 // text instead of being swallowed by one large button that treats any tap as edit.
 function BiographyBlock({ icon, label, caption, filled, onClick, disabled }: { icon: ReactNode; label: string; caption: string; filled: boolean; onClick: () => void; disabled: boolean;
@@ -365,11 +347,10 @@ function BiographyBlock({ icon, label, caption, filled, onClick, disabled }: { i
       <HoverTooltip label={`Edit ${label}`} style={{ position: "absolute", top: 8, right: 8 }}>
         <button
           type="button"
-          className="tap-target-44"
+          className="icon-btn tap-target-44"
           aria-label={`Edit ${label}`}
           disabled={disabled}
           onClick={onClick}
-          style={pencilButtonStyle}
         >
           <PencilIcon />
         </button>
@@ -1379,7 +1360,7 @@ function OverviewBookmark({ model, onNavigateToBookmark, onNavigateToGearSlot, o
             type="button"
             aria-label="Customize Layout"
             onClick={() => setCustomizing(true)}
-            style={pencilButtonStyle}
+            className="icon-btn"
           >
             <CustomizeLayoutIcon />
           </button>
@@ -1616,31 +1597,19 @@ function statsBookmarkHeaderLabel(view: StatsView, defaultLabel: string): string
 }
 
 function StatsActionBar({ view, onSelect }: { view: StatsView; onSelect: (v: StatsView) => void }) {
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+  const btnStyle: CSSProperties = { padding: "8px 0", width: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
-        {view === "stats" && <button type="button" style={btnStyle} onClick={() => onSelect("hyperStat")}><NavChevron direction="prev" size={12} /> Hyper Stats</button>}
-        {view === "ability" && <button type="button" style={btnStyle} onClick={() => onSelect("stats")}><NavChevron direction="prev" size={12} /> Stats</button>}
+        {view === "stats" && <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("hyperStat")}><NavChevron direction="prev" size={12} /> Hyper Stats</button>}
+        {view === "ability" && <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("stats")}><NavChevron direction="prev" size={12} /> Stats</button>}
       </div>
       <div style={{ flex: 1 }}>
-        {view === "stats" && <button type="button" style={btnStyle} onClick={() => onSelect("ability")}>Ability <NavChevron direction="next" size={12} /></button>}
-        {view === "hyperStat" && <button type="button" style={btnStyle} onClick={() => onSelect("stats")}>Stats <NavChevron direction="next" size={12} /></button>}
+        {view === "stats" && <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("ability")}>Ability <NavChevron direction="next" size={12} /></button>}
+        {view === "hyperStat" && <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("stats")}>Stats <NavChevron direction="next" size={12} /></button>}
       </div>
     </div>
   );
-}
-
-function presetTabButtonStyle(on: boolean): CSSProperties {
-  return {
-    position: "relative",
-    border: `1px solid ${on ? theme.accent : theme.border}`,
-    borderRadius: 8,
-    background: on ? theme.accent : theme.bg,
-    color: on ? theme.accentOn : theme.text,
-    fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem",
-    width: 32, height: 32, cursor: "pointer",
-  };
 }
 
 function PresetTabs({
@@ -1663,10 +1632,10 @@ function PresetTabs({
               <button
                 key={i}
                 type="button"
-                className="tap-target-44"
+                className="tab-btn tab-btn-square tap-target-44"
+                aria-pressed={on}
                 onClick={() => onSelect(i)}
                 title={i === activePreset ? `Preset ${i + 1} (active in-game)` : `Preset ${i + 1}`}
-                style={presetTabButtonStyle(on)}
               >
                 {i + 1}
                 {i === activePreset && (
@@ -1700,7 +1669,7 @@ function PresetTabs({
             tabIndex={isPreviewingActive ? -1 : 0}
             aria-hidden={isPreviewingActive}
             onClick={() => onSetActive(active)}
-            style={{ ...successButtonStyle("0.2rem 0.5rem"), visibility: isPreviewingActive ? "hidden" : undefined }}
+            className="btn btn-pill btn-success" style={{ padding: "0.2rem 0.5rem", width: "fit-content", visibility: isPreviewingActive ? "hidden" : undefined }}
           >
             Set preset {active + 1} as active
           </button>
@@ -1958,19 +1927,19 @@ function EquipmentActionBar({ view, onSelect }: { view: EquipmentBookmarkView; o
   // height even when one label (e.g. "Titles, Totems & Symbols") wraps to 2 lines and its
   // sibling doesn't. The label is its own <span> (not a bare text node beside the arrow)
   // so it wraps as a normal flex item instead of the arrow drifting to the edge.
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+  const btnStyle: CSSProperties = { padding: "8px 0", width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
         {view === "gear" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("titles")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("titles")}>
             <NavChevron direction="prev" size={12} />
             <span className="equipment-action-label-full">Titles, Totems & Symbols</span>
             <span className="equipment-action-label-short">Titles & Symbols</span>
           </button>
         )}
         {view === "pets" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("gear")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("gear")}>
             <NavChevron direction="prev" size={12} />
             <span>Gear</span>
           </button>
@@ -1978,13 +1947,13 @@ function EquipmentActionBar({ view, onSelect }: { view: EquipmentBookmarkView; o
       </div>
       <div style={{ flex: 1 }}>
         {view === "gear" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("pets")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("pets")}>
             <span>Pets</span>
             <NavChevron direction="next" size={12} />
           </button>
         )}
         {view === "titles" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("gear")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("gear")}>
             <span>Gear</span>
             <NavChevron direction="next" size={12} />
           </button>
@@ -2017,17 +1986,6 @@ const SYMBOL_VIEW_TABS: { key: SymbolViewTab; label: string }[] = [
   { key: "arcane", label: "Arcane" },
   { key: "sacred", label: "Sacred" },
 ];
-
-function symbolTabButtonStyle(active: boolean): CSSProperties {
-  return {
-    border: `1px solid ${active ? theme.accent : theme.border}`,
-    borderRadius: 8,
-    background: active ? theme.accent : theme.bg,
-    color: active ? theme.accentOn : theme.text,
-    fontFamily: "inherit", fontWeight: 800, fontSize: "0.8rem",
-    padding: "0.4rem 0.8rem", cursor: "pointer",
-  };
-}
 
 function symbolAreaLevel(levels: Record<string, SymbolState> | null, area: SymbolArea): number {
   return levels?.[area.name]?.level ?? 0;
@@ -2078,7 +2036,7 @@ function SymbolLevelsDisplay({
     <div>
       <div style={{ display: "flex", gap: 4, marginBottom: "0.6rem" }}>
         {SYMBOL_VIEW_TABS.map((tab) => (
-          <button key={tab.key} type="button" onClick={() => onTabChange(tab.key)} style={symbolTabButtonStyle(tab.key === activeTab)}>
+          <button key={tab.key} type="button" className="tab-btn" aria-pressed={tab.key === activeTab} onClick={() => onTabChange(tab.key)}>
             {tab.label}
           </button>
         ))}
@@ -2464,12 +2422,12 @@ function hexaMatrixBookmarkHeaderLabel(view: HexaBookmarkView, defaultLabel: str
 }
 
 function HexaActionBar({ view, onSelect }: { view: HexaBookmarkView; onSelect: (v: HexaBookmarkView) => void }) {
-  const btnStyle: CSSProperties = { ...secondaryButtonStyle("8px 0"), width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
+  const btnStyle: CSSProperties = { padding: "8px 0", width: "100%", height: "100%", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   return (
     <div style={{ display: "flex", gap: 10 }}>
       <div style={{ flex: 1 }}>
         {view === "stat" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("skills")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("skills")}>
             <NavChevron direction="prev" size={12} />
             <span>HEXA Skills</span>
           </button>
@@ -2477,7 +2435,7 @@ function HexaActionBar({ view, onSelect }: { view: HexaBookmarkView; onSelect: (
       </div>
       <div style={{ flex: 1 }}>
         {view === "skills" && (
-          <button type="button" style={btnStyle} onClick={() => onSelect("stat")}>
+          <button type="button" className="btn" style={btnStyle} onClick={() => onSelect("stat")}>
             <span>HEXA Stat</span>
             <NavChevron direction="next" size={12} />
           </button>

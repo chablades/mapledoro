@@ -94,10 +94,7 @@ export function scrollToFlaggedField(container: HTMLElement | null) {
 // between Stats and Oz Rings (both can end a step with an unresolved flagged field).
 // react-doctor-disable-next-line only-export-components -- intentionally grouped with the components that use it; not worth fragmenting the file just to buy back Fast Refresh (dev-only)
 export const flaggedValueLinkStyle: CSSProperties = {
-  display: "block", margin: "0.75rem 0 0", padding: 0,
-  background: "none", border: "none", font: "inherit", textAlign: "left",
-  fontSize: "0.78rem", fontWeight: 700, color: theme.muted, cursor: "pointer",
-  textDecoration: "underline", textUnderlineOffset: "2px",
+  display: "block", margin: "0.75rem 0 0", textAlign: "left", fontSize: "0.78rem",
 };
 
 // ── Checklist-style question controls ──────────────────────────────────────────

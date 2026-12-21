@@ -235,19 +235,12 @@ function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: Buf
   );
 }
 
-const hexaSectionBtnStyle: CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: 0,
-  cursor: "pointer",
-};
-
 /** Small text-only "Reset" link, same look as HexaSection's own Max All/Clear. Used next to
  *  the Level/Arc. Force/Sac. Power row and next to the tab switcher, where it resets whichever
  *  tab is active, so every group of simulated fields has one way back to real values. */
 function ResetLink({ onReset, label = "Reset" }: { onReset: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onReset} style={{ ...hexaSectionBtnStyle, color: theme.muted }}>
+    <button type="button" className="section-btn section-btn-tight" onClick={onReset}>
       {label}
     </button>
   );
@@ -262,7 +255,7 @@ function HexaSection({ label, fields, hexaCores, onChange }: { label: string; fi
     <div>
       <SectionLabel
         label={label}
-        btnStyle={hexaSectionBtnStyle}
+        tight
         onMaxAll={() => fields.forEach(({ field }) => onChange(field, SIMULATOR_HEXA_CORE_MAX))}
         onClear={() => fields.forEach(({ field }) => onChange(field, HEXA_CORE_MIN[field] ?? 0))}
       />
@@ -331,7 +324,7 @@ function LinkSkillsTab({ linkSkills, onChange }: { linkSkills: Record<LinkSkillI
     <div className="scouter-sim-link-skills-root">
       <SectionLabel
         label="Link Skills"
-        btnStyle={hexaSectionBtnStyle}
+        tight
         onMaxAll={() => SIMULATOR_LINK_SKILLS.forEach((s) => onChange(s.id, s.maxLevel))}
         onClear={() => SIMULATOR_LINK_SKILLS.forEach((s) => onChange(s.id, 0))}
       />

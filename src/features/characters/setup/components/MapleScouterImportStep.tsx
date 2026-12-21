@@ -145,44 +145,7 @@ const dropZoneStyle = (dragging: boolean, hasError: boolean): CSSProperties => (
   transition: "border-color 0.15s ease, background 0.15s ease",
 });
 
-const pickButtonStyle: CSSProperties = {
-  border: "none",
-  borderRadius: 8,
-  background: theme.accent,
-  color: theme.accentOn,
-  fontFamily: "inherit",
-  fontWeight: 800,
-  fontSize: "0.8rem",
-  padding: "0.5rem 1rem",
-  cursor: "pointer",
-};
-
-const applyButtonStyle: CSSProperties = {
-  border: "none",
-  borderRadius: 8,
-  background: theme.accent,
-  color: theme.accentOn,
-  fontFamily: "inherit",
-  fontWeight: 800,
-  fontSize: "0.8rem",
-  padding: "0.5rem 0.9rem",
-  cursor: "pointer",
-};
-
-const changeFileButtonStyle: CSSProperties = {
-  alignSelf: "flex-start",
-  background: "none",
-  border: "none",
-  padding: 0,
-  font: "inherit",
-  fontSize: "0.78rem",
-  fontWeight: 700,
-  color: theme.muted,
-  textDecoration: "underline",
-  textUnderlineOffset: "2px",
-  whiteSpace: "nowrap",
-  cursor: "pointer",
-};
+const changeFileButtonStyle: CSSProperties = { alignSelf: "flex-start", fontSize: "0.78rem", whiteSpace: "nowrap" };
 
 const summaryCardStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
@@ -290,14 +253,14 @@ function UploadZone({ dragging, error, errorClassName, onPick, onDragOver, onDra
           <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText("danger") }}>
             {errorMessage(error, errorClassName)}
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle}>Choose another file</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onPick}>Choose another file</button>
         </>
       ) : (
         <>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
             Drop your <code style={{ fontSize: "0.78rem" }}>scouter-preset-....json</code> here
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle}>Choose file</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onPick}>Choose file</button>
         </>
       )}
     </div>
@@ -465,7 +428,7 @@ export default function MapleScouterImportStep({
                 {result.label ? `Preset: ${result.label}` : fileName ?? "Uploaded file"}
               </div>
             </div>
-            <button type="button" onClick={() => fileInputRef.current?.click()} style={changeFileButtonStyle}>
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="link-btn" style={changeFileButtonStyle}>
               Choose a different file
             </button>
 
@@ -478,7 +441,7 @@ export default function MapleScouterImportStep({
 
             {diffs.length > 0 && <DiffPanel diffs={diffs} />}
 
-            <button type="button" onClick={handleApply} style={applyButtonStyle}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleApply}>
               {applied ? "Applied" : "Use these values and continue"}
             </button>
           </div>

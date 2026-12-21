@@ -34,17 +34,6 @@ import "./DailiesWorkspace.css";
 
 // -- Style helpers ------------------------------------------------------------
 
-// Colors only; shape comes from the shared `.tool-check-item` class.
-function checkboxItemStyle(
-  checked: boolean,
-): React.CSSProperties {
-  return {
-    background: checked ? theme.accentSoft : theme.timerBg,
-    border: `1px solid ${checked ? theme.accent : theme.border}`,
-    color: checked ? theme.accentText : theme.text,
-  };
-}
-
 function counterBtnStyle(
   disabled: boolean,
 ): React.CSSProperties {
@@ -86,7 +75,7 @@ function CheckboxItem({
   onToggle: () => void;
 }) {
   return (
-    <label className="tool-check-item" style={checkboxItemStyle(checked)}>
+    <label className="tool-check-item" data-on={checked}>
       <input
         type="checkbox"
         checked={checked}

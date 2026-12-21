@@ -92,16 +92,6 @@ export function HexaStatNodeIcon({ id, slot, size = 28, disabled = false }: {
   );
 }
 
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const sectionBtnStyle: React.CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
-};
-
 const levelRowInputStyle: React.CSSProperties = {
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
@@ -123,13 +113,6 @@ const statDropdownMenuStyle = (openUpward: boolean): React.CSSProperties => ({
   boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
 });
 
-const statDropdownClearRowStyle: React.CSSProperties = {
-  display: "block", width: "100%", padding: "0.3rem 0.6rem",
-  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-};
-
 const statDropdownSearchInputStyle: React.CSSProperties = {
   width: "100%", boxSizing: "border-box", borderRadius: 6,
   fontFamily: "inherit", fontSize: "0.78rem", fontWeight: 600,
@@ -139,13 +122,7 @@ const statDropdownSearchInputStyle: React.CSSProperties = {
 
 const statDropdownOptionStyle: React.CSSProperties = { padding: "0.35rem 0.6rem", fontSize: "0.82rem", fontWeight: 700 };
 
-const presetToggleButtonStyle = (isActive: boolean): React.CSSProperties => ({
-  border: "none", borderRadius: "8px", cursor: "pointer",
-  padding: "0.4rem 0.7rem", minHeight: 32, fontFamily: "inherit",
-  fontSize: "0.78rem", fontWeight: 700,
-  color: isActive ? theme.accentOn : theme.muted,
-  background: isActive ? theme.accent : "transparent",
-});
+const presetToggleStyle: React.CSSProperties = { padding: "0.4rem 0.7rem", minHeight: 32, fontSize: "0.78rem" };
 
 function emptyEntry(): HexaStatEntry { return { type: "", level: 0 }; }
 function emptySlot(): HexaStatSlot { return { main: emptyEntry(), alt: [emptyEntry(), emptyEntry()] }; }
@@ -513,7 +490,7 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
             <button
               type="button"
               onClick={() => { onChange(""); onClose(); }}
-              style={statDropdownClearRowStyle}
+              className="menu-option menu-option-clear"
             >
               — Clear —
             </button>
@@ -678,7 +655,7 @@ function HexaSkillLevelsSubstep({
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
 
           <div>
-            <SectionLabel label="Skill Nodes" btnStyle={sectionBtnStyle}
+            <SectionLabel label="Skill Nodes"
               onMaxAll={() => update({ origin: String(MAX_LEVEL), skill3: String(MAX_LEVEL), ...(classDef.ascent ? { ascent: String(MAX_LEVEL) } : {}) })}
               onClear={() => update({ origin: "0", skill3: "", ...(classDef.ascent ? { ascent: "" } : {}) })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
@@ -694,7 +671,7 @@ function HexaSkillLevelsSubstep({
           </div>
 
           <div>
-            <SectionLabel label="Mastery" btnStyle={sectionBtnStyle}
+            <SectionLabel label="Mastery"
               onMaxAll={() => update({ mastery: classDef.mastery.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ mastery: classDef.mastery.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
@@ -717,7 +694,7 @@ function HexaSkillLevelsSubstep({
           </div>
 
           <div>
-            <SectionLabel label="Enhancement" btnStyle={sectionBtnStyle}
+            <SectionLabel label="Enhancement"
               onMaxAll={() => update({ enhancement: classDef.enhancement.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ enhancement: classDef.enhancement.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
@@ -736,7 +713,7 @@ function HexaSkillLevelsSubstep({
           </div>
 
           <div>
-            <SectionLabel label="Common" btnStyle={sectionBtnStyle}
+            <SectionLabel label="Common"
               onMaxAll={() => update({ common: commonSkills.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ common: commonSkills.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
@@ -928,7 +905,7 @@ function HexaStatSubstep({
                 {PRESET_LABELS.map((label, p) => {
                   const isActive = activePreset === p;
                   return (
-                    <button key={label} type="button" className="tap-target-44" onClick={() => setActivePreset(p)} style={presetToggleButtonStyle(isActive)}>
+                    <button key={label} type="button" className="tool-btn pill-group-option tap-target-44" aria-pressed={isActive} onClick={() => setActivePreset(p)} style={presetToggleStyle}>
                       {label}
                     </button>
                   );

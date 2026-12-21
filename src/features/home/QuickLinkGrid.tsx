@@ -58,21 +58,7 @@ export function QuickLinkGrid({
     alignItems: "center",
     gap: "0.3rem",
   };
-  const customizeBtnStyle: CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    border: `1px solid ${theme.border}`,
-    background: theme.timerBg,
-    color: theme.muted,
-    cursor: "pointer",
-    fontSize: "0.9rem",
-    lineHeight: 1,
-    padding: 0,
-  };
+  const customizeBtnStyle: CSSProperties = { display: "inline-flex", background: theme.timerBg, fontSize: "0.9rem", lineHeight: 1 };
 
   return (
     <div className="fade-in" style={{ marginBottom: "1.25rem" }}>
@@ -84,7 +70,7 @@ export function QuickLinkGrid({
           {onCustomize && (
             <button
               type="button"
-              className="customize-btn"
+              className="icon-btn customize-btn"
               onClick={onCustomize}
               aria-label={`Customize ${title.toLowerCase()}`}
               title={`Customize ${title.toLowerCase()}`}

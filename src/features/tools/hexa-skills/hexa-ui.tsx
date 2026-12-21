@@ -403,7 +403,6 @@ export function MasterySection({
 
 // ── HEXA Stat Section ────────────────────────────────────────────────────────
 
-// Shape comes from `.tool-check-item`; colors are inline because they're theme values.
 const hexaStatRow: React.CSSProperties = { width: "100%", marginTop: 6, padding: "7px 10px" };
 const hexaStatNote: React.CSSProperties = { margin: "0 0 2px", fontSize: "0.75rem", fontWeight: 600 };
 
@@ -434,13 +433,8 @@ export function HexaStatSection({
           <label
             key={skill.name}
             className="tool-check-item"
-            style={{
-              ...hexaStatRow,
-              background: done[i] ? theme.accentSoft : theme.timerBg,
-              border: `1px solid ${done[i] ? theme.accent : theme.border}`,
-              color: done[i] ? theme.accentText : theme.text,
-              cursor: locked ? "default" : "pointer",
-            }}
+            data-on={done[i]}
+            style={locked ? { ...hexaStatRow, cursor: "default" } : hexaStatRow}
           >
             <input
               type="checkbox"

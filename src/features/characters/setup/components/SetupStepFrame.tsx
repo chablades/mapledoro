@@ -66,17 +66,8 @@ function NextButton({ label, quiet, disabled, onClick }: { label: string; quiet:
       type="button"
       disabled={disabled}
       onClick={onClick}
-      style={{
-        border: "none",
-        borderRadius: "10px",
-        background: disabled ? theme.border : theme.accent,
-        color: disabled ? theme.muted : theme.accentOn,
-        fontFamily: "inherit",
-        fontWeight: 800,
-        fontSize: "0.88rem",
-        padding: "0.55rem 0.9rem",
-        cursor: disabled ? "not-allowed" : "pointer",
-      }}
+      className="btn btn-primary"
+      style={{ fontSize: "0.88rem", padding: "0.55rem 0.9rem" }}
     >
       {label}
     </button>

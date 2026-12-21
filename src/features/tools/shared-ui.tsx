@@ -40,16 +40,6 @@ export function PanelDivider() {
   return <div style={{ borderTop: `1px solid ${theme.border}`, margin: "1rem 0" }} />;
 }
 
-const toggleBase: React.CSSProperties = {
-  padding: "8px 16px",
-  borderRadius: "10px",
-  fontSize: "0.82rem",
-  lineHeight: 1,
-  fontWeight: 700,
-  cursor: "pointer",
-  userSelect: "none",
-};
-
 export function Toggle({
   label,
   checked,
@@ -63,23 +53,14 @@ export function Toggle({
   disabled?: boolean;
   style?: React.CSSProperties;
 }) {
-  const mergedStyle: React.CSSProperties = {
-    ...toggleBase,
-    ...style,
-    color: checked ? theme.accentText : theme.muted,
-    background: checked ? theme.accentSoft : theme.timerBg,
-    border: `1px solid ${checked ? theme.accent : theme.border}`,
-    opacity: disabled ? 0.4 : 1,
-    cursor: disabled ? "not-allowed" : "pointer",
-  };
   return (
     <button
       type="button"
-      className="tool-btn"
+      className="tool-btn tool-toggle"
       disabled={disabled}
       aria-pressed={checked}
       onClick={() => onChange(!checked)}
-      style={mergedStyle}
+      style={style}
     >
       {/* The check slot always occupies space so toggling doesn't change the
           width. `visibility: hidden` drops it from the accessibility tree, so
@@ -121,18 +102,9 @@ export function PillGroup<T extends string>({
         <button
           key={o.value}
           type="button"
-          className="tool-btn"
+          className="tool-btn pill-group-option"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          style={{
-            padding: "5px 12px",
-            border: "none",
-            borderRadius: "8px",
-            fontSize: "0.75rem",
-            fontWeight: 700,
-            color: value === o.value ? theme.accentOn : theme.muted,
-            background: value === o.value ? theme.accent : "transparent",
-            userSelect: "none",
-          }}
         >
           {o.label}
         </button>

@@ -6,7 +6,7 @@ import { characterExpPercent, isExpTrackingAvailable } from "../model/expProgres
 import { resolveDisplayJobName } from "../setup/data/nexonJobMapping";
 import { CHARACTERS_COPY } from "../tabs/content";
 import CharacterAvatar from "../tabs/components/CharacterAvatar";
-import { panelCardStyle, primaryButtonStyle, secondaryButtonStyle } from "../tabs/components/uiStyles";
+import { panelCardStyle } from "../tabs/components/uiStyles";
 import { BackLabel } from "../tabs/components/ArrowLabels";
 import { theme } from "../../../components/themes";
 
@@ -21,10 +21,7 @@ const lineStyle = (size: string): CSSProperties => ({
   margin: 0, width: "100%", fontSize: size, color: theme.muted, fontWeight: 700, lineHeight: 1.3, textAlign: "center",
 });
 
-const backButtonStyle = (): CSSProperties => {
-  const { border, background, color } = secondaryButtonStyle();
-  return { border, background, color, fontFamily: "inherit", cursor: "pointer", fontWeight: 800, whiteSpace: "nowrap", alignSelf: "flex-start" };
-};
+const backButtonStyle: CSSProperties = { whiteSpace: "nowrap", alignSelf: "flex-start" };
 
 // The same neutral chip a mule gets in the directory, so "Viewing" reads as a role-like status
 // in the place a saved character shows Main / Champion / Mule.
@@ -65,7 +62,7 @@ export default function ViewerProfileCard({ character, existsInDirectory, fromQr
         <div style={{ display: "grid", justifyItems: "center", gap: "0.5rem" }}>
           <div className="confirmed-summary-card confirmed-summary-card--setup">
             <div className="character-profile-nav-row">
-              <button type="button" onClick={onOpenAnother} className="char-profile-back-btn tap-target-44" style={backButtonStyle()}>
+              <button type="button" onClick={onOpenAnother} className="btn btn-pill char-profile-back-btn tap-target-44" style={backButtonStyle}>
                 {/* The same desktop and mobile pair as a profile's own back button: the longer
                     label pushed the card past a phone's width. */}
                 <span className="desktop-back-label"><BackLabel>{COPY.openAnotherButton}</BackLabel></span>
@@ -110,9 +107,9 @@ export default function ViewerProfileCard({ character, existsInDirectory, fromQr
           <div style={actionBarStyle}>
             <button
               type="button"
-              className="profile-action-button tap-target-44"
+              className="profile-action-button tap-target-44 btn btn-pill btn-primary"
               onClick={onAdd}
-              style={{ ...primaryButtonStyle("0.4rem 0.9rem"), borderRadius: "999px", fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+              style={{ padding: "0.4rem 0.9rem", fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
             >
               {!existsInDirectory && addIcon}
               {existsInDirectory ? COPY.updateButton : COPY.addButton}

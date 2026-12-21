@@ -95,13 +95,8 @@ function ClearRow({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <button
       type="button"
+      className="menu-option menu-option-clear"
       onClick={onClear}
-      style={{
-        display: "block", width: "100%", padding: "0.3rem 0.6rem",
-        background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-        cursor: "pointer", fontFamily: "inherit",
-        fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-      }}
     >
       {label}
     </button>
