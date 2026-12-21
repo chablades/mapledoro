@@ -23,7 +23,7 @@ Tool output stays in context for every later request, so one careless command in
 
 ## Changelog
 
-Player-visible changes (new tool or capability, bug fix, meaningful behavior change) get an entry in the `CHANGELOG` array in `src/app/changelog/page.tsx`, as part of the same work. Skip internal work (refactors, tests, tooling, docs) and polish players wouldn't notice (spacing, restyling, small copy edits). When in doubt, leave it out.
+Player-visible changes (new tool or capability, bug fix, meaningful behavior change) get an entry in the `CHANGELOG` array in `src/app/changelog/entries.ts`, as part of the same work. Skip internal work (refactors, tests, tooling, docs) and polish players wouldn't notice (spacing, restyling, small copy edits). When in doubt, leave it out.
 
 - Add to today's entry, creating one at the top if absent (newest first). The array is long; Read only its head.
 - `type`: `added` (new tool/capability), `changed` (tweak to existing behavior), `fixed` (bug fix).
