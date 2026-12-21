@@ -57,6 +57,9 @@ function TrackerIcons({ char }: { char: StoredCharacterRecord }) {
         <Link
           key={t.label}
           href={t.href(char.characterName)}
+          // One link per character and tracker: prefetched, a full roster would cost a server
+          // request for each of them on every visit to the home page.
+          prefetch={false}
           title={t.label}
           aria-label={`${t.label} for ${char.characterName}`}
           className="char-row-icon-btn"
@@ -107,7 +110,7 @@ function CharacterRow({
   return (
     <div className={reordering ? "char-row" : "row-hover char-row"} style={charRowStyle}>
       {reordering ? <div style={charRowLinkStyle}>{chip}</div> : (
-        <Link href={`/characters/directory?character=${encodeURIComponent(char.characterName)}`} style={charRowLinkStyle}>
+        <Link href={`/characters/directory?character=${encodeURIComponent(char.characterName)}`} prefetch={false} style={charRowLinkStyle}>
           {chip}
         </Link>
       )}

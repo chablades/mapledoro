@@ -89,6 +89,8 @@ export default function AppShell({ currentPath, children }: AppShellProps) {
               <Link
                 key={link.href}
                 href={footerHref(link.href, currentPath)}
+                // Rarely followed, and on every page: not worth a server request each per visit.
+                prefetch={false}
                 style={{
                   fontSize: "0.78rem",
                   fontWeight: 800,

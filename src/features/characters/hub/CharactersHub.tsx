@@ -111,6 +111,8 @@ function LineupSlot({ slot }: { slot: Slot }) {
   return (
     <Link
       href={`/characters/directory?character=${encodeURIComponent(character.characterName)}`}
+      // One link per character, so not prefetched (see the home page's CharactersPanel).
+      prefetch={false}
       className={`hub-who hub-raised${kind === "main" ? " hub-who--main" : ""}`}
       style={{ color: theme.text }}
     >
