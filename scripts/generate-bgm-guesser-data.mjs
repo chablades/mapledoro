@@ -1,16 +1,19 @@
 /*
-  Generates the obfuscated daily-puzzle payload + answer pool for the BGM Guesser game.
+  Generates the obfuscated daily-puzzle payload + answer pool for the BGM Guesser game. Safe to
+  re-run on every patch or curation change: days already served are frozen into
+  puzzle-history.generated.ts first, and only the days after them are rebuilt (see
+  daily-game-history.mjs).
 
-  Usage: node scripts/generate-bgm-guesser-data.mjs
+  Usage: node scripts/generate-bgm-guesser-data.mjs [--lead-days=N]
 
   Sources:
-  - manifests/v270/bgm.json — which tracks haku.network actually serves, keyed
+  - the current manifest's bgm.json — which tracks haku.network actually serves, keyed
     "{group}/{trackName}" (track names are NOT unique across groups), plus each
     track's lengthMs.
   - https://github.com/maplestory-music/maplebgm-db (fetched at generation time)
     — the community BGM database, one JSON per group under `bgm/`. Supplies each
     track's real title and the map/boss description used to build ANSWERS below.
-  - manifests/v270/ui-mark.json — world-map "mark" icon ids, used as each
+  - the current manifest's ui-mark.json — world-map "mark" icon ids, used as each
     answer's reveal icon (markIconUrl).
 
   ANSWERS is a hand-curated map of track -> answer, built by reading every
@@ -25,23 +28,33 @@
   - One track per distinct piece of music: near-identical variants (`...B`,
     `_Loop`, `_MR`, `_reprise`, `Short`, `Extended`) are simply not listed.
 
-  Output: src/features/games/bgm-guesser/puzzle-data.generated.ts containing
-  base64(XOR(json)) of [group, track, title, answer] tuples in daily order (so
-  answers aren't readable from the bundle), plus the plain BGM_GUESSER_ANSWERS
-  pool the guess picker needs anyway.
+  Output, both in src/features/games/bgm-guesser/ and both base64(XOR(json)) of
+  [group, track, title, answer] tuples in daily order (so answers aren't readable from the
+  bundle):
+  - puzzle-history.generated.ts — every day already served, appended to and never rebuilt.
+  - puzzle-data.generated.ts — the days after those, rebuilt here, plus the plain
+    BGM_GUESSER_ANSWERS pool the guess picker needs anyway. An answer dropped from the
+    curation stays in that pool while a served day still uses it.
 */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { arrange, encodePayload, freezeHistory, mulberry32, shuffle, unseenFirst } from "./daily-game-history.mjs";
+import { MANIFEST_VERSION } from "./manifest-version.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MANIFEST_VERSION = "v270";
+const GAME_DIR = join(ROOT, "src/features/games/bgm-guesser");
 const PUZZLE_COUNT = 365;
-// Bumped once before launch to reshuffle the daily order after play-testing the
-// original sequence. Frozen from here on: changing it re-deals every day.
+// Nothing served in the last REPEAT_GAP days comes back within the first REPEAT_GAP new ones.
+const REPEAT_GAP = 90;
 const SEED = 0x676767;
 const XOR_KEY = "mapledoro-bgm-guesser";
+// The UTC day of puzzle #1. Must match PUZZLE_CLOCK in the game's puzzles.ts.
+const EPOCH_UTC_MS = Date.UTC(2026, 7, 4);
+// Answers renamed after days using them were served: old name -> current name. A rename needs
+// an entry here, or those days keep an answer the picker no longer offers.
+const RENAMED_ANSWERS = { "Nightmare Wonderland": "Nightmare Paradise" };
 const DB_BASE = "https://raw.githubusercontent.com/maplestory-music/maplebgm-db/master/bgm";
 
 // ── Answer pool: name -> { kind, mark } ─────────────────────────────────────
@@ -135,8 +148,6 @@ const AREAS = {
   "Amoria": "Wedding",
   "Kerning Tower": "KerningTower",
   "Gold Beach": "Goldrich",
-  "Monad": "PL_Abrup",
-  "Eluna": "PL_Eluna",
   "Afterlands": "PL_AfterLand",
   "Eternal Forest": "ForestofEternity",
   "Xuanshan": "Hajin",
@@ -182,6 +193,9 @@ const BOSSES = {
   "Jupiter": "Luppiter",
   "Kai": "Chrono",
   "Radiant Malefic Star": "YmirIllusion",
+  "Mayrin": "Maerin",
+  // Bellona has no mark of her own; Ultimapolis is where her story is set.
+  "Bellona": "UltimaPolis",
 };
 
 // ── Curated track -> answer allowlist ───────────────────────────────────────
@@ -492,20 +506,6 @@ const ANSWERS = {
   "Bgm40/RabbitsDream": "Black Heaven",
   "Bgm40/TheDollMaster": "Black Heaven",
   "Bgm41/BigMachine": "Black Heaven",
-  "BgmPL2/Abrup": "Monad",
-  "BgmPL2/Turbulence": "Monad",
-  "BgmPL2/FallenThings": "Monad",
-  "BgmPL2/Labor": "Monad",
-  "BgmPL2/SleepingForest": "Monad",
-  "BgmPL2/WalkTogether": "Monad",
-  "BgmPL2/Attack": "Monad",
-  "BgmPL2/Julietta": "Monad",
-  "BgmPL/Eluna": "Eluna",
-  "BgmPL/ElunaExpress": "Eluna",
-  "BgmPL/SongOfTheNati": "Eluna",
-  "BgmPL/UnexploredEluna": "Eluna",
-  "BgmPL/WeAreThePioneers": "Eluna",
-  "BgmPL/SpiritualWeight": "Eluna",
   "BgmPL/LandofContemplation_Day": "Afterlands",
   "BgmPL/LandofInnocence_Day": "Afterlands",
   "BgmPL/LandofRiches_Day": "Afterlands",
@@ -590,28 +590,23 @@ const ANSWERS = {
   "Bgm61/Pristine, Tender Illusion": "Radiant Malefic Star",
   "Bgm61/Unveiled Deformity": "Radiant Malefic Star",
   "Bgm61/Rest of the Broken Truth": "Radiant Malefic Star",
+  "Bgm62/Bridge of the Forgotten Saint": "Mayrin",
+  "Bgm62/The Unblessed Cathedral": "Mayrin",
+  "Bgm62/The Unblessed Cathedral_Descend": "Mayrin",
+  "Bgm62/The Forbidden Oratory": "Mayrin",
+  "Bgm62/Signal Of Insane": "Bellona",
+  "BgmMultiTrack/BossBellona - Phase1_Normal": "Bellona",
+  "BgmMultiTrack/BossBellona - Phase2_Normal": "Bellona",
+  "Bgm62/An Uneasy Victory": "Bellona",
+};
+
+// maplebgm-db files the multi-track boss themes under other names, so their titles are set here.
+const TITLES = {
+  "BgmMultiTrack/BossBellona - Phase1_Normal": "Bellona - Phase 1",
+  "BgmMultiTrack/BossBellona - Phase2_Normal": "Bellona - Phase 2",
 };
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle(arr, rng) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
 
 // ── Load sources ────────────────────────────────────────────────────────────
 
@@ -675,19 +670,35 @@ if (problems.length > 0) {
 const titles = await fetchTitles(usedGroups);
 for (const pool of pools.values()) {
   for (const entry of pool) {
-    const title = titles.get(`${entry.group}/${entry.track}`);
+    const key = `${entry.group}/${entry.track}`;
+    const title = TITLES[key] ?? titles.get(key);
     if (!title) {
-      console.warn(`WARNING: no maplebgm-db title for ${entry.group}/${entry.track}`);
+      console.warn(`WARNING: no maplebgm-db title for ${key}`);
     }
     entry.title = title ?? entry.track;
   }
 }
 
-// ── Select PUZZLE_COUNT tracks, balanced across answers ─────────────────────
+// ── Freeze the days already served, then pick the days after them ──────────
 
-const rng = mulberry32(SEED);
+const outPath = join(GAME_DIR, "puzzle-data.generated.ts");
+const frozen = freezeHistory({
+  game: "BGM Guesser",
+  epochUtcMs: EPOCH_UTC_MS,
+  xorKey: XOR_KEY,
+  history: { path: join(GAME_DIR, "puzzle-history.generated.ts"), exportName: "BGM_GUESSER_PUZZLE_HISTORY", script: "generate-bgm-guesser-data.mjs" },
+  current: { path: outPath, exportName: "BGM_GUESSER_PUZZLE_DATA" },
+  rename: ([group, track, title, answer]) => [group, track, title, RENAMED_ANSWERS[answer] ?? answer],
+});
+const keyOf = (e) => `${e.group}/${e.track}`;
+const frozenKeys = frozen.map(([group, track]) => `${group}/${track}`);
+const seenKeys = new Set(frozenKeys);
+
+// Seeded by how many days are frozen, so a re-run on the same day deals the same list.
+const rng = mulberry32(SEED + frozen.length);
 const answerOrder = shuffle([...pools.keys()], rng);
-for (const pool of pools.values()) shuffle(pool, rng);
+// Balanced across answers, taking each answer's never-served tracks first.
+for (const [name, pool] of pools) pools.set(name, unseenFirst(shuffle(pool, rng), seenKeys, keyOf));
 
 const picks = [];
 for (let round = 0; picks.length < PUZZLE_COUNT; round++) {
@@ -703,44 +714,49 @@ for (let round = 0; picks.length < PUZZLE_COUNT; round++) {
   if (!added) break;
 }
 
-shuffle(picks, rng);
-// Spread out same-answer neighbors so consecutive days differ.
-for (let i = 1; i < picks.length; i++) {
-  if (picks[i].answer !== picks[i - 1].answer) continue;
-  for (let j = i + 1; j < picks.length; j++) {
-    if (picks[j].answer !== picks[i - 1].answer) {
-      [picks[i], picks[j]] = [picks[j], picks[i]];
-      break;
-    }
-  }
+arrange(shuffle(picks, rng), {
+  groupOf: (e) => e.answer,
+  keyOf,
+  recentKeys: new Set(frozenKeys.slice(-REPEAT_GAP)),
+  gap: REPEAT_GAP,
+});
+
+// ── Emit ───────────────────────────────────────────────────────────────────
+
+// A served day keeps its answer in the picker even after the curation drops it, carried over
+// from the pool written last time.
+const answerRowsByName = new Map(
+  [...Object.entries(AREAS), ...Object.entries(BOSSES)].map(([name, mark]) => [name, [name, mark, name in BOSSES ? 1 : 0]]),
+);
+const previousRows = existsSync(outPath)
+  ? [...readFileSync(outPath, "utf8").matchAll(/^  \["([^"]+)", "([^"]+)", ([01])\],$/gm)].map((m) => [m[1], m[2], Number(m[3])])
+  : [];
+for (const [, , , answer] of frozen) {
+  if (answerRowsByName.has(answer)) continue;
+  const row = previousRows.find(([name]) => name === answer);
+  if (!row) throw new Error(`served answer "${answer}" is in neither the curation nor the previous answer pool`);
+  answerRowsByName.set(answer, row);
 }
-
-// ── Emit ────────────────────────────────────────────────────────────────────
-
-const payload = JSON.stringify(picks.map((e) => [e.group, e.track, e.title, e.answer]));
-const bytes = Buffer.from(payload, "utf8");
-for (let i = 0; i < bytes.length; i++) bytes[i] ^= XOR_KEY.charCodeAt(i % XOR_KEY.length);
-
-const answerRows = [...Object.entries(AREAS), ...Object.entries(BOSSES)]
+const answerRows = [...answerRowsByName.values()]
   .sort((a, b) => a[0].localeCompare(b[0]))
-  .map(([name, mark]) => `  ["${name}", "${mark}", ${name in BOSSES ? 1 : 0}],`)
+  .map(([name, mark, isBoss]) => `  ["${name}", "${mark}", ${isBoss}],`)
   .join("\n");
 
-const outPath = join(ROOT, "src/features/games/bgm-guesser/puzzle-data.generated.ts");
 writeFileSync(
   outPath,
   `// AUTO-GENERATED by scripts/generate-bgm-guesser-data.mjs — do not edit.\n` +
     `// BGM_GUESSER_PUZZLE_DATA is a base64(XOR(json)) payload of\n` +
-    `// [group, track, title, answer] tuples in daily order, decoded by puzzles.ts.\n` +
-    `// Obfuscated so the answer isn't readable from the bundle or devtools.\n` +
-    `export const BGM_GUESSER_PUZZLE_DATA =\n  "${bytes.toString("base64")}";\n\n` +
+    `// [group, track, title, answer] tuples in daily order, for the days after\n` +
+    `// puzzle-history.generated.ts; decoded by puzzles.ts. Obfuscated so the answer\n` +
+    `// isn't readable from the bundle or devtools.\n` +
+    `export const BGM_GUESSER_PUZZLE_DATA =\n  "${encodePayload(picks.map((e) => [e.group, e.track, e.title, e.answer]), XOR_KEY)}";\n\n` +
     `// The guess picker needs the whole answer pool anyway, so it ships in the\n` +
     `// clear: [name, ui-mark icon id, isBoss].\n` +
     `export const BGM_GUESSER_ANSWER_DATA: [string, string, 0 | 1][] = [\n${answerRows}\n];\n`,
 );
 
 const counts = picks.reduce((m, e) => m.set(e.answer, (m.get(e.answer) ?? 0) + 1), new Map());
-console.log(`wrote ${picks.length} puzzles to ${outPath}`);
+console.log(`wrote ${picks.length} puzzles to ${outPath} (${picks.filter((e) => !seenKeys.has(keyOf(e))).length} never served before)`);
 console.log(`answers: ${Object.keys(AREAS).length} areas + ${Object.keys(BOSSES).length} bosses`);
 console.log(`curated tracks: ${Object.keys(ANSWERS).length}`);
 console.log(

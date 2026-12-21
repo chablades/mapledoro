@@ -21,18 +21,15 @@ import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTERS_COPY } from "../content";
 import type { SearchPaneActions, SearchPaneModel } from "../paneModels";
-import { MAX_CHAMPIONS, type RosterRole } from "../useCharacterSetupController";
+import { MAX_CHAMPIONS } from "../../model/rosterActions";
+import type { RosterRole } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
 import ImportConflictDialog from "./ImportConflictDialog";
 import ChampionSwapDialog from "./ChampionSwapDialog";
 import ExportMention from "../components/ExportMention";
 import { BackLabel } from "../components/ArrowLabels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
+import { theme } from "../../../../components/themes";
 
 const retryLinksRowStyle: CSSProperties = {
   display: "flex",
@@ -42,7 +39,7 @@ const retryLinksRowStyle: CSSProperties = {
   marginBottom: "0.75rem",
 };
 
-function retryLinkStyle(color: string, locked: boolean): CSSProperties {
+function retryLinkStyle(color: string): CSSProperties {
   return {
     background: "none",
     border: "none",
@@ -52,7 +49,7 @@ function retryLinkStyle(color: string, locked: boolean): CSSProperties {
     fontSize: "0.78rem",
     fontWeight: 700,
     color,
-    cursor: locked ? "not-allowed" : "pointer",
+    cursor: "pointer",
   };
 }
 
@@ -84,7 +81,7 @@ function previewRecordForState(state: ImportState): StoredCharacterRecord | null
   return null;
 }
 
-function ImportPreviewCard({ theme, record }: { theme: SearchPaneModel["theme"]; record: StoredCharacterRecord }) {
+function ImportPreviewCard({ record }: { record: StoredCharacterRecord }) {
   return (
     <div
       style={{
@@ -158,12 +155,12 @@ interface ImportFileResult {
 
 const { importCharacter: IMPORT_COPY } = CHARACTERS_COPY;
 
-const qrNoteStyle = (theme: SearchPaneModel["theme"]) => ({ margin: "-0.25rem 0 0.75rem", fontSize: "0.78rem", fontWeight: 700, color: theme.muted, lineHeight: 1.45 });
+const qrNoteStyle = { margin: "-0.25rem 0 0.75rem", fontSize: "0.78rem", fontWeight: 700, color: theme.muted, lineHeight: 1.45 };
 
 /** What a QR import left out, and why, plus when the avatar arrives. */
-function QrImportNote({ theme, source }: { theme: SearchPaneModel["theme"]; source: QrSource }) {
+function QrImportNote({ source }: { source: QrSource }) {
   return (
-    <div style={qrNoteStyle(theme)}>
+    <div style={qrNoteStyle}>
       {source !== "strippedPng" ? (
         <p style={{ margin: 0 }}>
           {IMPORT_COPY.qrImportNoteBefore} <strong style={{ color: theme.text }}>{IMPORT_COPY.qrImportNoteBold}</strong> {IMPORT_COPY.qrImportNoteAfter}
@@ -203,7 +200,7 @@ function initialImport(): ImportFileResult | null {
 // above (previewRecordForState/ImportPreviewCard).
 // react-doctor-disable-next-line no-high-complexity-react-function
 export default function ImportModeScreen({ model, actions }: ImportModeScreenProps) {
-  const { theme, shell, search, profile } = model;
+  const { search, profile } = model;
   const [initial] = useState(initialImport);
   const [state, setState] = useState<ImportState>(initial?.state ?? { status: "idle" });
   const [role, setRole] = useState<RosterRole>("mule");
@@ -218,7 +215,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
   useEffect(() => { clearPendingImport(); }, []);
 
   function handleBack() {
-    if (shell.isUiLocked) return;
     if (profile.isAddingCharacter) {
       actions.backFromAddCharacter();
       return;
@@ -300,14 +296,8 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.65rem", flexWrap: "wrap" }}>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={handleBack}
-            style={{
-              ...secondaryButtonStyle(theme, "0.38rem 0.62rem"),
-              fontSize: "0.76rem",
-              fontWeight: 800,
-              borderRadius: "999px",
-            }}
+            className="btn btn-pill"
           >
             {search.hasCompletedRequiredFlow
               ? <BackLabel>{CHARACTERS_COPY.searchEntry.backToCharactersButton}</BackLabel>
@@ -315,36 +305,24 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
           </button>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => actions.runTransitionToMode("search")}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              font: "inherit",
-              fontSize: "0.76rem",
-              fontWeight: 700,
-              color: theme.muted,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-              cursor: shell.isUiLocked ? "not-allowed" : "pointer",
-            }}
+            className="link-btn"
           >
             {CHARACTERS_COPY.firstTimeSetup.searchButton}
           </button>
         </div>
         <div>
-          <h1 style={titleStyle()}>{CHARACTERS_COPY.importCharacter.title}</h1>
-          <p style={subtitleStyle(theme)}>
+          <h1 style={titleStyle}>{CHARACTERS_COPY.importCharacter.title}</h1>
+          <p style={subtitleStyle}>
             {CHARACTERS_COPY.importCharacter.subtitlePrefix}{" "}
-            <ExportMention theme={theme} label={CHARACTERS_COPY.importCharacter.subtitleSuffix} punctuation={isTouch ? "," : "."} />
+            <ExportMention label={CHARACTERS_COPY.importCharacter.subtitleSuffix} punctuation={isTouch ? "," : "."} />
             {isTouch && " " + CHARACTERS_COPY.importCharacter.subtitleQr}
           </p>
         </div>
       </div>
 
       {state.status === "error" && (
-        <p style={{ margin: "0 0 1rem", color: statusText(theme, "danger"), fontWeight: 700, fontSize: "0.85rem" }}>
+        <p style={{ margin: "0 0 1rem", color: statusText("danger"), fontWeight: 700, fontSize: "0.85rem" }}>
           {state.message}
         </p>
       )}
@@ -355,9 +333,9 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         </p>
       )}
 
-      {previewRecord && <ImportPreviewCard theme={theme} record={previewRecord} />}
+      {previewRecord && <ImportPreviewCard record={previewRecord} />}
 
-      {previewRecord && qrSource && <QrImportNote theme={theme} source={qrSource} />}
+      {previewRecord && qrSource && <QrImportNote source={qrSource} />}
 
       {profile.isAddingCharacter && (state.status === "readyToAdd" || state.status === "championSwap") && (
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
@@ -370,19 +348,8 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
                 key={option}
                 type="button"
                 aria-pressed={role === option}
-                disabled={shell.isUiLocked}
                 onClick={() => handleRoleChange(option)}
-                style={{
-                  border: `1px solid ${role === option ? theme.accent : theme.border}`,
-                  borderRadius: "999px",
-                  background: role === option ? theme.accentSoft : theme.bg,
-                  color: theme.text,
-                  fontFamily: "inherit",
-                  fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.35rem 0.7rem",
-                  cursor: shell.isUiLocked ? "not-allowed" : "pointer",
-                }}
+                className="btn btn-pill"
               >
                 {option === "mule" && CHARACTERS_COPY.importCharacter.roleMule}
                 {option === "main" && CHARACTERS_COPY.importCharacter.roleMain}
@@ -397,18 +364,16 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         <div style={retryLinksRowStyle}>
           <button
             type="button"
-            disabled={shell.isUiLocked}
             onClick={() => fileInputRef.current?.click()}
-            style={retryLinkStyle(theme.muted, shell.isUiLocked)}
+            style={retryLinkStyle(theme.muted)}
           >
             {CHARACTERS_COPY.importCharacter.chooseDifferentFileButton}
           </button>
           {isTouch && (
             <button
               type="button"
-              disabled={shell.isUiLocked}
               onClick={() => scanInputRef.current?.click()}
-              style={retryLinkStyle(theme.muted, shell.isUiLocked)}
+              style={retryLinkStyle(theme.muted)}
             >
               {CHARACTERS_COPY.importCharacter.scanDifferentQrButton}
             </button>
@@ -420,9 +385,9 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {(state.status === "readyToAdd" || state.status === "championSwap" || state.status === "conflict") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || state.status === "championSwap"}
+            disabled={state.status === "championSwap"}
             onClick={handleAddCharacter}
-            style={primaryButtonStyle(theme)}
+            className="btn btn-primary"
           >
             {CHARACTERS_COPY.importCharacter.addCharacterButton}
           </button>
@@ -430,9 +395,9 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {(state.status === "idle" || state.status === "error") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || search.isSearching}
+            disabled={search.isSearching}
             onClick={() => fileInputRef.current?.click()}
-            style={secondaryButtonStyle(theme)}
+            className="btn"
           >
             {CHARACTERS_COPY.importCharacter.pickFileButton}
           </button>
@@ -440,9 +405,9 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
         {isTouch && (state.status === "idle" || state.status === "error") && (
           <button
             type="button"
-            disabled={shell.isUiLocked || search.isSearching}
+            disabled={search.isSearching}
             onClick={() => scanInputRef.current?.click()}
-            style={secondaryButtonStyle(theme)}
+            className="btn"
           >
             {CHARACTERS_COPY.importCharacter.scanQrButton}
           </button>
@@ -471,7 +436,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
 
       {state.status === "conflict" && conflictDialogOpen && (
         <ImportConflictDialog
-          theme={theme}
           existing={state.existing}
           onClose={() => setConflictDialogOpen(false)}
           onConfirm={handleConflictConfirm}
@@ -480,7 +444,6 @@ export default function ImportModeScreen({ model, actions }: ImportModeScreenPro
 
       {state.status === "championSwap" && (
         <ChampionSwapDialog
-          theme={theme}
           champions={state.champions}
           onClose={() => setState({ status: "readyToAdd", record: state.record })}
           onConfirm={handleChampionSwapConfirm}

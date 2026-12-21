@@ -2,8 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
-import { useTheme } from "./ThemeContext";
-import type { AppTheme } from "./themes";
 import { statusText } from "./statusColors";
 import {
   dismissStorageWriteFailures,
@@ -11,9 +9,9 @@ import {
   getStorageWriteFailureSnapshot,
   subscribeStorageWriteFailure,
 } from "../lib/storageWriteFailure";
+import { theme } from "./themes";
 
 export default function StorageWriteFailureBanner() {
-  const { theme } = useTheme();
   const failed = useSyncExternalStore(
     subscribeStorageWriteFailure,
     getStorageWriteFailureSnapshot,
@@ -21,10 +19,10 @@ export default function StorageWriteFailureBanner() {
   );
 
   if (!failed) return null;
-  return <Banner theme={theme} onDismiss={dismissStorageWriteFailures} />;
+  return <Banner onDismiss={dismissStorageWriteFailures} />;
 }
 
-function Banner({ theme, onDismiss }: { theme: AppTheme; onDismiss: () => void }) {
+function Banner({ onDismiss }: { onDismiss: () => void }) {
   const containerStyle: CSSProperties = {
     position: "fixed",
     top: 0,
@@ -33,7 +31,7 @@ function Banner({ theme, onDismiss }: { theme: AppTheme; onDismiss: () => void }
     zIndex: 60,
     padding: "0.75rem 1.5rem",
     background: theme.panel,
-    borderBottom: `2px solid ${statusText(theme, "danger")}`,
+    borderBottom: `2px solid ${statusText("danger")}`,
     boxShadow: "0 4px 24px rgba(0,0,0,0.12)",
     display: "flex",
     alignItems: "center",
@@ -58,7 +56,7 @@ function Banner({ theme, onDismiss }: { theme: AppTheme; onDismiss: () => void }
   return (
     <div style={containerStyle} role="alert">
       <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: theme.text, maxWidth: 620 }}>
-        <strong style={{ color: statusText(theme, "danger") }}>Your latest change was not saved.</strong>{" "}
+        <strong style={{ color: statusText("danger") }}>Your latest change was not saved.</strong>{" "}
         Browser storage is full or blocked, so recent edits will be missing next
         time you open MapleDoro. Removing characters you no longer track frees up
         space.

@@ -11,7 +11,7 @@ import PitchedBossDropsWorkspace from "../../../features/tools/pitched-boss-drop
 export default function PitchedBossDropsPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <PitchedBossDropsWorkspace theme={theme} />}
+      <PitchedBossDropsWorkspace />
     </AppShell>
   );
 }

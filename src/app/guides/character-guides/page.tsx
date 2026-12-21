@@ -10,77 +10,66 @@ import { type CSSProperties, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import AppShell from "../../../components/AppShell";
-import type { AppTheme } from "../../../components/themes";
 import { CLASSES, CLASS_TYPES, type ClassEntry } from "./classData";
+import { theme } from "../../../components/themes";
+import "./page.css";
 
 /* ── Class card ───────────────────────────────────────────────── */
 
-function classCardStyle(theme: AppTheme): CSSProperties {
-  return {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.85rem 0.5rem",
-    background: theme.panel,
-    border: `1px solid ${theme.border}`,
-    borderRadius: "14px",
-    cursor: "pointer",
-    transition:
-      "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease",
-  };
-}
+const classCardStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "0.5rem",
+  padding: "0.85rem 0.5rem",
+  background: theme.panel,
+  border: `1px solid ${theme.border}`,
+  borderRadius: "14px",
+  cursor: "pointer",
+  transition:
+    "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease",
+};
 
-function searchInputStyle(theme: AppTheme): CSSProperties {
-  return {
-    width: "100%",
-    maxWidth: 400,
-    padding: "0.6rem 1rem",
-    fontSize: "0.85rem",
-    fontWeight: 600,
-    borderRadius: "12px",
-    border: `1px solid ${theme.border}`,
-    background: theme.panel,
-    color: theme.text,
-    outline: "2px solid transparent",
-    outlineOffset: "2px",
-    transition: "border-color 0.2s ease, outline-color 0.2s ease",
-  };
-}
+const searchInputStyle: CSSProperties = {
+  width: "100%",
+  maxWidth: 400,
+  padding: "0.6rem 1rem",
+  fontSize: "0.85rem",
+  fontWeight: 600,
+  borderRadius: "12px",
+  background: theme.panel,
+  color: theme.text,
+};
 
-function portraitContainerStyle(theme: AppTheme): CSSProperties {
-  return {
-    width: "72px",
-    height: "72px",
-    borderRadius: "10px",
-    border: `1px solid ${theme.border}`,
-    background: theme.bg,
-    overflow: "hidden",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  };
-}
+const portraitContainerStyle: CSSProperties = {
+  width: "72px",
+  height: "72px",
+  borderRadius: "10px",
+  border: `1px solid ${theme.border}`,
+  background: theme.bg,
+  overflow: "hidden",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
 
-function attributionStyle(theme: AppTheme): CSSProperties {
-  return {
-    fontSize: "0.75rem",
-    color: theme.muted,
-    fontWeight: 600,
-    lineHeight: 1.6,
-    padding: "0 0.25rem",
-  };
-}
+const attributionStyle: CSSProperties = {
+  fontSize: "0.75rem",
+  color: theme.muted,
+  fontWeight: 600,
+  lineHeight: 1.6,
+  padding: "0 0.25rem",
+};
 
-function ClassCard({ cls, theme }: { cls: ClassEntry; theme: AppTheme }) {
+function ClassCard({ cls }: { cls: ClassEntry; }) {
   return (
     <Link
       href={`/guides/character-guides/${cls.slug}`}
       style={{ textDecoration: "none" }}
     >
-      <div className="class-card" style={classCardStyle(theme)}>
+      <div className="class-card" style={classCardStyle}>
         {/* Portrait */}
-        <div style={portraitContainerStyle(theme)}>
+        <div style={portraitContainerStyle}>
           {cls.portrait ? (
             <Image
               src={cls.portrait}
@@ -122,7 +111,7 @@ function ClassCard({ cls, theme }: { cls: ClassEntry; theme: AppTheme }) {
 
 /* ── Main content ─────────────────────────────────────────────── */
 
-function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
+function CharacterGuidesContent() {
   const [search, setSearch] = useState("");
 
   const query = search.toLowerCase().trim();
@@ -143,15 +132,6 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
 
   return (
     <>
-      <style>{`
-        .class-card:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-        }
-        @media (max-width: 860px) {
-          .char-guides-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="page-container">
@@ -216,13 +196,8 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
               aria-label="Search classes"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={searchInputStyle(theme)}
-              onFocus={(e) => {
-                Object.assign(e.currentTarget.style, { borderColor: theme.accent, outlineColor: theme.accent });
-              }}
-              onBlur={(e) => {
-                Object.assign(e.currentTarget.style, { borderColor: theme.border, outlineColor: "transparent" });
-              }}
+              className="class-search-input focus-ring"
+              style={searchInputStyle}
             />
           </div>
 
@@ -270,7 +245,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
                   }}
                 >
                   {classes.map((cls) => (
-                    <ClassCard key={cls.name} cls={cls} theme={theme} />
+                    <ClassCard key={cls.name} cls={cls} />
                   ))}
                 </div>
               </div>
@@ -278,7 +253,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
           </div>
 
           <div style={{ marginTop: "2rem" }}>
-            <div style={attributionStyle(theme)}>
+            <div style={attributionStyle}>
               Class images and data sourced from{" "}
               <a
                 href="https://maplestory.nexon.net"
@@ -300,7 +275,7 @@ function CharacterGuidesContent({ theme }: { theme: AppTheme }) {
 export default function CharacterGuidesPage() {
   return (
     <AppShell currentPath="/guides">
-      {({ theme }) => <CharacterGuidesContent theme={theme} />}
+      <CharacterGuidesContent />
     </AppShell>
   );
 }

@@ -27,9 +27,9 @@ import {
 } from "./hexa-classes";
 import { HEXA_FD } from "./hexa-fd-data.generated";
 
-export type FdNodeKind = "origin" | "ascent" | "skill3" | "mastery" | "enhancement" | "common" | "hexaStat";
+type FdNodeKind = "origin" | "ascent" | "skill3" | "mastery" | "enhancement" | "common" | "hexaStat";
 
-export interface FdNode {
+interface FdNode {
   code: string;
   kind: FdNodeKind;
   name: string;

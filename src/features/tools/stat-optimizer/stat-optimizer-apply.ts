@@ -247,7 +247,7 @@ function writeHyperPreset(
   return { presets, activePreset: presetIndex };
 }
 
-export interface ApplyHyperInput {
+interface ApplyHyperInput {
   profile: ClassDamageProfile;
   target: OptimizeTarget;
   presetIndex: number;
@@ -372,7 +372,7 @@ function writeHexaNodes(
   });
 }
 
-export interface ApplyHexaInput {
+interface ApplyHexaInput {
   profile: ClassDamageProfile;
   /** The level on screen; see `withToolLevel`. HEXA spends no level-derived
    *  budget, but the figure reported after the write is recomputed off the
@@ -421,10 +421,7 @@ function withToolLevel(record: StoredCharacterRecord, level: number): StoredChar
 
 /**
  * Swaps one character's record for an updated one and persists the store,
- * returning what was written (or null if the character has since gone). Same
- * contract as characterToolStorage's writer: `readCharactersStore` hands out a
- * shared cached object, so this mutates the cache and is only sound because the
- * write lands in the same tick.
+ * returning what was written (or null if the character has since gone).
  */
 export function updateCharacterRecord(
   charName: string,
@@ -436,7 +433,6 @@ export function updateCharacterRecord(
   const key = store.order.find((id) => store.charactersById[id] === existing);
   if (!key) return null;
   const next = update(existing);
-  store.charactersById[key] = next;
-  writeCharactersStore(store);
+  writeCharactersStore({ ...store, charactersById: { ...store.charactersById, [key]: next } });
   return next;
 }

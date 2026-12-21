@@ -7,7 +7,7 @@
 import type { Route } from "next";
 import AppShell from "../../components/AppShell";
 import { LinkRow, LinkRowPanel } from "../../components/LinkRow";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
 interface GuideCard {
   title: string;
@@ -31,7 +31,7 @@ const GUIDES: GuideCard[] = [
   },
 ];
 
-function GuidesContent({ theme }: { theme: AppTheme }) {
+function GuidesContent() {
   return (
     <div className="page-content">
       <div className="page-container">
@@ -43,7 +43,7 @@ function GuidesContent({ theme }: { theme: AppTheme }) {
         </div>
 
         <div className="fade-in">
-          <LinkRowPanel label="Guides" theme={theme}>
+          <LinkRowPanel label="Guides">
             {GUIDES.map((guide) => (
               <LinkRow
                 key={guide.href}
@@ -51,7 +51,6 @@ function GuidesContent({ theme }: { theme: AppTheme }) {
                 icon={guide.emoji}
                 title={guide.title}
                 description={guide.description}
-                theme={theme}
               />
             ))}
           </LinkRowPanel>
@@ -64,7 +63,7 @@ function GuidesContent({ theme }: { theme: AppTheme }) {
 export default function GuidesPage() {
   return (
     <AppShell currentPath="/guides">
-      {({ theme }) => <GuidesContent theme={theme} />}
+      <GuidesContent />
     </AppShell>
   );
 }

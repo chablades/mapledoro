@@ -1,8 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
-
-// useLayoutEffect warns when it runs during SSR; every picker using this hook is
-// client-rendered, but Next.js still does an initial server pass for "use client" components.
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+import { useLayoutEffect, useRef } from "react";
 
 type PickerCoords = { top: number; left: number };
 
@@ -38,7 +34,7 @@ export function usePickerCoords(isOpen: boolean, width: number) {
   // Which side the popover opened on, decided once per open and kept sticky afterward.
   const openAboveRef = useRef(false);
 
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) return;
 
     function applyCoords() {

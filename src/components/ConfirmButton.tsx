@@ -2,7 +2,6 @@
 
 import { useState, type CSSProperties } from "react";
 import ConfirmModal from "./ConfirmModal";
-import type { AppTheme } from "./themes";
 import { statusText } from "./statusColors";
 
 const dangerPillShape: CSSProperties = {
@@ -16,15 +15,14 @@ const dangerPillShape: CSSProperties = {
 // Small destructive pill (Reset / Clear). The red is text on a neutral surface,
 // so it comes from `statusText`, not from the `danger` fill. "33" is the same
 // 20% alpha the outline has always used.
-function dangerPillStyle(theme: AppTheme): CSSProperties {
-  const red = statusText(theme, "danger");
+function dangerPillStyle(): CSSProperties {
+  const red = statusText("danger");
   return { ...dangerPillShape, color: red, border: `1px solid ${red}33` };
 }
 
 /** Destructive Reset/Clear button that opens a {@link ConfirmModal} before
  *  running `onConfirm`. Manages its own confirming state. */
 export function ConfirmButton({
-  theme,
   label,
   ariaLabel,
   title,
@@ -34,7 +32,6 @@ export function ConfirmButton({
   className,
   style,
 }: {
-  theme: AppTheme;
   label: string;
   /** Accessible name, for triggers whose visible label is a glyph ("✕"). */
   ariaLabel?: string;
@@ -54,13 +51,12 @@ export function ConfirmButton({
         className={triggerClass}
         aria-label={ariaLabel}
         onClick={() => setConfirming(true)}
-        style={{ ...dangerPillStyle(theme), ...style }}
+        style={{ ...dangerPillStyle(), ...style }}
       >
         {label}
       </button>
       {confirming && (
         <ConfirmModal
-          theme={theme}
           title={title}
           description={message}
           confirmLabel={confirmLabel ?? label}

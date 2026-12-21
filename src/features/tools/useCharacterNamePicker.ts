@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import type { StoredCharacterRecord } from "../characters/model/charactersStore";
 
 type NameMode = "type" | "select";
@@ -20,22 +20,19 @@ export function useCharacterNamePicker(
   const [selectedChar, setSelectedChar] = useState<StoredCharacterRecord | null>(null);
 
   // Switching modes drops the other mode's input so it can't leak into `pendingName`.
-  const setNameMode = useCallback((m: NameMode) => {
+  const setNameMode = (m: NameMode) => {
     setMode(m);
     if (m === "type") setSelectedChar(null);
     else setTypedName("");
-  }, []);
+  };
 
-  const reset = useCallback(() => {
+  const reset = () => {
     setMode("type");
     setTypedName("");
     setSelectedChar(null);
-  }, []);
+  };
 
-  const available = useMemo(
-    () => storeChars.filter((c) => !usedNames.has(c.characterName.toLowerCase())),
-    [storeChars, usedNames],
-  );
+  const available = storeChars.filter((c) => !usedNames.has(c.characterName.toLowerCase()));
 
   const pendingName =
     nameMode === "type" ? typedName.trim() : (selectedChar?.characterName ?? "");

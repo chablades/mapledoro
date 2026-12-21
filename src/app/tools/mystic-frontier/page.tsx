@@ -6,7 +6,7 @@ import MysticFrontierWorkspace from "../../../features/tools/mystic-frontier/Mys
 export default function MysticFrontierPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <MysticFrontierWorkspace theme={theme} />}
+      <MysticFrontierWorkspace />
     </AppShell>
   );
 }

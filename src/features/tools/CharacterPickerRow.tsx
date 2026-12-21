@@ -2,11 +2,11 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../components/themes";
 import type { StoredCharacterRecord } from "../characters/model/charactersStore";
+import { theme } from "../../components/themes";
 
 /** 32px character image with accent-initial fallback, for picker rows. */
-function PickerAvatar({ theme, name, imgURL }: { theme: AppTheme; name: string; imgURL: string }) {
+function PickerAvatar({ name, imgURL }: { name: string; imgURL: string }) {
   if (imgURL) {
     return (
       <Image
@@ -39,12 +39,10 @@ function PickerAvatar({ theme, name, imgURL }: { theme: AppTheme; name: string; 
  *  picker lists in tool dialogs. Hover accent comes from the consumer's
  *  themed style block: `.char-pick-row:hover { border-color: <accent> !important; }` */
 export function CharacterPickerRow({
-  theme,
   character,
   selected,
   onSelect,
 }: {
-  theme: AppTheme;
   character: StoredCharacterRecord;
   selected: boolean;
   onSelect: () => void;
@@ -68,7 +66,7 @@ export function CharacterPickerRow({
       onClick={onSelect}
       style={rowStyle}
     >
-      <PickerAvatar theme={theme} name={character.characterName} imgURL={character.characterImgURL} />
+      <PickerAvatar name={character.characterName} imgURL={character.characterImgURL} />
       <div>
         <div style={{ fontSize: "0.82rem", fontWeight: 700, color: theme.text }}>
           {character.characterName}

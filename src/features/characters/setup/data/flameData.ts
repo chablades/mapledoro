@@ -86,7 +86,7 @@ export const FLAME_LINES: Record<FlameLineId, LineDef> = {
   reqLevel: { label: "Required Level", tier1: flat(5) },
 };
 
-export const FLAME_LINE_ORDER = Object.keys(FLAME_LINES) as FlameLineId[];
+const FLAME_LINE_ORDER = Object.keys(FLAME_LINES) as FlameLineId[];
 export const MAX_FLAME_LINES = 4;
 
 /** A weapon's attack flame: its base attack times (level band x tier x 1.1^(tier - k)) %, with k
@@ -172,7 +172,7 @@ export function maxStarForce(name: string, level: number, upgradeSlots: number):
  *  same labels flameContributions uses: "STR", "Max HP", "All Stats" and so on. */
 export type FlameTotals = Partial<Record<string, number>>;
 
-export interface FlameSolve {
+interface FlameSolve {
   /** Every flame (at most a dozen) whose lines add up to the totals exactly. */
   matches: StoredFlameLine[][];
   /** A boss item always has 4 lines, but no 4-line flame fits: these matches use fewer, so a

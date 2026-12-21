@@ -8,7 +8,7 @@ import type { QrSource } from "./readCharacterFile";
 const KEY = "mapledoro_pending_import";
 const QR_SOURCES: readonly QrSource[] = ["image", "strippedPng", "link"];
 
-export interface PendingImport {
+interface PendingImport {
   record: StoredCharacterRecord;
   world: CharacterExportWorldData;
   qrSource?: QrSource;

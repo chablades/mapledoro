@@ -7,7 +7,6 @@ import { numericKeyDown, sanitizeDigitsInput, isStrayClick } from "../../../../l
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import { legionCrystalIconUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
 import type { StoredLegionArtifact } from "../../model/charactersStore";
 import { usePickerCoords } from "../../../../lib/usePickerCoords";
@@ -24,19 +23,19 @@ import {
   isCrystalUnlocked,
   isCrystalUntouched,
   effectiveCrystal,
-  parseLegionArtifactBoardDraft,
-  serializeLegionArtifactBoardDraft,
   type LegionArtifactStatId,
   type LegionCrystalDef,
   type LegionCrystalDraft,
+  type LegionArtifactBoardDraft,
 } from "../data/legionArtifactData";
 import SetupStepFrame from "./SetupStepFrame";
+import { theme, alpha } from "../../../../components/themes";
+import "./LegionArtifactsSetupStep.css";
 
 interface LegionArtifactsEditorProps {
-  theme: AppTheme;
   worldLegionArtifact?: StoredLegionArtifact;
-  value: string;
-  onChange: (value: string) => void;
+  value: LegionArtifactBoardDraft | undefined;
+  onChange: (value: LegionArtifactBoardDraft) => void;
 }
 
 interface LegionArtifactsSetupStepProps extends LegionArtifactsEditorProps {
@@ -50,7 +49,6 @@ interface LegionArtifactsSetupStepProps extends LegionArtifactsEditorProps {
 
 const PICKER_WIDTH = 230;
 const CARD_POPOVER_WIDTH = 240;
-const CRYSTAL_TILE_SIZE = 116;
 const CRYSTAL_ICON_SIZE = 80;
 // Keeps the value a string (blank until touched) instead of clamping through Number(),
 // which would collapse a typed "0" back to an indistinguishable empty state.
@@ -62,24 +60,14 @@ function clampArtifactLevelInput(raw: string): string {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-function sectionLabelStyle(theme: AppTheme): CSSProperties {
-  return {
-    margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
-    textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
-  };
-}
-
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const sectionBtnStyle: CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
+const sectionLabelStyle: CSSProperties = {
+  margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
+  textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
 };
 
-function levelInputStyle(theme: AppTheme, width: number): CSSProperties {
+const popoverOptionStyle: CSSProperties = { borderBottom: "none", padding: "0.4rem 0.6rem", fontSize: "0.78rem" };
+
+function levelInputStyle(width: number): CSSProperties {
   return {
     width, textAlign: "center",
     border: `1px solid ${theme.border}`, borderRadius: 6,
@@ -99,7 +87,7 @@ const crystalIconImgStyle: CSSProperties = { width: "100%", height: "100%", bord
 // VMatrixNodeIcon's treatment) instead of a stray broken-image glyph. The parent tile is
 // already a centered flex column, so this only needs to match the image's own 68% sizing.
 // Exported for reuse by LegionPanel's read-only crystal tile.
-export function CrystalIcon({ src, name, theme }: { src: string; name: string; theme: AppTheme }) {
+export function CrystalIcon({ src, name }: { src: string; name: string; }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   return (
@@ -124,13 +112,13 @@ export function CrystalIcon({ src, name, theme }: { src: string; name: string; t
   );
 }
 
-function crystalTileStyle(theme: AppTheme, unlocked: boolean, isOpen: boolean): CSSProperties {
+function crystalTileStyle(unlocked: boolean, isOpen: boolean): CSSProperties {
   return {
     position: "relative",
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
     width: "100%", aspectRatio: "1", minWidth: 0,
     borderRadius: 12, border: `2px solid ${isOpen ? theme.accent : theme.border}`,
-    background: unlocked ? theme.bg : `${theme.muted}0d`,
+    background: unlocked ? theme.bg : alpha(theme.muted, 0.05),
     opacity: unlocked ? 1 : 0.55,
     padding: 0, boxSizing: "border-box",
     cursor: unlocked ? "pointer" : "default",
@@ -139,29 +127,27 @@ function crystalTileStyle(theme: AppTheme, unlocked: boolean, isOpen: boolean): 
   };
 }
 
-function CrystalsSectionHeader({ theme, onMaxAll, onClear }: { theme: AppTheme; onMaxAll: () => void; onClear: () => void }) {
+function CrystalsSectionHeader({ onMaxAll, onClear }: { onMaxAll: () => void; onClear: () => void }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem" }}>
       <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.05em" }}>
         Crystals
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-        <button type="button" onClick={onClear} style={{ ...sectionBtnStyle, color: theme.muted }}>Min All</button>
+        <button type="button" className="section-btn" onClick={onClear}>Min All</button>
         <span style={{ width: 1, alignSelf: "stretch", background: theme.border, flexShrink: 0 }} />
-        <button type="button" onClick={onMaxAll} style={{ ...sectionBtnStyle, color: theme.accent }}>Max All</button>
+        <button type="button" className="section-btn section-btn-accent" onClick={onMaxAll}>Max All</button>
       </div>
     </div>
   );
 }
 
-function crystalLockedBadgeStyle(theme: AppTheme): CSSProperties {
-  return {
-    fontSize: "0.75rem", fontWeight: 800, color: theme.muted,
-    textTransform: "uppercase", letterSpacing: "0.03em",
-  };
-}
+const crystalLockedBadgeStyle: CSSProperties = {
+  fontSize: "0.75rem", fontWeight: 800, color: theme.muted,
+  textTransform: "uppercase", letterSpacing: "0.03em",
+};
 
-function pipDiamondStyle(theme: AppTheme, filled: boolean, size: number): CSSProperties {
+function pipDiamondStyle(filled: boolean, size: number): CSSProperties {
   return {
     width: size, height: size, borderRadius: 1.5,
     background: filled ? theme.accent : "transparent",
@@ -170,11 +156,11 @@ function pipDiamondStyle(theme: AppTheme, filled: boolean, size: number): CSSPro
   };
 }
 
-function statChipStyle(theme: AppTheme, filled: boolean): CSSProperties {
+function statChipStyle(filled: boolean): CSSProperties {
   return {
     width: "100%", textAlign: "left",
     border: `1px solid ${filled ? theme.accent : theme.border}`, borderRadius: 6,
-    background: filled ? `${theme.accent}15` : theme.bg,
+    background: filled ? alpha(theme.accent, 0.08) : theme.bg,
     color: filled ? theme.accent : theme.muted,
     fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem",
     padding: "0.25rem 0.4rem", cursor: "pointer",
@@ -204,49 +190,21 @@ const cardPopoverHeaderRowStyle: CSSProperties = {
   display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: "0.5rem",
 };
 
-function cardPopoverTitleStyle(theme: AppTheme): CSSProperties {
-  return { margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text };
-}
+const cardPopoverTitleStyle: CSSProperties = { margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text };
 
 const levelRowStyle: CSSProperties = {
   display: "flex", alignItems: "center", gap: 8, marginBottom: "0.6rem",
 };
 
-function levelRowLabelStyle(theme: AppTheme): CSSProperties {
-  return { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
-}
-
-function popoverOptionBackground(theme: AppTheme, active: boolean, isHighlighted: boolean): string {
-  if (active) return `${theme.accent}33`;
-  if (isHighlighted) return `${theme.accent}22`;
-  return "transparent";
-}
-
-function popoverOptionStyle(theme: AppTheme, active: boolean, isHighlighted: boolean): CSSProperties {
-  return {
-    display: "block", width: "100%", textAlign: "left",
-    background: popoverOptionBackground(theme, active, isHighlighted), border: "none",
-    color: theme.text, fontFamily: "inherit", fontWeight: 600, fontSize: "0.78rem",
-    padding: "0.4rem 0.6rem", cursor: "pointer",
-  };
-}
-
-function popoverClearRowStyle(theme: AppTheme): CSSProperties {
-  return {
-    display: "block", width: "100%", textAlign: "left",
-    background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-    color: theme.muted, fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem",
-    padding: "0.4rem 0.6rem", cursor: "pointer",
-  };
-}
+const levelRowLabelStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.04em" };
 
 // ── Level pips (5-diamond indicator, mirrors the in-game crystal card) ─────────
 
-function LevelPipsStatic({ level, theme }: { level: number; theme: AppTheme }) {
+function LevelPipsStatic({ level }: { level: number; }) {
   return (
     <div style={{ display: "flex", gap: 3 }}>
       {Array.from({ length: MAX_CRYSTAL_LEVEL }, (_, i) => (
-        <span key={i} style={pipDiamondStyle(theme, i < level, 7)} />
+        <span key={i} style={pipDiamondStyle(i < level, 7)} />
       ))}
     </div>
   );
@@ -254,7 +212,7 @@ function LevelPipsStatic({ level, theme }: { level: number; theme: AppTheme }) {
 
 // Hovering previews the level a click would set (star-rating convention), since a bare
 // diamond row otherwise gives no hint that it's clickable.
-function LevelPipsEditable({ level, theme, onSetLevel }: { level: number; theme: AppTheme; onSetLevel: (level: number) => void }) {
+function LevelPipsEditable({ level, onSetLevel }: { level: number; onSetLevel: (level: number) => void }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const activeCount = hoverIndex !== null ? hoverIndex + 1 : level;
   return (
@@ -268,7 +226,7 @@ function LevelPipsEditable({ level, theme, onSetLevel }: { level: number; theme:
           onClick={() => onSetLevel(i + 1)}
           style={{ background: "none", border: "none", padding: 4, cursor: "pointer" }}
         >
-          <span style={pipDiamondStyle(theme, i < activeCount, 12)} />
+          <span style={pipDiamondStyle(i < activeCount, 12)} />
         </button>
       ))}
     </div>
@@ -278,14 +236,13 @@ function LevelPipsEditable({ level, theme, onSetLevel }: { level: number; theme:
 // ── Stat slot chip (opens a popover to pick one of the 16 stats) ───────────────
 
 function StatSlotChip({
-  crystalIndex, slotIndex, statId, excludeIds, openId, theme, onToggle, onClose, onAdvance, onPrev, onNext, onPick,
+  crystalIndex, slotIndex, statId, excludeIds, openId, onToggle, onClose, onAdvance, onPrev, onNext, onPick,
 }: {
   crystalIndex: number;
   slotIndex: number;
   statId: LegionArtifactStatId | null;
   excludeIds: ReadonlySet<LegionArtifactStatId>;
   openId: string | null;
-  theme: AppTheme;
   onToggle: () => void;
   onClose: () => void;
   /** Called instead of onClose after an actual pick. Opens the next stat slot in the crystal,
@@ -343,7 +300,7 @@ function StatSlotChip({
         data-legion-trigger
         aria-label={`Crystal ${crystalIndex + 1} stat slot ${slotIndex + 1}`}
         onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } if (!isOpen) { setQuery(""); } onToggle(); }}
-        style={statChipStyle(theme, Boolean(def))}
+        style={statChipStyle(Boolean(def))}
       >
         {def ? def.label : "+ Pick stat"}
       </button>
@@ -356,7 +313,7 @@ function StatSlotChip({
           style={{ ...popoverShellStyle, background: theme.panel, border: `1px solid ${theme.accent}` }}
         >
           {def && (
-            <button type="button" onClick={() => { onPick(null); onClose(); }} style={popoverClearRowStyle(theme)}>
+            <button type="button" className="menu-option menu-option-clear" onClick={() => { onPick(null); onClose(); }}>
               — Clear —
             </button>
           )}
@@ -381,9 +338,10 @@ function StatSlotChip({
                   ref={itemRef(i)}
                   type="button"
                   onClick={() => { onPick(opt.id); onAdvance(false); }}
-                  style={popoverOptionStyle(theme, isCurrent, i === highlightedIndex)}
-                  onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = `${theme.accent}22`; }}
-                  onMouseLeave={(e) => { if (!isCurrent) e.currentTarget.style.background = "transparent"; }}
+                  className="menu-option"
+                  data-current={isCurrent}
+                  data-highlighted={i === highlightedIndex}
+                  style={popoverOptionStyle}
                 >
                   {opt.label}
                 </button>
@@ -405,8 +363,7 @@ function StatSlotChip({
 // ── Crystal tile (icon-only card; click opens the level + stat-lines popover) ──
 
 function CrystalTile({
-  index, def, crystal, unlocked, isCardOpen, nestedOpenId, theme,
-  onToggleCard, onSetLevel, onSetStat, onToggleSlot, onClosePicker, onNextCard, onReset,
+  index, def, crystal, unlocked, isCardOpen, nestedOpenId, onToggleCard, onSetLevel, onSetStat, onToggleSlot, onClosePicker, onNextCard, onReset,
 }: {
   index: number;
   def: LegionCrystalDef;
@@ -414,7 +371,6 @@ function CrystalTile({
   unlocked: boolean;
   isCardOpen: boolean;
   nestedOpenId: string | null;
-  theme: AppTheme;
   onToggleCard: () => void;
   onSetLevel: (level: number) => void;
   onSetStat: (slotIndex: number, statId: LegionArtifactStatId | null) => void;
@@ -436,9 +392,9 @@ function CrystalTile({
 
   if (!unlocked) {
     return (
-      <div className="legion-crystal-tile" style={crystalTileStyle(theme, false, false)} title={`${def.name}, Lv ${def.requiredArtifactLevel}+ required`}>
-        <CrystalIcon src={iconSrc} name={def.name} theme={theme} />
-        <span style={crystalLockedBadgeStyle(theme)}>Lv {def.requiredArtifactLevel}+</span>
+      <div className="legion-crystal-tile" style={crystalTileStyle(false, false)} title={`${def.name}, Lv ${def.requiredArtifactLevel}+ required`}>
+        <CrystalIcon src={iconSrc} name={def.name} />
+        <span style={crystalLockedBadgeStyle}>Lv {def.requiredArtifactLevel}+</span>
       </div>
     );
   }
@@ -452,10 +408,10 @@ function CrystalTile({
         title={def.name}
         aria-label={`${def.name}, level ${level}`}
         onClick={(e) => { e.stopPropagation(); if (isStrayClick(e)) { return; } onToggleCard(); }}
-        style={crystalTileStyle(theme, true, isCardOpen)}
+        style={crystalTileStyle(true, isCardOpen)}
       >
-        <LevelPipsStatic level={level} theme={theme} />
-        <CrystalIcon src={iconSrc} name={def.name} theme={theme} />
+        <LevelPipsStatic level={level} />
+        <CrystalIcon src={iconSrc} name={def.name} />
       </button>
       {isCardOpen && typeof document !== "undefined" && createPortal(
         <div
@@ -466,12 +422,12 @@ function CrystalTile({
           style={{ ...cardPopoverShellStyle, background: theme.panel, border: `1px solid ${theme.accent}` }}
         >
           <div style={cardPopoverHeaderRowStyle}>
-            <p style={cardPopoverTitleStyle(theme)}>{def.name}</p>
-            <button type="button" onClick={onReset} style={{ ...sectionBtnStyle, color: theme.muted }}>Reset</button>
+            <p style={cardPopoverTitleStyle}>{def.name}</p>
+            <button type="button" className="section-btn" onClick={onReset}>Reset</button>
           </div>
           <div style={levelRowStyle}>
-            <span style={levelRowLabelStyle(theme)}>Level</span>
-            <LevelPipsEditable level={level} theme={theme} onSetLevel={onSetLevel} />
+            <span style={levelRowLabelStyle}>Level</span>
+            <LevelPipsEditable level={level} onSetLevel={onSetLevel} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {Array.from({ length: CRYSTAL_STAT_SLOTS }, (_, slotIndex) => slotIndex).map((slotIndex) => (
@@ -482,7 +438,6 @@ function CrystalTile({
                 statId={stats[slotIndex] ?? null}
                 excludeIds={usedIds}
                 openId={nestedOpenId}
-                theme={theme}
                 onToggle={() => onToggleSlot(slotIndex)}
                 onClose={onClosePicker}
                 // Only a keyboard pick (Enter) advances. A mouse click means the cursor is
@@ -510,9 +465,9 @@ function CrystalTile({
  *  by LegionPanel's edit-in-place view, which is world-scoped and needs no confirmed
  *  character, as well as by the wizard step below. */
 export function LegionArtifactsEditor({
-  theme, worldLegionArtifact, value, onChange,
+  worldLegionArtifact, value, onChange,
 }: LegionArtifactsEditorProps) {
-  const draft = parseLegionArtifactBoardDraft(value);
+  const draft = value ?? {};
   const artifactLevel = draft.artifactLevel
     ?? (worldLegionArtifact?.artifactLevel !== undefined ? String(worldLegionArtifact.artifactLevel) : "");
   const artifactLevelNum = Number(artifactLevel) || 0;
@@ -547,7 +502,7 @@ export function LegionArtifactsEditor({
   }, [openCardIndex, openId]);
 
   function updateArtifactLevel(next: string) {
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel: next, crystals }));
+    onChange({ artifactLevel: next, crystals });
   }
 
   function updateCrystal(index: number, patch: Partial<LegionCrystalDraft>) {
@@ -556,7 +511,7 @@ export function LegionArtifactsEditor({
     // which every downstream reader would then have to guard against.
     const nextCrystals = LEGION_CRYSTALS.map((_, i) => effectiveCrystal(crystals[i], isCrystalUnlocked(i, artifactLevelNum)));
     nextCrystals[index] = { ...nextCrystals[index], ...patch };
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel, crystals: nextCrystals }));
+    onChange({ artifactLevel, crystals: nextCrystals });
   }
 
   // Bulk-sets every unlocked crystal's level only. Stat picks stay per-crystal and untouched,
@@ -569,7 +524,7 @@ export function LegionArtifactsEditor({
       const current = effectiveCrystal(crystals[i], unlocked);
       return unlocked ? { ...current, level } : current;
     });
-    onChange(serializeLegionArtifactBoardDraft({ artifactLevel, crystals: nextCrystals }));
+    onChange({ artifactLevel, crystals: nextCrystals });
   }
 
   function resetCrystal(index: number) {
@@ -625,18 +580,8 @@ export function LegionArtifactsEditor({
         These are shared across all characters on your world, and inherited automatically by new characters.
       </p>
       <div className="legion-artifacts-root" style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: 460 }}>
-        <style>{`
-          .legion-artifacts-root { container-type: inline-size; }
-          /* minmax(0, ...) lets each column shrink past its preferred size instead of a
-             fixed px track, which refuses to compress below its own content and forces the
-             whole grid to overflow on narrow phones no matter what breakpoint number a
-             fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
-             so this scales fluidly with zero breakpoints needed. */
-          .legion-crystal-grid { grid-template-columns: repeat(3, minmax(0, ${CRYSTAL_TILE_SIZE}px)); min-width: 0; }
-          .legion-crystal-section { max-width: calc((${CRYSTAL_TILE_SIZE}px * 3) + (0.6rem * 2)); width: 100%; min-width: 0; }
-        `}</style>
         <div>
-          <p style={sectionLabelStyle(theme)}>Artifact Level</p>
+          <p style={sectionLabelStyle}>Artifact Level</p>
           <input
             type="text"
             inputMode="numeric"
@@ -645,13 +590,12 @@ export function LegionArtifactsEditor({
             placeholder="1"
             onChange={(e) => updateArtifactLevel(clampArtifactLevelInput(e.target.value))}
             onKeyDown={numericKeyDown}
-            style={levelInputStyle(theme, 56)}
+            style={levelInputStyle(56)}
           />
         </div>
 
         <div className="legion-crystal-section">
           <CrystalsSectionHeader
-            theme={theme}
             onMaxAll={() => setAllCrystalLevels(MAX_CRYSTAL_LEVEL)}
             onClear={() => setAllCrystalLevels(MIN_CRYSTAL_LEVEL)}
           />
@@ -665,7 +609,6 @@ export function LegionArtifactsEditor({
                 unlocked={isCrystalUnlocked(index, artifactLevelNum)}
                 isCardOpen={openCardIndex === index}
                 nestedOpenId={openId}
-                theme={theme}
                 onToggleCard={() => toggleCard(index)}
                 onSetLevel={(level) => updateCrystal(index, { level })}
                 onSetStat={(slotIndex, statId) => setCrystalStat(index, slotIndex, statId)}
@@ -683,11 +626,10 @@ export function LegionArtifactsEditor({
 }
 
 export default function LegionArtifactsSetupStep({
-  theme, step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
+  step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
 }: LegionArtifactsSetupStepProps) {
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -696,7 +638,7 @@ export default function LegionArtifactsSetupStep({
       onNext={onNext}
       onFinish={onFinish}
     >
-      <LegionArtifactsEditor theme={theme} {...editorProps} />
+      <LegionArtifactsEditor {...editorProps} />
     </SetupStepFrame>
   );
 }

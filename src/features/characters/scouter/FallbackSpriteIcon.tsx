@@ -2,15 +2,14 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
+import { theme } from "../../../components/themes";
 
 // Dual-render with refs, keeping the fallback at display:none and swapping via onError, rather
 // than useState, per the React-Doctor Rules in the root CLAUDE.md. The same pattern covers
 // every boss sprite here, including row difficulty chips and spotlight tile icons. Handles both
 // a load failure and a boss with no known icon id, where src is undefined and the Image simply
 // never mounts.
-export default function FallbackSpriteIcon({ theme, src, size, displayName }: {
-  theme: AppTheme; src: string | undefined; size: number; displayName: string;
+export default function FallbackSpriteIcon({ src, size, displayName }: { src: string | undefined; size: number; displayName: string;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);

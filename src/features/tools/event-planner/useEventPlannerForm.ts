@@ -1,4 +1,4 @@
-import { useReducer, useCallback } from "react";
+import { useState } from "react";
 import { EVENT_ITEMS_BY_ID, maxStarForLevel } from "./event-items";
 import type { PlannerEntry } from "./useEventPlannerState";
 
@@ -13,19 +13,6 @@ export interface FormState {
   boomTier: number;
 }
 
-export type FormAction =
-  | { type: "setChar"; value: string }
-  | { type: "setCharCustom"; value: string }
-  | { type: "setItem"; value: string | null }
-  | { type: "setCurrentStar"; value: number }
-  | { type: "setTargetStar"; value: number }
-  | { type: "setReplaceCost"; value: number }
-  | { type: "setSafeguard"; value: boolean }
-  | { type: "setBoomTier"; value: number }
-  | { type: "clearItem" };
-
-/** Star force caps by item level, so the target can offer 1..max and the current 0..max-1.
- *  Clamps both into range while keeping current below target. */
 function clampStars(state: FormState): FormState {
   const item = state.item ? EVENT_ITEMS_BY_ID.get(state.item) ?? null : null;
   if (!item) return state;
@@ -33,23 +20,6 @@ function clampStars(state: FormState): FormState {
   const targetStar = Math.max(1, Math.min(state.targetStar, max));
   const currentStar = Math.max(0, Math.min(state.currentStar, targetStar - 1, max - 1));
   return { ...state, currentStar, targetStar };
-}
-
-function formReducer(state: FormState, action: FormAction): FormState {
-  switch (action.type) {
-    case "setChar": return { ...state, char: action.value };
-    case "setCharCustom": return { ...state, charCustom: action.value };
-    // Star options are derived from the item's max, so a lower-max item has to pull the
-    // stars down with it. Without this the selects hold a value they no longer offer,
-    // render blank, and leave Add disabled with nothing on screen explaining why.
-    case "setItem": return clampStars({ ...state, item: action.value });
-    case "setCurrentStar": return { ...state, currentStar: action.value };
-    case "setTargetStar": return { ...state, targetStar: action.value };
-    case "setReplaceCost": return { ...state, replaceCost: action.value };
-    case "setSafeguard": return { ...state, safeguard: action.value };
-    case "setBoomTier": return { ...state, boomTier: action.value };
-    case "clearItem": return { ...state, item: null };
-  }
 }
 
 const INITIAL_FORM: FormState = {
@@ -64,7 +34,10 @@ const INITIAL_FORM: FormState = {
 };
 
 export function useEventPlannerForm(addEntry: (entry: Omit<PlannerEntry, "id">) => void) {
-  const [form, dispatchForm] = useReducer(formReducer, INITIAL_FORM);
+  const [form, setForm] = useState(INITIAL_FORM);
+  // Picking an item re-clamps the stars to what that item allows.
+  const patchForm = (patch: Partial<FormState>) =>
+    setForm((prev) => ("item" in patch ? clampStars({ ...prev, ...patch }) : { ...prev, ...patch }));
 
   const selectedItem = form.item ? EVENT_ITEMS_BY_ID.get(form.item) ?? null : null;
   const itemMaxStar = selectedItem ? maxStarForLevel(selectedItem.level) : 25;
@@ -74,7 +47,7 @@ export function useEventPlannerForm(addEntry: (entry: Omit<PlannerEntry, "id">) 
     ? "Target star must be above the current star."
     : null;
 
-  const handleAdd = useCallback(() => {
+  const handleAdd = () => {
     if (!form.item || !canAdd) return;
     const charName = form.char === "__custom__" ? form.charCustom.trim() : form.char;
     addEntry({
@@ -86,8 +59,8 @@ export function useEventPlannerForm(addEntry: (entry: Omit<PlannerEntry, "id">) 
       safeguard: form.safeguard,
       boomTier: form.boomTier,
     });
-    dispatchForm({ type: "clearItem" });
-  }, [form, canAdd, addEntry]);
+    patchForm({ item: null });
+  };
 
-  return { form, dispatchForm, itemMaxStar, canAdd, addHint, handleAdd };
+  return { form, patchForm, itemMaxStar, canAdd, addHint, handleAdd };
 }

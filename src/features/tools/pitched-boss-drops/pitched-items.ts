@@ -14,7 +14,7 @@ export interface DropItem {
   itemId: string;
 }
 
-export interface DropCategory {
+interface DropCategory {
   id: string;
   label: string;
 }

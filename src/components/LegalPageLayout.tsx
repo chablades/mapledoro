@@ -1,13 +1,12 @@
 "use client";
 
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
+
 
 export function LegalSection({
-  theme,
   title,
   children,
 }: {
-  theme: AppTheme;
   title: string;
   children: React.ReactNode;
 }) {
@@ -31,12 +30,10 @@ export function LegalSection({
 }
 
 export default function LegalPageLayout({
-  theme,
   title,
   lastUpdated,
   children,
 }: {
-  theme: AppTheme;
   title: string;
   lastUpdated: string;
   children: React.ReactNode;

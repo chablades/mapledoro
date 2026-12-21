@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import type { StoredCharacterRecord, StoredScouterLegion } from "../../model/charactersStore";
 import {
@@ -13,9 +12,9 @@ import {
 } from "../data/maplescouterImportData";
 import SetupStepFrame from "./SetupStepFrame";
 import { InlineArrow } from "../../tabs/components/ArrowLabels";
+import { theme } from "../../../../components/themes";
 
 interface MapleScouterImportStepProps {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   jobName?: string;
@@ -26,7 +25,7 @@ interface MapleScouterImportStepProps {
   worldScouterLegion?: StoredScouterLegion;
   /** The uploaded file's JSON text, persisted as this step's draft so a resumed setup can
    *  re-parse it. The player never sees or edits this directly, only uploads a file. */
-  value: string;
+  value: string | undefined;
   onChange: (value: string) => void;
   onBack: () => void;
   onNext: () => void;
@@ -85,25 +84,25 @@ function ExportPresetIcon({ color }: { color: string }) {
   );
 }
 
-const labelStyle = (theme: AppTheme): CSSProperties => ({
+const labelStyle: CSSProperties = {
   margin: "0 0 0.4rem",
   fontSize: "0.75rem",
   fontWeight: 800,
   textTransform: "uppercase",
   letterSpacing: "0.05em",
   color: theme.muted,
-});
+};
 
-const howToBoxStyle = (theme: AppTheme): CSSProperties => ({
+const howToBoxStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 10,
   padding: "0.8rem 1rem",
   background: theme.panel,
-});
+};
 
 /** Inline "button chip" that mimics one of MapleScouter's own UI controls, so the
  *  instruction text points at something the player can recognize by shape. */
-function UiChip({ theme, label, icon }: { theme: AppTheme; label?: string; icon: ReactNode }) {
+function UiChip({ label, icon }: { label?: string; icon: ReactNode }) {
   return (
     <span
       style={{
@@ -127,14 +126,14 @@ function UiChip({ theme, label, icon }: { theme: AppTheme; label?: string; icon:
   );
 }
 
-function dropZoneBorderColor(theme: AppTheme, dragging: boolean, hasError: boolean): string {
+function dropZoneBorderColor(dragging: boolean, hasError: boolean): string {
   if (dragging) return theme.accent;
-  if (hasError) return statusText(theme, "danger");
+  if (hasError) return statusText("danger");
   return theme.border;
 }
 
-const dropZoneStyle = (theme: AppTheme, dragging: boolean, hasError: boolean): CSSProperties => ({
-  border: `1.5px dashed ${dropZoneBorderColor(theme, dragging, hasError)}`,
+const dropZoneStyle = (dragging: boolean, hasError: boolean): CSSProperties => ({
+  border: `1.5px dashed ${dropZoneBorderColor(dragging, hasError)}`,
   borderRadius: 12,
   padding: "1.4rem 1rem",
   background: dragging ? theme.accentSoft : "transparent",
@@ -146,46 +145,9 @@ const dropZoneStyle = (theme: AppTheme, dragging: boolean, hasError: boolean): C
   transition: "border-color 0.15s ease, background 0.15s ease",
 });
 
-const pickButtonStyle = (theme: AppTheme): CSSProperties => ({
-  border: "none",
-  borderRadius: 8,
-  background: theme.accent,
-  color: theme.accentOn,
-  fontFamily: "inherit",
-  fontWeight: 800,
-  fontSize: "0.8rem",
-  padding: "0.5rem 1rem",
-  cursor: "pointer",
-});
+const changeFileButtonStyle: CSSProperties = { alignSelf: "flex-start", fontSize: "0.78rem", whiteSpace: "nowrap" };
 
-const applyButtonStyle = (theme: AppTheme): CSSProperties => ({
-  border: "none",
-  borderRadius: 8,
-  background: theme.accent,
-  color: theme.accentOn,
-  fontFamily: "inherit",
-  fontWeight: 800,
-  fontSize: "0.8rem",
-  padding: "0.5rem 0.9rem",
-  cursor: "pointer",
-});
-
-const changeFileButtonStyle = (theme: AppTheme): CSSProperties => ({
-  alignSelf: "flex-start",
-  background: "none",
-  border: "none",
-  padding: 0,
-  font: "inherit",
-  fontSize: "0.78rem",
-  fontWeight: 700,
-  color: theme.muted,
-  textDecoration: "underline",
-  textUnderlineOffset: "2px",
-  whiteSpace: "nowrap",
-  cursor: "pointer",
-});
-
-const summaryCardStyle = (theme: AppTheme): CSSProperties => ({
+const summaryCardStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 10,
   padding: "0.9rem 1rem",
@@ -193,22 +155,22 @@ const summaryCardStyle = (theme: AppTheme): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap: "0.7rem",
-});
+};
 
-const warningNoticeStyle = (theme: AppTheme): CSSProperties => ({
+const warningNoticeStyle: CSSProperties = {
   display: "flex",
   gap: "0.4rem",
   fontSize: "0.75rem",
   fontWeight: 700,
   lineHeight: 1.4,
-  color: statusText(theme, "warning"),
-  border: `1px solid ${statusText(theme, "warning")}44`,
-  background: `${statusText(theme, "warning")}14`,
+  color: statusText("warning"),
+  border: `1px solid ${statusText("warning")}44`,
+  background: `${statusText("warning")}14`,
   borderRadius: 8,
   padding: "0.5rem 0.6rem",
-});
+};
 
-const diffToggleStyle = (theme: AppTheme): CSSProperties => ({
+const diffToggleStyle: CSSProperties = {
   background: "none",
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
@@ -223,9 +185,9 @@ const diffToggleStyle = (theme: AppTheme): CSSProperties => ({
   justifyContent: "space-between",
   alignItems: "center",
   gap: "0.5rem",
-});
+};
 
-const diffRowStyle = (theme: AppTheme): CSSProperties => ({
+const diffRowStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "1fr 5.5rem 5.5rem",
   gap: "0.4rem 0.6rem",
@@ -233,7 +195,7 @@ const diffRowStyle = (theme: AppTheme): CSSProperties => ({
   fontSize: "0.75rem",
   padding: "0.35rem 0",
   borderTop: `1px solid ${theme.border}`,
-});
+};
 
 /** Right-aligned, tabular-figure cell so the digit columns stack cleanly. */
 const diffValueCellStyle: CSSProperties = {
@@ -243,11 +205,11 @@ const diffValueCellStyle: CSSProperties = {
 };
 
 /** The static "how to export from MapleScouter" instructions. */
-function HowToBox({ theme }: { theme: AppTheme }) {
+function HowToBox() {
   const liStyle: CSSProperties = { fontSize: "0.8rem", color: theme.text, lineHeight: 1.5 };
   return (
-    <div style={howToBoxStyle(theme)}>
-      <div style={{ ...labelStyle(theme), marginBottom: "0.5rem" }}>How to get the file</div>
+    <div style={howToBoxStyle}>
+      <div style={{ ...labelStyle, marginBottom: "0.5rem" }}>How to get the file</div>
       <ol style={{ margin: 0, paddingLeft: "1.1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         <li style={liStyle}>
           Go to{" "}
@@ -261,11 +223,11 @@ function HowToBox({ theme }: { theme: AppTheme }) {
           </a>
         </li>
         <li style={liStyle}>
-          Click <UiChip theme={theme} label="Save Preset" icon={<SavePresetIcon color={theme.text} />} />
+          Click <UiChip label="Save Preset" icon={<SavePresetIcon color={theme.text} />} />
         </li>
         <li style={liStyle}>
           Click the export icon{" "}
-          <UiChip theme={theme} icon={<ExportPresetIcon color={theme.text} />} />
+          <UiChip icon={<ExportPresetIcon color={theme.text} />} />
           {" "}for the preset that matches this character.
         </li>
       </ol>
@@ -275,8 +237,7 @@ function HowToBox({ theme }: { theme: AppTheme }) {
 
 /** The upload target: a drop zone with a file picker, or, after a rejected upload, the same
  *  zone with the error shown inside it and a retry button. */
-function UploadZone({ theme, dragging, error, errorClassName, onPick, onDragOver, onDragLeave, onDrop }: {
-  theme: AppTheme;
+function UploadZone({ dragging, error, errorClassName, onPick, onDragOver, onDragLeave, onDrop }: {
   dragging: boolean;
   error: MapleScouterImportError | null;
   errorClassName: string | undefined;
@@ -286,20 +247,20 @@ function UploadZone({ theme, dragging, error, errorClassName, onPick, onDragOver
   onDrop: (e: DragEvent<HTMLDivElement>) => void;
 }) {
   return (
-    <div style={dropZoneStyle(theme, dragging, error !== null)} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+    <div style={dropZoneStyle(dragging, error !== null)} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
       {error ? (
         <>
-          <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText(theme, "danger") }}>
+          <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText("danger") }}>
             {errorMessage(error, errorClassName)}
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle(theme)}>Choose another file</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onPick}>Choose another file</button>
         </>
       ) : (
         <>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
             Drop your <code style={{ fontSize: "0.78rem" }}>scouter-preset-....json</code> here
           </p>
-          <button type="button" onClick={onPick} style={pickButtonStyle(theme)}>Choose file</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onPick}>Choose file</button>
         </>
       )}
     </div>
@@ -308,11 +269,11 @@ function UploadZone({ theme, dragging, error, errorClassName, onPick, onDragOver
 
 /** Collapsible "N values in this preset differ from your saved data" panel, shown when the
  *  character being imported onto already has its own MapleScouter data that disagrees. */
-function DiffPanel({ theme, diffs }: { theme: AppTheme; diffs: ImportFieldDiff[] }) {
+function DiffPanel({ diffs }: { diffs: ImportFieldDiff[] }) {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <button type="button" onClick={() => setOpen((v) => !v)} style={diffToggleStyle(theme)}>
+      <button type="button" onClick={() => setOpen((v) => !v)} style={diffToggleStyle}>
         <span>
           {diffs.length} {diffs.length === 1 ? "value in this MapleScouter preset differs" : "values in this MapleScouter preset differ"} from your saved data
         </span>
@@ -320,13 +281,13 @@ function DiffPanel({ theme, diffs }: { theme: AppTheme; diffs: ImportFieldDiff[]
       </button>
       {open && (
         <div style={{ marginTop: "0.4rem" }}>
-          <div style={{ ...diffRowStyle(theme), borderTop: "none", fontWeight: 800, color: theme.muted }}>
+          <div style={{ ...diffRowStyle, borderTop: "none", fontWeight: 800, color: theme.muted }}>
             <span />
             <span style={diffValueCellStyle}>Yours</span>
             <span style={diffValueCellStyle}>Import</span>
           </div>
           {diffs.map((d) => (
-            <div key={d.label} style={diffRowStyle(theme)}>
+            <div key={d.label} style={diffRowStyle}>
               <span style={{ color: theme.text, fontWeight: 700 }}>{d.label}</span>
               <span style={{ ...diffValueCellStyle, color: theme.muted }}>{d.mine}</span>
               <span style={{ ...diffValueCellStyle, color: theme.text, fontWeight: 700 }}>{d.imported}</span>
@@ -339,7 +300,7 @@ function DiffPanel({ theme, diffs }: { theme: AppTheme; diffs: ImportFieldDiff[]
 }
 
 export default function MapleScouterImportStep({
-  theme, stepNumber, totalSteps, jobName = "", characterLevel,
+  stepNumber, totalSteps, jobName = "", characterLevel,
   characterRoster, confirmedCharacterName, confirmedWorldId, worldScouterLegion,
   value, onChange, onBack, onNext, onFinish, onImport,
 }: MapleScouterImportStepProps) {
@@ -362,7 +323,7 @@ export default function MapleScouterImportStep({
   // Re-parse a resumed draft's stored JSON once on mount so its summary card shows again
   // without re-uploading (the file name itself isn't persisted, only its contents).
   const [initialParse] = useState(() =>
-    value.trim() ? parseMapleScouterExport(value.trim(), parseCtx) : null,
+    value?.trim() ? parseMapleScouterExport(value.trim(), parseCtx) : null,
   );
   const [result, setResult] = useState<MapleScouterImportResult | null>(
     initialParse?.ok ? initialParse : null,
@@ -430,7 +391,6 @@ export default function MapleScouterImportStep({
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel="Import from MapleScouter"
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -442,11 +402,10 @@ export default function MapleScouterImportStep({
       nextVariant="quiet"
     >
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: 520 }}>
-        <HowToBox theme={theme} />
+        <HowToBox />
 
         {showDropZone && (
           <UploadZone
-            theme={theme}
             dragging={dragging}
             error={error}
             errorClassName={errorClassName}
@@ -460,7 +419,7 @@ export default function MapleScouterImportStep({
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileChange} style={{ display: "none" }} />
 
         {result && (
-          <div style={summaryCardStyle(theme)}>
+          <div style={summaryCardStyle}>
             <div>
               <div style={{ fontSize: "0.95rem", fontWeight: 800, color: theme.text }}>
                 {result.className} &middot; Lv. {result.level}
@@ -469,20 +428,20 @@ export default function MapleScouterImportStep({
                 {result.label ? `Preset: ${result.label}` : fileName ?? "Uploaded file"}
               </div>
             </div>
-            <button type="button" onClick={() => fileInputRef.current?.click()} style={changeFileButtonStyle(theme)}>
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="link-btn" style={changeFileButtonStyle}>
               Choose a different file
             </button>
 
             {result.warnings.map((w) => (
-              <div key={w.id} style={warningNoticeStyle(theme)}>
+              <div key={w.id} style={warningNoticeStyle}>
                 <span aria-hidden="true">⚠</span>
                 <span>{w.message}</span>
               </div>
             ))}
 
-            {diffs.length > 0 && <DiffPanel theme={theme} diffs={diffs} />}
+            {diffs.length > 0 && <DiffPanel diffs={diffs} />}
 
-            <button type="button" onClick={handleApply} style={applyButtonStyle(theme)}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleApply}>
               {applied ? "Applied" : "Use these values and continue"}
             </button>
           </div>

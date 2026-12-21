@@ -10,10 +10,13 @@ const nextConfig = {
   // /characters became the Characters hub and the directory moved to /characters/directory.
   // Links from before the move (bookmarks, the home page, shared profile links) carry the
   // directory's own query, so those go straight there; the query string passes through.
+  // Card QR codes hold mapledoro.com/i#<data>, a short path to keep the QR small. The browser
+  // carries the part after the # across the redirect itself; it never reaches the server.
   async redirects() {
     return [
       { source: "/characters", has: [{ type: "query", key: "character" }], destination: "/characters/directory", permanent: false },
       { source: "/characters", has: [{ type: "query", key: "action" }], destination: "/characters/directory", permanent: false },
+      { source: "/i", destination: "/characters/view", permanent: false },
     ];
   },
   async headers() {
@@ -27,6 +30,14 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
         ],
+      },
+      // Files in public/ go out with max-age=0, so the browser asks again on every use. The logo
+      // is on every page and the infographics are large; a day is short enough that a replaced
+      // file still shows up promptly. Not the data files: those change with a patch and must
+      // not be a day stale.
+      {
+        source: "/:dir(icons|infographics)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
     ];
   },

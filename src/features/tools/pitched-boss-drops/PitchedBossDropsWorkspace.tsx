@@ -6,11 +6,9 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ItemIcon } from "./pitched-boss-ui";
-import { toolStyles } from "../tool-styles";
 import { controlHeightStyle } from "../shared-styles";
 import { formatShortDate } from "../date";
 import { ItemIcon as ResourceItemIcon } from "../../../components/ResourceImage";
-import type { AppTheme } from "../../../components/themes";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import {
@@ -27,6 +25,8 @@ import { DROP_CATEGORIES, DROP_ITEMS, DROP_ITEMS_BY_ID, type DropItem } from "./
 import LogDropDialog, { type LogDropPayload } from "./LogDropDialog";
 import { ActionButton } from "../shared-ui";
 import type { PitchedBossDrop } from "./types";
+import { theme } from "../../../components/themes";
+import "./PitchedBossDropsWorkspace.css";
 
 const PitchedBossCharts = dynamic(() => import("./PitchedBossCharts"), {
   ssr: false,
@@ -112,30 +112,24 @@ function writeStore(store: PitchedBossDropsStore): void {
 /* ------------------------------------------------------------------ */
 
 // Colors + context sizing; static settings come from the `.tool-select` class.
-function filterSelectStyle(theme: AppTheme): CSSProperties {
-  return { ...toolStyles(theme).selectStyle, ...controlHeightStyle };
-}
+const filterSelectStyle: CSSProperties = { background: theme.timerBg, borderColor: theme.border, color: theme.text, ...controlHeightStyle };
 
-function thStyle(theme: AppTheme): CSSProperties {
-  return {
-    textAlign: "left" as const,
-    padding: "0.5rem 0.75rem",
-    color: theme.muted,
-    fontWeight: 700,
-    fontSize: "0.75rem",
-    textTransform: "uppercase" as const,
-    letterSpacing: "0.04em",
-  };
-}
+const thStyle: CSSProperties = {
+  textAlign: "left" as const,
+  padding: "0.5rem 0.75rem",
+  color: theme.muted,
+  fontWeight: 700,
+  fontSize: "0.75rem",
+  textTransform: "uppercase" as const,
+  letterSpacing: "0.04em",
+};
 
-function tdStyle(theme: AppTheme): CSSProperties {
-  return {
-    padding: "0.5rem 0.75rem",
-    color: theme.text,
-    fontSize: "0.82rem",
-    verticalAlign: "middle",
-  };
-}
+const tdStyle: CSSProperties = {
+  padding: "0.5rem 0.75rem",
+  color: theme.text,
+  fontSize: "0.82rem",
+  verticalAlign: "middle",
+};
 
 /* ------------------------------------------------------------------ */
 /*  Filters & sorting                                                  */
@@ -254,7 +248,7 @@ function droughtLabel(days: number | null): string {
 
 /** One tinted strip holding the run of headline numbers. Separate bordered cards for
  *  each would nest a card inside the panel card. */
-function StatStrip({ theme, stats }: { theme: AppTheme; stats: DropStats }) {
+function StatStrip({ stats }: { stats: DropStats }) {
   // Every value sits in a row of the same height, so the labels underneath share one
   // baseline whether the value is a number or an icon beside a name.
   const valueRow: CSSProperties = {
@@ -319,11 +313,9 @@ function StatStrip({ theme, stats }: { theme: AppTheme; stats: DropStats }) {
 /** Every trackable item as a tile with its count, so the drops read as a collection
  *  rather than as rows. Items not yet dropped stay visible but dimmed. */
 function CollectionGrid({
-  theme,
   counts,
   categoryFilter,
 }: {
-  theme: AppTheme;
   counts: Map<string, number>;
   categoryFilter: string;
 }) {
@@ -400,13 +392,11 @@ function CollectionGrid({
 /* ------------------------------------------------------------------ */
 
 function NoteEditor({
-  theme,
   initial,
   label,
   onCommit,
   onCancel,
 }: {
-  theme: AppTheme;
   initial: string;
   label: string;
   onCommit: (next: string) => void;
@@ -447,12 +437,10 @@ function NoteEditor({
 }
 
 function NoteCell({
-  theme,
   drop,
   name,
   onNote,
 }: {
-  theme: AppTheme;
   drop: PitchedBossDrop;
   name: string;
   onNote: (id: string, note: string) => void;
@@ -462,9 +450,8 @@ function NoteCell({
 
   if (editing) {
     return (
-      <td style={tdStyle(theme)}>
+      <td style={tdStyle}>
         <NoteEditor
-          theme={theme}
           initial={drop.note ?? ""}
           label={label}
           onCommit={(next) => {
@@ -478,7 +465,7 @@ function NoteCell({
   }
 
   return (
-    <td style={tdStyle(theme)}>
+    <td style={tdStyle}>
       <button
         type="button"
         className="btn-reset pbd-note"
@@ -505,14 +492,12 @@ function NoteCell({
 /* ------------------------------------------------------------------ */
 
 function SortableTh({
-  theme,
   label,
   sortKey,
   sort,
   onSort,
   width,
 }: {
-  theme: AppTheme;
   label: string;
   sortKey: SortKey;
   sort: Sort;
@@ -532,7 +517,7 @@ function SortableTh({
       scope="col"
       aria-sort={ariaSort}
       style={{
-        ...thStyle(theme),
+        ...thStyle,
         ...(width ? { width } : {}),
         padding: 0,
         whiteSpace: "nowrap",
@@ -569,14 +554,12 @@ function SortableTh({
 }
 
 function DropLogTable({
-  theme,
   drops,
   sort,
   onSort,
   onNote,
   onDelete,
 }: {
-  theme: AppTheme;
   drops: PitchedBossDrop[];
   sort: Sort;
   onSort: (key: SortKey) => void;
@@ -591,12 +574,12 @@ function DropLogTable({
       >
         <thead>
           <tr>
-            <SortableTh theme={theme} label="Date" sortKey="date" sort={sort} onSort={onSort} width={110} />
-            <SortableTh theme={theme} label="Item" sortKey="item" sort={sort} onSort={onSort} />
-            <SortableTh theme={theme} label="Character" sortKey="character" sort={sort} onSort={onSort} />
-            <SortableTh theme={theme} label="CH" sortKey="channel" sort={sort} onSort={onSort} width={64} />
-            <th scope="col" style={thStyle(theme)}>Note</th>
-            <th scope="col" style={{ ...thStyle(theme), width: 44 }}>
+            <SortableTh label="Date" sortKey="date" sort={sort} onSort={onSort} width={110} />
+            <SortableTh label="Item" sortKey="item" sort={sort} onSort={onSort} />
+            <SortableTh label="Character" sortKey="character" sort={sort} onSort={onSort} />
+            <SortableTh label="CH" sortKey="channel" sort={sort} onSort={onSort} width={64} />
+            <th scope="col" style={thStyle}>Note</th>
+            <th scope="col" style={{ ...thStyle, width: 44 }}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -610,21 +593,20 @@ function DropLogTable({
                 key={drop.id}
                 style={{ background: index % 2 === 1 ? theme.timerBg : "transparent" }}
               >
-                <td style={{ ...tdStyle(theme), color: theme.muted, whiteSpace: "nowrap" }}>
+                <td style={{ ...tdStyle, color: theme.muted, whiteSpace: "nowrap" }}>
                   {formatShortDate(Date.parse(`${drop.date}T00:00:00Z`))}
                 </td>
-                <td style={{ ...tdStyle(theme), fontWeight: 700 }}>
+                <td style={{ ...tdStyle, fontWeight: 700 }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                     {item && <ItemIcon id={item.itemId} />}
                     {name}
                   </span>
                 </td>
-                <td style={tdStyle(theme)}>{drop.characterName}</td>
-                <td style={{ ...tdStyle(theme), color: theme.muted }}>{drop.channel}</td>
-                <NoteCell theme={theme} drop={drop} name={name} onNote={onNote} />
-                <td style={tdStyle(theme)}>
+                <td style={tdStyle}>{drop.characterName}</td>
+                <td style={{ ...tdStyle, color: theme.muted }}>{drop.channel}</td>
+                <NoteCell drop={drop} name={name} onNote={onNote} />
+                <td style={tdStyle}>
                   <ConfirmButton
-                    theme={theme}
                     label="✕"
                     ariaLabel={`Delete ${name} drop`}
                     title="Delete this drop?"
@@ -658,7 +640,6 @@ function DropLogTable({
 /** Title block and toolbar are separate groups of matching height, so they centre
  *  against each other instead of a lone heading floating beside 34px controls. */
 function LogPanelHeader({
-  theme,
   shownCount,
   totalCount,
   filters,
@@ -666,7 +647,6 @@ function LogPanelHeader({
   characterNames,
   onLog,
 }: {
-  theme: AppTheme;
   shownCount: number;
   totalCount: number;
   filters: Filters;
@@ -678,7 +658,7 @@ function LogPanelHeader({
   return (
     <div className="pbd-log-header">
       <div className="pbd-log-title">
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>
           Drop Log
         </h2>
         <div className="tool-field-label" style={{ color: theme.muted, marginTop: 2 }}>
@@ -690,7 +670,7 @@ function LogPanelHeader({
           className="tool-select"
           value={filters.character}
           onChange={(e) => setFilters({ ...filters, character: e.target.value })}
-          style={filterSelectStyle(theme)}
+          style={filterSelectStyle}
           aria-label="Filter by character"
         >
           <option value="all">All characters</option>
@@ -704,7 +684,7 @@ function LogPanelHeader({
           className="tool-select"
           value={filters.category}
           onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-          style={filterSelectStyle(theme)}
+          style={filterSelectStyle}
           aria-label="Filter by category"
         >
           <option value="all">All categories</option>
@@ -717,7 +697,6 @@ function LogPanelHeader({
         {/* Same height token as the selects. A bare `height` would be content-box
             against actionBtnBase's 1px border and render 2px taller than they do. */}
         <ActionButton
-          theme={theme}
           label="+ Log a Drop"
           onClick={onLog}
           style={{ ...controlHeightStyle, padding: "0 1rem", whiteSpace: "nowrap" }}
@@ -727,17 +706,14 @@ function LogPanelHeader({
   );
 }
 
-function emptyMessageStyle(theme: AppTheme): CSSProperties {
-  return {
-    textAlign: "center",
-    color: theme.muted,
-    fontSize: "0.9rem",
-    padding: "1.5rem 0",
-  };
-}
+const emptyMessageStyle: CSSProperties = {
+  textAlign: "center",
+  color: theme.muted,
+  fontSize: "0.9rem",
+  padding: "1.5rem 0",
+};
 
 function LogPanelBody({
-  theme,
   totalCount,
   drops,
   sort,
@@ -745,7 +721,6 @@ function LogPanelBody({
   onNote,
   onDelete,
 }: {
-  theme: AppTheme;
   totalCount: number;
   drops: PitchedBossDrop[];
   sort: Sort;
@@ -755,17 +730,16 @@ function LogPanelBody({
 }) {
   if (totalCount === 0) {
     return (
-      <div style={emptyMessageStyle(theme)}>
+      <div style={emptyMessageStyle}>
         No drops logged yet. Click “Log a Drop” to record your first one.
       </div>
     );
   }
   if (drops.length === 0) {
-    return <div style={emptyMessageStyle(theme)}>No drops match the current filters.</div>;
+    return <div style={emptyMessageStyle}>No drops match the current filters.</div>;
   }
   return (
     <DropLogTable
-      theme={theme}
       drops={drops}
       sort={sort}
       onSort={onSort}
@@ -775,7 +749,7 @@ function LogPanelBody({
   );
 }
 
-function NoCharactersState({ theme }: { theme: AppTheme }) {
+function NoCharactersState() {
   return (
     <div
       style={{
@@ -845,7 +819,7 @@ function NoCharactersState({ theme }: { theme: AppTheme }) {
 /*  Main workspace                                                     */
 /* ------------------------------------------------------------------ */
 
-export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }) {
+export default function PitchedBossDropsWorkspace() {
   const mounted = useMounted();
 
   const [drops, setDrops] = useState<PitchedBossDrop[]>(() => readStore().drops);
@@ -855,22 +829,16 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
 
   // Reads localStorage, so it stays out of the render path: without this every note
   // edit and sort click re-parsed the whole character store.
-  const characters: StoredCharacterRecord[] = useMemo(
-    () => (mounted ? selectCharactersList(readCharactersStore()) : []),
-    [mounted],
-  );
+  const characters: StoredCharacterRecord[] = mounted ? selectCharactersList(readCharactersStore()) : [];
 
   // Filtering and sorting stay separate: only the table cares about sort order, and
   // deriving the summary from sorted rows let a column click reshuffle a tie.
   const visibleDrops = useMemo(() => applyFilters(drops, filters), [drops, filters]);
-  const sortedDrops = useMemo(() => sortDrops(visibleDrops, sort), [visibleDrops, sort]);
+  const sortedDrops = sortDrops(visibleDrops, sort);
 
-  const characterNames = useMemo(
-    () => Array.from(new Set(drops.map((d) => d.characterName))).sort((a, b) => a.localeCompare(b)),
-    [drops],
-  );
+  const characterNames = Array.from(new Set(drops.map((d) => d.characterName))).sort((a, b) => a.localeCompare(b));
 
-  const stats = useMemo(() => computeStats(visibleDrops), [visibleDrops]);
+  const stats = computeStats(visibleDrops);
 
   const collectionCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -917,89 +885,30 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
   if (!mounted) return null;
 
   const hasCharacters = characters.length > 0;
-  const panelStyle = toolStyles(theme).sectionPanel;
+  const panelStyle = { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" };
 
   return (
     <div className="page-content">
-      <style>{`
-        .pbd-note:hover, .pbd-note:focus-visible { background: ${theme.timerBg}; }
-        .pbd-table tbody tr:last-child td { border-bottom: none; }
-
-        /* Keeps the columns readable rather than crushed. The wrapper's
-           overflow-x: auto scrolls it on a narrow screen. */
-        .pbd-table { min-width: 720px; }
-
-        .pbd-stat-strip {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1.25rem 3rem;
-          border-radius: 10px;
-          padding: 1rem 1.25rem;
-        }
-
-        .pbd-log-header {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin-bottom: 0.85rem;
-        }
-        .pbd-log-title { margin-right: auto; }
-        .pbd-log-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-        /* A flex item's automatic minimum size is its min-content width, and a
-           select's min-content is its widest option, so a long character name
-           would push the row wider than the screen instead of shrinking it. */
-        .pbd-log-controls > * { min-width: 0; }
-
-        /* Four stats ragged-wrap into an uneven second line well before they run out
-           of room, so hand them an even grid instead of letting flex break them up. */
-        @media (max-width: 700px) {
-          .pbd-stat-strip {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1rem;
-          }
-        }
-
-        /* Title above the controls, controls still side by side: stacking all three
-           full-width this early wastes most of the row. The upper bound matters:
-           once the row becomes a column below 560px, a flex-basis is read as the
-           item's *height*, which stretched every select to 140px tall. */
-        @media (max-width: 860px) and (min-width: 561px) {
-          .pbd-log-controls > .tool-select { flex: 1 1 140px; }
-        }
-
-        @media (max-width: 860px) {
-          .pbd-log-header { flex-direction: column; align-items: stretch; }
-          .pbd-log-title { margin-right: 0; }
-        }
-
-        @media (max-width: 560px) {
-          .pbd-log-controls { flex-direction: column; }
-          .pbd-log-controls > * { width: 100%; }
-        }
-      `}</style>
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Drop Tracker"
           description="Your rare boss drop history, charted by item and by month."
         />
 
         {!hasCharacters ? (
           <div className="fade-in panel-card" style={panelStyle}>
-            <NoCharactersState theme={theme} />
+            <NoCharactersState />
           </div>
         ) : (
           <>
             {drops.length > 0 && (
               <div className="fade-in panel-card" style={panelStyle}>
-                <StatStrip theme={theme} stats={stats} />
+                <StatStrip stats={stats} />
               </div>
             )}
 
             <div className="fade-in panel-card" style={panelStyle}>
               <LogPanelHeader
-                theme={theme}
                 shownCount={visibleDrops.length}
                 totalCount={drops.length}
                 filters={filters}
@@ -1008,7 +917,6 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
                 onLog={() => setDialogOpen(true)}
               />
               <LogPanelBody
-                theme={theme}
                 totalCount={drops.length}
                 drops={sortedDrops}
                 sort={sort}
@@ -1020,9 +928,8 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
 
             {drops.length > 0 && (
               <div className="fade-in panel-card" style={panelStyle}>
-                <h2 className="tool-panel-title" style={{ color: theme.text }}>Collection</h2>
+                <h2 className="tool-panel-title">Collection</h2>
                 <CollectionGrid
-                  theme={theme}
                   counts={collectionCounts}
                   categoryFilter={filters.category}
                 />
@@ -1031,7 +938,7 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
 
             {/* Unsorted, so a column click can't reorder the chart's legend either. */}
             {visibleDrops.length > 0 && (
-              <PitchedBossCharts theme={theme} drops={visibleDrops} />
+              <PitchedBossCharts drops={visibleDrops} />
             )}
           </>
         )}
@@ -1039,7 +946,6 @@ export default function PitchedBossDropsWorkspace({ theme }: { theme: AppTheme }
 
       {dialogOpen && (
         <LogDropDialog
-          theme={theme}
           characters={characters}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleAdd}

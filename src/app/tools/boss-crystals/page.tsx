@@ -9,7 +9,7 @@ import BossCrystalsWorkspace from "../../../features/tools/boss-crystals/BossCry
 export default function BossCrystalsPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <BossCrystalsWorkspace theme={theme} />}
+      <BossCrystalsWorkspace />
     </AppShell>
   );
 }

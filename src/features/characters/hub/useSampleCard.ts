@@ -11,15 +11,6 @@ import { renderCharacterCard } from "../share/cardRender";
 const SAMPLE_QR_TEXT = "https://mapledoro.com/";
 const DORO = "/icons/doro.png";
 
-async function linkQrModules(text: string): Promise<boolean[][]> {
-  const { default: qrcode } = await import("qrcode-generator");
-  const qr = qrcode(0, "L");
-  qr.addData(text, "Byte");
-  qr.make();
-  const n = qr.getModuleCount();
-  return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (__, c) => qr.isDark(r, c)));
-}
-
 async function renderSampleCard(): Promise<string> {
   const png = await renderCharacterCard({
     ign: "Doro",
@@ -33,7 +24,7 @@ async function renderSampleCard(): Promise<string> {
     classArtUrl: DORO,
     scouter: 6767,
     date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-    qr: { modules: await linkQrModules(SAMPLE_QR_TEXT) },
+    qr: [{ text: SAMPLE_QR_TEXT, mode: "Byte" }],
   });
   // A data URL rather than an object URL: it lives for the whole page anyway (see below), and a
   // data URL has nothing to release.

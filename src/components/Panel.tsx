@@ -1,20 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 /** Dashboard panel shell with a themed surface/border and an optional standard
  *  header row (icon + title + right-aligned slot). Panels
  *  with a nonstandard header (status line, filter row) omit `title` and
  *  render their own header as children. */
 export default function Panel({
-  theme,
   icon,
   title,
   headerRight,
   children,
 }: {
-  theme: AppTheme;
   icon?: string;
   title?: string;
   headerRight?: ReactNode;

@@ -1,4 +1,4 @@
-import { inkOn, type AppTheme, type ColorMode } from "./themes";
+import { cssVariables, inkOn, type ColorMode } from "./themes";
 
 // Status colors carry the same split as the accent tokens: a `fill` is one hex
 // shared by both color modes, so it can never also be the text color (a hex dark
@@ -40,12 +40,21 @@ export const STATUS: Record<StatusKind, { fill: string; on: string }> = {
 // needed a LIGHTER orange (#d5630b) since the fill only clears ~3.3-3.9:1 on dark surfaces (same
 // pattern as severe). For Boss Clear's tier colors -- see BossClearGrid.tsx's chipTagColor
 // and bossClearFormula.ts's ClearColorTier mapping.
-const STATUS_TEXT: Record<ColorMode, Record<"success" | "danger" | "warning" | "info" | "critical" | "severe", string>> = {
+const STATUS_TEXT: Record<ColorMode, Record<StatusKind, string>> = {
   light: { success: "#00824f", danger: "#d82a31", warning: "#a15a04", info: "#0b62ef", critical: "#b8550a", severe: "#9436ec" },
   dark: { success: "#10b981", danger: "#ef4544", warning: "#d97706", info: "#3b82f6", critical: "#d5630b", severe: "#ab60f0" },
 };
 
-/** Status-colored *text* on a neutral surface, per color mode — like `accentText`. */
-export function statusText(theme: AppTheme, kind: "success" | "danger" | "warning" | "info" | "critical" | "severe"): string {
-  return STATUS_TEXT[theme.colorMode][kind];
+/** Status-colored *text* on a neutral surface, like `accentText`. A CSS variable,
+ *  so the color mode picks the value. */
+export function statusText(kind: StatusKind): string {
+  return `var(--status-${kind})`;
 }
+
+/** The variables behind `statusText`, rendered next to `THEME_CSS`. */
+export const STATUS_CSS = (["light", "dark"] as const)
+  .map((mode) => {
+    const tokens = Object.fromEntries(Object.entries(STATUS_TEXT[mode]).map(([kind, color]) => [`status-${kind}`, color]));
+    return `:root[data-mode="${mode}"]{${cssVariables(tokens)}}`;
+  })
+  .join("\n");

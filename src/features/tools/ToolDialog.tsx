@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "../../components/themes";
 import { Z } from "./zIndex";
+import { theme } from "../../components/themes";
 
 // One backdrop dim shared by every tool dialog, so multi-step flows (name then
 // tasks/bosses) don't flicker between two different opacities.
@@ -19,7 +19,7 @@ const overlayStyle: CSSProperties = {
   padding: "1rem",
 };
 
-function panelStyle(theme: AppTheme, maxWidth: number): CSSProperties {
+function panelStyle(maxWidth: number): CSSProperties {
   return {
     background: theme.panel,
     border: `1px solid ${theme.border}`,
@@ -51,7 +51,6 @@ function focusableWithin(root: HTMLElement): HTMLElement[] {
  * region flexes and scrolls (wrap it in `.tool-dialog-scroll`).
  */
 export function ToolDialog({
-  theme,
   title,
   description,
   onClose,
@@ -59,7 +58,6 @@ export function ToolDialog({
   children,
   maxWidth = 600,
 }: {
-  theme: AppTheme;
   title: ReactNode;
   description?: ReactNode;
   onClose: () => void;
@@ -128,7 +126,7 @@ export function ToolDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        style={panelStyle(theme, maxWidth)}
+        style={panelStyle(maxWidth)}
       >
         <div
           id={titleId}

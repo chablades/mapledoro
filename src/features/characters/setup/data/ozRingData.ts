@@ -43,7 +43,7 @@ const WEAPON_JUMP_ICON_BY_STAT: Record<MainStatId, string> = {
 };
 
 /** The class's Weapon Jump ring variant: its display label and item icon id. */
-export interface OzWeaponJumpVariant {
+interface OzWeaponJumpVariant {
   /** Display label, e.g. "Weapon Jump I". */
   label: string;
   /** Item icon id for this variant. */
@@ -66,26 +66,7 @@ export interface OzRingsDraft {
   levels: Partial<Record<OzRingId, string>>;
 }
 
-function emptyOzRingsDraft(): OzRingsDraft {
-  return { levels: {} };
-}
-
-export function parseOzRingsDraft(value: string): OzRingsDraft {
-  if (!value) return emptyOzRingsDraft();
-  try {
-    const parsed = JSON.parse(value) as Partial<OzRingsDraft>;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return { levels: parsed.levels ?? {} };
-    }
-  } catch {
-    // fall through
-  }
-  return emptyOzRingsDraft();
-}
-
-export function serializeOzRingsDraft(draft: OzRingsDraft): string {
-  return JSON.stringify(draft);
-}
+export const EMPTY_OZ_RINGS_DRAFT: OzRingsDraft = { levels: {} };
 
 /** Strips non-digits and caps the raw input at that ring's max level. */
 export function sanitizeOzRingLevel(ring: OzRingId, raw: string): string {
@@ -142,7 +123,7 @@ export function convertOzRingsDraftToOverrideLevels(draft: OzRingsDraft): Partia
  *  reading only the surviving ring levels, and clamps to each ring's current max so a
  *  pre-consolidation Weapon Jump level above 4 shows as 4. */
 export function storedOzRingsToOzRingsDraft(stored: StoredOzRings | undefined): OzRingsDraft {
-  if (!stored) return emptyOzRingsDraft();
+  if (!stored) return EMPTY_OZ_RINGS_DRAFT;
   const levels: Partial<Record<OzRingId, string>> = {};
   for (const ring of ALL_RING_IDS) {
     const lvl = parseOzRingLevel(ring, String(stored.levels[ring] ?? ""));

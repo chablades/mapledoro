@@ -1,0 +1,2 @@
+.tool-add-card { transition: border-color 0.15s, background 0.15s; cursor: pointer; }
+.tool-add-card:hover { border-color: var(--accent) !important; background: var(--accent-soft) !important; }

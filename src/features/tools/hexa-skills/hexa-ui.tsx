@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../components/themes";
 import { resourceImageUrl } from "../../../lib/mapleResource";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ToolNumberInput } from "../shared-ui";
@@ -10,6 +9,7 @@ import { HEXA_STAT_SKILLS, type HexaSkillDef, type HexaClassDef } from "./hexa-c
 import type { SkillCostSummary, SectionCost } from "./useHexaSkillsState";
 import { MAX_SKILL_LEVEL } from "./hexa-costs";
 import { fmtNum } from "./hexa-format";
+import { theme } from "../../../components/themes";
 
 // ── Skill Icon ───────────────────────────────────────────────────────────────
 
@@ -34,6 +34,13 @@ const skillNameOverflow: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+// Skill and mastery sections sit two to a row.
+const halfPanelStyle: React.CSSProperties = {
+  flex: "1 1 45%",
+  minWidth: "280px",
+  marginBottom: 0,
+};
+
 const rowLabelStyle: React.CSSProperties = {
   fontSize: "0.75rem",
   fontWeight: 600,
@@ -49,7 +56,7 @@ const masteryNameStyle: React.CSSProperties = {
 
 // Renders the in-game HEXA Matrix icon (haku.network `hexa-skill` id), or an `iconUrl`
 // override when no id exists yet. A missing icon or load error falls back to the initial.
-export function SkillIcon({ iconId, iconUrl, name, theme, size = 32 }: { iconId: string; iconUrl?: string; name: string; theme: AppTheme; size?: number }) {
+export function SkillIcon({ iconId, iconUrl, name, size = 32 }: { iconId: string; iconUrl?: string; name: string; size?: number }) {
   const imgRef = useRef<HTMLImageElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const src = iconUrl ?? (iconId !== "" ? resourceImageUrl("hexa-skill", iconId, "icon.png") : null);
@@ -96,7 +103,7 @@ export function SkillIcon({ iconId, iconUrl, name, theme, size = 32 }: { iconId:
 
 // ── Cost Badge ───────────────────────────────────────────────────────────────
 
-function CostBadge({ cost, theme }: { cost: SkillCostSummary; theme: AppTheme }) {
+function CostBadge({ cost }: { cost: SkillCostSummary; }) {
   if (cost.solErda === 0 && cost.fragments === 0) {
     return (
       <span style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.accentText }}>
@@ -131,8 +138,6 @@ function LevelInput({
   desiredValue,
   onDesiredChange,
   onChange,
-  theme,
-  inputStyle,
 }: {
   /** Names the pair of spinbuttons, which otherwise read as two anonymous
    *  numbers separated by a slash. */
@@ -142,8 +147,6 @@ function LevelInput({
   desiredValue?: number;
   onDesiredChange?: (v: number) => void;
   onChange: (v: number) => void;
-  theme: AppTheme;
-  inputStyle: React.CSSProperties;
 }) {
   const hasDesired = desiredValue !== undefined && onDesiredChange !== undefined;
   const w = hasDesired ? "44px" : "52px";
@@ -167,7 +170,7 @@ function LevelInput({
         onCommittedBlur={(v) => {
           if (hasDesired && desiredValue < v) onDesiredChange(v);
         }}
-        style={{ ...inputStyle, ...levelInputOverride, width: w }}
+        style={{ ...levelInputOverride, width: w }}
       />
       {hasDesired && (
         <>
@@ -180,7 +183,7 @@ function LevelInput({
             aria-label={`${skillName} desired level`}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onDesiredChange}
-            style={{ ...inputStyle, ...levelInputOverride, width: w }}
+            style={{ ...levelInputOverride, width: w }}
           />
         </>
       )}
@@ -192,7 +195,7 @@ function LevelInput({
 
 /** Fill is progress toward the *desired* level, so an untouched skill with no
  *  target reads as empty rather than complete. */
-function SkillProgressBar({ level, max = MAX_SKILL_LEVEL, theme }: { level: number; max?: number; theme: AppTheme }) {
+function SkillProgressBar({ level, max = MAX_SKILL_LEVEL }: { level: number; max?: number; }) {
   const pct = max > 0 ? Math.min(100, (level / max) * 100) : 0;
   return (
     <div
@@ -221,7 +224,7 @@ function SkillProgressBar({ level, max = MAX_SKILL_LEVEL, theme }: { level: numb
 
 // ── Section Header ──────────────────────────────────────────────────────────
 
-function SectionHeader({ title, cost, theme }: { title: string; cost?: SkillCostSummary; theme: AppTheme }) {
+function SectionHeader({ title, cost }: { title: string; cost?: SkillCostSummary; }) {
   return (
     <div
       style={{
@@ -231,10 +234,10 @@ function SectionHeader({ title, cost, theme }: { title: string; cost?: SkillCost
         marginBottom: "4px",
       }}
     >
-      <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+      <h2 className="tool-panel-title" style={{ margin: 0 }}>
         {title}
       </h2>
-      {cost && <CostBadge cost={cost} theme={theme} />}
+      {cost && <CostBadge cost={cost} />}
     </div>
   );
 }
@@ -250,8 +253,6 @@ function SkillRow({
   cost,
   onChange,
   onDesiredLevelChange,
-  theme,
-  inputStyle,
 }: {
   skill: HexaSkillDef;
   /** Small caption above the name, e.g. which skill node this row is. */
@@ -262,8 +263,6 @@ function SkillRow({
   cost: SkillCostSummary;
   onChange: (v: number) => void;
   onDesiredLevelChange?: (v: number) => void;
-  theme: AppTheme;
-  inputStyle: React.CSSProperties;
 }) {
   return (
     <div
@@ -274,7 +273,7 @@ function SkillRow({
         padding: "8px 0",
       }}
     >
-      <SkillIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} theme={theme} />
+      <SkillIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} />
       <div style={{ flex: 1, minWidth: 0 }}>
         {label && <div style={{ ...rowLabelStyle, color: theme.muted }}>{label}</div>}
         <div
@@ -289,8 +288,8 @@ function SkillRow({
         >
           {skill.name}
         </div>
-        <CostBadge cost={cost} theme={theme} />
-        <SkillProgressBar level={level} max={desiredLevel} theme={theme} />
+        <CostBadge cost={cost} />
+        <SkillProgressBar level={level} max={desiredLevel} />
       </div>
       <LevelInput
         skillName={skill.name}
@@ -299,8 +298,6 @@ function SkillRow({
         desiredValue={desiredLevel}
         onDesiredChange={onDesiredLevelChange}
         onChange={onChange}
-        theme={theme}
-        inputStyle={inputStyle}
       />
     </div>
   );
@@ -318,9 +315,6 @@ export function SkillSection({
   sectionCost,
   onLevelChange,
   onDesiredLevelChange,
-  theme,
-  sectionPanel,
-  inputStyle,
 }: {
   title: string;
   skills: HexaSkillDef[];
@@ -332,16 +326,12 @@ export function SkillSection({
   sectionCost: SectionCost;
   onLevelChange: (idx: number, v: number) => void;
   onDesiredLevelChange?: (idx: number, v: number) => void;
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-  inputStyle: React.CSSProperties;
 }) {
   return (
-    <div className="fade-in panel-card" style={sectionPanel}>
+    <div className="tool-panel fade-in panel-card" style={halfPanelStyle}>
       <SectionHeader
         title={title}
         cost={skills.length > 1 ? sectionCost.total : undefined}
-        theme={theme}
       />
       {skills.map((skill, i) => (
         <SkillRow
@@ -354,8 +344,6 @@ export function SkillSection({
           cost={sectionCost.perSkill[i]}
           onChange={(v) => onLevelChange(i, v)}
           onDesiredLevelChange={onDesiredLevelChange ? (v) => onDesiredLevelChange(i, v) : undefined}
-          theme={theme}
-          inputStyle={inputStyle}
         />
       ))}
     </div>
@@ -371,9 +359,6 @@ export function MasterySection({
   sectionCost,
   onLevelChange,
   onDesiredLevelChange,
-  theme,
-  sectionPanel,
-  inputStyle,
 }: {
   classDef: HexaClassDef;
   levels: number[];
@@ -381,20 +366,16 @@ export function MasterySection({
   sectionCost: SectionCost;
   onLevelChange: (idx: number, v: number) => void;
   onDesiredLevelChange?: (idx: number, v: number) => void;
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-  inputStyle: React.CSSProperties;
 }) {
   return (
-    <div className="fade-in panel-card" style={sectionPanel}>
+    <div className="tool-panel fade-in panel-card" style={halfPanelStyle}>
       <SectionHeader
         title={`Mastery (${classDef.mastery.length} nodes)`}
         cost={sectionCost.total}
-        theme={theme}
       />
       {classDef.mastery.map((node, i) => (
         <div key={node.skills[0]} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0" }}>
-          <SkillIcon iconId={node.iconId} iconUrl={node.iconUrl} name={node.skills[0]} theme={theme} />
+          <SkillIcon iconId={node.iconId} iconUrl={node.iconUrl} name={node.skills[0]} />
           <div style={{ flex: 1, minWidth: 0 }}>
             {node.skills.map((skillName) => (
               <div
@@ -404,8 +385,8 @@ export function MasterySection({
                 {skillName}
               </div>
             ))}
-            <CostBadge cost={sectionCost.perSkill[i]} theme={theme} />
-            <SkillProgressBar level={levels[i]} max={desiredLevels?.[i]} theme={theme} />
+            <CostBadge cost={sectionCost.perSkill[i]} />
+            <SkillProgressBar level={levels[i]} max={desiredLevels?.[i]} />
           </div>
           <LevelInput
             skillName={node.skills.join(", ")}
@@ -413,8 +394,6 @@ export function MasterySection({
             desiredValue={desiredLevels?.[i]}
             onDesiredChange={onDesiredLevelChange ? (v) => onDesiredLevelChange(i, v) : undefined}
             onChange={(v) => onLevelChange(i, v)}
-            theme={theme}
-            inputStyle={inputStyle}
           />
         </div>
       ))}
@@ -424,7 +403,6 @@ export function MasterySection({
 
 // ── HEXA Stat Section ────────────────────────────────────────────────────────
 
-// Shape comes from `.tool-check-item`; colors are inline because they're theme values.
 const hexaStatRow: React.CSSProperties = { width: "100%", marginTop: 6, padding: "7px 10px" };
 const hexaStatNote: React.CSSProperties = { margin: "0 0 2px", fontSize: "0.75rem", fontWeight: 600 };
 
@@ -438,18 +416,14 @@ export function HexaStatSection({
   done,
   fromCharacter,
   onChange,
-  theme,
-  sectionPanel,
 }: {
   done: boolean[];
   fromCharacter: boolean[];
   onChange: (idx: number, done: boolean) => void;
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
 }) {
   return (
-    <div className="fade-in panel-card" style={sectionPanel}>
-      <SectionHeader title="HEXA Stat" theme={theme} />
+    <div className="tool-panel fade-in panel-card">
+      <SectionHeader title="HEXA Stat" />
       <p style={{ ...hexaStatNote, color: theme.muted }}>
         Rolled rather than leveled, so the tracker only records whether each node is finished.
       </p>
@@ -459,13 +433,8 @@ export function HexaStatSection({
           <label
             key={skill.name}
             className="tool-check-item"
-            style={{
-              ...hexaStatRow,
-              background: done[i] ? theme.accentSoft : theme.timerBg,
-              border: `1px solid ${done[i] ? theme.accent : theme.border}`,
-              color: done[i] ? theme.accentText : theme.text,
-              cursor: locked ? "default" : "pointer",
-            }}
+            data-on={done[i]}
+            style={locked ? { ...hexaStatRow, cursor: "default" } : hexaStatRow}
           >
             <input
               type="checkbox"
@@ -474,7 +443,7 @@ export function HexaStatSection({
               onChange={(e) => onChange(i, e.target.checked)}
               style={{ accentColor: theme.accent, cursor: locked ? "default" : "pointer", flexShrink: 0 }}
             />
-            <SkillIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} theme={theme} size={26} />
+            <SkillIcon iconId={skill.iconId} iconUrl={skill.iconUrl} name={skill.name} size={26} />
             <span style={{ flex: 1, minWidth: 0 }}>{skill.name}</span>
             {locked && (
               <span style={{ color: theme.muted, fontWeight: 600, flexShrink: 0 }}>From HEXA Stat</span>

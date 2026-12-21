@@ -72,7 +72,7 @@ const STAT_OPTIMIZER_TOOL_KEY = "statOptimizer";
 /** Where the character's Boss 380 HEXA figure landed after an apply. It isn't ours
  *  to compute — MapleScouter derives it server-side — so the apply re-runs their
  *  lookup against the stat window it just wrote and reports what came back. */
-export type ApplyOutcome =
+type ApplyOutcome =
   | { kind: "figure"; before: number | null; after: number }
   /** Written, but the character has no MapleScouter setup to recompute against. */
   | { kind: "unsupported" }
@@ -185,29 +185,20 @@ export function useStatOptimizer() {
   }, [handleCharChange]);
 
   /** Rewrites just the active target's slice, leaving the other one untouched. */
-  const patchTarget = useCallback(
-    (fn: (slice: TargetSeed) => TargetSeed) => {
+  const patchTarget = (fn: (slice: TargetSeed) => TargetSeed) => {
       setState((prev) => ({
         ...prev,
         targets: { ...prev.targets, [activeTarget]: fn(prev.targets[activeTarget]) },
       }));
-    },
-    [activeTarget],
-  );
+    };
 
-  const setScalarInput = useCallback(
-    (key: ScalarInputKey, value: number) => {
+  const setScalarInput = (key: ScalarInputKey, value: number) => {
       patchTarget((t) => ({ ...t, inputs: { ...t.inputs, [key]: value } }));
-    },
-    [patchTarget],
-  );
+    };
 
-  const setTriplePart = useCallback(
-    (key: TripleInputKey, part: TriplePart, value: number) => {
+  const setTriplePart = (key: TripleInputKey, part: TriplePart, value: number) => {
       patchTarget((t) => ({ ...t, inputs: { ...t.inputs, [key]: { ...t.inputs[key], [part]: value } } }));
-    },
-    [patchTarget],
-  );
+    };
 
   // The level stays editable with a character selected, since the record's level only refreshes on
   // a lookup and a player who levelled since still needs the tool. It is the one edit that
@@ -215,7 +206,7 @@ export function useStatOptimizer() {
   // budget is recomputed from the closed form less the same untracked-line spending the seed
   // deducted, so typing a level never silently hands those points back. Applied to both targets:
   // the level is a fact about the character, not a per-target value.
-  const setLevel = useCallback((level: number) => {
+  const setLevel = (level: number) => {
     const applyLevel = (t: TargetSeed): TargetSeed => ({
       ...t,
       inputs: { ...t.inputs, level },
@@ -228,28 +219,24 @@ export function useStatOptimizer() {
         targets: { bossing: applyLevel(prev.targets.bossing), mobbing: applyLevel(prev.targets.mobbing) },
       };
     });
-  }, [selectedCharName]);
+  };
 
   // Clamped against what the other lines already spend, so a typed-in allocation can
   // never cost more hyper points than the character actually has.
-  const setHyperLevel = useCallback(
-    (id: HyperLineId, level: number) => {
+  const setHyperLevel = (id: HyperLineId, level: number) => {
       patchTarget((t) => {
         const spentElsewhere = hyperAllocationCost({ ...t.storedHyper, [id]: 0 });
         const capped = capHyperLevelToBudget(level, t.availablePoints - spentElsewhere);
         return { ...t, storedHyper: { ...t.storedHyper, [id]: capped } };
       });
-    },
-    [patchTarget],
-  );
+    };
 
   // Swaps in another of the character's in-game Hyper Stat presets as the "now"
   // allocation, which also re-derives the budget (a different preset locks a
   // different amount into lines this target doesn't reallocate). Re-derived off
   // the level on screen, not the record's, so switching presets after typing a
   // level doesn't roll the budget back to the last lookup.
-  const setPresetIndex = useCallback(
-    (presetIndex: number) => {
+  const setPresetIndex = (presetIndex: number) => {
       const record = selectedCharName
         ? selectCharacterByIgn(readCharactersStore(), selectedCharName)
         : null;
@@ -271,17 +258,15 @@ export function useStatOptimizer() {
           },
         },
       }));
-    },
-    [activeTarget, selectedCharName],
-  );
+    };
 
-  const setCoreUnlocked = useCallback((index: number, unlocked: boolean) => {
+  const setCoreUnlocked = (index: number, unlocked: boolean) => {
     setState((prev) => ({ ...prev, cores: prev.cores.map((c, i) => (i === index ? { ...c, unlocked } : c)) }));
-  }, []);
+  };
 
   // A typed level is clamped against what the core's other two lines already
   // spend, so a core can never exceed the HEXA_CORE_TOTAL levels the game rolls.
-  const setCoreLine = useCallback((index: number, line: CoreLineKey, patch: Partial<HexaLine>) => {
+  const setCoreLine = (index: number, line: CoreLineKey, patch: Partial<HexaLine>) => {
     setState((prev) => {
       const cores = prev.cores.map((c, i): HexaCore => {
         if (i !== index) return c;
@@ -295,7 +280,7 @@ export function useStatOptimizer() {
       });
       return { ...prev, cores };
     });
-  }, []);
+  };
 
   // Only the mode on screen is optimized. Both engines re-ran on every keystroke
   // before, and the inactive one's result was never rendered; switching modes now
@@ -305,14 +290,9 @@ export function useStatOptimizer() {
   // Mobbing is valued off the typed stat window alone: the buffed-state
   // calibration folds in bossing links, potions and seed rings, which is exactly
   // the state a mobbing run isn't in.
-  const calibration = useMemo(
-    () => (activeTarget === "bossing" ? state.calibration : zeroCalibration()),
-    [activeTarget, state.calibration],
-  );
+  const calibration = activeTarget === "bossing" ? state.calibration : zeroCalibration();
 
-  const result: OptimizerResult = useMemo(
-    () =>
-      mode === "hyper"
+  const result: OptimizerResult = mode === "hyper"
         ? {
             mode,
             hyper: optimizeHyper({
@@ -334,26 +314,11 @@ export function useStatOptimizer() {
               bossPdrPct,
               calibration,
             }),
-          },
-    [
-      mode,
-      state.profile,
-      active.inputs,
-      active.storedHyper,
-      active.availablePoints,
-      state.cores,
-      activeTarget,
-      bossPdrPct,
-      calibration,
-    ],
-  );
+          };
 
   // Both optimizers return a 0% gain against an empty stat window; that means
   // "nothing to work from", not "already optimal", so the panels gate on it.
-  const hasStats = useMemo(
-    () => hasStatBaseline(state.profile, active.inputs),
-    [state.profile, active.inputs],
-  );
+  const hasStats = hasStatBaseline(state.profile, active.inputs);
 
   // The tool's one write to the character store, and the only one that touches a
   // character's real data: it swaps in the recommended allocation AND moves the
@@ -363,7 +328,7 @@ export function useStatOptimizer() {
   // it only describes reality once the player has really respecced in-game.
   const [applyRun, setApplyRun] = useState<ApplyRun | null>(null);
 
-  const applyRecommendation = useCallback(async () => {
+  const applyRecommendation = async () => {
     const char = selectedCharName;
     if (!char) return;
     const previous = selectCharacterByIgn(readCharactersStore(), char);
@@ -402,7 +367,7 @@ export function useStatOptimizer() {
     // trip), which would otherwise pull the panel back to the applied character.
     if (selectedCharRef.current === char) handleCharChange(char);
     setApplyRun({ char, mode, status: "done", outcome });
-  }, [selectedCharName, mode, result, state.profile, state.cores, activeTarget, active.presetIndex, active.inputs.level, active.storedHyper, handleCharChange]);
+  };
 
   return {
     mounted,

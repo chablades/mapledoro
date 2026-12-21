@@ -1,0 +1,7 @@
+.trace-preset-btn { transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.trace-preset-btn:hover { filter: brightness(1.08); transform: translateY(-1px); border-color: var(--accent); }
+.trace-preset-btn:active { transform: translateY(0); }
+
+@media (max-width: 860px) {
+  .segmented-toggle-track { flex-wrap: wrap; }
+}

@@ -1,6 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { useMemo, type KeyboardEvent, type ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode } from "react";
 import { ItemIcon, NpcSprite, SkillIcon } from "../../../components/ResourceImage";
 import { InlineTex, Table, type Cell } from "../docsParts";
 
@@ -61,8 +61,8 @@ function formulaHtml(active: RefTab, rows: string[][], ownLine = false): string 
 }
 
 export function FormulaBar({ active, onPick }: { active: RefTab; onPick: (tab: RefTab) => void }) {
-  const wide = useMemo(() => formulaHtml(active, LAYOUTS.wide), [active]);
-  const narrow = useMemo(() => formulaHtml(active, LAYOUTS.narrow, true), [active]);
+  const wide = formulaHtml(active, LAYOUTS.wide);
+  const narrow = formulaHtml(active, LAYOUTS.narrow, true);
   const pickFrom = (target: EventTarget) => {
     const tab = (target as HTMLElement).closest<HTMLElement>("[data-tab]")?.dataset.tab;
     if (tab) onPick(tab as RefTab);
@@ -664,7 +664,7 @@ function ClassPanel() {
 
 export function RefPanel({ tab }: { tab: RefTab }) {
   return (
-    <div className="docs-figure" role="tabpanel" id="cp-panel" aria-labelledby={`cp-tab-${tab}`}>
+    <div className="tool-panel panel-card docs-figure" role="tabpanel" id="cp-panel" aria-labelledby={`cp-tab-${tab}`}>
       {tab === "stat" && <StatPanel />}
       {tab === "attack" && <AttackPanel />}
       {tab === "damage" && <DamagePanel />}

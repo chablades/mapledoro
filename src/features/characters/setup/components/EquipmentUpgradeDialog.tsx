@@ -4,12 +4,12 @@
 // Star Force and flames on the right. Every change saves as it's made, so closing the window
 // (a misclick outside it included) never loses anything.
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
 import ModalShell from "../../../../components/ModalShell";
-import { dialogPrimaryBtnColors, type AppTheme } from "../../../../components/themes";
+import { theme, lightDark } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import { NavChevron } from "../../DropdownChevron";
 import { clampNumber, numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils";
@@ -26,6 +26,7 @@ import { edgeFadeMask, useScrollEdges } from "../../../../lib/useScrollEdges";
 import EquipItemIcon from "./EquipItemIcon";
 import FlameLines, { DetailsSwitch, TierBadge } from "./FlameLines";
 import { useFlameDetails } from "../data/flameDetailsPref";
+import "./EquipmentUpgradeDialog.css";
 
 export interface UpgradeEntry {
   slot: SlotKey;
@@ -41,91 +42,69 @@ export interface ItemUpgrades {
 }
 
 const upgradesOf = (item: EquipmentItem): ItemUpgrades => ({ starForce: item.starForce, flame: item.flame });
-
-const dialogCss = `
-  .upgrade-dialog { container-type: inline-size; }
-  .upgrade-body { display: grid; grid-template-columns: 200px 1fr; min-height: 0; flex: 1; }
-  .upgrade-rail { border-right: 1px solid var(--up-border); padding: 12px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-  .upgrade-tile { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
-  .upgrade-tile:hover { background: var(--up-hover); }
-  .upgrade-tile:focus-visible { outline: 2px solid var(--up-accent); outline-offset: 1px; }
-  .upgrade-tile.is-on { background: var(--up-soft); border-color: var(--up-accent); }
-  .upgrade-pane { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-  .upgrade-stat-input:focus { outline: 2px solid var(--up-accent); outline-offset: 2px; }
-  .upgrade-stat-input::placeholder { color: inherit; opacity: 0.6; }
-  @container (max-width: 560px) {
-    .upgrade-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    /* Fades whichever end still has more gear to scroll to, like the profile binder spine.
-       Only here: the desktop rail is a vertical list this horizontal mask would clip. */
-    .upgrade-rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--up-border); padding: 8px; mask-image: var(--rail-fade); -webkit-mask-image: var(--rail-fade); }
-    .upgrade-tile { flex-direction: column; gap: 2px; min-width: 58px; flex-shrink: 0; text-align: center; }
-    .upgrade-pane { padding: 14px 16px; }
-  }
-`;
-
-const labelStyle = (theme: AppTheme): CSSProperties => ({
+const labelStyle: CSSProperties = {
   display: "block", fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase",
   color: theme.muted, marginBottom: 5,
-});
+};
 
-const statBoxStyle = (theme: AppTheme): CSSProperties => ({
+const statBoxStyle: CSSProperties = {
   boxSizing: "border-box", width: "100%", height: 36, borderRadius: 8, padding: "0 10px",
   font: "inherit", fontSize: "0.85rem", fontWeight: 700, background: theme.bg, outline: "none",
   border: `1px solid ${theme.border}`, color: theme.text,
-});
+};
 
 // A line as the game's Bonus Stats panel shows it; dashed when it's the empty "add" row.
-const flameRowStyle = (theme: AppTheme, empty: boolean, open: boolean): CSSProperties => ({
+const flameRowStyle = (empty: boolean, open: boolean): CSSProperties => ({
   flex: 1, minWidth: 0, height: 36, display: "flex", alignItems: "center", gap: 8, padding: "0 10px",
   borderRadius: 8, cursor: "pointer", font: "inherit", fontSize: "0.85rem", fontWeight: 700, textAlign: "left",
   background: theme.bg, color: empty ? theme.muted : theme.text,
   border: `1px ${empty ? "dashed" : "solid"} ${open ? theme.accent : theme.border}`,
 });
 
-const resultBoxStyle = (theme: AppTheme, picked: boolean): CSSProperties => ({
+const resultBoxStyle = (picked: boolean): CSSProperties => ({
   all: "unset", boxSizing: "border-box", display: "block", cursor: "pointer", padding: "9px 12px", borderRadius: 10,
   background: picked ? theme.accentSoft : theme.timerBg, border: `1px solid ${picked ? theme.accent : theme.border}`,
 });
 
-const percentSuffixStyle = (theme: AppTheme): CSSProperties => ({
+const percentSuffixStyle: CSSProperties = {
   position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none",
   fontSize: "0.8rem", fontWeight: 800, color: theme.muted,
-});
+};
 
-const rowListStyle = (theme: AppTheme): CSSProperties => ({
+const rowListStyle: CSSProperties = {
   boxSizing: "border-box", maxHeight: 200, overflowY: "auto",
   padding: 4, borderRadius: 10, background: theme.panel, border: `1px solid ${theme.accent}`,
   boxShadow: "0 4px 20px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column",
-});
+};
 
-const chooserStyle = (theme: AppTheme): CSSProperties => ({
+const chooserStyle: CSSProperties = {
   boxSizing: "border-box", padding: 8,
   borderRadius: 10, background: theme.panel, border: `1px solid ${theme.accent}`,
   boxShadow: "0 4px 20px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", gap: 6,
-});
+};
 
-const chooserBackStyle = (theme: AppTheme): CSSProperties => ({
+const chooserBackStyle: CSSProperties = {
   all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, alignSelf: "flex-start",
   padding: "2px 6px 2px 2px", borderRadius: 6, fontSize: "0.85rem", fontWeight: 800, color: theme.text,
-});
+};
 
-const statOptionStyle = (theme: AppTheme, highlighted: boolean, selected: boolean): CSSProperties => ({
+const statOptionStyle = (highlighted: boolean, selected: boolean): CSSProperties => ({
   all: "unset", boxSizing: "border-box", cursor: "pointer", padding: "7px 10px", borderRadius: 6,
   fontSize: "0.85rem", fontWeight: selected ? 800 : 700, color: selected ? theme.accentText : theme.text,
   background: highlighted ? "rgba(127,127,127,0.14)" : "transparent",
 });
 
-const tierButtonStyle = (theme: AppTheme, selected: boolean): CSSProperties => ({
+const tierButtonStyle = (selected: boolean): CSSProperties => ({
   padding: "5px 0", borderRadius: 8, cursor: "pointer", font: "inherit", textAlign: "center",
   background: selected ? theme.accentSoft : theme.bg, border: `1px solid ${selected ? theme.accent : theme.border}`,
 });
 
-const iconBtnStyle = (theme: AppTheme): CSSProperties => ({
+const iconBtnStyle: CSSProperties = {
   background: "none", border: "none", padding: 6, cursor: "pointer", color: theme.muted, lineHeight: 0, borderRadius: 6,
-});
+};
 
 /** Champion Gold, the app's colour for stars, tuned per colour mode. */
-const starInk = (theme: AppTheme) => (theme.colorMode === "dark" ? "#f0c869" : "#8c5b16");
+const starInk = lightDark("#8c5b16", "#f0c869");
 
 function StarIcon({ size = 11 }: { size?: number }) {
   return (
@@ -136,7 +115,7 @@ function StarIcon({ size = 11 }: { size?: number }) {
 }
 
 /** The dotted grip on a line that can be dragged to a new place. */
-function GripIcon({ theme }: { theme: AppTheme }) {
+function GripIcon() {
   return (
     <svg width={10} height={18} viewBox="0 0 10 18" aria-hidden="true" style={{ flexShrink: 0, cursor: "grab" }}>
       {[2, 8].flatMap((cx) => [3, 9, 15].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={1.4} fill={theme.muted} />))}
@@ -152,17 +131,16 @@ function CloseIcon() {
   );
 }
 
-function RailTile({ theme, entry, info, upgrades, active, onPick }: {
-  theme: AppTheme; entry: UpgradeEntry; info: EquipInfo | null | undefined; upgrades: ItemUpgrades; active: boolean; onPick: () => void;
+function RailTile({ entry, info, upgrades, active, onPick }: { entry: UpgradeEntry; info: EquipInfo | null | undefined; upgrades: ItemUpgrades; active: boolean; onPick: () => void;
 }) {
   const stars = upgrades.starForce ?? 0;
   return (
     <button type="button" className={`upgrade-tile${active ? " is-on" : ""}`} aria-current={active} onClick={onPick} aria-label={`${SLOT_LABELS[entry.slot]}: ${entry.item.name}`}>
-      <EquipItemIcon id={entry.item.id} name={entry.item.name} theme={theme} size={34} />
+      <EquipItemIcon id={entry.item.id} name={entry.item.name} size={34} />
       <span style={{ minWidth: 0 }}>
         <b style={{ display: "block", whiteSpace: "nowrap", fontSize: "0.8rem", color: theme.text }}>{SLOT_LABELS[entry.slot]}</b>
         {info && info.maxStars > 0 && (
-          <span style={{ fontSize: "0.75rem", fontWeight: 800, color: stars > 0 ? starInk(theme) : theme.muted }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 800, color: stars > 0 ? starInk : theme.muted }}>
             {stars}<StarIcon />
           </span>
         )}
@@ -172,15 +150,14 @@ function RailTile({ theme, entry, info, upgrades, active, onPick }: {
 }
 
 /** One button per tier the item can roll, each showing that tier's real value. */
-function TierButtons({ theme, info, line, tier, onPick }: {
-  theme: AppTheme; info: EquipInfo; line: FlameLineId; tier: number | null; onPick: (tier: number) => void;
+function TierButtons({ info, line, tier, onPick }: { info: EquipInfo; line: FlameLineId; tier: number | null; onPick: (tier: number) => void;
 }) {
   const tiers = flameTiers(line, info);
   return (
     <div role="radiogroup" aria-label={`${FLAME_LINES[line].label} tier`} style={{ display: "grid", gridTemplateColumns: `repeat(${tiers.length}, 1fr)`, gap: 4 }}>
       {tiers.map((t) => (
-        <button key={t} type="button" role="radio" aria-checked={t === tier} onClick={() => onPick(t)} style={tierButtonStyle(theme, t === tier)}>
-          <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 800, color: t === tier ? statusText(theme, "success") : theme.text }}>
+        <button key={t} type="button" role="radio" aria-checked={t === tier} onClick={() => onPick(t)} style={tierButtonStyle(t === tier)}>
+          <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 800, color: t === tier ? statusText("success") : theme.text }}>
             {formatFlameValue(line, flameValue(line, t, info))}
           </span>
           <span style={{ display: "block", fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>T{t}</span>
@@ -194,16 +171,6 @@ function TierButtons({ theme, info, line, tier, onPick }: {
  *  closes; Escape or a click outside closes without changing anything. */
 /** Places a floating panel under its anchor, or above it when the window has no room below.
  *  The panel sits on the dialog itself, so the item pane's scrolling never clips it. */
-/** A ref holding the latest value, for listeners that shouldn't re-subscribe when a callback
- *  prop changes identity. */
-function useLatest<T>(value: T) {
-  const ref = useRef(value);
-  useEffect(() => {
-    ref.current = value;
-  });
-  return ref;
-}
-
 function placeAgainst(panel: HTMLElement | null, anchor: HTMLElement | null) {
   const dialog = panel?.offsetParent;
   if (!panel || !anchor || !dialog) return;
@@ -222,14 +189,14 @@ function FloatingPanel({ anchor, onDismiss, style, children }: {
   anchor: React.RefObject<HTMLElement | null>; onDismiss: () => void; style: CSSProperties; children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const dismiss = useLatest(onDismiss);
+  const dismiss = useEffectEvent(onDismiss);
   useEffect(() => {
     function onScroll(e: Event) {
-      if (!panelRef.current?.contains(e.target as Node)) dismiss.current();
+      if (!panelRef.current?.contains(e.target as Node)) dismiss();
     }
     document.addEventListener("scroll", onScroll, true);
     return () => document.removeEventListener("scroll", onScroll, true);
-  }, [dismiss]);
+  }, []);
   // Only ever rendered after a click or focus inside the open window, so the document exists.
   const [dialog] = useState(() => (typeof document === "undefined" ? null : document.querySelector<HTMLElement>("dialog.upgrade-dialog")));
   if (!dialog) return null;
@@ -241,8 +208,7 @@ function FloatingPanel({ anchor, onDismiss, style, children }: {
   );
 }
 
-function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }: {
-  theme: AppTheme; info: EquipInfo; options: FlameLineId[]; current: StoredFlameLine | null;
+function FlameChooser({ info, options, current, anchor, onPick, onClose }: { info: EquipInfo; options: FlameLineId[]; current: StoredFlameLine | null;
   anchor: React.RefObject<HTMLDivElement | null>; onPick: (line: StoredFlameLine) => void; onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -251,12 +217,12 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
   const nav = useKeyboardListNav({ items: results, resetKey: query, onSelect: (id) => setStat(id) });
   const rootRef = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
-  const close = useLatest(onClose);
+  const close = useEffectEvent(onClose);
 
   useEffect(() => {
     function onDown(e: MouseEvent) {
       const target = e.target as Node;
-      if (!rootRef.current?.contains(target) && !anchor.current?.contains(target)) close.current();
+      if (!rootRef.current?.contains(target) && !anchor.current?.contains(target)) close();
     }
     // Escape closes just this chooser: caught before the window's own Escape, which would
     // otherwise close the whole Enhancements window.
@@ -264,7 +230,7 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      close.current();
+      close();
     }
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey, true);
@@ -272,19 +238,18 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [close, anchor]);
+  }, [anchor]);
 
   return (
-    <FloatingPanel anchor={anchor} onDismiss={onClose} style={chooserStyle(theme)}>
+    <FloatingPanel anchor={anchor} onDismiss={onClose} style={chooserStyle}>
     <div ref={rootRef} className="upgrade-chooser" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {stat ? (
         <>
-          <button type="button" onClick={() => setStat(null)} style={chooserBackStyle(theme)}>
+          <button type="button" onClick={() => setStat(null)} style={chooserBackStyle}>
             <NavChevron direction="prev" size={14} />
             {FLAME_LINES[stat].label}
           </button>
-          <TierButtons
-            theme={theme} info={info} line={stat} tier={current?.line === stat ? current.tier : null}
+          <TierButtons info={info} line={stat} tier={current?.line === stat ? current.tier : null}
             onPick={(tier) => onPick({ line: stat, tier })}
           />
         </>
@@ -294,13 +259,13 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
             ref={(el) => { if (el && !focused.current) { focused.current = true; el.focus(); } }}
             type="text" aria-label="Search a flame stat" placeholder="Search a stat…"
             value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={nav.onKeyDown}
-            className="upgrade-stat-input" style={statBoxStyle(theme)}
+            className="upgrade-stat-input" style={statBoxStyle}
           />
           <div role="listbox" aria-label="Flame stats" style={{ display: "flex", flexDirection: "column", maxHeight: 200, overflowY: "auto" }}>
             {results.map((id, i) => (
               <button
                 key={id} ref={nav.itemRef(i)} type="button" role="option" aria-selected={id === current?.line}
-                onClick={() => setStat(id)} style={statOptionStyle(theme, i === nav.highlightedIndex, id === current?.line)}
+                onClick={() => setStat(id)} style={statOptionStyle(i === nav.highlightedIndex, id === current?.line)}
               >
                 {FLAME_LINES[id].label}
               </button>
@@ -316,8 +281,7 @@ function FlameChooser({ theme, info, options, current, anchor, onPick, onClose }
 
 /** A flame line as the game shows it (tier badge, stat, value), opening the chooser on click.
  *  The empty row adds a line. */
-function FlameLineRow({ theme, info, line, taken, onChange, onRemove, drag }: {
-  theme: AppTheme; info: EquipInfo; line: StoredFlameLine | null; taken: ReadonlySet<FlameLineId>;
+function FlameLineRow({ info, line, taken, onChange, onRemove, drag }: { info: EquipInfo; line: StoredFlameLine | null; taken: ReadonlySet<FlameLineId>;
   onChange: (line: StoredFlameLine) => void; onRemove?: () => void;
   /** Drag-to-reorder for a saved line, so its order can match the game's. */
   drag?: { props: CardDragProps; isDragging: boolean; isDropTarget: boolean };
@@ -325,7 +289,7 @@ function FlameLineRow({ theme, info, line, taken, onChange, onRemove, drag }: {
   const [open, setOpen] = useState(false);
   const known = line && FLAME_LINES[line.line] ? line : null;
   const options = flameLinesFor(info).filter((id) => id === known?.line || !taken.has(id));
-  const close = useCallback(() => setOpen(false), []);
+  const close = () => setOpen(false);
   const rowRef = useRef<HTMLDivElement>(null);
   return (
     <div>
@@ -336,25 +300,24 @@ function FlameLineRow({ theme, info, line, taken, onChange, onRemove, drag }: {
           outline: drag?.isDropTarget ? `2px solid ${theme.accent}` : "none", outlineOffset: 2,
         }}
       >
-        {drag && <GripIcon theme={theme} />}
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} style={flameRowStyle(theme, !known, open)}>
+        {drag && <GripIcon />}
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} style={flameRowStyle(!known, open)}>
           {known ? (
             <>
               <TierBadge tier={known.tier} />
               <span>{FLAME_LINES[known.line].label}</span>
-              <span style={{ color: statusText(theme, "success"), fontWeight: 800 }}>
+              <span style={{ color: statusText("success"), fontWeight: 800 }}>
                 {formatFlameValue(known.line, flameValue(known.line, known.tier, info))}
               </span>
             </>
           ) : <span>+ Add flame</span>}
         </button>
         {onRemove && (
-          <button type="button" aria-label="Remove line" onClick={onRemove} style={iconBtnStyle(theme)}><CloseIcon /></button>
+          <button type="button" aria-label="Remove line" onClick={onRemove} style={iconBtnStyle}><CloseIcon /></button>
         )}
       </div>
       {open && (
-        <FlameChooser
-          theme={theme} info={info} options={options} current={known} anchor={rowRef} onClose={close}
+        <FlameChooser info={info} options={options} current={known} anchor={rowRef} onClose={close}
           onPick={(next) => { onChange(next); setOpen(false); }}
         />
       )}
@@ -386,27 +349,26 @@ const sameLines = (a: StoredFlameLine[], b: StoredFlameLine[]) =>
   a.length === b.length && a.every((l) => b.some((x) => x.line === l.line && x.tier === l.tier));
 
 /** What the totals turned into: the one flame they make, a choice when several do, or why none fit. */
-function SolveResult({ theme, info, totals, lines, onPick }: {
-  theme: AppTheme; info: EquipInfo; totals: FlameTotals; lines: StoredFlameLine[]; onPick: (lines: StoredFlameLine[]) => void;
+function SolveResult({ info, totals, lines, onPick }: { info: EquipInfo; totals: FlameTotals; lines: StoredFlameLine[]; onPick: (lines: StoredFlameLine[]) => void;
 }) {
   const typed = Object.values(totals).some((v) => (v ?? 0) > 0);
   if (!typed) return null;
   const { matches, missingLine } = solveFlame(info, totals);
-  const note = (text: string) => <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText(theme, "warning") }}>{text}</p>;
+  const note = (text: string) => <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: statusText("warning") }}>{text}</p>;
   if (matches.length === 0) return note(`No flame on a Lv. ${info.level} item adds up to these numbers. Check each one is the green number.`);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {missingLine && note("Boss items have 4 lines, so a number is probably missing.")}
       {matches.length === 1 ? (
-        <div style={{ ...resultBoxStyle(theme, false), cursor: "default" }}><FlameLines theme={theme} info={info} lines={matches[0]!} /></div>
+        <div style={{ ...resultBoxStyle(false), cursor: "default" }}><FlameLines info={info} lines={matches[0]!} /></div>
       ) : (
         <>
           <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.muted }}>{matches.length} flames add up to this. Pick yours:</p>
           {matches.map((m) => {
             const picked = sameLines(m, lines);
             return (
-              <button key={m.map((l) => `${l.line}${l.tier}`).join("-")} type="button" aria-pressed={picked} onClick={() => onPick(m)} style={resultBoxStyle(theme, picked)}>
-                <FlameLines theme={theme} info={info} lines={m} />
+              <button key={m.map((l) => `${l.line}${l.tier}`).join("-")} type="button" aria-pressed={picked} onClick={() => onPick(m)} style={resultBoxStyle(picked)}>
+                <FlameLines info={info} lines={m} />
               </button>
             );
           })}
@@ -424,8 +386,7 @@ interface TotalRowValue { id: number; label: string | null; value: string }
 /** A summed row as the game shows it with Details off: the stat, then its green total. Typing in
  *  the stat box and pressing Enter takes the top match and moves to the number; Enter on the
  *  number moves to the next row. */
-function TotalRow({ theme, options, row, statRef, valueRef, onStat, onValue, onNext, onRemove }: {
-  theme: AppTheme; options: string[]; row: TotalRowValue;
+function TotalRow({ options, row, statRef, valueRef, onStat, onValue, onNext, onRemove }: { options: string[]; row: TotalRowValue;
   statRef: (el: HTMLInputElement | null) => void; valueRef: (el: HTMLInputElement | null) => void;
   onStat: (label: string) => void; onValue: (value: string) => void; onNext: () => void; onRemove?: () => void;
 }) {
@@ -439,7 +400,7 @@ function TotalRow({ theme, options, row, statRef, valueRef, onStat, onValue, onN
   }
   const nav = useKeyboardListNav({ items: results, resetKey: `${open}:${query}`, onSelect: pick, onClose: () => setOpen(false) });
   const boxRef = useRef<HTMLDivElement>(null);
-  const dismiss = useCallback(() => setOpen(false), []);
+  const dismiss = () => setOpen(false);
   const percent = !!row.label && PERCENT_TOTALS.has(row.label);
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 96px 28px", gap: 6, alignItems: "center" }}>
@@ -451,10 +412,10 @@ function TotalRow({ theme, options, row, statRef, valueRef, onStat, onValue, onN
           onBlur={() => setOpen(false)}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onKeyDown={nav.onKeyDown}
-          className="upgrade-stat-input" style={statBoxStyle(theme)}
+          className="upgrade-stat-input" style={statBoxStyle}
         />
         {open && results.length > 0 && (
-          <FloatingPanel anchor={boxRef} onDismiss={dismiss} style={rowListStyle(theme)}>
+          <FloatingPanel anchor={boxRef} onDismiss={dismiss} style={rowListStyle}>
           <div role="listbox" aria-label="Flame stats" style={{ display: "flex", flexDirection: "column" }}>
             {results.map((label, i) => (
               <button
@@ -462,7 +423,7 @@ function TotalRow({ theme, options, row, statRef, valueRef, onStat, onValue, onN
                 // Keeps the input focused, so its blur doesn't close the list before the click lands.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(label)}
-                style={statOptionStyle(theme, i === nav.highlightedIndex, label === row.label)}
+                style={statOptionStyle(i === nav.highlightedIndex, label === row.label)}
               >
                 {label}
               </button>
@@ -479,12 +440,12 @@ function TotalRow({ theme, options, row, statRef, valueRef, onStat, onValue, onN
           onChange={(e) => onValue(sanitizeDigitsInput(e.target.value))}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onNext(); } else numericKeyDown(e); }}
           className="upgrade-stat-input"
-          style={{ ...statBoxStyle(theme), textAlign: "center", color: statusText(theme, "success"), fontWeight: 800, ...(percent && { paddingLeft: 22, paddingRight: 22 }) }}
+          style={{ ...statBoxStyle, textAlign: "center", color: statusText("success"), fontWeight: 800, ...(percent && { paddingLeft: 22, paddingRight: 22 }) }}
         />
-        {percent && <span aria-hidden="true" style={percentSuffixStyle(theme)}>%</span>}
+        {percent && <span aria-hidden="true" style={percentSuffixStyle}>%</span>}
       </span>
       {onRemove ? (
-        <button type="button" aria-label="Remove row" onClick={onRemove} style={iconBtnStyle(theme)}><CloseIcon /></button>
+        <button type="button" aria-label="Remove row" onClick={onRemove} style={iconBtnStyle}><CloseIcon /></button>
       ) : <span />}
     </div>
   );
@@ -503,8 +464,7 @@ function totalsFrom(rows: TotalRowValue[]): FlameTotals {
 
 /** Details off: the summed rows, typed as the game lists them. The lines they add up to show
  *  underneath; one match saves straight away, several wait for a pick. */
-function FlameTotalsEntry({ theme, info, lines, onChange }: {
-  theme: AppTheme; info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
+function FlameTotalsEntry({ info, lines, onChange }: { info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
 }) {
   const [rows, setRows] = useState<TotalRowValue[]>(() => rowsFrom(lines, info));
   const statInputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -535,15 +495,14 @@ function FlameTotalsEntry({ theme, info, lines, onChange }: {
       <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
         {/* A made-up stat in the tooltip's colours: base, Star Force (yellow), scrolls (purple),
             then the flame (green), the one to type. */}
-        Type the <b style={{ color: statusText(theme, "success") }}>green</b> number: STR +100 (10{" "}
-        <span style={{ color: starInk(theme) }}>+40</span>{" "}
-        <span style={{ color: statusText(theme, "severe") }}>+5</span>{" "}
-        <b style={{ color: statusText(theme, "success") }}>+45</b>)
+        Type the <b style={{ color: statusText("success") }}>green</b> number: STR +100 (10{" "}
+        <span style={{ color: starInk }}>+40</span>{" "}
+        <span style={{ color: statusText("severe") }}>+5</span>{" "}
+        <b style={{ color: statusText("success") }}>+45</b>)
       </p>
       {shown.map((row, i) => (
         <TotalRow
-          key={row.id}
-          theme={theme} row={row}
+          key={row.id} row={row}
           options={allLabels.filter((label) => label === row.label || !rows.some((r) => r.label === label))}
           statRef={(el) => { statInputs.current[i] = el; }}
           valueRef={(el) => { valueInputs.current[i] = el; }}
@@ -553,14 +512,13 @@ function FlameTotalsEntry({ theme, info, lines, onChange }: {
           onRemove={i < rows.length ? () => update(rows.filter((_, j) => j !== i)) : undefined}
         />
       ))}
-      <SolveResult theme={theme} info={info} totals={totalsFrom(rows)} lines={lines} onPick={onChange} />
+      <SolveResult info={info} totals={totalsFrom(rows)} lines={lines} onPick={onChange} />
     </>
   );
 }
 
 /** Manual entry: each line picked by stat and tier. */
-function FlameLinesEntry({ theme, info, lines, onChange }: {
-  theme: AppTheme; info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
+function FlameLinesEntry({ info, lines, onChange }: { info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
 }) {
   const taken = new Set(lines.map((l) => l.line));
   const totals = flameTotals(lines, info);
@@ -569,20 +527,19 @@ function FlameLinesEntry({ theme, info, lines, onChange }: {
     <>
       {lines.map((line, i) => (
         <FlameLineRow
-          key={line.line}
-          theme={theme} info={info} line={line} taken={taken}
+          key={line.line} info={info} line={line} taken={taken}
           drag={{ props: reorder.dragProps(i), isDragging: reorder.isDragging(i), isDropTarget: reorder.isDropTarget(i) }}
           onChange={(next) => onChange(lines.map((l, j) => (j === i ? next : l)))}
           onRemove={() => onChange(lines.filter((_, j) => j !== i))}
         />
       ))}
       {lines.length < MAX_FLAME_LINES && (
-        <FlameLineRow key="new" theme={theme} info={info} line={null} taken={taken} onChange={(next) => onChange([...lines, next])} />
+        <FlameLineRow key="new" info={info} line={null} taken={taken} onChange={(next) => onChange([...lines, next])} />
       )}
       {totals.length > 0 && (
         <div style={{ marginTop: 4, padding: "9px 12px", borderRadius: 10, background: theme.timerBg, display: "flex", flexWrap: "wrap", gap: "4px 18px", fontSize: "0.8rem", fontWeight: 800 }}>
           {totals.map(({ label, text }) => (
-            <span key={label}>{label} <span style={{ color: statusText(theme, "success") }}>{text}</span></span>
+            <span key={label}>{label} <span style={{ color: statusText("success") }}>{text}</span></span>
           ))}
         </div>
       )}
@@ -592,31 +549,29 @@ function FlameLinesEntry({ theme, info, lines, onChange }: {
 
 /** Details off types the summed stats the hover tooltip shows; Details on picks each line and
  *  tier, like the game's Bonus Stats panel with Details on. Both store the same lines. */
-function FlameSection({ theme, info, lines, onChange }: {
-  theme: AppTheme; info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
+function FlameSection({ info, lines, onChange }: { info: EquipInfo; lines: StoredFlameLine[]; onChange: (lines: StoredFlameLine[]) => void;
 }) {
   const [details, setDetails] = useFlameDetails();
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ ...labelStyle(theme), marginBottom: 0 }}>Flame</span>
-        <DetailsSwitch theme={theme} on={details} onToggle={() => setDetails(!details)} />
+        <span style={{ ...labelStyle, marginBottom: 0 }}>Flame</span>
+        <DetailsSwitch on={details} onToggle={() => setDetails(!details)} />
       </div>
       {details
-        ? <FlameLinesEntry theme={theme} info={info} lines={lines} onChange={onChange} />
-        : <FlameTotalsEntry theme={theme} info={info} lines={lines} onChange={onChange} />}
+        ? <FlameLinesEntry info={info} lines={lines} onChange={onChange} />
+        : <FlameTotalsEntry info={info} lines={lines} onChange={onChange} />}
     </section>
   );
 }
 
-function ItemPane({ theme, entry, info, upgrades, onChange }: {
-  theme: AppTheme; entry: UpgradeEntry; info: EquipInfo | null | undefined; upgrades: ItemUpgrades; onChange: (next: ItemUpgrades) => void;
+function ItemPane({ entry, info, upgrades, onChange }: { entry: UpgradeEntry; info: EquipInfo | null | undefined; upgrades: ItemUpgrades; onChange: (next: ItemUpgrades) => void;
 }) {
   return (
     <div className="upgrade-pane">
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ width: 56, height: 56, borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.bg, display: "grid", placeItems: "center" }}>
-          <EquipItemIcon id={entry.item.id} name={entry.item.name} theme={theme} size={44} />
+          <EquipItemIcon id={entry.item.id} name={entry.item.name} size={44} />
         </div>
         <div style={{ minWidth: 0 }}>
           <h2 style={{ margin: 0, fontFamily: "Fredoka, sans-serif", fontSize: "1.15rem", color: theme.text }}>
@@ -631,11 +586,12 @@ function ItemPane({ theme, entry, info, upgrades, onChange }: {
       {info === null && <p style={{ margin: 0, fontSize: "0.8rem", color: theme.muted }}>No upgrade data for this item.</p>}
       {info && info.maxStars > 0 && (
         <div>
-          <span style={labelStyle(theme)}>Star Force</span>
+          <span style={labelStyle}>Star Force</span>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* Same box as the Stats step: digits only, capped as you type, so it can never read
                 past the item's limit. */}
             <input
+              className="focus-ring"
               type="text" inputMode="numeric" aria-label="Star Force" placeholder="0"
               value={upgrades.starForce ? String(upgrades.starForce) : ""}
               onChange={(e) => {
@@ -643,16 +599,14 @@ function ItemPane({ theme, entry, info, upgrades, onChange }: {
                 onChange({ ...upgrades, starForce: digits === "" ? undefined : clampNumber(Number(digits), info.maxStars) });
               }}
               onKeyDown={numericKeyDown}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-              onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
-              style={{ ...statInputStyle(theme, "3.4rem"), textAlign: "center" }}
+              style={{ ...statInputStyle("3.4rem"), textAlign: "center" }}
             />
             <span style={{ fontSize: "0.85rem", fontWeight: 700, color: theme.muted }}>/ {info.maxStars}</span>
           </div>
         </div>
       )}
       {info?.flameable && (
-        <FlameSection theme={theme} info={info} lines={upgrades.flame ?? []} onChange={(flame) => onChange({ ...upgrades, flame })} />
+        <FlameSection info={info} lines={upgrades.flame ?? []} onChange={(flame) => onChange({ ...upgrades, flame })} />
       )}
     </div>
   );
@@ -660,8 +614,7 @@ function ItemPane({ theme, entry, info, upgrades, onChange }: {
 
 /** Opened from an equipped item's picker. `entries` is the preset's equipped gear in rail
  *  order; items that take neither Star Force nor flames drop out once their data loads. */
-export default function EquipmentUpgradeDialog({ theme, entries, initialSlot, onSave, onClose }: {
-  theme: AppTheme;
+export default function EquipmentUpgradeDialog({ entries, initialSlot, onSave, onClose }: {
   entries: UpgradeEntry[];
   /** The item to start on; without one, the first item that takes Star Force or flames. */
   initialSlot?: SlotKey;
@@ -678,26 +631,24 @@ export default function EquipmentUpgradeDialog({ theme, entries, initialSlot, on
   const vars = { "--up-border": theme.border, "--up-accent": theme.accent, "--up-soft": theme.accentSoft, "--up-hover": "rgba(127,127,127,0.14)" } as CSSProperties;
 
   return (
-    <ModalShell
-      theme={theme} ariaLabel="Enhancements" onClose={onClose} className="upgrade-dialog"
+    <ModalShell ariaLabel="Enhancements" onClose={onClose} className="upgrade-dialog"
       style={{ ...vars, width: "min(780px, 100%)", height: "min(640px, 88vh)", padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}
     >
-      <style>{dialogCss}</style>
       <div className="upgrade-body">
         <nav ref={railRef} className="upgrade-rail" aria-label="Equipped items" style={{ "--rail-fade": edgeFadeMask(atStart, atEnd) } as CSSProperties}>
           {rail.map((e) => (
-            <RailTile key={e.slot} theme={theme} entry={e} info={infos[e.slot]} upgrades={upgradesFor(e)} active={e === entry} onPick={() => setCurrent(e.slot)} />
+            <RailTile key={e.slot} entry={e} info={infos[e.slot]} upgrades={upgradesFor(e)} active={e === entry} onPick={() => setCurrent(e.slot)} />
           ))}
         </nav>
         {entry && (
           <ItemPane
-            key={entry.slot} theme={theme} entry={entry} info={infos[entry.slot]} upgrades={upgradesFor(entry)}
+            key={entry.slot} entry={entry} info={infos[entry.slot]} upgrades={upgradesFor(entry)}
             onChange={(next) => onSave({ [entry.slot]: next })}
           />
         )}
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 9, padding: "12px 18px", borderTop: `1px solid ${theme.border}` }}>
-        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn" style={dialogPrimaryBtnColors(theme)}>Done</button>
+        <button type="button" onClick={onClose} className="tool-dialog-btn-primary tool-btn tool-dialog-btn">Done</button>
       </div>
     </ModalShell>
   );

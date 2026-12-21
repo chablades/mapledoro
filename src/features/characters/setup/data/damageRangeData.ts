@@ -70,7 +70,7 @@ function resolveStatValue(classId: string, stats: StoredCharacterStats, familiar
   return undefined;
 }
 
-export interface DamageRangeResult {
+interface DamageRangeResult {
   lower: number;
   upper: number;
 }

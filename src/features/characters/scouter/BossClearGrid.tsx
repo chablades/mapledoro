@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { bossDifficultyIconUrl, bossSplashUrl } from "../../../lib/mapleResource";
 import { searchAndRank } from "../../../lib/searchMatch";
@@ -15,7 +14,6 @@ import { usePickerCoords } from "../../../lib/usePickerCoords";
 import { DropdownChevron, NavChevron } from "../DropdownChevron";
 import InfoTooltip, { type TooltipContent } from "../setup/components/InfoTooltip";
 import type { StoredCharacterRecord } from "../model/charactersStore";
-import { secondaryButtonStyle } from "../tabs/components/uiStyles";
 import type { BossCutEntry } from "./bosscut-data.generated";
 import BossThresholdsNote from "./BossThresholdsNote";
 import { BOSS_CLEAR_GROUPS, BOSS_DISPLAY_NAME, bossIconId, sortByDifficulty, type BossEntryList } from "./bossGrouping";
@@ -31,6 +29,7 @@ import { changeLine, useCountUp, useScouterChange, type ScouterChange } from "./
 import ScouterChangeChip from "./ScouterChangeChip";
 import type { StoredScouterBuffs } from "../model/charactersStore";
 import { BackLabel } from "../tabs/components/ArrowLabels";
+import { theme, alpha } from "../../../components/themes";
 
 // Tag order matches the severity ladder in bossClearFormula.ts's TAG_COLOR (best to worst),
 // so this list stays a direct reading aid for the pill colors on every chip/tile.
@@ -94,7 +93,7 @@ const SPOTLIGHT_ART_POSITION: Record<string, string> = {};
 // flexWrap drops the chip column to its own full-width line below the banner once the row is
 // too narrow for both side by side, as on mobile. The chip container's flex-basis below is what
 // triggers the wrap.
-function rowStyle(isLast: boolean, theme: AppTheme): CSSProperties {
+function rowStyle(isLast: boolean): CSSProperties {
   return {
     display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, width: "100%",
     padding: "8px 4px", borderBottom: isLast ? "none" : `1px solid ${theme.border}`,
@@ -106,7 +105,7 @@ function rowStyle(isLast: boolean, theme: AppTheme): CSSProperties {
 // row's click target, so the target was scoped down.
 const bannerButtonStyle: CSSProperties = {
   background: "none", border: "none", padding: 0, font: "inherit", cursor: "pointer", flexShrink: 0,
-  borderRadius: 10, transition: "transform 0.1s ease",
+  borderRadius: 10,
 };
 
 type BossFilter = "relevant" | "all";
@@ -118,22 +117,14 @@ const BOSS_FILTER_OPTIONS: { value: BossFilter; label: string }[] = [
 // The same on/off color swap the old Full HEXA toggle had in noGapLossToggleStyle, removed when
 // the Scouter Simulator popup replaced it. Same slot in the filter row and same visual
 // treatment, but it opens the popup rather than flipping a flag directly.
-function openSimulatorButtonStyle(theme: AppTheme, active: boolean): React.CSSProperties {
-  return {
-    padding: "8px 16px", borderRadius: "10px", fontSize: "0.82rem", lineHeight: 1, fontWeight: 700,
-    cursor: "pointer", userSelect: "none", color: active ? theme.accentText : theme.muted,
-    background: active ? theme.accentSoft : theme.timerBg, border: `1px solid ${active ? theme.accent : theme.border}`,
-  };
-}
-function OpenSimulatorButton({ theme, simulated, onOpen }: { theme: AppTheme; simulated: boolean; onOpen: () => void }) {
+function OpenSimulatorButton({ simulated, onOpen }: { simulated: boolean; onOpen: () => void }) {
   return (
-    <HoverTooltip theme={theme} label={simulated ? "Edit your custom stats set." : "Preview your HEXA with custom stats set."}>
+    <HoverTooltip label={simulated ? "Edit your custom stats set." : "Preview your HEXA with custom stats set."}>
       <button
         type="button"
-        className="tool-btn"
+        className="tool-btn tool-toggle"
         aria-pressed={simulated}
         onClick={onOpen}
-        style={openSimulatorButtonStyle(theme, simulated)}
       >
         {simulated ? "Edit Simulator" : "Simulator"}
       </button>
@@ -170,12 +161,12 @@ function formatClearPercent(result: BossClearResult): string {
 }
 
 // Status-colored TEXT on a neutral card (statusText), not a filled/saturated pill.
-function chipTagColor(theme: AppTheme, status: PillStatus): string {
-  if (status === "success") return statusText(theme, "success");
-  if (status === "info") return statusText(theme, "info");
-  if (status === "danger") return statusText(theme, "danger");
-  if (status === "critical") return statusText(theme, "critical");
-  if (status === "severe") return statusText(theme, "severe");
+function chipTagColor(status: PillStatus): string {
+  if (status === "success") return statusText("success");
+  if (status === "info") return statusText("info");
+  if (status === "danger") return statusText("danger");
+  if (status === "critical") return statusText("critical");
+  if (status === "severe") return statusText("severe");
   return theme.muted;
 }
 
@@ -188,16 +179,14 @@ function formatMinimumHexa(hexa: number): string {
   return hexa < 1000 ? "under 1,000" : formatFigure(hexa);
 }
 
-function chipTooltipDividerStyle(theme: AppTheme): CSSProperties {
-  return { borderTop: `1px solid ${theme.border}`, margin: "4px 0" };
-}
-function ChipTooltipContent({ theme, difficulty, result }: { theme: AppTheme; difficulty: string; result: BossClearResult }) {
+const chipTooltipDividerStyle: CSSProperties = { borderTop: `1px solid ${theme.border}`, margin: "4px 0" };
+function ChipTooltipContent({ difficulty, result }: { difficulty: string; result: BossClearResult }) {
   const { combinedLossPercent, lines: losses } = lossBreakdown(result);
   const anyLoss = losses.some((line) => line.lossPercent !== null);
   return (
     <div style={{ minWidth: 168, textAlign: "left" }}>
       <div style={{ fontWeight: 800 }}>{difficulty}</div>
-      <div style={chipTooltipDividerStyle(theme)} />
+      <div style={chipTooltipDividerStyle} />
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
         <span style={{ color: theme.muted }}>Adjusted HEXA Stat</span>
         <span>{formatFigure(result.bossStat)}</span>
@@ -222,9 +211,9 @@ function ChipTooltipContent({ theme, difficulty, result }: { theme: AppTheme; di
           <span style={{ color: theme.muted }}>{formatClearPercent({ ...result, clearRatePercent: result.scouterEstimatePercent })}</span>
         </div>
       )}
-      <div style={chipTooltipDividerStyle(theme)} />
+      <div style={chipTooltipDividerStyle} />
       {combinedLossPercent > 0 && (
-        <div style={{ color: statusText(theme, "warning"), fontWeight: 800 }}>{combinedLossPercent}% FD Loss</div>
+        <div style={{ color: statusText("warning"), fontWeight: 800 }}>{combinedLossPercent}% FD Loss</div>
       )}
       {/* One row per gap: the character's value over the boss's requirement, then the loss. The
           loss column only exists when some row has one, so with none the values right-align with
@@ -233,12 +222,12 @@ function ChipTooltipContent({ theme, difficulty, result }: { theme: AppTheme; di
         <div key={line.label} style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 2 }}>
           <span style={{ flex: 1, color: line.lossPercent === null ? theme.muted : theme.text }}>{line.label}</span>
           <span style={{ color: theme.muted, fontWeight: 500 }}>{line.yourValue} / {line.bossValue}</span>
-          {anyLoss && <span style={{ minWidth: 48, textAlign: "right", color: statusText(theme, "warning") }}>{line.lossPercent !== null ? `-${line.lossPercent}%` : ""}</span>}
+          {anyLoss && <span style={{ minWidth: 48, textAlign: "right", color: statusText("warning") }}>{line.lossPercent !== null ? `-${line.lossPercent}%` : ""}</span>}
         </div>
       ))}
       {result.estimated && (
         <>
-          <div style={chipTooltipDividerStyle(theme)} />
+          <div style={chipTooltipDividerStyle} />
           <div style={{ color: theme.muted, fontWeight: 500 }}>
             Estimate. MapleScouter doesn&apos;t cover this boss, so MapleDoro works it out from the
             boss&apos;s HP and time limit.
@@ -253,14 +242,12 @@ function ChipTooltipContent({ theme, difficulty, result }: { theme: AppTheme; di
 // glance, and hovering expands into the adjusted stat and damage-loss factor that used to be
 // Spotlight-only. A small neutral card with an icon and stacked text rather than the old
 // saturated pill.
-function DifficultyChip({ theme, iconId, displayName, entry, result }: {
-  theme: AppTheme; iconId: string | undefined; displayName: string; entry: BossCutEntry; result: BossClearResult;
+function DifficultyChip({ iconId, displayName, entry, result }: { iconId: string | undefined; displayName: string; entry: BossCutEntry; result: BossClearResult;
 }) {
-  const tagColor = chipTagColor(theme, pillStatus(result.colorTier));
+  const tagColor = chipTagColor(pillStatus(result.colorTier));
   return (
     <HoverTooltip
-      theme={theme}
-      label={<ChipTooltipContent theme={theme} difficulty={entry.difficulty} result={result} />}
+      label={<ChipTooltipContent difficulty={entry.difficulty} result={result} />}
     >
       {/* Fixed width so every chip lines up evenly instead of sizing to its own tag text.
           118px is measured, not guessed: "Party-able"/"Impossible" (the longest tags in
@@ -268,7 +255,7 @@ function DifficultyChip({ theme, iconId, displayName, entry, result }: {
           sub-12px-text rule floor, not a design choice), +28 icon +6 gap +12 padding +2 border
           = 118px exact fit. Don't shrink further without re-measuring. */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, width: 118, padding: "4px 8px 4px 4px", borderRadius: 10, background: theme.bg, border: `1px solid ${theme.border}`, boxSizing: "border-box" }}>
-        <FallbackSpriteIcon theme={theme} src={iconId ? bossDifficultyIconUrl(iconId, entry.difficulty) : undefined} size={28} displayName={displayName} />
+        <FallbackSpriteIcon src={iconId ? bossDifficultyIconUrl(iconId, entry.difficulty) : undefined} size={28} displayName={displayName} />
         <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.25, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: tagColor }}>
             {result.tagEnglish}
@@ -281,9 +268,8 @@ function DifficultyChip({ theme, iconId, displayName, entry, result }: {
 }
 
 function BossQuickViewRow({
-  theme, boss, entries, level, arcaneForce, authenticForce, inputs, filter, isLast, onSelect,
-}: {
-  theme: AppTheme; boss: string; entries: BossCutEntry[]; level: number; arcaneForce: number;
+  boss, entries, level, arcaneForce, authenticForce, inputs, filter, isLast, onSelect,
+}: { boss: string; entries: BossCutEntry[]; level: number; arcaneForce: number;
   authenticForce: number; inputs: NonNullable<ScouterResultEntry["bossClearInputs"]>;
   filter: BossFilter; isLast: boolean; onSelect: (boss: string) => void;
 }) {
@@ -294,20 +280,19 @@ function BossQuickViewRow({
   const displayName = BOSS_DISPLAY_NAME[boss] ?? boss;
 
   return (
-    <div className="boss-quick-row" style={rowStyle(isLast, theme)}>
+    <div className="boss-quick-row" style={rowStyle(isLast)}>
       <button
         type="button"
         aria-label={`View ${displayName} in Spotlight`}
         onClick={() => onSelect(boss)}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.03)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = "none"; }}
+        className="hover-grow"
         style={bannerButtonStyle}
       >
-        <BossBanner theme={theme} boss={boss} iconId={iconId} displayName={displayName} />
+        <BossBanner boss={boss} iconId={iconId} displayName={displayName} />
       </button>
       <div className="boss-quick-chip-grid" style={{ display: "flex", flexWrap: "wrap", gap: 6, flex: "1 1 200px", minWidth: 0 }}>
         {tiles.map(({ entry, result }) => (
-          <DifficultyChip key={entry.difficulty} theme={theme} iconId={iconId} displayName={displayName} entry={entry} result={result} />
+          <DifficultyChip key={entry.difficulty} iconId={iconId} displayName={displayName} entry={entry} result={result} />
         ))}
       </div>
     </div>
@@ -316,12 +301,12 @@ function BossQuickViewRow({
 
 /** The (+X) / (-X) chip next to a simulated power figure. Rounds both sides before diffing so
  *  it never shows a delta the displayed (rounded) numbers don't actually support. */
-function PowerStripDelta({ theme, value, realValue }: { theme: AppTheme; value: number; realValue: number }) {
+function PowerStripDelta({ value, realValue }: { value: number; realValue: number }) {
   const diff = Math.round(value) - Math.round(realValue);
   if (diff === 0) return null;
   const up = diff > 0;
   return (
-    <span style={{ fontSize: 11, fontWeight: 800, color: statusText(theme, up ? "success" : "danger"), fontFamily: "var(--font-heading)", whiteSpace: "nowrap" }}>
+    <span style={{ fontSize: 11, fontWeight: 800, color: statusText(up ? "success" : "danger"), fontFamily: "var(--font-heading)", whiteSpace: "nowrap" }}>
       {up ? "+" : "-"}{formatFigure(Math.abs(diff))}
     </span>
   );
@@ -337,11 +322,11 @@ function fdEquivalentPercent(realDamage?: number, simDamage?: number): number | 
   return Math.abs(pct) < 0.05 ? null : pct;
 }
 
-function PowerStripFdEquiv({ theme, pct }: { theme: AppTheme; pct: number }) {
+function PowerStripFdEquiv({ pct }: { pct: number }) {
   const up = pct > 0;
   return (
     <span style={{ fontSize: 10, fontWeight: 700, color: theme.muted, whiteSpace: "nowrap" }}>
-      <span style={{ fontWeight: 800, color: statusText(theme, up ? "success" : "danger") }}>
+      <span style={{ fontWeight: 800, color: statusText(up ? "success" : "danger") }}>
         {up ? "+" : "-"}{Math.abs(pct).toFixed(2)}%
       </span>
       {" "}FD eq.
@@ -349,8 +334,7 @@ function PowerStripFdEquiv({ theme, pct }: { theme: AppTheme; pct: number }) {
   );
 }
 
-function PowerStripItem({ theme, label, value, sub, realValue, fdEquiv, scouterValue, note, change, wasLine }: {
-  theme: AppTheme; label: string; value: number; sub?: number;
+function PowerStripItem({ label, value, sub, realValue, fdEquiv, scouterValue, note, change, wasLine }: { label: string; value: number; sub?: number;
   /** Whether the figure carries the Sacred Symbols' damage (Boss 380 only). */
   note?: string | null;
   /** The latest change to the figure, played once: it counts up from `from` with the chip under
@@ -386,10 +370,10 @@ function PowerStripItem({ theme, label, value, sub, realValue, fdEquiv, scouterV
       {/* Value and delta stack rather than sit side by side, so a figure and its delta never
           have to share one line inside a 2-column strip at 360px. The tooltip wraps only the
           figure, sized to it, so its bubble opens over the number rather than the whole cell. */}
-      {tooltip === null ? figure : <HoverTooltip theme={theme} label={tooltip} style={{ alignSelf: "flex-start" }}>{figure}</HoverTooltip>}
-      {change && <ScouterChangeChip key={`${change.from}-${Math.round(value)}`} theme={theme} diff={change.diff} onDone={change.onDone} />}
-      {realValue !== undefined && <PowerStripDelta theme={theme} value={value} realValue={realValue} />}
-      {fdEquiv != null && <PowerStripFdEquiv theme={theme} pct={fdEquiv} />}
+      {tooltip === null ? figure : <HoverTooltip label={tooltip} style={{ alignSelf: "flex-start" }}>{figure}</HoverTooltip>}
+      {change && <ScouterChangeChip key={`${change.from}-${Math.round(value)}`} diff={change.diff} onDone={change.onDone} />}
+      {realValue !== undefined && <PowerStripDelta value={value} realValue={realValue} />}
+      {fdEquiv != null && <PowerStripFdEquiv pct={fdEquiv} />}
     </div>
   );
 }
@@ -408,7 +392,7 @@ function figureChange(change: ScouterChange | null, before: number | undefined, 
   };
 }
 
-function PowerStrip({ theme, character, entry, realEntry }: { theme: AppTheme; character: StoredCharacterRecord; entry: ScouterResultEntry; realEntry?: ScouterResultEntry }) {
+function PowerStrip({ character, entry, realEntry }: { character: StoredCharacterRecord; entry: ScouterResultEntry; realEntry?: ScouterResultEntry }) {
   // The latest change to the real figures (useScouterChange), played here or on the overview's
   // Scouter figure, whichever the player sees first. A simulation hides it.
   const realFigures = realEntry ?? entry;
@@ -430,9 +414,9 @@ function PowerStrip({ theme, character, entry, realEntry }: { theme: AppTheme; c
     <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 14px", background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 12 }}>
       <span style={{ fontSize: 12, fontWeight: 700, color: theme.muted }}>Boss 300 / 380 shown as HEXA</span>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
-        <PowerStripItem theme={theme} label="Boss 300" value={entry.boss300Hexa} sub={entry.boss300Normal} realValue={real?.boss300Hexa} fdEquiv={fdEquiv300} scouterValue={entry.scouterFigures?.boss300Hexa}
+        <PowerStripItem label="Boss 300" value={entry.boss300Hexa} sub={entry.boss300Normal} realValue={real?.boss300Hexa} fdEquiv={fdEquiv300} scouterValue={entry.scouterFigures?.boss300Hexa}
           change={change300.change} wasLine={change300.wasLine} />
-        <PowerStripItem theme={theme} label="Boss 380" value={entry.boss380Hexa} sub={entry.boss380Normal} realValue={real?.boss380Hexa} fdEquiv={fdEquiv380} scouterValue={entry.scouterFigures?.boss380Hexa} note={sacredFigureNote(entry.bossClearInputs?.sacredBonusOn)}
+        <PowerStripItem label="Boss 380" value={entry.boss380Hexa} sub={entry.boss380Normal} realValue={real?.boss380Hexa} fdEquiv={fdEquiv380} scouterValue={entry.scouterFigures?.boss380Hexa} note={sacredFigureNote(entry.bossClearInputs?.sacredBonusOn)}
           change={change380.change} wasLine={change380.wasLine} />
       </div>
     </div>
@@ -449,16 +433,6 @@ const bossPickerSearchInputStyle: CSSProperties = {
   fontSize: "0.78rem", fontWeight: 600, padding: "0.3rem 0.5rem", outline: "none", border: "1px solid",
 };
 const bossPickerPopoverStyle: CSSProperties = { borderRadius: 10, boxShadow: "0 6px 24px rgba(0,0,0,0.28)", overflow: "hidden" };
-function bossOptionStyle(theme: AppTheme, isHighlighted: boolean): CSSProperties {
-  return {
-    display: "block", width: "100%", padding: "0.3rem 0.5rem",
-    background: isHighlighted ? `${theme.accent}22` : "transparent",
-    border: "none", borderBottom: `1px solid ${theme.border}`,
-    cursor: "pointer", fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 600,
-    color: theme.text, textAlign: "left",
-  };
-}
-
 /** Searchable replacement for the old plain <select>, letting a player type a boss name instead
  *  of scrolling a native dropdown of 15 to 17 bosses. Reuses the same shared pieces as the
  *  setup flow's own search pickers: usePickerCoords for portal positioning, useKeyboardListNav
@@ -466,8 +440,7 @@ function bossOptionStyle(theme: AppTheme, isHighlighted: boolean): CSSProperties
  *  <select>, but owns its open and close state standalone, with no cross-field openId
  *  chaining, since there is only one picker here rather than a group like a familiar's two
  *  line slots. */
-function BossPicker({ theme, grouped, onSelectBoss }: {
-  theme: AppTheme; grouped: BossEntryList[]; onSelectBoss: (boss: string) => void;
+function BossPicker({ grouped, onSelectBoss }: { grouped: BossEntryList[]; onSelectBoss: (boss: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -553,9 +526,8 @@ function BossPicker({ theme, grouped, onSelectBoss }: {
                 ref={itemRef(i)}
                 type="button"
                 onClick={() => select(o.boss)}
-                style={bossOptionStyle(theme, i === highlightedIndex)}
-                onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.accent}22`; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                className="menu-option"
+                data-highlighted={i === highlightedIndex}
               >
                 {o.label}
               </button>
@@ -581,9 +553,8 @@ function BossPicker({ theme, grouped, onSelectBoss }: {
 // unmounts BossQuickView entirely through the quickView conditional render, resets it for free.
 // Nobody's profile should stay stuck in the expanded layout after navigating away.
 function BossQuickView({
-  theme, character, entry, realEntry, grouped, filter, onFilterChange, level, arcaneForce, authenticForce, inputs, onSelectBoss, simulated, onOpenSimulator,
-}: {
-  theme: AppTheme; character: StoredCharacterRecord; entry: ScouterResultEntry; realEntry?: ScouterResultEntry; grouped: BossEntryList[]; filter: BossFilter;
+  character, entry, realEntry, grouped, filter, onFilterChange, level, arcaneForce, authenticForce, inputs, onSelectBoss, simulated, onOpenSimulator,
+}: { character: StoredCharacterRecord; entry: ScouterResultEntry; realEntry?: ScouterResultEntry; grouped: BossEntryList[]; filter: BossFilter;
   onFilterChange: (v: BossFilter) => void;
   level: number; arcaneForce: number; authenticForce: number;
   inputs: NonNullable<ScouterResultEntry["bossClearInputs"]>; onSelectBoss: (boss: string) => void;
@@ -598,12 +569,12 @@ function BossQuickView({
   const quickViewListMask = edgeFadeMask(quickViewAtStart, quickViewAtEnd, 28, "vertical");
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <PowerStrip theme={theme} character={character} entry={entry} realEntry={realEntry} />
+      <PowerStrip character={character} entry={entry} realEntry={realEntry} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <PillGroup theme={theme} options={BOSS_FILTER_OPTIONS} value={filter} onChange={onFilterChange} />
-          <OpenSimulatorButton theme={theme} simulated={simulated} onOpen={onOpenSimulator} />
-          <InfoTooltip theme={theme} label="How to read this" content={QUICK_VIEW_INFO_CONTENT} />
+          <PillGroup options={BOSS_FILTER_OPTIONS} value={filter} onChange={onFilterChange} />
+          <OpenSimulatorButton simulated={simulated} onOpen={onOpenSimulator} />
+          <InfoTooltip label="How to read this" content={QUICK_VIEW_INFO_CONTENT} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {/* minWidth sized to "Collapse list" (the longer of the two labels) so the button
@@ -611,11 +582,11 @@ function BossQuickView({
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
-            style={{ ...secondaryButtonStyle(theme, "0.38rem 0.62rem"), fontSize: "0.76rem", minWidth: 96, textAlign: "center" }}
+            className="btn" style={{ padding: "0.38rem 0.62rem", fontSize: "0.76rem", minWidth: 96, textAlign: "center" }}
           >
             {expanded ? "Collapse list" : "Expand list"}
           </button>
-          <BossPicker theme={theme} grouped={grouped} onSelectBoss={onSelectBoss} />
+          <BossPicker grouped={grouped} onSelectBoss={onSelectBoss} />
         </div>
       </div>
       {/* 506px keeps total content within .profile-binder's shared 729px row height (see
@@ -639,7 +610,6 @@ function BossQuickView({
         {grouped.map(([boss, entries], i) => (
           <BossQuickViewRow
             key={boss}
-            theme={theme}
             boss={boss}
             entries={entries}
             level={level}
@@ -652,7 +622,7 @@ function BossQuickView({
           />
         ))}
       </div>
-      <BossThresholdsNote theme={theme} />
+      <BossThresholdsNote />
     </div>
   );
 }
@@ -696,8 +666,7 @@ function spotlightMaskStyle(stackHeightPx: number): CSSProperties {
   };
 }
 
-function NavArrowButton({ theme, direction, disabled, onClick }: {
-  theme: AppTheme; direction: "prev" | "next"; disabled: boolean; onClick: () => void;
+function NavArrowButton({ direction, disabled, onClick }: { direction: "prev" | "next"; disabled: boolean; onClick: () => void;
 }) {
   return (
     <button
@@ -743,13 +712,11 @@ function NavArrowButton({ theme, direction, disabled, onClick }: {
 // query can override it; an inline gridColumn or gridRow would beat any stylesheet rule at every
 // breakpoint. Requires the caller's stackRef div to be the actual grid with the matching column
 // template, since this component only supplies rows.
-function SpotlightTile({ theme, iconId, displayName, entry, result }: {
-  theme: AppTheme; iconId: string | undefined; displayName: string; entry: BossCutEntry; result: BossClearResult;
+function SpotlightTile({ iconId, displayName, entry, result }: { iconId: string | undefined; displayName: string; entry: BossCutEntry; result: BossClearResult;
 }) {
-  const tagColor = chipTagColor(theme, pillStatus(result.colorTier));
+  const tagColor = chipTagColor(pillStatus(result.colorTier));
   return (
     <HoverTooltip
-      theme={theme}
       // `.hover-tip` is inline-flex and shrink-wraps its own box by default (see globals.css,
       // and FamiliarsSetupStep.tsx's sprite for the same issue), so without an explicit
       // grid-column span the wrapper would not participate in the parent subgrid's column
@@ -759,14 +726,14 @@ function SpotlightTile({ theme, iconId, displayName, entry, result }: {
       // would beat the container query that switches between them.
       className="spotlight-tile"
       style={{ display: "grid", gridColumn: "1 / -1", gridTemplateColumns: "subgrid", gridTemplateRows: "subgrid" }}
-      label={<ChipTooltipContent theme={theme} difficulty={entry.difficulty} result={result} />}
+      label={<ChipTooltipContent difficulty={entry.difficulty} result={result} />}
     >
       <div
         className="spotlight-tile"
         style={{
           display: "grid", gridColumn: "1 / -1", gridTemplateColumns: "subgrid", gridTemplateRows: "subgrid",
           alignItems: "center", columnGap: 6, rowGap: 2, boxSizing: "border-box",
-          background: `${theme.bg}dd`, borderRadius: 10, padding: "6px 10px",
+          background: alpha(theme.bg, 0.87), borderRadius: 10, padding: "6px 10px",
         }}
       >
         {/* margin-right on a grid item lives inside that item's own fixed-width track -- it
@@ -776,7 +743,7 @@ function SpotlightTile({ theme, iconId, displayName, entry, result }: {
             parent's own column-1 track width instead, via .spotlight-tile-cell-icon in styles.ts
             widening column 1 past the icon's actual 32px size. */}
         <div className="spotlight-tile-cell-icon" style={{ gridColumn: 1, gridRow: 1 }}>
-          <FallbackSpriteIcon theme={theme} src={iconId ? bossDifficultyIconUrl(iconId, entry.difficulty) : undefined} size={32} displayName={displayName} />
+          <FallbackSpriteIcon src={iconId ? bossDifficultyIconUrl(iconId, entry.difficulty) : undefined} size={32} displayName={displayName} />
         </div>
         {/* paddingRight (not marginRight -- same reason as the icon's column-width trick above,
             padding is included when max-content measures this cell's own intrinsic size, margin
@@ -808,14 +775,14 @@ function SpotlightTile({ theme, iconId, displayName, entry, result }: {
 // A full-bleed backdrop version of BossBanner's fade trick, using a radial mask like the Bio
 // bookmark's ClassPortrait fade rather than a linear one, since this backdrop has content
 // overlaid on all sides rather than only needing to fade into what sits to its right.
-// Matches the "Characters" back pill's look (secondaryButtonStyle and the drawn back arrow).
-function BackToQuickViewButton({ theme, onClick }: { theme: AppTheme; onClick: () => void }) {
+// Matches the "Characters" back pill's look (the `btn` class and the drawn back arrow).
+function BackToQuickViewButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="tap-target-44"
+      className="tap-target-44 btn"
       onClick={onClick}
-      style={{ ...secondaryButtonStyle(theme, "0.38rem 0.62rem"), fontSize: "0.76rem" }}
+      style={{ padding: "0.38rem 0.62rem", fontSize: "0.76rem" }}
     >
       <BackLabel>Quick View</BackLabel>
     </button>
@@ -823,9 +790,8 @@ function BackToQuickViewButton({ theme, onClick }: { theme: AppTheme; onClick: (
 }
 
 function BossSpotlight({
-  theme, grouped, selectedIndex, onNavigate, level, arcaneForce, authenticForce, inputs, onBack,
-}: {
-  theme: AppTheme; grouped: BossEntryList[]; selectedIndex: number; onNavigate: (i: number) => void;
+  grouped, selectedIndex, onNavigate, level, arcaneForce, authenticForce, inputs, onBack,
+}: { grouped: BossEntryList[]; selectedIndex: number; onNavigate: (i: number) => void;
   level: number; arcaneForce: number; authenticForce: number;
   inputs: NonNullable<ScouterResultEntry["bossClearInputs"]>; onBack: () => void;
 }) {
@@ -861,11 +827,11 @@ function BossSpotlight({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <BackToQuickViewButton theme={theme} onClick={onBack} />
+        <BackToQuickViewButton onClick={onBack} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <NavArrowButton theme={theme} direction="prev" disabled={selectedIndex === 0} onClick={() => onNavigate(selectedIndex - 1)} />
+          <NavArrowButton direction="prev" disabled={selectedIndex === 0} onClick={() => onNavigate(selectedIndex - 1)} />
           <span style={{ fontSize: 12, color: theme.muted }}>{selectedIndex + 1} / {grouped.length}</span>
-          <NavArrowButton theme={theme} direction="next" disabled={selectedIndex === grouped.length - 1} onClick={() => onNavigate(selectedIndex + 1)} />
+          <NavArrowButton direction="next" disabled={selectedIndex === grouped.length - 1} onClick={() => onNavigate(selectedIndex + 1)} />
         </div>
       </div>
       <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", height: SPOTLIGHT_HEIGHT, background: theme.panel }}>
@@ -918,7 +884,7 @@ function BossSpotlight({
               <p style={{ margin: 0, fontSize: 12, color: "#fff", textShadow: "0 1px 4px rgba(0,0,0,0.8)", gridColumn: "1 / -1" }}>No relevant difficulties right now.</p>
             ) : (
               tiles.map(({ entry, result }) => (
-                <SpotlightTile key={entry.difficulty} theme={theme} iconId={iconId} displayName={displayName} entry={entry} result={result} />
+                <SpotlightTile key={entry.difficulty} iconId={iconId} displayName={displayName} entry={entry} result={result} />
               ))
             )}
           </div>
@@ -940,10 +906,9 @@ export type ScouterBookmarkView = "quickView" | "spotlight";
  *  reporting it back up through an effect. See resolveBossDisplayName. */
 
 export default function BossClearGrid({
-  theme, character, entry, realEntry, view, onViewChange, selectedIndex, onSelectedIndexChange,
+  character, entry, realEntry, view, onViewChange, selectedIndex, onSelectedIndexChange,
   levelOverride, arcaneForceOverride, authenticForceOverride, buffsOverride, simulated, onOpenSimulator,
 }: {
-  theme: AppTheme;
   character: StoredCharacterRecord;
   entry: ScouterResultEntry;
   /** The character's real Scouter result, passed only while `simulated` is true, so the Quick
@@ -999,7 +964,6 @@ export default function BossClearGrid({
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
       {view === "quickView" && (
         <BossQuickView
-          theme={theme}
           character={character}
           entry={entry}
           realEntry={realEntry}
@@ -1017,7 +981,6 @@ export default function BossClearGrid({
       )}
       {view === "spotlight" && (
         <BossSpotlight
-          theme={theme}
           grouped={grouped}
           selectedIndex={clampedIndex}
           onNavigate={onSelectedIndexChange}

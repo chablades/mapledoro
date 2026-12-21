@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { usePerCharacterToolState } from "../usePerCharacterToolState";
 import { utcDateStr } from "../date";
 import {
@@ -20,7 +19,7 @@ import {
 
 // -- Types --------------------------------------------------------------------
 
-export interface BossSelection {
+interface BossSelection {
   difficultyIdx: number | null;
   partySize: number;
   clearedThisWeek: boolean;
@@ -33,11 +32,8 @@ interface QuestProgress {
 
 interface SavedState {
   type: LiberationType;
-  // Per-type quest progress. Older saves stored a single shared
-  // `currentQuestIdx`/`currentTraces` pair; those are migrated on read.
+  /** Quest progress, kept per type so switching tabs never loses any. */
   progress?: Record<LiberationType, QuestProgress>;
-  currentQuestIdx?: number;
-  currentTraces?: number;
   genesisPass: boolean;
   startDate: string;
   bosses: Record<string, BossSelection>;
@@ -49,10 +45,6 @@ function makeBossKey(type: LiberationType, bossName: string): string {
   return `${type}:${bossName}`;
 }
 
-function defaultSelections(): Record<string, BossSelection> {
-  return {};
-}
-
 function emptyProgress(): Record<LiberationType, QuestProgress> {
   return {
     genesis: { questIdx: 0, currentTraces: 0 },
@@ -61,18 +53,14 @@ function emptyProgress(): Record<LiberationType, QuestProgress> {
   };
 }
 
+const UNSELECTED: BossSelection = { difficultyIdx: null, partySize: 1, clearedThisWeek: false };
+
 export function getSelection(
   selections: Record<string, BossSelection>,
   type: LiberationType,
   bossName: string,
 ): BossSelection {
-  return (
-    selections[makeBossKey(type, bossName)] ?? {
-      difficultyIdx: null,
-      partySize: 1,
-      clearedThisWeek: false,
-    }
-  );
+  return selections[makeBossKey(type, bossName)] ?? UNSELECTED;
 }
 
 
@@ -328,169 +316,59 @@ function calculate(
   };
 }
 
-// -- Form State ---------------------------------------------------------------
-
-interface FormState {
-  type: LiberationType;
-  progress: Record<LiberationType, QuestProgress>;
-  genesisPass: boolean;
-  startDate: string;
-  selections: Record<string, BossSelection>;
-}
-
-function defaultFormState(): FormState {
-  return {
-    type: "genesis",
-    progress: emptyProgress(),
-    genesisPass: false,
-    startDate: utcDateStr(),
-    selections: defaultSelections(),
-  };
-}
-
-function savedToForm(saved: SavedState): FormState {
-  let progress: Record<LiberationType, QuestProgress>;
-  if (saved.progress) {
-    progress = { ...emptyProgress(), ...saved.progress };
-  } else {
-    // Legacy save: a single shared quest/trace pair. Attribute it to the tab
-    // that was active when it was saved so that tab keeps its progress.
-    progress = emptyProgress();
-    progress[saved.type] = {
-      questIdx: saved.currentQuestIdx ?? 0,
-      currentTraces: saved.currentTraces ?? 0,
-    };
-  }
-  return {
-    type: saved.type,
-    progress,
-    genesisPass: saved.genesisPass,
-    startDate: saved.startDate,
-    selections: saved.bosses,
-  };
-}
-
-function formToSaved(form: FormState): SavedState {
-  return {
-    type: form.type,
-    progress: form.progress,
-    genesisPass: form.genesisPass,
-    startDate: form.startDate,
-    bosses: form.selections,
-  };
-}
-
 // -- Hook ---------------------------------------------------------------------
 
-function parseLiberation(saved: SavedState | null): FormState {
-  return saved ? savedToForm(saved) : defaultFormState();
+function defaultState(): SavedState {
+  return { type: "genesis", progress: emptyProgress(), genesisPass: false, startDate: utcDateStr(), bosses: {} };
+}
+
+/** Fills in quest progress for any type an older save did not carry. */
+function parseLiberation(saved: SavedState | null): SavedState {
+  return saved ? { ...saved, progress: { ...emptyProgress(), ...saved.progress } } : defaultState();
+}
+const serializeLiberation = (state: SavedState): SavedState => state;
+
+function typeData(type: LiberationType): { bosses: LiberationBoss[]; quests: LiberationQuest[]; totalNeeded: number } {
+  if (type === "genesis") return { bosses: GENESIS_BOSSES, quests: GENESIS_QUESTS, totalNeeded: GENESIS_TOTAL };
+  if (type === "destiny2") return { bosses: DESTINY_BOSSES, quests: DESTINY2_QUESTS, totalNeeded: DESTINY2_TOTAL };
+  return { bosses: DESTINY_BOSSES, quests: DESTINY_QUESTS, totalNeeded: DESTINY_TOTAL };
 }
 
 export function useLiberationState() {
-  const {
-    mounted,
-    characters,
-    selectedCharName,
-    handleCharChange,
-    state: form,
-    update: updateForm,
-  } = usePerCharacterToolState({
+  const { mounted, characters, selectedCharName, handleCharChange, state, update } = usePerCharacterToolState({
     toolKey: "liberation",
     parse: parseLiberation,
-    serialize: formToSaved,
+    serialize: serializeLiberation,
+  });
+  const { type, genesisPass, startDate } = state;
+  const selections = state.bosses;
+  const progress = state.progress ?? emptyProgress();
+  const { questIdx, currentTraces } = progress[type];
+  const { bosses, quests, totalNeeded } = typeData(type);
+
+  /** Sets the active type, Genesis Pass or start date. Each type keeps its own quest progress,
+   *  so switching type only changes which one is showing. */
+  const patch = (change: Partial<Pick<SavedState, "type" | "genesisPass" | "startDate">>) =>
+    update((prev) => ({ ...prev, ...change }));
+
+  /** Sets the showing type's quest or traces. */
+  const patchProgress = (change: Partial<QuestProgress>) => update((prev) => {
+    const all = prev.progress ?? emptyProgress();
+    return { ...prev, progress: { ...all, [prev.type]: { ...all[prev.type], ...change } } };
   });
 
-  const { type, progress, genesisPass, startDate, selections } = form;
-  const { questIdx, currentTraces } = progress[type];
+  const patchSelection = (bossName: string, change: Partial<BossSelection>) => update((prev) => ({
+    ...prev,
+    bosses: { ...prev.bosses, [makeBossKey(prev.type, bossName)]: { ...getSelection(prev.bosses, prev.type, bossName), ...change } },
+  }));
 
-  const setQuestIdx = useCallback((v: number) => updateForm((f) => ({
-    ...f,
-    progress: { ...f.progress, [f.type]: { ...f.progress[f.type], questIdx: v } },
-  })), [updateForm]);
-  const setCurrentTraces = useCallback((v: number) => updateForm((f) => ({
-    ...f,
-    progress: { ...f.progress, [f.type]: { ...f.progress[f.type], currentTraces: v } },
-  })), [updateForm]);
-  const setGenesisPass = useCallback((updater: (prev: boolean) => boolean) => updateForm((f) => ({ ...f, genesisPass: updater(f.genesisPass) })), [updateForm]);
-  const setStartDate = useCallback((v: string) => updateForm((f) => ({ ...f, startDate: v })), [updateForm]);
-  const setSelections = useCallback((updater: (prev: Record<string, BossSelection>) => Record<string, BossSelection>) => updateForm((f) => ({ ...f, selections: updater(f.selections) })), [updateForm]);
-
-  const bosses = type === "genesis" ? GENESIS_BOSSES : DESTINY_BOSSES;
-
-  let quests: LiberationQuest[];
-  let totalNeeded: number;
-  if (type === "genesis") {
-    quests = GENESIS_QUESTS;
-    totalNeeded = GENESIS_TOTAL;
-  } else if (type === "destiny2") {
-    quests = DESTINY2_QUESTS;
-    totalNeeded = DESTINY2_TOTAL;
-  } else {
-    quests = DESTINY_QUESTS;
-    totalNeeded = DESTINY_TOTAL;
-  }
-
-  const setDifficulty = useCallback(
-    (bossName: string, diffIdx: number | null) => {
-      setSelections((prev) => ({
-        ...prev,
-        [makeBossKey(type, bossName)]: {
-          ...getSelection(prev, type, bossName),
-          difficultyIdx: diffIdx,
-        },
-      }));
+  const resetBosses = () => update((prev) => ({
+    ...prev,
+    bosses: {
+      ...prev.bosses,
+      ...Object.fromEntries(typeData(prev.type).bosses.map((boss) => [makeBossKey(prev.type, boss.name), UNSELECTED])),
     },
-    [type, setSelections],
-  );
-
-  const setPartySize = useCallback(
-    (bossName: string, size: number) => {
-      setSelections((prev) => ({
-        ...prev,
-        [makeBossKey(type, bossName)]: {
-          ...getSelection(prev, type, bossName),
-          partySize: size,
-        },
-      }));
-    },
-    [type, setSelections],
-  );
-
-  const setCleared = useCallback(
-    (bossName: string, cleared: boolean) => {
-      setSelections((prev) => ({
-        ...prev,
-        [makeBossKey(type, bossName)]: {
-          ...getSelection(prev, type, bossName),
-          clearedThisWeek: cleared,
-        },
-      }));
-    },
-    [type, setSelections],
-  );
-
-  const resetBosses = useCallback(() => {
-    setSelections((prev) => {
-      const next = { ...prev };
-      for (const boss of bosses) {
-        next[makeBossKey(type, boss.name)] = {
-          difficultyIdx: null,
-          partySize: 1,
-          clearedThisWeek: false,
-        };
-      }
-      return next;
-    });
-  }, [type, bosses, setSelections]);
-
-  const switchType = useCallback(
-    (t: LiberationType) => {
-      // Each tab keeps its own quest progress, so switching just changes which
-      // slot is active. A misclick on the tabs no longer wipes anything.
-      updateForm((f) => (f.type === t ? f : { ...f, type: t }));
-    },
-    [updateForm],
-  );
+  }));
 
   // Calculate
   const result = calculate(
@@ -520,15 +398,10 @@ export function useLiberationState() {
     genesisPass,
     startDate,
     selections,
-    setQuestIdx,
-    setCurrentTraces,
-    setGenesisPass,
-    setStartDate,
-    setDifficulty,
-    setPartySize,
-    setCleared,
+    patch,
+    patchProgress,
+    patchSelection,
     resetBosses,
-    switchType,
     bosses,
     quests,
     totalNeeded,

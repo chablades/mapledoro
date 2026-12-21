@@ -126,7 +126,7 @@ function toKernelDelta(acc: TypeTally, profile: ClassDamageProfile, convertXenon
   return d;
 }
 
-export interface OptimizeHexaInput {
+interface OptimizeHexaInput {
   profile: ClassDamageProfile;
   inputs: OptimizerStatInputs;
   cores: HexaCore[];

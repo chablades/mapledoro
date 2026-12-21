@@ -7,7 +7,7 @@
 import { STAT_LABELS, type StatFieldId, type TripleStatFieldId } from "./statFields";
 import type { StatsStepDraft, TripleStatDraft } from "./statsStepDraft";
 
-export interface StatChange {
+interface StatChange {
   key: string;
   label: string;
   before: string;

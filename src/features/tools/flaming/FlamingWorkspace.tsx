@@ -1,14 +1,12 @@
 "use client";
 
-import { useReducer, useMemo, useCallback, useDeferredValue, useId } from "react";
+import { useReducer, useMemo, useDeferredValue, useId } from "react";
 import { useMounted } from "../../../lib/useMounted";
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ToolHeader } from "../../../components/ToolHeader";
 import { Field, Toggle, ToolNumberInput } from "../shared-ui";
 import { formatMesoFull, formatPct } from "../format";
-import { toolStyles } from "../tool-styles";
 import { controlHeightStyle, resultsMessageStyle, resultsTableStyles, summaryRowStyle as summaryRowBase } from "../shared-styles";
 import {
   FLAME_CLASS_OPTIONS,
@@ -29,6 +27,8 @@ import {
   type StatEquivalences,
   type FlameResults,
 } from "./flaming-data";
+import { theme } from "../../../components/themes";
+import "./FlamingWorkspace.css";
 
 /** Meso costs only exist for Powerful flames; the guild discount rides on them. */
 function usesMeso(flameType: FlameType): boolean {
@@ -118,15 +118,11 @@ function EquivRow({
   suffix,
   value,
   onChange,
-  theme,
-  inputStyle,
 }: {
   prefix: string;
   suffix: string;
   value: number;
   onChange: (v: number) => void;
-  theme: AppTheme;
-  inputStyle: CSSProperties;
 }) {
   const affixStyle: CSSProperties = { fontSize: "0.82rem", fontWeight: 700, color: theme.muted, whiteSpace: "nowrap" };
 
@@ -142,7 +138,7 @@ function EquivRow({
         value={value}
         onKeyDown={replaceZeroOnDigit}
         onCommit={onChange}
-        style={{ ...inputStyle, width: 70, textAlign: "center" }}
+        style={{ width: 70, textAlign: "center" }}
       />
       <span aria-hidden="true" style={affixStyle}>{suffix}</span>
     </>
@@ -150,20 +146,12 @@ function EquivRow({
 }
 
 function FlameSettingsPanel({
-  theme,
   state,
   dispatch,
-  selectStyle,
-  inputStyle,
-  labelStyle,
   panelStyle,
 }: {
-  theme: AppTheme;
   state: CalcState;
   dispatch: React.ActionDispatch<[action: CalcAction]>;
-  selectStyle: CSSProperties;
-  inputStyle: CSSProperties;
-  labelStyle: CSSProperties;
   panelStyle: CSSProperties;
 }) {
   const uid = useId();
@@ -175,18 +163,17 @@ function FlameSettingsPanel({
 
   return (
     <section className="fade-in panel-card" style={panelStyle}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Flame Settings</h2>
+      <h2 className="tool-panel-title">Flame Settings</h2>
 
       {/* auto-fit, not auto-fill: auto-fill keeps the empty tracks that don't hold
           a field, so the fields stop short of the panel edge. */}
       <div className="flame-inputs-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
-        <Field label="Class" htmlFor={`${uid}-class`} style={labelStyle}>
+        <Field label="Class" htmlFor={`${uid}-class`}>
           <select
             id={`${uid}-class`}
             className="tool-select"
             value={state.flameClass}
             onChange={(e) => dispatch({ type: "setClass", value: e.target.value as FlameClass })}
-            style={selectStyle}
           >
             {FLAME_CLASS_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -194,26 +181,24 @@ function FlameSettingsPanel({
           </select>
         </Field>
 
-        <Field label="Item Type" htmlFor={`${uid}-item-type`} style={labelStyle}>
+        <Field label="Item Type" htmlFor={`${uid}-item-type`}>
           <select
             id={`${uid}-item-type`}
             className="tool-select"
             value={state.itemType}
             onChange={(e) => dispatch({ type: "setItemType", value: e.target.value as ItemType })}
-            style={selectStyle}
           >
             <option value="armor">Armor</option>
             <option value="weapon">Weapon</option>
           </select>
         </Field>
 
-        <Field label="Flame Type" htmlFor={`${uid}-flame-type`} style={labelStyle}>
+        <Field label="Flame Type" htmlFor={`${uid}-flame-type`}>
           <select
             id={`${uid}-flame-type`}
             className="tool-select"
             value={state.flameType}
             onChange={(e) => dispatch({ type: "setFlameType", value: e.target.value as FlameType })}
-            style={selectStyle}
           >
             {FLAME_TYPE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -221,14 +206,13 @@ function FlameSettingsPanel({
           </select>
         </Field>
 
-        <Field label="Item Level" htmlFor={`${uid}-item-level`} style={labelStyle}>
+        <Field label="Item Level" htmlFor={`${uid}-item-level`}>
           {showWeaponLevel ? (
             <select
               id={`${uid}-item-level`}
               className="tool-select"
               value={state.weaponLevel}
               onChange={(e) => dispatch({ type: "setWeaponLevel", value: e.target.value as WeaponLevel })}
-              style={selectStyle}
             >
               {WEAPON_LEVELS.map((l) => (
                 <option key={l} value={l}>{l}</option>
@@ -240,7 +224,6 @@ function FlameSettingsPanel({
               className="tool-select"
               value={state.itemLevel}
               onChange={(e) => dispatch({ type: "setItemLevel", value: e.target.value as ItemLevel })}
-              style={selectStyle}
             >
               {levelOptions.map((l) => (
                 <option key={l} value={l}>{l}</option>
@@ -250,14 +233,14 @@ function FlameSettingsPanel({
         </Field>
 
         {state.itemType === "weapon" && (
-          <Field label="Base Attack" htmlFor={`${uid}-base-attack`} style={labelStyle}>
+          <Field label="Base Attack" htmlFor={`${uid}-base-attack`}>
             <ToolNumberInput
               id={`${uid}-base-attack`}
               min={0}
               value={state.baseAttack}
               onKeyDown={replaceZeroOnDigit}
               onCommit={(value) => dispatch({ type: "setBaseAttack", value })}
-              style={{ ...inputStyle, ...controlHeightStyle, width: "100%", padding: "8px 10px" }}
+              style={{ ...controlHeightStyle, width: "100%", padding: "8px 10px" }}
             />
           </Field>
         )}
@@ -265,13 +248,11 @@ function FlameSettingsPanel({
 
       <div className="flame-toggles" style={{ marginTop: "16px", display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
         <Toggle
-          theme={theme}
           label="Flame-Advantaged Item (Tiers 3–6)"
           checked={state.flameAdvantaged}
           onChange={(v) => dispatch({ type: "setFlameAdvantaged", value: v })}
         />
         <Toggle
-          theme={theme}
           label="Guild Discount on Flames"
           checked={state.guildDiscount}
           disabled={guildDisabled}
@@ -283,50 +264,43 @@ function FlameSettingsPanel({
 }
 
 function EquivalencesPanel({
-  theme,
   state,
   dispatch,
-  inputStyle,
   panelStyle,
 }: {
-  theme: AppTheme;
   state: CalcState;
   dispatch: React.ActionDispatch<[action: CalcAction]>;
-  inputStyle: CSSProperties;
   panelStyle: CSSProperties;
 }) {
   const cls = state.flameClass;
 
-  const setEquiv = useCallback(
-    (field: keyof StatEquivalences, value: number) => dispatch({ type: "setEquiv", field, value }),
-    [dispatch],
-  );
+  const setEquiv = (field: keyof StatEquivalences, value: number) => dispatch({ type: "setEquiv", field, value });
 
   if (cls === "da") return null;
 
   return (
     <section className="fade-in panel-card" style={panelStyle}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Stat Equivalences</h2>
+      <h2 className="tool-panel-title">Stat Equivalences</h2>
       <p style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted, margin: "0 0 1rem" }}>
         Adjust these to match your character. Leave defaults if unsure.
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "max-content max-content max-content", alignItems: "center", gap: "0.5rem", justifyContent: "start" }}>
-        <EquivRow prefix="1 All Stat % =" suffix="Main Stat" value={state.equivalences.allStat} onChange={(v) => setEquiv("allStat", v)} theme={theme} inputStyle={inputStyle} />
-        <EquivRow prefix="1 Attack =" suffix="Main Stat" value={state.equivalences.attack} onChange={(v) => setEquiv("attack", v)} theme={theme} inputStyle={inputStyle} />
+        <EquivRow prefix="1 All Stat % =" suffix="Main Stat" value={state.equivalences.allStat} onChange={(v) => setEquiv("allStat", v)} />
+        <EquivRow prefix="1 Attack =" suffix="Main Stat" value={state.equivalences.attack} onChange={(v) => setEquiv("attack", v)} />
 
         {cls === "other" && (
-          <EquivRow prefix="1 Main Stat =" suffix="Secondary Stat" value={state.equivalences.secondaryStat} onChange={(v) => setEquiv("secondaryStat", v)} theme={theme} inputStyle={inputStyle} />
+          <EquivRow prefix="1 Main Stat =" suffix="Secondary Stat" value={state.equivalences.secondaryStat} onChange={(v) => setEquiv("secondaryStat", v)} />
         )}
         {(cls === "db" || cls === "shadower" || cls === "cadena") && (
           <>
-            <EquivRow prefix="1 Main Stat =" suffix="DEX" value={state.equivalences.dexStat} onChange={(v) => setEquiv("dexStat", v)} theme={theme} inputStyle={inputStyle} />
-            <EquivRow prefix="1 Main Stat =" suffix="STR" value={state.equivalences.strStat} onChange={(v) => setEquiv("strStat", v)} theme={theme} inputStyle={inputStyle} />
+            <EquivRow prefix="1 Main Stat =" suffix="DEX" value={state.equivalences.dexStat} onChange={(v) => setEquiv("dexStat", v)} />
+            <EquivRow prefix="1 Main Stat =" suffix="STR" value={state.equivalences.strStat} onChange={(v) => setEquiv("strStat", v)} />
           </>
         )}
 
         {state.itemType === "weapon" && (
-          <EquivRow prefix="1% Damage =" suffix="Main Stat" value={state.equivalences.dmg} onChange={(v) => setEquiv("dmg", v)} theme={theme} inputStyle={inputStyle} />
+          <EquivRow prefix="1% Damage =" suffix="Main Stat" value={state.equivalences.dmg} onChange={(v) => setEquiv("dmg", v)} />
         )}
       </div>
     </section>
@@ -334,16 +308,12 @@ function EquivalencesPanel({
 }
 
 function TargetPanel({
-  theme,
   state,
   dispatch,
-  inputStyle,
   panelStyle,
 }: {
-  theme: AppTheme;
   state: CalcState;
   dispatch: React.ActionDispatch<[action: CalcAction]>;
-  inputStyle: CSSProperties;
   panelStyle: CSSProperties;
 }) {
   const uid = useId();
@@ -351,7 +321,7 @@ function TargetPanel({
 
   return (
     <section className="fade-in panel-card" style={panelStyle}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Desired Stats</h2>
+      <h2 className="tool-panel-title">Desired Stats</h2>
       <p style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted, margin: "0 0 1rem" }}>
         Set the minimum bonus stat total you want to achieve.
       </p>
@@ -363,7 +333,7 @@ function TargetPanel({
           value={state.desiredStat}
           onKeyDown={replaceZeroOnDigit}
           onCommit={(value) => dispatch({ type: "setDesiredStat", value })}
-          style={{ ...inputStyle, width: 110, textAlign: "center" }}
+          style={{ width: 110, textAlign: "center" }}
         />
         <label htmlFor={`${uid}-desired`} style={{ fontSize: "0.82rem", fontWeight: 700, color: theme.muted }}>
           {label}
@@ -401,8 +371,7 @@ function resultsStatusText(results: FlameResults | null, showMeso: boolean, guil
   return parts.join(" ");
 }
 
-function ResultsTable({ theme, results, showMeso, guildDiscount }: {
-  theme: AppTheme;
+function ResultsTable({ results, showMeso, guildDiscount }: {
   results: FlameResults;
   showMeso: boolean;
   guildDiscount: boolean;
@@ -410,7 +379,7 @@ function ResultsTable({ theme, results, showMeso, guildDiscount }: {
   const unit = results.flameTypeText;
   const flamesHeading = unit.charAt(0).toUpperCase() + unit.slice(1);
 
-  const { headCell, rowHeadCell, valueCellFor } = resultsTableStyles(theme);
+  const { headCell, rowHeadCell, valueCellFor } = resultsTableStyles();
 
   return (
     <div style={{ overflowX: "auto" }}>
@@ -444,8 +413,7 @@ function ResultsTable({ theme, results, showMeso, guildDiscount }: {
   );
 }
 
-function ResultsBody({ theme, results, showMeso, guildDiscount, desiredStat, targetNoun, summaryRowStyle }: {
-  theme: AppTheme;
+function ResultsBody({ results, showMeso, guildDiscount, desiredStat, targetNoun, summaryRowStyle }: {
   results: FlameResults | null;
   showMeso: boolean;
   guildDiscount: boolean;
@@ -453,7 +421,7 @@ function ResultsBody({ theme, results, showMeso, guildDiscount, desiredStat, tar
   targetNoun: string;
   summaryRowStyle: CSSProperties;
 }) {
-  const messageStyle = resultsMessageStyle(theme);
+  const messageStyle = resultsMessageStyle;
 
   if (!results) {
     return <p style={messageStyle}>Enter a desired stat total above to see how many flames it takes.</p>;
@@ -476,14 +444,14 @@ function ResultsBody({ theme, results, showMeso, guildDiscount, desiredStat, tar
           {formatPct(results.probability * 100)}
         </span>
       </div>
-      <ResultsTable theme={theme} results={results} showMeso={showMeso} guildDiscount={guildDiscount} />
+      <ResultsTable results={results} showMeso={showMeso} guildDiscount={guildDiscount} />
     </>
   );
 }
 
 // -- Main workspace -----------------------------------------------------------
 
-export default function FlamingWorkspace({ theme }: { theme: AppTheme }) {
+export default function FlamingWorkspace() {
   const mounted = useMounted();
 
   const [state, dispatch] = useReducer(reducer, undefined, initState);
@@ -508,21 +476,9 @@ export default function FlamingWorkspace({ theme }: { theme: AppTheme }) {
     });
   }, [mounted, deferred]);
 
-  const styles = toolStyles(theme);
-  const inputStyle = styles.inputStyle;
-  const labelStyle = styles.labelStyle;
+  const panelStyle: CSSProperties = { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" };
 
-  const selectStyle: CSSProperties = {
-    ...styles.selectStyle,
-    ...controlHeightStyle,
-    width: "100%",
-    padding: "8px 10px",
-    appearance: "auto" as const,
-  };
-
-  const panelStyle: CSSProperties = styles.sectionPanel;
-
-  const summaryRowStyle: CSSProperties = { ...summaryRowBase(theme), marginBottom: "1rem" };
+  const summaryRowStyle: CSSProperties = { ...summaryRowBase(), marginBottom: "1rem" };
 
   const showMeso = usesMeso(deferred.flameType);
   const guildDiscount = showMeso && deferred.guildDiscount;
@@ -530,35 +486,25 @@ export default function FlamingWorkspace({ theme }: { theme: AppTheme }) {
 
   return (
     <div className="page-content">
-      <style>{`
-        @media (max-width: 640px) {
-          .flame-toggles { flex-direction: column; align-items: stretch !important; }
-          .flame-toggles .tool-btn { width: 100%; }
-        }
-        @media (max-width: 860px) {
-          .flame-eq-target-row { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
 
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Flaming Calculator"
           description="Expected flames to hit your bonus stat target."
         />
 
-        <FlameSettingsPanel theme={theme} state={state} dispatch={dispatch} selectStyle={selectStyle} inputStyle={inputStyle} labelStyle={labelStyle} panelStyle={panelStyle} />
+        <FlameSettingsPanel state={state} dispatch={dispatch} panelStyle={panelStyle} />
         {state.flameClass !== "da" ? (
           <div className="flame-eq-target-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.25rem" }}>
-            <EquivalencesPanel theme={theme} state={state} dispatch={dispatch} inputStyle={inputStyle} panelStyle={{ ...panelStyle, marginBottom: 0 }} />
-            <TargetPanel theme={theme} state={state} dispatch={dispatch} inputStyle={inputStyle} panelStyle={{ ...panelStyle, marginBottom: 0 }} />
+            <EquivalencesPanel state={state} dispatch={dispatch} panelStyle={{ ...panelStyle, marginBottom: 0 }} />
+            <TargetPanel state={state} dispatch={dispatch} panelStyle={{ ...panelStyle, marginBottom: 0 }} />
           </div>
         ) : (
-          <TargetPanel theme={theme} state={state} dispatch={dispatch} inputStyle={inputStyle} panelStyle={panelStyle} />
+          <TargetPanel state={state} dispatch={dispatch} panelStyle={panelStyle} />
         )}
 
         <section className="fade-in panel-card" style={panelStyle}>
-          <h2 className="tool-panel-title" style={{ color: theme.text }}>Results</h2>
+          <h2 className="tool-panel-title">Results</h2>
           <p className="sr-only" role="status">
             {mounted ? resultsStatusText(results, showMeso, guildDiscount) : ""}
           </p>
@@ -567,7 +513,6 @@ export default function FlamingWorkspace({ theme }: { theme: AppTheme }) {
           <div style={{ minHeight: 200 }}>
             {mounted && (
               <ResultsBody
-                theme={theme}
                 results={results}
                 showMeso={showMeso}
                 guildDiscount={guildDiscount}

@@ -1,12 +1,10 @@
 /*
-  Draft types and serialization for the stats setup step.
-  The step value in SetupStepInputById is a string, so we JSON.stringify/parse
-  the structured draft in and out of that slot.
-
+  Draft types and conversions for the stats setup step.
 */
 
 import type { CharacterMarriage, CharacterSoul, StoredCharacterStats, StoredHyperStat, StoredInnerAbility, StoredTripleStatField } from "../../model/charactersStore";
 import type { EquipmentLike } from "./equipmentStepDraft";
+import type { MarriageDraft } from "../types";
 import { HYPER_STAT_CATEGORIES, HYPER_STAT_PRESET_COUNT, parseStoredHyperStatLevel } from "./hyperStatData";
 import { convertInnerAbilityDraftToStored, type IADraft } from "./innerAbilityData";
 import { CLASS_SKILL_DATA, getRequiredStatsForClass, type ClassSkillData } from "./classSkillData";
@@ -18,7 +16,7 @@ export interface TripleStatDraft {
   percentUnapplied: string;
 }
 
-export interface CooldownReductionDraft {
+interface CooldownReductionDraft {
   seconds: string;
   percent: string;
 }
@@ -91,7 +89,7 @@ export interface StatsStepDraft {
   // Inner Ability (Full setup only): 3 swappable presets, each with 3 independently-
   // tiered lines. A Character Info fact (found in the in-game Stats window), so it
   // lives here rather than on the Equipment step. Committed to
-  // StoredCharacterEquipment.innerAbility on finish (see useCharacterSetupController).
+  // StoredCharacterEquipment.innerAbility on finish (see setupCommit.ts).
   innerAbility?: IADraft;
 
   // Character build options
@@ -118,6 +116,14 @@ export interface StatsStepDraft {
     artifactFinalAttackDmg?: string;
   };
 }
+
+// The stats a draft and a saved record hold the same way, copied between them by name.
+const TRIPLE_KEYS = ["str", "dex", "int", "luk", "hp", "attackPower", "magicAtt"] as const;
+const SINGLE_KEYS = [
+  "damage", "bossDamage", "ignoreDefense", "criticalRate", "criticalDamage", "buffDuration", "cooldownSkip",
+  "ignoreElementalResistance", "additionalStatusDamage", "summonDuration", "arcanePower", "sacredPower", "mp",
+  "normalEnemyDamage", "basicHp",
+] as const;
 
 /** Minimum character level to unlock Genesis Liberation. */
 export const GENESIS_LIBERATION_LEVEL = 255;
@@ -182,23 +188,6 @@ export function isHyperStatEligible(characterLevel: number | undefined): boolean
   return characterLevel === undefined || characterLevel >= HYPER_STAT_LEVEL;
 }
 
-export function serializeStatsStepDraft(draft: StatsStepDraft): string {
-  return JSON.stringify(draft);
-}
-
-export function parseStatsStepDraft(value: string): StatsStepDraft {
-  if (!value) return {};
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as StatsStepDraft;
-    }
-    return {};
-  } catch {
-    return {};
-  }
-}
-
 function emptyTriple(): StoredTripleStatField {
   return { base: "", percent: "", percentUnapplied: "" };
 }
@@ -245,47 +234,24 @@ export function convertStatsStepDraftToStored(
   const soul: CharacterSoul | null = soulType !== null
     ? { type: soulType, soulLevel: levelRaw === 1 || levelRaw === 2 ? levelRaw : null }
     : null;
+  const stats: Partial<StoredCharacterStats> = {
+    cooldownReduction: {
+      seconds: draft.cooldownReduction?.seconds ?? "",
+      percent: draft.cooldownReduction?.percent ?? "",
+    },
+    hyperStat: draftHyperStatToStored(draft.hyperStat),
+    innerAbility: convertInnerAbilityDraftToStored(draft.innerAbility),
+  };
+  for (const key of TRIPLE_KEYS) stats[key] = draftTripleToStored(draft[key]);
+  for (const key of SINGLE_KEYS) stats[key] = draft[key] ?? "";
   const isBelowLiberationLevel = characterLevel !== undefined && characterLevel < GENESIS_LIBERATION_LEVEL;
   return {
     isLiberated: opts.isLiberated ?? (isBelowLiberationLevel ? false : null),
     weaponHand: opts.weaponHand ?? null,
     hasRuinForceShield: opts.hasRuinForceShield ?? null,
     soul,
-    stats: {
-      str: draftTripleToStored(draft.str),
-      dex: draftTripleToStored(draft.dex),
-      int: draftTripleToStored(draft.int),
-      luk: draftTripleToStored(draft.luk),
-      hp: draftTripleToStored(draft.hp),
-      attackPower: draftTripleToStored(draft.attackPower),
-      magicAtt: draftTripleToStored(draft.magicAtt),
-      damage: draft.damage ?? "",
-      bossDamage: draft.bossDamage ?? "",
-      ignoreDefense: draft.ignoreDefense ?? "",
-      criticalRate: draft.criticalRate ?? "",
-      criticalDamage: draft.criticalDamage ?? "",
-      buffDuration: draft.buffDuration ?? "",
-      cooldownReduction: {
-        seconds: draft.cooldownReduction?.seconds ?? "",
-        percent: draft.cooldownReduction?.percent ?? "",
-      },
-      cooldownSkip: draft.cooldownSkip ?? "",
-      ignoreElementalResistance: draft.ignoreElementalResistance ?? "",
-      additionalStatusDamage: draft.additionalStatusDamage ?? "",
-      summonDuration: draft.summonDuration ?? "",
-      arcanePower: draft.arcanePower ?? "",
-      sacredPower: draft.sacredPower ?? "",
-      mp: draft.mp ?? "",
-      normalEnemyDamage: draft.normalEnemyDamage ?? "",
-      basicHp: draft.basicHp ?? "",
-      hyperStat: draftHyperStatToStored(draft.hyperStat),
-      innerAbility: convertInnerAbilityDraftToStored(draft.innerAbility),
-    },
+    stats,
   };
-}
-
-function storedTripleToDraft(t: StoredTripleStatField): TripleStatDraft {
-  return { base: t.base, percent: t.percent, percentUnapplied: t.percentUnapplied };
 }
 
 function storedHyperStatToDraft(stored: StoredHyperStat | undefined): HyperStatDraft {
@@ -328,30 +294,12 @@ export function storedStatsToStatsStepDraft(record: {
   innerAbilityLine?: string;
 }): StatsStepDraft {
   const { stats, isLiberated, weaponHand, hasRuinForceShield, soul, innerAbilityLine } = record;
+  const fields: StatsStepDraft = {};
+  for (const key of TRIPLE_KEYS) fields[key] = { ...stats[key] };
+  for (const key of SINGLE_KEYS) fields[key] = stats[key];
   return {
-    str: storedTripleToDraft(stats.str),
-    dex: storedTripleToDraft(stats.dex),
-    int: storedTripleToDraft(stats.int),
-    luk: storedTripleToDraft(stats.luk),
-    hp: storedTripleToDraft(stats.hp),
-    attackPower: storedTripleToDraft(stats.attackPower),
-    magicAtt: storedTripleToDraft(stats.magicAtt),
-    damage: stats.damage,
-    bossDamage: stats.bossDamage,
-    ignoreDefense: stats.ignoreDefense,
-    criticalRate: stats.criticalRate,
-    criticalDamage: stats.criticalDamage,
-    buffDuration: stats.buffDuration,
-    cooldownReduction: { seconds: stats.cooldownReduction.seconds, percent: stats.cooldownReduction.percent },
-    cooldownSkip: stats.cooldownSkip,
-    ignoreElementalResistance: stats.ignoreElementalResistance,
-    additionalStatusDamage: stats.additionalStatusDamage,
-    summonDuration: stats.summonDuration,
-    arcanePower: stats.arcanePower,
-    sacredPower: stats.sacredPower,
-    mp: stats.mp,
-    normalEnemyDamage: stats.normalEnemyDamage,
-    basicHp: stats.basicHp,
+    ...fields,
+    cooldownReduction: { ...stats.cooldownReduction },
     hyperStat: storedHyperStatToDraft(stats.hyperStat),
     innerAbility: storedInnerAbilityToDraft(stats.innerAbility),
     scouterQuestions: innerAbilityLine !== undefined ? { innerAbilityLine } : undefined,
@@ -365,15 +313,10 @@ export function storedStatsToStatsStepDraft(record: {
   };
 }
 
-export function marriageDraftToStored(marriageRaw: string): CharacterMarriage | null {
-  if (!marriageRaw || marriageRaw === "") return null;
-  if (marriageRaw === "no") return { isMarried: false, partnerName: null };
-  if (marriageRaw.startsWith("yes")) {
-    const sep = marriageRaw.indexOf("|");
-    const partnerName = sep >= 0 ? marriageRaw.slice(sep + 1).trim() || null : null;
-    return { isMarried: true, partnerName };
-  }
-  return null;
+export function marriageDraftToStored(draft: MarriageDraft | undefined): CharacterMarriage | null {
+  if (!draft || draft.married === null) return null;
+  if (!draft.married) return { isMarried: false, partnerName: null };
+  return { isMarried: true, partnerName: draft.partnerName.trim() || null };
 }
 
 // ── Character-Info substep validity ─────────────────────────────────────────
@@ -503,20 +446,20 @@ export function isStatsSubstepAnyFieldFilled(
  *  isStatsSubstepAnyFieldFilled's doc comment for why.
  *
  *  The standalone Stats tab (stats_flow) always opens pre-seeded from the character's saved
- *  stats (see buildSeededStepTestByStep) and has no reliable just-typed-this signal to gate
+ *  stats (see buildSeededStepDrafts) and has no reliable just-typed-this signal to gate
  *  on, so it stays sanity-only however full the draft already is. An untouched substep, and
  *  stats_flow, require only that filled-in values be sane, not that blank fields be filled.
  *  That is the floor every flow shares: forceComplete and any-field-filled can add stricter
  *  requirements on top, never loosen it. */
 export function isStatsWindowSubstepValid(
-  rawValue: string,
+  statsDraft: StatsStepDraft | undefined,
   jobName: string | undefined,
   characterLevel: number | undefined,
   forceComplete: boolean,
   checkAnyFieldFilled: boolean,
 ): boolean {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
-  const draft = parseStatsStepDraft(rawValue);
+  const draft = statsDraft ?? {};
   // A class with no known required stats (every legacy job with no branch to derive one from,
   // e.g. Noblesse, or any jobName not yet mapped in CLASS_SKILL_DATA) falls back to treating
   // every triple field as relevant, the same fallback StatsSetupStep.tsx's own tripleIds uses,

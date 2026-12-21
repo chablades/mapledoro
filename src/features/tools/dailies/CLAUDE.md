@@ -1,8 +1,7 @@
 # Daily Tracker
 
-**Storage:** the `dailies` key in the global tools store. Since v2 this is an ordered
-`DailyCharacter[]` (`{ name, state }`) the user builds manually and can drag to reorder, mirroring
-Boss Crystals. `migrate()` upgrades the v1 shape (unordered `Record<characterName, state>`).
+**Storage:** the `dailies` key in the global tools store: an ordered `DailyCharacter[]`
+(`{ name, state }`) the user builds manually and can drag to reorder, mirroring Boss Crystals.
 
 **Manual-add flow:** characters come from the shared two-step dialog (`AddCharacterNameDialog` →
 `DailiesSelectionDialog`), not auto-listed from the character store. Shared pieces with Boss Crystals

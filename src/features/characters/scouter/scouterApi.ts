@@ -33,7 +33,7 @@ import { critRateToCritDmg } from "../../tools/stat-optimizer/scouter-class-data
 
 // ── Request shape ──────────────────────────────────────────────────────────────
 
-export interface ScouterDoping {
+interface ScouterDoping {
   bigHero: boolean;
   greatIgnoreGuard: boolean;
   dragonsMeal: boolean;
@@ -101,7 +101,7 @@ export interface ScouterDoping {
   criDmgRing: "0";
 }
 
-export interface ScouterSpecial {
+interface ScouterSpecial {
   isReboot: boolean;
   combat: true;
   epiSoul: string;
@@ -186,7 +186,7 @@ interface ScouterSeedRingEntry {
   efficiency: 0;
 }
 
-export interface ScouterSeedRing {
+interface ScouterSeedRing {
   restraintRing: ScouterSeedRingEntry;
   weaponRing: ScouterSeedRingEntry;
   ringOfSum: ScouterSeedRingEntry;
@@ -420,7 +420,7 @@ function isTripleStatField(id: string): id is TripleStatFieldId {
   return TRIPLE_STAT_FIELD_IDS.has(id);
 }
 
-export interface MainSubAssignment {
+interface MainSubAssignment {
   main: TripleStatFieldId | null;
   sub: TripleStatFieldId | null;
   ssub: TripleStatFieldId | null;
@@ -920,7 +920,7 @@ export interface ScouterSimulatorOverrides {
  *  separate `simulator` overlay object, so the whole popup can run through MapleScouter's
  *  plain /calc/dmg endpoint (no api-key header) instead of the api-key-gated
  *  /calc/dmg-simulator one. */
-export type DirectScouterOverrides = ScouterSimulatorOverrides;
+type DirectScouterOverrides = ScouterSimulatorOverrides;
 
 /** Adds `amount` onto a ScouterStat field's current string value, in place. */
 function addToStatField(stat: ScouterStat, field: keyof ScouterStat, amount: number): void {
@@ -1056,7 +1056,7 @@ export function buildDirectScouterPayload(
   return userStat;
 }
 
-export interface SimulatorStatLabel {
+interface SimulatorStatLabel {
   field: TripleStatFieldId | "hp";
   label: string;
 }

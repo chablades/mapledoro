@@ -1,53 +1,38 @@
 "use client";
 
-import { createContext, use, useEffect, useMemo, type ReactNode } from "react";
-import { ACCENT_THEMES, composeTheme, type AppTheme, type ColorMode } from "./themes";
-import { usePersistedThemeKey } from "./usePersistedThemeKey";
-import { usePersistedColorMode } from "./usePersistedColorMode";
+import { createContext, use, useEffect, type ReactNode } from "react";
+import {
+  COLOR_MODE_STORAGE, DEFAULT_COLOR_MODE, DEFAULT_THEME_KEY, THEME_KEY_STORAGE, composeTheme, isColorMode, isThemeKey,
+  type ColorMode, type ThemeKey, type ThemePalette,
+} from "./themes";
+import { usePersistedSetting } from "./usePersistedSetting";
+import { useMounted } from "../lib/useMounted";
 
 interface ThemeContextType {
-  themeKey: string;
-  theme: AppTheme;
-  setThemeKey: (key: string) => void;
+  themeKey: ThemeKey;
+  setThemeKey: (key: ThemeKey) => void;
   colorMode: ColorMode;
   setColorMode: (mode: ColorMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-interface ThemeProviderProps {
-  children: ReactNode;
-  initialThemeKey?: string;
-  initialColorMode?: ColorMode;
-}
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [themeKey, setThemeKey] = usePersistedSetting(THEME_KEY_STORAGE, isThemeKey, DEFAULT_THEME_KEY);
+  const [colorMode, setColorMode] = usePersistedSetting(COLOR_MODE_STORAGE, isColorMode, DEFAULT_COLOR_MODE);
+  const mounted = useMounted();
 
-export function ThemeProvider({
-  children,
-  initialThemeKey = "default",
-  initialColorMode = "light",
-}: ThemeProviderProps) {
-  const validInitialThemeKey = Object.prototype.hasOwnProperty.call(ACCENT_THEMES, initialThemeKey)
-    ? initialThemeKey
-    : "default";
-  const { themeKey, setThemeKey } = usePersistedThemeKey({
-    initialKey: validInitialThemeKey,
-    validKeys: Object.keys(ACCENT_THEMES),
-  });
-  const { colorMode, setColorMode } = usePersistedColorMode(initialColorMode);
-
-  const theme = composeTheme(themeKey, colorMode);
-
-  // Keep the <html> background and color-scheme (both set server-side in
-  // layout.tsx) in sync with theme changes.
+  // The attributes on <html> pick which of THEME_CSS's variables apply. Changing them is the
+  // whole theme switch. THEME_INIT_SCRIPT has already set the saved pair by the time this
+  // runs, and until hydration finishes the two values above are still the defaults, so
+  // writing them then would flash the default theme over the saved one.
   useEffect(() => {
-    document.documentElement.style.background = theme.bg;
-    document.documentElement.style.colorScheme = theme.colorMode;
-  }, [theme.bg, theme.colorMode]);
+    if (!mounted) return;
+    document.documentElement.dataset.theme = themeKey;
+    document.documentElement.dataset.mode = colorMode;
+  }, [mounted, themeKey, colorMode]);
 
-  const value = useMemo(
-    () => ({ themeKey, theme, setThemeKey, colorMode, setColorMode }),
-    [themeKey, theme, setThemeKey, colorMode, setColorMode],
-  );
+  const value = { themeKey, setThemeKey, colorMode, setColorMode };
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }
@@ -58,4 +43,11 @@ export function useTheme() {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
+}
+
+/** The current theme's real color values, for drawing to a canvas (charts), which
+ *  can't resolve CSS variables. Everything else styles with `theme` from themes.ts. */
+export function useThemePalette(): ThemePalette {
+  const { themeKey, colorMode } = useTheme();
+  return composeTheme(themeKey, colorMode);
 }

@@ -1,0 +1,7 @@
+.vmatrix-root { container-type: inline-size; }
+.vmatrix-grid { grid-template-columns: repeat(6, 68px); }
+/* 6 tiles × 68px plus 5 × 0.4rem gaps is 440px. The fixed 6-column grid needs at
+   least that much room, so the breakpoint has to sit above 440, not below it. */
+@container (max-width: 450px) {
+  .vmatrix-grid { grid-template-columns: repeat(auto-fill, 68px); }
+}

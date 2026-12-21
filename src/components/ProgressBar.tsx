@@ -1,8 +1,9 @@
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
+
 
 /** `label` names what is progressing ("Liberation progress"). Required: a bare
  *  progressbar announces a percentage with no indication of what it measures. */
-export function ProgressBar({ pct, theme, label }: { pct: number; theme: AppTheme; label: string }) {
+export function ProgressBar({ pct, label }: { pct: number; label: string }) {
   const clamped = Math.max(0, Math.min(100, pct));
   return (
     <div

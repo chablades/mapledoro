@@ -13,12 +13,15 @@ events (no effects, no mount-time setState), sets the starting volume in a callb
 these are in-game loops, not songs with an ending. The parent keys it by puzzle number so a new day
 gets a fresh element.
 
-**Puzzle payload:** regenerate with `node scripts/generate-bgm-guesser-data.mjs` (needs the dev-only
-`manifests/v270/bgm.json` + `ui-mark.json`, pinned by the script's `MANIFEST_VERSION`, and network
-access to fetch maplebgm-db). It exports `[group, track, title, answer]` tuples, plus the plain
-`BGM_GUESSER_ANSWER_DATA` pool (`[name, ui-mark id, isBoss]`) — the picker needs every answer anyway,
-so only the day's answer is worth hiding. Adding or removing an answer reshuffles every day, since
-`answerOrder` is a shuffle of the whole key set.
+**Puzzle payload:** regenerate with `node scripts/generate-bgm-guesser-data.mjs` on every patch or
+curation change (needs the current manifest's dev-only `bgm.json` + `ui-mark.json`, and network
+access to fetch maplebgm-db; see [`../CLAUDE.md`](../CLAUDE.md) for how served days are kept). It
+exports `[group, track, title, answer]` tuples, plus the plain `BGM_GUESSER_ANSWER_DATA` pool
+(`[name, ui-mark id, isBoss]`): the picker needs every answer anyway, so only the day's answer is
+worth hiding. Adding or removing an answer only changes days that have not been served; an answer
+dropped from the curation stays in the pool while a served day uses it. **A renamed answer goes in
+`RENAMED_ANSWERS`**: Nightmare Wonderland became Nightmare Paradise without one, which left days
+#86, #106 and #119 with an answer nobody could pick until the map was added.
 
 **Answers come from a hand-curated allowlist** (`ANSWERS` in the generator), not from any rule the
 data could supply: the manifest has no map names at all, and
@@ -39,6 +42,9 @@ titles; every inclusion decision was made by reading its descriptions once. Cura
   Ludibrium, Orbis PQ is Orbis. Sharenian is the exception, since it's its own place.
 - Tracks whose description names two unrelated places ("Henesys Market, Southperry"; "Hekaton boss
   theme, Morass: Trueffet") are left out — there's no single right answer.
+- A boss whose fight themes sit in `BgmMultiTrack` (Bellona) takes the `_Normal` mix of each phase;
+  the `_Insane` ones (20 and 44 seconds) are left out. maplebgm-db files these under other names, so
+  their titles come from `TITLES` in the generator.
 - One track per distinct piece of music: near-identical variants (`...B`, `_Loop`, `_MR`,
   `_reprise`, `Short`, `Extended`, the Afterlands' `_Night` re-scores) are left out of `ANSWERS`.
 
@@ -46,7 +52,8 @@ The generator **fails loudly** rather than silently shrinking the pool: it exits
 curated track is missing from the manifest, an answer has no tracks, or an answer's `mark` is not in
 `ui-mark.json`. Each answer carries a `ui-mark` icon id shown in the picker and on reveal, so adding
 an answer means finding its mark in that manifest. Note the mark id is the WZ asset name, not the
-answer label — Geardock's mark is `Geardrak`, Karote's is `karotte`. The round-robin balancer trims
+answer label — Geardock's mark is `Geardrak`, Karote's is `karotte`, Mayrin's is `Maerin`. A boss
+with no mark of its own borrows its area's (Bellona uses `UltimaPolis`). The round-robin balancer trims
 the pool to 365 puzzles so the daily sequence is exactly a year before it repeats, and the largest
 pools give up their surplus first.
 

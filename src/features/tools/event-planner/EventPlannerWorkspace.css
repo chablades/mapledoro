@@ -1,0 +1,31 @@
+/* !important beats the inline borderBottom from dataTableTd, so the last
+   row's line doesn't double up against the panel's own bottom border. */
+.ep-plan-table tbody tr:last-child td { border-bottom: none !important; }
+
+/* Keeps the columns readable rather than crushed. The wrapper's
+   overflow-x: auto scrolls it on a narrow screen. */
+.ep-plan-table { min-width: 760px; }
+/* Line the outer columns up with the panel header's 1.25rem inset
+   instead of stopping short of it. */
+.ep-plan-table th:first-child,
+.ep-plan-table td:first-child { padding-left: 1.25rem; }
+.ep-plan-table th:last-child,
+.ep-plan-table td:last-child { padding-right: 1.25rem; }
+/* A flex item's automatic minimum size is its min-content width, and a
+   select's min-content is its widest option, so a long character name
+   would push the row wider than the screen instead of shrinking it. */
+.ep-setting-row > * { min-width: 0; }
+@media (max-width: 860px) {
+  .ep-form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  /* Stack each settings row: label on its own line, controls filling
+     the full width below (the boom slider + value wrap to a new line). */
+  .ep-setting-row > .section-label { flex-basis: 100%; }
+  .ep-setting-row > .tool-btn { flex: 1; justify-content: center; }
+  .ep-setting-row > .tool-select { flex: 1; }
+}
+@media (max-width: 560px) {
+  /* Two pills sharing a phone-width row leaves each too narrow for its
+     label ("30% Boom Reduction", "Safeguard (15-17)"), which then wraps
+     mid-phrase. One per row instead. */
+  .ep-setting-row > .tool-btn { flex-basis: 100%; }
+}

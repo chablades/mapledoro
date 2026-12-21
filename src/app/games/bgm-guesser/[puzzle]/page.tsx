@@ -12,7 +12,7 @@ export default function BgmGuesserArchivePage({
   const { puzzle } = use(params);
   return (
     <AppShell currentPath="/games">
-      {({ theme }) => <BgmGuesserWorkspace theme={theme} urlPuzzle={puzzle} />}
+      <BgmGuesserWorkspace urlPuzzle={puzzle} />
     </AppShell>
   );
 }

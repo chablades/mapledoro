@@ -1,13 +1,8 @@
 import { toCharacterKey } from "./characterKeys";
 import type { StoredFlameLine } from "../setup/data/flameData";
 import type { NormalizedCharacterData } from "./types";
-import { checkForWipe } from "./wipeTripwire";
-import { clearIntentionalRemovals, restoreVanishedCharacters } from "./vanishGuard";
 import { MAX_CHARACTERS_PER_WORLD } from "./constants";
-import {
-  clearStorageWriteFailure,
-  reportStorageWriteFailure,
-} from "../../../lib/storageWriteFailure";
+import { createLocalStore } from "../../../lib/localStore";
 
 const CHARACTERS_STORE_VERSION = 1 as const;
 /** Exported for the Drive restore preview (Settings), which pulls this key's
@@ -197,11 +192,11 @@ export interface StoredLegionCrystal {
  * `artifactFinalAttackDmg` are the 2 fields MapleScouter's API needs; MapleScouter setup
  * asks for them directly, full_setup derives them from the real Legion Artifact board
  * (`StoredLegionArtifact`, below) instead. See legionArtifactData.ts and
- * useCharacterSetupController.ts's applyScouterLegionForWorld.
+ * setupCommit.ts's applyScouterLegionForWorld.
  */
 export interface StoredScouterLegion {
   // "none" is a deliberate "No Wild Hunter" answer, distinct from `undefined`, which means the
-  // question was never answered. See resolveWhLegionRank in useCharacterSetupController.ts for
+  // question was never answered. See resolveWhLegionRank in setupCommit.ts for
   // why the distinction matters.
   wildHunterRank?: WhLegionRank | "none";
   /** "+1 targets hit on multi-target skills & EXP acquired" artifact is active. */
@@ -390,28 +385,9 @@ export type OverviewSectionId =
   | "expBar"
   | "expLevel";
 
-export interface StoredCharacterRecord {
+export interface StoredCharacterRecord extends NormalizedCharacterData {
   ign: string;
   worldId: number;
-  characterID: number;
-  characterName: string;
-  worldID: number;
-  level: number;
-  exp: number;
-  jobName: string;
-  characterImgURL: string;
-  isSearchTarget: boolean;
-  startRank: number;
-  overallRank: number;
-  overallGap: number;
-  legionRank: number;
-  legionGap: number;
-  legionLevel: number;
-  raidPower: number;
-  tierID: number;
-  score: number;
-  fetchedAt: number;
-  expiresAt: number;
   gender: "male" | "female" | null;
   marriage: CharacterMarriage | null;
   isLiberated: boolean | null;
@@ -814,6 +790,9 @@ function createEmptyCharactersStore(): CharactersStore {
   };
 }
 
+/** What the server renders and what hydration starts from, before storage is read. */
+export const EMPTY_CHARACTERS_STORE: CharactersStore = createEmptyCharactersStore();
+
 export function createStoredCharacterRecord(args: {
   character: NormalizedCharacterData;
   gender?: "male" | "female" | null;
@@ -871,7 +850,7 @@ function parseOverviewLayout(value: unknown): OverviewSectionId[] | undefined {
   return value.filter((id): id is OverviewSectionId => OVERVIEW_SECTION_IDS.includes(id as OverviewSectionId));
 }
 
-export function parseStoredCharacterRecord(
+function parseStoredCharacterRecord(
   value: unknown,
   idHint: string | null,
 ): StoredCharacterRecord | null {
@@ -1149,36 +1128,26 @@ function parseOptionalLinkSkills(raw: unknown): LinkSkillsData | undefined {
   return Object.keys(entry).length > 0 ? entry : undefined;
 }
 
-/** Converts the setup wizard's raw string-valued draft (`{"elementalism":"3",...}`)
- *  into the typed, numeric shape committed to permanent storage. */
-export function linkSkillsDraftToStored(raw: string): LinkSkillsData {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!isObject(parsed)) return {};
-    const entry: LinkSkillsData = {};
-    for (const [skillId, val] of Object.entries(parsed)) {
-      if (!LINK_SKILL_IDS.has(skillId as LinkSkillId)) continue;
-      let level = NaN;
-      if (typeof val === "string") level = parseInt(val, 10);
-      else if (typeof val === "number") level = val;
-      if (!isNaN(level)) entry[skillId as LinkSkillId] = level;
-    }
-    return entry;
-  } catch {
-    return {};
+/** Converts the setup wizard's string-valued draft (`{ elementalism: "3", ... }`) into the
+ *  numeric shape committed to permanent storage. */
+export function linkSkillsDraftToStored(draft: Partial<Record<LinkSkillId, string | number>>): LinkSkillsData {
+  const entry: LinkSkillsData = {};
+  for (const [skillId, val] of Object.entries(draft)) {
+    if (!LINK_SKILL_IDS.has(skillId as LinkSkillId)) continue;
+    const level = typeof val === "string" ? parseInt(val, 10) : val;
+    if (typeof level === "number" && !isNaN(level)) entry[skillId as LinkSkillId] = level;
   }
+  return entry;
 }
 
-/** Converts committed link skill levels back into the wizard's string-valued draft
- *  format, for prefilling `LinkSkillsSetupStep` on first land. */
-export function linkSkillsStoredToDraftString(data: LinkSkillsData | undefined): string {
-  if (!data) return "";
+/** Converts committed link skill levels back into the wizard's string-valued draft, for
+ *  prefilling `LinkSkillsSetupStep` on first land. */
+export function linkSkillsStoredToDraft(data: LinkSkillsData): Partial<Record<LinkSkillId, string>> {
   const draft: Partial<Record<LinkSkillId, string>> = {};
   for (const [skillId, level] of Object.entries(data)) {
     draft[skillId as LinkSkillId] = String(level);
   }
-  return JSON.stringify(draft);
+  return draft;
 }
 
 const WH_LEGION_RANKS = new Set<string>(["B", "A", "S", "SS", "SSS"]);
@@ -1368,77 +1337,30 @@ export function writeCharacterOrder(order: string[]) {
   writeCharactersStore({ ...store, order });
 }
 
-/* Parsed-store cache, keyed on the exact raw string it was parsed from.
- *
- * readCharactersStore() is called many times per interaction, since every tool read goes
- * through characterToolStorage, which reads the whole store per key, and parsing dominates:
- * about 3.8ms for a 60 character roster against 0.02ms to compare the raw string. Keying on
- * the string rather than invalidating explicitly means any write that bypasses
- * writeCharactersStore (Settings' hard reset, devtools,
- * another tab) self-heals on the next read, with no storage listener to maintain
- * and no way for the cache to serve data that is no longer on disk.
- *
- * Never populated during SSR: readCharactersStore returns early without a window,
- * so this module-level state can't leak between requests on the server.
- *
- * Every caller gets the same object back, which is only safe because nothing mutates a read
- * result without persisting it. characterToolStorage is the sole mutator and writes on the
- * next line. Keep it that way. */
-let cachedRaw: string | null = null;
-let cachedStore: CharactersStore | null = null;
+// Never mutate a store you read: build the next one and pass it to writeCharactersStore or
+// updateCharactersStore (see lib/localStore.ts).
+const charactersLocalStore = createLocalStore<CharactersStore>({
+  key: CHARACTERS_STORE_STORAGE_KEY,
+  failureSource: "characters",
+  parse: parseCharactersStore,
+  empty: createEmptyCharactersStore,
+});
 
-export function writeCharactersStore(nextStore: CharactersStore) {
-  if (typeof window === "undefined") return;
-  try {
-    const { store, restored, removed } = restoreVanishedCharacters(readCharactersStore(), nextStore);
-    if (restored.length > 0) {
-      console.warn(
-        `[characters] A save would have erased ${restored.join(", ")} without a removal ` +
-        `request (likely a stale roster, such as another tab's), so they were kept.`,
-      );
-    }
-    if (process.env.NODE_ENV !== "production") {
-      checkForWipe(window.localStorage.getItem(CHARACTERS_STORE_STORAGE_KEY), store);
-    }
-    const raw = JSON.stringify(store);
-    window.localStorage.setItem(CHARACTERS_STORE_STORAGE_KEY, raw);
-    // Seed the cache with what was just persisted: the serialization is already
-    // paid for here, so the read that follows a write is a hit rather than a
-    // re-parse. `store` stands in for parseCharactersStore(raw) on the assumption that callers
-    // write well-formed stores, since parsing normalizes untrusted persisted data rather than
-    // values the app just built.
-    cachedRaw = raw;
-    cachedStore = store;
-    clearIntentionalRemovals(removed);
-    clearStorageWriteFailure("characters");
-  } catch {
-    // This store is the only copy of the player's character data, so swallowing the failure
-    // loses whatever change triggered the write and leaves the app showing state that never
-    // reached disk. Surface it instead. The realistic causes are a full quota, since this
-    // payload grows with roster size, and storage being blocked entirely.
-    //
-    // Drop the cache rather than seeding it: `store` holds a change that never
-    // reached disk, and reads after a failed write must reflect what actually
-    // persisted.
-    cachedRaw = null;
-    cachedStore = null;
-    reportStorageWriteFailure("characters");
-  }
-}
+export const readCharactersStore = charactersLocalStore.read;
+export const writeCharactersStore = charactersLocalStore.write;
+/** Calls `listener` whenever the store changes, from this tab or another one. */
+export const subscribeCharactersStore = charactersLocalStore.subscribe;
 
-export function readCharactersStore(): CharactersStore {
-  if (typeof window === "undefined") return createEmptyCharactersStore();
-  const raw = window.localStorage.getItem(CHARACTERS_STORE_STORAGE_KEY);
-  if (raw) {
-    if (cachedStore && raw === cachedRaw) return cachedStore;
-    const parsed = parseCharactersStore(raw);
-    if (parsed) {
-      cachedRaw = raw;
-      cachedStore = parsed;
-      return parsed;
-    }
-  }
-  return createEmptyCharactersStore();
+/** Applies `update` to the store as it is on disk right now and saves the result. Every change
+ *  goes through a fresh read, so nothing is ever written back from an older copy. Returning the
+ *  store it was given leaves storage untouched. */
+export function updateCharactersStore(update: (store: CharactersStore) => CharactersStore): CharactersStore {
+  const store = readCharactersStore();
+  const next = update(store);
+  if (next === store) return store;
+  const stamped = { ...next, updatedAt: Date.now() };
+  writeCharactersStore(stamped);
+  return stamped;
 }
 
 export function selectCharactersList(store: CharactersStore): StoredCharacterRecord[] {
@@ -1468,9 +1390,5 @@ export function selectMainCharacter(store: CharactersStore) {
     if (mainIds.has(id)) return store.charactersById[id] ?? null;
   }
   return null;
-}
-
-export function hasStoredCompletedRequiredSetup(store: CharactersStore) {
-  return selectCharactersList(store).length > 0;
 }
 

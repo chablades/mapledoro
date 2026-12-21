@@ -3,18 +3,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CharacterAvatar from "../features/characters/tabs/components/CharacterAvatar";
-import type { AppTheme } from "./themes";
 import type { StoredCharacterRecord } from "../features/characters/model/charactersStore";
+import { theme } from "./themes";
+import "./CharacterSyncPanel.css";
 
 interface CharacterSyncPanelProps {
-  theme: AppTheme;
   characters: StoredCharacterRecord[];
   selectedCharName: string | null;
   onCharChange: (name: string | null) => void;
-  inputStyle: React.CSSProperties;
-  /** Panel chrome around the picker row. Omit to render the bare row for
-   *  embedding in an existing panel. */
-  sectionPanel?: React.CSSProperties;
 }
 
 const AVATAR_SIZE = 34;
@@ -39,11 +35,9 @@ const NULL_OPTION_DEFAULT: OptionLabels = {
 // Bordered avatar box. `record` null renders the placeholder; a record
 // without an image falls back to its first initial.
 export function CharacterAvatarBox({
-  theme,
   record,
   size = AVATAR_SIZE,
 }: {
-  theme: AppTheme;
   record: StoredCharacterRecord | null;
   size?: number;
 }) {
@@ -83,17 +77,15 @@ export function CharacterAvatarBox({
 // Avatar + name + subtitle, shared by the trigger and the dropdown options.
 // `fallback` supplies the text when there is no character record.
 function CharacterLabel({
-  theme,
   record,
   fallback = NULL_OPTION_DEFAULT,
 }: {
-  theme: AppTheme;
   record: StoredCharacterRecord | null;
   fallback?: OptionLabels;
 }) {
   return (
     <>
-      <CharacterAvatarBox theme={theme} record={record} />
+      <CharacterAvatarBox record={record} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
@@ -116,13 +108,11 @@ function CharacterLabel({
 }
 
 function CharacterOption({
-  theme,
   record,
   fallback,
   selected,
   onSelect,
 }: {
-  theme: AppTheme;
   record: StoredCharacterRecord | null;
   fallback?: OptionLabels;
   selected: boolean;
@@ -150,17 +140,15 @@ function CharacterOption({
         background: selected ? theme.accentSoft : "transparent",
       }}
     >
-      <CharacterLabel theme={theme} record={record} fallback={fallback} />
+      <CharacterLabel record={record} fallback={fallback} />
     </div>
   );
 }
 
 interface CharacterDropdownProps {
-  theme: AppTheme;
   characters: StoredCharacterRecord[];
   selectedCharName: string | null;
   onCharChange: (name: string | null) => void;
-  inputStyle: React.CSSProperties;
   /** Labels for the no-character row (defaults to the sync-panel wording). */
   nullOption?: OptionLabels;
   /** Extra row appended after the characters; selecting it reports its `value`. */
@@ -173,11 +161,9 @@ interface CharacterDropdownProps {
  *  to <body> with fixed positioning so it escapes any clipping or stacking
  *  context from the nested panel/flex layout it lives in. */
 export function CharacterDropdown({
-  theme,
   characters,
   selectedCharName,
   onCharChange,
-  inputStyle,
   nullOption = NULL_OPTION_DEFAULT,
   extraOption,
   triggerStyle,
@@ -237,7 +223,7 @@ export function CharacterDropdown({
   };
 
   const mergedTriggerStyle: React.CSSProperties = {
-    ...inputStyle,
+    background: theme.timerBg, borderColor: theme.border, color: theme.text,
     flex: 1,
     minWidth: 220,
     maxWidth: 320,
@@ -278,7 +264,6 @@ export function CharacterDropdown({
         style={menuStyle}
       >
         <CharacterOption
-          theme={theme}
           record={null}
           fallback={nullOption}
           selected={selectedCharName === null}
@@ -287,7 +272,6 @@ export function CharacterDropdown({
         {characters.map((c) => (
           <CharacterOption
             key={c.characterName}
-            theme={theme}
             record={c}
             selected={c.characterName === selectedCharName}
             onSelect={() => choose(c.characterName)}
@@ -295,7 +279,6 @@ export function CharacterDropdown({
         ))}
         {extraOption && (
           <CharacterOption
-            theme={theme}
             record={null}
             fallback={extraOption}
             selected={extraSelected}
@@ -308,16 +291,6 @@ export function CharacterDropdown({
 
   return (
     <>
-      <style>{`
-        .csp-option { transition: background 0.15s; border-radius: 8px; }
-        .csp-option:not(.csp-option-selected):hover { background: rgba(127,127,127,0.14); }
-        .csp-trigger { transition: border-color 0.15s; }
-        .csp-trigger:hover { border-color: ${theme.accent} !important; }
-        .csp-dropdown { scrollbar-width: thin; scrollbar-color: rgba(127,127,127,0.45) transparent; }
-        .csp-dropdown::-webkit-scrollbar { width: 8px; }
-        .csp-dropdown::-webkit-scrollbar-track { background: transparent; }
-        .csp-dropdown::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.45); border-radius: 4px; }
-      `}</style>
       <button
         ref={triggerRef}
         type="button"
@@ -328,7 +301,6 @@ export function CharacterDropdown({
         style={mergedTriggerStyle}
       >
         <CharacterLabel
-          theme={theme}
           record={selected}
           fallback={extraSelected ? extraOption : nullOption}
         />
@@ -350,14 +322,11 @@ export function CharacterDropdown({
 }
 
 export function CharacterSyncPanel({
-  theme,
   characters,
   selectedCharName,
   onCharChange,
-  inputStyle,
-  sectionPanel,
 }: CharacterSyncPanelProps) {
-  const row = (
+  return (
     <div
       style={{
         display: "flex",
@@ -370,20 +339,10 @@ export function CharacterSyncPanel({
         Character
       </div>
       <CharacterDropdown
-        theme={theme}
         characters={characters}
         selectedCharName={selectedCharName}
         onCharChange={onCharChange}
-        inputStyle={inputStyle}
       />
-    </div>
-  );
-
-  if (!sectionPanel) return row;
-
-  return (
-    <div className="fade-in panel-card" style={sectionPanel}>
-      {row}
     </div>
   );
 }

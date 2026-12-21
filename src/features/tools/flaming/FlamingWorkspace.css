@@ -1,0 +1,7 @@
+@media (max-width: 640px) {
+  .flame-toggles { flex-direction: column; align-items: stretch !important; }
+  .flame-toggles .tool-btn { width: 100%; }
+}
+@media (max-width: 860px) {
+  .flame-eq-target-row { grid-template-columns: 1fr !important; }
+}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Nunito, Fredoka } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeContext";
-import { ACCENT_THEMES, composeTheme, type ColorMode } from "../components/themes";
-import CookieConsentBanner from "../components/CookieConsentBanner";
+import { DEFAULT_COLOR_MODE, DEFAULT_THEME_KEY, THEME_CSS, THEME_INIT_SCRIPT } from "../components/themes";
+import { STATUS_CSS } from "../components/statusColors";
 import StorageWriteFailureBanner from "../components/StorageWriteFailureBanner";
 import { RESOURCE_BASE } from "../lib/mapleResource";
 
@@ -26,44 +26,34 @@ export const metadata: Metadata = {
   title: "MapleDoro",
   description: "MapleStory hub for character sharing, events, and reset tracking.",
   icons: {
-    icon: "/icons/doro.png",
-    shortcut: "/icons/doro.png",
-    apple: "/icons/doro.png",
+    icon: "/icons/doro-64.png",
+    shortcut: "/icons/doro-64.png",
+    apple: "/icons/doro-192.png",
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-
-  const cookieThemeKey = cookieStore.get("mapledoro-theme-key")?.value;
-  const initialThemeKey =
-    cookieThemeKey && Object.prototype.hasOwnProperty.call(ACCENT_THEMES, cookieThemeKey)
-      ? cookieThemeKey
-      : "default";
-
-  const cookieColorMode = cookieStore.get("mapledoro-color-mode")?.value;
-  const initialColorMode: ColorMode =
-    cookieColorMode === "light" || cookieColorMode === "dark" ? cookieColorMode : "light";
-
-  // Theme background on <html> so iOS Safari's toolbar tint and overscroll
-  // rubber-band reveal the theme color, not default white. `color-scheme` tells
-  // the browser which way to paint native widget chrome it draws itself (the
-  // date input's calendar icon, scrollbars, <select> menus) — without it they
-  // stay light and the dark icon disappears against a dark input. Both are kept
-  // in sync after theme changes by ThemeProvider.
-  const initialBg = composeTheme(initialThemeKey, initialColorMode).bg;
-
+  // `data-theme` and `data-mode` select the theme's CSS variables (THEME_CSS). The server
+  // sends the defaults, THEME_INIT_SCRIPT swaps in the visitor's saved pair before the first
+  // paint, and ThemeProvider keeps them in sync after a change. React must leave the pair the
+  // script wrote alone, hence suppressHydrationWarning. The same rules set `color-scheme`,
+  // which tells the browser which way to paint the widget chrome it draws itself (the date
+  // input's calendar icon, scrollbars, <select> menus).
   return (
     <html
       lang="en"
       className={`${nunito.variable} ${fredoka.variable}`}
-      style={{ background: initialBg, colorScheme: initialColorMode }}
+      data-theme={DEFAULT_THEME_KEY}
+      data-mode={DEFAULT_COLOR_MODE}
+      suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <style>{`${THEME_CSS}\n${STATUS_CSS}`}</style>
         {/* Nearly every page renders game art from the MapleResource host, but the
             browser only discovers it once React paints the first image, so DNS and
             TLS land on the critical path. Opening the connection up front removes
@@ -72,11 +62,11 @@ export default async function RootLayout({
         <link rel="preconnect" href={RESOURCE_BASE} />
       </head>
       <body>
-        <ThemeProvider initialThemeKey={initialThemeKey} initialColorMode={initialColorMode}>
+        <ThemeProvider>
           {children}
           <StorageWriteFailureBanner />
-          <CookieConsentBanner />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

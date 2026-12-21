@@ -27,7 +27,7 @@ export interface PartyTile {
   result: PartyClearResult;
 }
 
-export type PartyBoard =
+type PartyBoard =
   | { kind: "needMembers" }
   | { kind: "loading" }
   | { kind: "failed" }

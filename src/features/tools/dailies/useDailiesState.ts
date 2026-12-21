@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMounted } from "../../../lib/useMounted";
 import {
   readCharactersStore,
@@ -42,7 +42,7 @@ export interface CharDailyState {
 /** One manually-added tracker character: a name plus its daily state. Display
  *  info (avatar, level, job, world) is looked up live from the character store
  *  by name when a matching import exists. */
-export interface DailyCharacter {
+interface DailyCharacter {
   name: string;
   state: CharDailyState;
 }
@@ -52,7 +52,7 @@ interface SavedState {
   characters: DailyCharacter[];
 }
 
-export type DailyDialogState =
+type DailyDialogState =
   | null
   | { type: "add-name" }
   | { type: "add-tasks"; name: string }
@@ -64,7 +64,7 @@ function emptySelected(): SelectedTasks {
   return { arcane: [], sacred: [], bosses: [], activities: [], content: [] };
 }
 
-export function cloneSelectedTasks(selected: SelectedTasks): SelectedTasks {
+function cloneSelectedTasks(selected: SelectedTasks): SelectedTasks {
   return {
     arcane: [...selected.arcane],
     sacred: [...selected.sacred],
@@ -90,7 +90,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object";
 }
 
-/** Coerce any stored/legacy shape into a full, well-formed CharDailyState. */
+/** Coerce whatever was stored into a full, well-formed CharDailyState. */
 function normalizeCharState(input: unknown): CharDailyState {
   const cs = isObject(input) ? input : {};
   const sel = isObject(cs.selected) ? cs.selected : {};
@@ -127,29 +127,15 @@ function resetTasks(state: CharDailyState): CharDailyState {
   };
 }
 
-/**
- * Read + migrate the stored value. v1 kept an unordered `Record<name, state>`;
- * v2 is an ordered `DailyCharacter[]` (manually added, drag-reorderable).
- */
-function migrate(parsed: unknown): SavedState {
-  if (!isObject(parsed)) return { version: 2, characters: [] };
-  const raw = parsed.characters;
-  if (Array.isArray(raw)) {
-    const characters = raw.flatMap((c): DailyCharacter[] =>
-      isObject(c) && typeof c.name === "string"
-        ? [{ name: c.name, state: normalizeCharState(c.state) }]
-        : [],
-    );
-    return { version: 2, characters };
-  }
-  if (isObject(raw)) {
-    const characters = Object.entries(raw).map(([name, state]) => ({
-      name,
-      state: normalizeCharState(state),
-    }));
-    return { version: 2, characters };
-  }
-  return { version: 2, characters: [] };
+/** The stored value as an ordered `DailyCharacter[]`, with anything malformed dropped. */
+function parseSaved(parsed: unknown): SavedState {
+  const raw = isObject(parsed) && Array.isArray(parsed.characters) ? parsed.characters : [];
+  const characters = raw.flatMap((c): DailyCharacter[] =>
+    isObject(c) && typeof c.name === "string"
+      ? [{ name: c.name, state: normalizeCharState(c.state) }]
+      : [],
+  );
+  return { version: 2, characters };
 }
 
 function applyDailyReset(state: SavedState): SavedState {
@@ -167,7 +153,7 @@ function applyDailyReset(state: SavedState): SavedState {
 
 function loadState(): SavedState {
   if (typeof window === "undefined") return { version: 2, characters: [] };
-  return applyDailyReset(migrate(readGlobalTool<unknown>("dailies")));
+  return applyDailyReset(parseSaved(readGlobalTool<unknown>("dailies")));
 }
 
 function saveState(state: SavedState) {
@@ -334,25 +320,19 @@ export function useDailiesState() {
     return () => clearInterval(id);
   }, [mounted]);
 
-  const commit = useCallback(
-    (updater: (prev: DailyCharacter[]) => DailyCharacter[]) => {
+  const commit = (updater: (prev: DailyCharacter[]) => DailyCharacter[]) => {
       setState((prev) => {
         const next: SavedState = { version: 2, characters: updater(prev.characters) };
         saveState(next);
         return next;
       });
-    },
-    [],
-  );
+    };
 
-  const updateCharAt = useCallback(
-    (index: number, updater: (cs: CharDailyState) => CharDailyState) => {
+  const updateCharAt = (index: number, updater: (cs: CharDailyState) => CharDailyState) => {
       commit((prev) =>
         prev.map((c, i) => (i === index ? { ...c, state: updater(c.state) } : c)),
       );
-    },
-    [commit],
-  );
+    };
 
   // -- Derived --
   const usedNames = useMemo(
@@ -362,10 +342,7 @@ export function useDailiesState() {
   const namePicker = useCharacterNamePicker(storeChars, usedNames);
   const { pendingName, nameTaken, reset: resetNamePicker } = namePicker;
 
-  const getStoreChar = useCallback(
-    (name: string) => storeByName.get(name.toLowerCase()) ?? null,
-    [storeByName],
-  );
+  const getStoreChar = (name: string) => storeByName.get(name.toLowerCase()) ?? null;
 
   const worldCounterTotals = useMemo(() => {
     const map = new Map<string, number>();
@@ -379,74 +356,58 @@ export function useDailiesState() {
     return map;
   }, [state.characters, storeByName]);
 
-  const getWorldCounterTotal = useCallback(
-    (name: string, counterId: string) =>
-      worldCounterTotals.get(`${worldKeyOf(name, storeByName)}:${counterId}`) ?? 0,
-    [worldCounterTotals, storeByName],
-  );
+  const getWorldCounterTotal = (name: string, counterId: string) =>
+      worldCounterTotals.get(`${worldKeyOf(name, storeByName)}:${counterId}`) ?? 0;
 
   // -- Dialog handlers --
-  const openAdd = useCallback(() => {
+  const openAdd = () => {
     resetNamePicker();
     setDialog({ type: "add-name" });
-  }, [resetNamePicker]);
+  };
 
   // A duplicate name would also double-count in the per-world counter totals,
   // so the picker's `nameTaken` block matters here beyond the card key.
-  const proceedToTasks = useCallback(() => {
+  const proceedToTasks = () => {
     if (!pendingName || nameTaken) return;
     setDraft(emptySelected());
     setDialog({ type: "add-tasks", name: pendingName });
-  }, [pendingName, nameTaken]);
+  };
 
-  const confirmAdd = useCallback(() => {
+  const confirmAdd = () => {
     if (dialog?.type !== "add-tasks") return;
     const name = dialog.name;
     commit((prev) => [...prev, { name, state: { ...defaultCharState(), selected: draft } }]);
     setDialog(null);
-  }, [dialog, draft, commit]);
+  };
 
-  const openEdit = useCallback(
-    (index: number) => {
+  const openEdit = (index: number) => {
       setDraft(cloneSelectedTasks(state.characters[index].state.selected));
       setDialog({ type: "edit", index });
-    },
-    [state.characters],
-  );
+    };
 
-  const confirmEdit = useCallback(() => {
+  const confirmEdit = () => {
     if (dialog?.type !== "edit") return;
     updateCharAt(dialog.index, (cs) => ({ ...cs, selected: draft }));
     setDialog(null);
-  }, [dialog, draft, updateCharAt]);
+  };
 
-  const deleteCharacter = useCallback(
-    (index: number) => commit((prev) => prev.filter((_, i) => i !== index)),
-    [commit],
-  );
+  const deleteCharacter = (index: number) => commit((prev) => prev.filter((_, i) => i !== index));
 
-  const reorderCharacters = useCallback(
-    (from: number, to: number) => {
+  const reorderCharacters = (from: number, to: number) => {
       // Guard before `commit`, which persists unconditionally.
       if (from === to) return;
       commit((prev) => moveInArray(prev, from, to));
-    },
-    [commit],
-  );
+    };
 
   // -- Task handlers --
-  const toggleTask = useCallback(
-    (index: number, section: TaskSection, id: string) => {
+  const toggleTask = (index: number, section: TaskSection, id: string) => {
       updateCharAt(index, (cs) => ({
         ...cs,
         [section]: { ...cs[section], [id]: !cs[section][id] },
       }));
-    },
-    [updateCharAt],
-  );
+    };
 
-  const setCounter = useCallback(
-    (index: number, id: string, value: number, charMax: number, worldMax: number) => {
+  const setCounter = (index: number, id: string, value: number, charMax: number, worldMax: number) => {
       commit((prev) => {
         const worldKey = worldKeyOf(prev[index].name, storeByName);
         const others = sumOthersCounter(prev, index, worldKey, id, storeByName);
@@ -458,24 +419,19 @@ export function useDailiesState() {
             : c,
         );
       });
-    },
-    [commit, storeByName],
-  );
+    };
 
-  const setAllTasks = useCallback(
-    (index: number, done: boolean) => {
+  const setAllTasks = (index: number, done: boolean) => {
       commit((prev) => {
         const nextState = done
           ? applyCheckAll(prev[index].state, index, prev, storeByName)
           : clearAllTasks(prev[index].state);
         return prev.map((c, i) => (i === index ? { ...c, state: nextState } : c));
       });
-    },
-    [commit, storeByName],
-  );
+    };
 
-  const closeDialog = useCallback(() => setDialog(null), []);
-  const goBackToAddName = useCallback(() => setDialog({ type: "add-name" }), []);
+  const closeDialog = () => setDialog(null);
+  const goBackToAddName = () => setDialog({ type: "add-name" });
 
   return {
     mounted,

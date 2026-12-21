@@ -3,7 +3,7 @@
   Derived at module load from CLASS_SKILL_DATA — no manual maintenance needed.
 
   validateNexonJobMapping() surfaces issues early in dev (duplicate nexonJobName
-  entries, empty IDs, etc.) — called once on mount in useCharacterSetupController.ts.
+  entries, empty IDs, etc.) — called once on mount in CharacterSetupFlow.tsx.
 */
 
 import { CLASS_SKILL_DATA, type ClassSkillData } from "./classSkillData";
@@ -31,7 +31,7 @@ export function resolveDisplayJobName(nexonJobName: string): string {
   return NEXON_JOB_NAME_TO_DISPLAY_NAME[nexonJobName] ?? nexonJobName;
 }
 
-export interface ClassSetupOverrides {
+interface ClassSetupOverrides {
   /** "male"/"female" = skip gender step and auto-fill; "none" = skip with no fill; null = show step normally */
   gender: "male" | "female" | "none" | null;
   skipMarriage: boolean;

@@ -1,16 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import type { AppTheme } from "./themes";
+import { theme } from "./themes";
 
 /** Category panel on a landing page (Tools / Games / Guides): a label over a grid of `LinkRow`s. */
 export function LinkRowPanel({
   label,
-  theme,
   children,
 }: {
   label: string;
-  theme: AppTheme;
   children: ReactNode;
 }) {
   const gridStyle = { "--link-row-hover": theme.accentSoft } as CSSProperties;
@@ -26,7 +24,7 @@ export function LinkRowPanel({
   );
 }
 
-/** One compact linked row: icon tile, title (plus optional badge), one-line description, hover arrow. */
+/** One compact linked row: optional icon tile, title (plus optional badge), one-line description, hover arrow. */
 export function LinkRow({
   href,
   icon,
@@ -34,22 +32,22 @@ export function LinkRow({
   description,
   badge,
   disabled = false,
-  theme,
 }: {
   href: Route;
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
   description: string;
   badge?: ReactNode;
   /** Render as a dimmed, non-navigating row (a tool that isn't out yet). */
   disabled?: boolean;
-  theme: AppTheme;
 }) {
   const inner = (
     <>
-      <div className="link-row-icon" style={{ background: theme.bg }}>
-        {icon}
-      </div>
+      {icon !== undefined && (
+        <div className="link-row-icon" style={{ background: theme.bg }}>
+          {icon}
+        </div>
+      )}
       <div style={{ minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <span className="link-row-title" style={{ color: theme.text }}>

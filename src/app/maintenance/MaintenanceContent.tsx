@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { useTheme } from "../../components/ThemeContext";
+import { theme } from "../../components/themes";
 
 // No AppShell here: every link in the nav points at a tool that is down, so this
 // page stands alone and only inherits the theme from the root layout.
@@ -55,7 +55,6 @@ const BUTTON_STYLE: CSSProperties = {
 };
 
 export default function MaintenanceContent() {
-  const { theme } = useTheme();
 
   return (
     <div style={{ ...PAGE_STYLE, background: theme.bg, color: theme.text }}>
@@ -68,7 +67,7 @@ export default function MaintenanceContent() {
         }}
       >
         <Image
-          src="/icons/doro.png"
+          src="/icons/doro-192.png"
           alt=""
           width={96}
           height={96}

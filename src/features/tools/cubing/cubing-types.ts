@@ -20,9 +20,9 @@ export interface LineRates {
   l3: RateEntry[];
 }
 
-export type TierKey = "rare" | "epic" | "unique" | "legendary";
+type TierKey = "rare" | "epic" | "unique" | "legendary";
 export type CubeKey = "occult" | "master" | "meister" | "red" | "black";
-export type ItemDataKey =
+type ItemDataKey =
   | "ring" | "belt" | "bottom" | "cape" | "emblem"
   | "gloves" | "hat" | "heart" | "overall" | "secondary"
   | "shoes" | "shoulder" | "top" | "weapon";
@@ -94,7 +94,7 @@ export const MAX_ITEM_LEVEL = 250;
  *  base rates and the toggle stays disabled while they're selected. */
 export const DMT_CUBES: ReadonlySet<CubeKey> = new Set<CubeKey>(["red", "black"]);
 
-export const TIER_RATES: Record<CubeKey, Record<number, number>> = {
+const TIER_RATES: Record<CubeKey, Record<number, number>> = {
   occult: { 0: 0.009901 },
   master: { 0: 0.1184, 1: 0.0381 },
   meister: { 0: 0.1163, 1: 0.0879, 2: 0.0459 },
@@ -102,7 +102,7 @@ export const TIER_RATES: Record<CubeKey, Record<number, number>> = {
   black: { 0: 0.17, 1: 0.11, 2: 0.05 },
 };
 
-export const TIER_RATES_DMT: Record<CubeKey, Record<number, number>> = {
+const TIER_RATES_DMT: Record<CubeKey, Record<number, number>> = {
   occult: TIER_RATES.occult,
   master: TIER_RATES.master,
   meister: TIER_RATES.meister,
@@ -291,7 +291,7 @@ export function getTierUpCosts(
 
 // ---------- Desired stat option builders ----------
 
-export interface StatOption {
+interface StatOption {
   value: string;
   label: string;
   group: string;

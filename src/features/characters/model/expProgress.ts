@@ -1,4 +1,4 @@
-import { MIN_EXP_LEVEL, expForLevel, percentOfLevel } from "../../tools/exp-calculator/exp-calculator-data";
+import { MIN_EXP_LEVEL, expForLevel, percentOfLevel } from "../../../lib/expTable";
 import type { StoredCharacterRecord } from "./charactersStore";
 
 export function isExpTrackingAvailable(level: number): boolean {

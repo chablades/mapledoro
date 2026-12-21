@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
 import { type StoredCharacterRecord } from "../../characters/model/charactersStore";
 import { usePerCharacterToolState } from "../usePerCharacterToolState";
 import { readCharacterToolData } from "../characterToolStorage";
@@ -277,26 +276,20 @@ export function useHexaSkillsState() {
   // character list: a full store parse on every keystroke isn't worth it, and reselecting the
   // character picks up a HEXA Stat edit made elsewhere. `mounted` gates it, since localStorage
   // is empty during SSR.
-  const hexaStatFromCharacter = useMemo(
-    () => (mounted ? hexaStatDoneFromCharacter(selectedCharName) : HEXA_STAT_SKILLS.map(() => false)),
-    [mounted, selectedCharName],
-  );
+  const hexaStatFromCharacter = mounted ? hexaStatDoneFromCharacter(selectedCharName) : HEXA_STAT_SKILLS.map(() => false);
   const savedHexaStatDone = state.hexaStatDone;
-  const hexaStatDone = useMemo(
-    () => HEXA_STAT_SKILLS.map((_, i) => hexaStatFromCharacter[i] || (savedHexaStatDone?.[i] ?? false)),
-    [hexaStatFromCharacter, savedHexaStatDone],
-  );
+  const hexaStatDone = HEXA_STAT_SKILLS.map((_, i) => hexaStatFromCharacter[i] || (savedHexaStatDone?.[i] ?? false));
 
-  const setHexaStatDone = useCallback((idx: number, done: boolean) => {
+  const setHexaStatDone = (idx: number, done: boolean) => {
     updateState((prev) => {
       const next = HEXA_STAT_SKILLS.map((_, i) => prev.hexaStatDone?.[i] ?? false);
       next[idx] = done;
       return { ...prev, hexaStatDone: next };
     });
-  }, [updateState]);
+  };
 
   // Class switching
-  const setClassName = useCallback((name: string | null) => {
+  const setClassName = (name: string | null) => {
     updateState((prev) => {
       const { otherClasses, ...current } = prev;
       const newClassDef = name ? findClassByName(name) : null;
@@ -319,42 +312,42 @@ export function useHexaSkillsState() {
       if (name) delete parked[name];
       return { ...(restored ?? next), otherClasses: parked };
     });
-  }, [updateState, selectedCharName]);
+  };
 
-  const setLevel = useCallback((group: LevelGroup, idx: number, v: number) => {
+  const setLevel = (group: LevelGroup, idx: number, v: number) => {
     updateState((prev) => ({ ...prev, levels: withLevel(prev.levels, group, idx, v) }));
-  }, [updateState]);
+  };
 
-  const setDesiredLevel = useCallback((group: LevelGroup, idx: number, v: number) => {
+  const setDesiredLevel = (group: LevelGroup, idx: number, v: number) => {
     updateState((prev) => ({
       ...prev,
       desiredLevels: withLevel(prev.desiredLevels ?? defaultDesiredLevels(), group, idx, v),
     }));
-  }, [updateState]);
+  };
 
-  const resetAll = useCallback(() => {
+  const resetAll = () => {
     updateState((prev) => ({ ...prev, levels: defaultLevels() }));
-  }, [updateState]);
+  };
 
-  const setErdaLevel = useCallback((key: string, level: number) => {
+  const setErdaLevel = (key: string, level: number) => {
     updateState((prev) => withErdaLink(prev, { ...prev.erdaLink, [key]: level }));
-  }, [updateState]);
+  };
 
-  const setErdaLevels = useCallback((next: ErdaLinkLevels) => {
+  const setErdaLevels = (next: ErdaLinkLevels) => {
     updateState((prev) => withErdaLink(prev, next));
-  }, [updateState]);
+  };
 
-  const resetErdaLink = useCallback(() => {
+  const resetErdaLink = () => {
     updateState((prev) => withErdaLink(prev, undefined));
-  }, [updateState]);
+  };
 
   /** Mark leveling-guide steps as done in game: raise each node to the step's target level. */
-  const applyGuide = useCallback((steps: GuideStep[]) => {
+  const applyGuide = (steps: GuideStep[]) => {
     updateState((prev) => ({
       ...prev,
       levels: applyGuideSteps(normalizeLevels(prev.levels, prev.className ? findClassByName(prev.className) : null), steps),
     }));
-  }, [updateState]);
+  };
 
   const costs = calcTotalCosts(levels, desiredLevels, classDef);
 

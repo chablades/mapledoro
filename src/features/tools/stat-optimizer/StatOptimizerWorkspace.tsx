@@ -7,13 +7,11 @@ import { CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
 import { HexaSkillIcon } from "../../../components/ResourceImage";
 import { SegmentedToggle } from "../../../components/SegmentedToggle";
 import { STATUS, statusText } from "../../../components/statusColors";
-import type { AppTheme } from "../../../components/themes";
 import InfoTooltip, { type TooltipContent } from "../../characters/setup/components/InfoTooltip";
 import { formatFigure } from "../../characters/scouter/scouterFormat";
 import { ActionButton, ToolNumberInput } from "../shared-ui";
 import { HEXA_STAT_SKILLS } from "../hexa-skills/hexa-classes";
 import { ToolDialog } from "../ToolDialog";
-import { toolStyles, type ToolStyles } from "../tool-styles";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { HYPER_STAT_PRESET_COUNT } from "../../characters/setup/data/hyperStatData";
 import {
@@ -43,6 +41,8 @@ import {
   type TripleInputKey,
   type TriplePart,
 } from "./useStatOptimizer";
+import { theme } from "../../../components/themes";
+import "./StatOptimizerWorkspace.css";
 
 const CORE_LABELS = ["Core I", "Core II", "Core III"];
 // Same art the character setup flow and the HEXA Skill Tracker use.
@@ -92,55 +92,6 @@ function hexaTypeLabel(type: HexaStatType | "", profile: ClassDamageProfile, sta
 }
 
 const gridTwo: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.85rem" };
-// The three cores share one row, then collapse straight to a single column on
-// narrow screens (skipping a lopsided 2 + 1 layout). See CORE_GRID_CSS below.
-const CORE_GRID_CSS = `
-  .stat-opt-core-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
-  @media (max-width: 760px) { .stat-opt-core-grid { grid-template-columns: 1fr; } }
-`;
-/* The character row: picker, level, and the three segmented pickers (preset,
-   optimize-for, Boss PDR). Compact options that size to their own text rather
-   than splitting the width like the mode switch above -- both class names are on
-   the element, so the selector is doubled up to win on specificity rather than on
-   the order this <style> happens to land in relative to globals.css.
-
-   Desktop holds it on one line with the target pickers against the right edge.
-   A phone stacks it one group per line, each group's columns splitting that line
-   evenly: the right anchor there only made a ragged edge, and Optimize for no
-   longer fit beside Boss PDR, so it wrapped and stranded itself on its own line
-   at the far right. Flex sizing therefore lives in these classes rather than
-   inline, so the media query can reach it. */
-const ROW_PICKER_CSS = `
-  .segmented-toggle-option.stat-opt-row-option { flex: 0 0 auto; padding: 0 14px; font-size: 0.82rem; }
-  .stat-opt-controls { display: flex; align-items: flex-end; gap: 0.75rem 1.5rem; flex-wrap: wrap; }
-  .stat-opt-char { flex: 0 1 auto; min-width: 0; }
-  .stat-opt-char-note { flex: 0 1 320px; }
-  .stat-opt-controls-end { margin-left: auto; justify-content: flex-end; }
-  .stat-opt-level-field { width: 72px; }
-  @media (max-width: 860px) {
-    .stat-opt-controls > .stat-opt-char,
-    .stat-opt-controls > .stat-opt-char-note,
-    .stat-opt-controls > .tool-control-row { flex: 1 1 100%; }
-    .stat-opt-controls > .stat-opt-controls-end { margin-left: 0; justify-content: flex-start; }
-    .stat-opt-controls .tool-control-row > * { flex: 1 1 0; min-width: 0; }
-    .stat-opt-level-field { width: auto; }
-    .segmented-toggle-option.stat-opt-row-option { flex: 1 1 auto; padding: 0 10px; }
-  }
-`;
-// Pre-mount panel heights (see LoadingPlaceholder). The 860px breakpoint is the
-// one `.page-content` drops its padding at, which is also where the character
-// row restacks (one control group per line, see ROW_PICKER_CSS) and the stat
-// grid collapses to a single column.
-const SKELETON_CSS = `
-  .stat-opt-skeleton-chars { height: 88px; }
-  .stat-opt-skeleton-stats { height: 482px; }
-  .stat-opt-skeleton-mode { height: 628px; }
-  @media (max-width: 860px) {
-    .stat-opt-skeleton-chars { height: 216px; }
-    .stat-opt-skeleton-stats { height: 895px; }
-    .stat-opt-skeleton-mode { height: 717px; }
-  }
-`;
 
 // ── Tooltips ──────────────────────────────────────────────────────────────────
 
@@ -188,34 +139,30 @@ const LABEL_INFO_ROW: CSSProperties = { display: "flex", alignItems: "center", g
  *  every caller is a group with no single control to point `htmlFor` at, which is
  *  why they name themselves through `ariaLabel` instead. */
 function LabelWithInfo({
-  theme,
-  styles,
   label,
   tooltip,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   label: string;
   tooltip: TooltipContent;
 }) {
   return (
     <div style={LABEL_INFO_ROW}>
-      <div className="tool-field-label" style={{ ...styles.labelStyle, marginBottom: 0 }}>{label}</div>
-      <InfoTooltip content={tooltip} theme={theme} />
+      <div className="tool-field-label" style={{ marginBottom: 0 }}>{label}</div>
+      <InfoTooltip content={tooltip} />
     </div>
   );
 }
 
 // ── Small shared pieces ───────────────────────────────────────────────────────
 
-function PanelTitle({ theme, title, subtitle, aside, tooltip }: { theme: AppTheme; title: string; subtitle?: string; aside?: ReactNode; tooltip?: TooltipContent }) {
+function PanelTitle({ title, subtitle, aside, tooltip }: { title: string; subtitle?: string; aside?: ReactNode; tooltip?: TooltipContent }) {
   return (
     <div style={{ marginBottom: "1rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap" }}>
         {/* fontWeight pinned so the heading keeps the weight the <div> version inherited */}
         <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
           <h2 style={{ fontFamily: "var(--font-heading)", fontSize: "1.1rem", fontWeight: 400, color: theme.text, margin: 0 }}>{title}</h2>
-          {tooltip && <InfoTooltip content={tooltip} theme={theme} />}
+          {tooltip && <InfoTooltip content={tooltip} />}
         </span>
         {aside}
       </div>
@@ -274,13 +221,11 @@ function hexaPending(hasStats: boolean, tracked: boolean): GainPending | null {
 }
 
 function GainBanner({
-  theme,
   gainPct,
   label,
   alreadyOptimal,
   pending,
 }: {
-  theme: AppTheme;
   gainPct: number;
   label: string;
   alreadyOptimal: boolean;
@@ -317,9 +262,9 @@ function GainBanner({
  *  as a warning rather than as the quietest text on the panel. Background stays
  *  `timerBg`: the notes carry links whose `accentText` is contrast-tuned against
  *  the theme's own surfaces, not against a tinted one. */
-function WarnNote({ theme, children }: { theme: AppTheme; children: ReactNode }) {
+function WarnNote({ children }: { children: ReactNode }) {
   return (
-    <div style={{ fontSize: "0.78rem", color: statusText(theme, "warning"), fontWeight: 600, lineHeight: 1.5, marginBottom: "0.85rem", padding: "0.55rem 0.75rem", background: theme.timerBg, borderRadius: 10, border: `1px solid ${STATUS.warning.fill}55` }}>
+    <div style={{ fontSize: "0.78rem", color: statusText("warning"), fontWeight: 600, lineHeight: 1.5, marginBottom: "0.85rem", padding: "0.55rem 0.75rem", background: theme.timerBg, borderRadius: 10, border: `1px solid ${STATUS.warning.fill}55` }}>
       {children}
     </div>
   );
@@ -328,10 +273,10 @@ function WarnNote({ theme, children }: { theme: AppTheme; children: ReactNode })
 /** What an uncalibrated result is missing, and the step that fixes it. Only the
  *  first two are actionable; "unavailable" states the limit without sending the
  *  user somewhere that won't help. */
-function CalibrationNote({ theme, notice }: { theme: AppTheme; notice: CalibrationNotice }) {
+function CalibrationNote({ notice }: { notice: CalibrationNotice }) {
   if (notice === "unavailable") {
     return (
-      <WarnNote theme={theme}>
+      <WarnNote>
         Buffed-stat calibration is not available for this class, so this is valued against your
         unbuffed stat window and will not line up with MapleScouter.
       </WarnNote>
@@ -339,7 +284,7 @@ function CalibrationNote({ theme, notice }: { theme: AppTheme; notice: Calibrati
   }
   if (notice === "pending") {
     return (
-      <WarnNote theme={theme}>
+      <WarnNote>
         This is valued against your unbuffed stat window until this character&apos;s Scouter figures
         are calculated, so it may not line up with MapleScouter yet.
       </WarnNote>
@@ -347,7 +292,7 @@ function CalibrationNote({ theme, notice }: { theme: AppTheme; notice: Calibrati
   }
   const action = "finish this character's Scouter setup";
   return (
-    <WarnNote theme={theme}>
+    <WarnNote>
       This is valued against your unbuffed stat window, so it will not line up with MapleScouter.
       For the most accurate recommendation, {action} in{" "}
       <Link href="/characters/directory" style={{ color: theme.accentText }}>Characters</Link>, which accounts
@@ -375,7 +320,7 @@ const APPLY_NOTE: CSSProperties = { fontSize: "0.78rem", fontWeight: 600, lineHe
  * character. MapleScouter derives it server-side, so it is re-looked-up against
  * the stat window the apply just wrote rather than computed here.
  */
-function ApplyOutcomeLine({ theme, run }: { theme: AppTheme; run: ApplyRun }) {
+function ApplyOutcomeLine({ run }: { run: ApplyRun }) {
   if (run.status === "applying") {
     return <div style={{ ...APPLY_NOTE, color: theme.muted }}>Recalculating Boss 380 HEXA…</div>;
   }
@@ -391,7 +336,7 @@ function ApplyOutcomeLine({ theme, run }: { theme: AppTheme; run: ApplyRun }) {
   }
   if (outcome.kind === "failed") {
     return (
-      <div style={{ ...APPLY_NOTE, color: statusText(theme, "warning") }}>
+      <div style={{ ...APPLY_NOTE, color: statusText("warning") }}>
         Applied, but the Boss 380 HEXA lookup did not come back. Refresh the figure in{" "}
         <Link href="/characters/directory" style={{ color: theme.accentText }}>Characters</Link>.
       </div>
@@ -408,7 +353,7 @@ function ApplyOutcomeLine({ theme, run }: { theme: AppTheme; run: ApplyRun }) {
   // Signed and colored: a mobbing allocation legitimately costs bossing damage,
   // so this figure can and should be able to go down.
   const change = Math.round(after) - Math.round(before);
-  const changeColor = statusText(theme, change > 0 ? "success" : "danger");
+  const changeColor = statusText(change > 0 ? "success" : "danger");
   const changeLabel = `${change > 0 ? "+" : "−"}${formatFigure(Math.abs(change))}`;
   return (
     <div style={{ ...APPLY_NOTE, color: theme.text }}>
@@ -425,15 +370,11 @@ function ApplyOutcomeLine({ theme, run }: { theme: AppTheme; run: ApplyRun }) {
  *  respecced, so the confirm asks for that in as many words and the button stays
  *  dead until it's ticked. */
 function ApplyConfirmDialog({
-  theme,
-  styles,
   charName,
   what,
   onConfirm,
   onClose,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   charName: string;
   /** What is being overwritten, e.g. "Hyper Stat preset 2". */
   what: string;
@@ -443,7 +384,7 @@ function ApplyConfirmDialog({
   const [acknowledged, setAcknowledged] = useState(false);
   const footer = (
     <>
-      <button type="button" className="tool-btn tool-dialog-btn" onClick={onClose} style={styles.dialogBtnStyle}>
+      <button type="button" className="tool-btn tool-dialog-btn" onClick={onClose}>
         Cancel
       </button>
       <button
@@ -452,7 +393,7 @@ function ApplyConfirmDialog({
         disabled={!acknowledged}
         onClick={onConfirm}
         style={{
-          ...(acknowledged ? styles.dialogPrimaryBtnStyle : styles.dialogBtnStyle),
+          ...(acknowledged ? { color: theme.accentText, background: theme.accentSoft, borderColor: theme.accent } : { color: theme.muted, background: theme.timerBg, borderColor: theme.border }),
           opacity: acknowledged ? 1 : 0.5,
           cursor: acknowledged ? "pointer" : "not-allowed",
         }}
@@ -462,14 +403,14 @@ function ApplyConfirmDialog({
     </>
   );
   return (
-    <ToolDialog theme={theme} title={`Apply to ${charName}?`} onClose={onClose} footer={footer} maxWidth={520}>
+    <ToolDialog title={`Apply to ${charName}?`} onClose={onClose} footer={footer} maxWidth={520}>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
         <div style={{ fontSize: "0.85rem", color: theme.text, lineHeight: 1.6 }}>
           This replaces {charName}&apos;s saved {what} with the recommended one, and moves their
           saved stat window by what those lines grant, since the stat window you entered already
           includes the allocation being replaced.
         </div>
-        <WarnNote theme={theme}>
+        <WarnNote>
           Only confirm this if you have already made the change in-game. If you have not, {charName}
           &apos;s saved stats will be inaccurate.
         </WarnNote>
@@ -500,13 +441,9 @@ interface ApplyProps {
 }
 
 function ApplyPanel({
-  theme,
-  styles,
   disabled,
   apply: { charName, what, run, onApply },
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   /** Nothing to write: no recommended change, or nothing to compute one from. */
   disabled: boolean;
   apply: ApplyProps;
@@ -517,7 +454,6 @@ function ApplyPanel({
     <div style={{ ...APPLY_SECTION, borderTop: `1px solid ${theme.border}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexWrap: "wrap" }}>
         <ActionButton
-          theme={theme}
           label={busy ? "Applying…" : "Apply to character"}
           disabled={disabled || busy}
           onClick={() => setConfirming(true)}
@@ -526,11 +462,9 @@ function ApplyPanel({
           Saves the Best column to {charName} and updates their stat window.
         </span>
       </div>
-      {run && <ApplyOutcomeLine theme={theme} run={run} />}
+      {run && <ApplyOutcomeLine run={run} />}
       {confirming && (
         <ApplyConfirmDialog
-          theme={theme}
-          styles={styles}
           charName={charName}
           what={what}
           onClose={() => setConfirming(false)}
@@ -545,15 +479,12 @@ function ApplyPanel({
 }
 
 function NumberInput({
-  inputStyle,
   value,
   onChange,
   max,
   width,
   id,
 }: {
-  /** Theme colors from the workspace's one `toolStyles`; shape is `.tool-input`. */
-  inputStyle: CSSProperties;
   value: number;
   onChange: (v: number) => void;
   max: number;
@@ -570,7 +501,7 @@ function NumberInput({
       id={id}
       onKeyDown={replaceZeroOnDigit}
       onCommit={onChange}
-      style={{ ...inputStyle, width: width ?? "100%", textAlign: "center" }}
+      style={{ width: width ?? "100%", textAlign: "center" }}
     />
   );
 }
@@ -590,15 +521,11 @@ const ATTACK_PARTS = TRIPLE_PARTS.filter((p) => p.part !== "flat");
  *  The grid stays three columns wide whatever `parts` holds, so a shorter row's
  *  boxes still line up with the rows above it. */
 function TripleFieldRow({
-  theme,
-  styles,
   label,
   parts,
   value,
   onChange,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   label: string;
   parts: { part: TriplePart; label: string }[];
   value: TripleStat;
@@ -606,7 +533,7 @@ function TripleFieldRow({
 }) {
   return (
     <div>
-      <div className="tool-field-label" style={styles.labelStyle}>{label}</div>
+      <div className="tool-field-label">{label}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.5rem" }}>
         {parts.map(({ part, label: partLabel }) => (
           <div key={part}>
@@ -614,7 +541,7 @@ function TripleFieldRow({
               min={0}
               value={value[part]}
               aria-label={`${label} ${partLabel}`}
-              style={{ ...styles.inputStyle, width: "100%" }}
+              style={{ width: "100%" }}
               onKeyDown={replaceZeroOnDigit}
               onCommit={(v) => onChange(part, v)}
             />
@@ -627,8 +554,6 @@ function TripleFieldRow({
 }
 
 function StatsPanel({
-  theme,
-  styles,
   profile,
   standalone,
   target,
@@ -636,8 +561,6 @@ function StatsPanel({
   onScalarChange,
   onTripleChange,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   profile: ClassDamageProfile;
   standalone: boolean;
   target: OptimizeTarget;
@@ -652,9 +575,8 @@ function StatsPanel({
     { key: "attack", label: profile.usesMagic ? "Magic ATT" : "Attack Power", parts: ATTACK_PARTS },
   ];
   return (
-    <div className="fade-in panel-card" style={styles.sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       <PanelTitle
-        theme={theme}
         title="Your Stats"
         tooltip={STATS_TOOLTIP}
         subtitle="Values from your in-game Character Info window. Pulled from this character; edit any value to model a change."
@@ -663,8 +585,6 @@ function StatsPanel({
         {triples.map((t) => (
           <TripleFieldRow
             key={t.key}
-            theme={theme}
-            styles={styles}
             label={t.label}
             parts={t.parts}
             value={inputs[t.key]}
@@ -675,12 +595,12 @@ function StatsPanel({
       <div style={gridTwo}>
         {SCALAR_FIELDS[target].map((f) => (
           <div key={f.key}>
-            <label className="tool-field-label" htmlFor={`stat-opt-${f.key}`} style={styles.labelStyle}>{f.label}</label>
+            <label className="tool-field-label" htmlFor={`stat-opt-${f.key}`}>{f.label}</label>
             <ToolNumberInput
               id={`stat-opt-${f.key}`}
               min={0}
               value={inputs[f.key]}
-              style={{ ...styles.inputStyle, width: "100%" }}
+              style={{ width: "100%" }}
               onKeyDown={replaceZeroOnDigit}
               onCommit={(v) => onScalarChange(f.key, v)}
             />
@@ -716,14 +636,6 @@ function hyperLineLabel(id: HyperLineId, profile: ClassDamageProfile, standalone
    AND color plus an `.sr-only` suffix; don't reintroduce a `→` glyph, screen readers
    announce it inconsistently (the HEXA cards say "Best:" instead of `★` for the same
    reason). */
-const HYPER_TABLE_CSS = `
-  .hyper-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 0.4rem; }
-  .hyper-table thead th { padding: 0 0.7rem 0.2rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-  .hyper-table tbody th, .hyper-table tbody td { padding: 0.4rem 0; border-style: solid; border-width: 1px 0; }
-  .hyper-table tbody th { padding-left: 0.7rem; border-left-width: 1px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
-  .hyper-table tbody td.hyper-best { padding-right: 0.7rem; border-right-width: 1px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
-  .hyper-table td.hyper-now { padding-right: 0.6rem; }
-`;
 
 // In-game hyper stat window order. Display only: HYPER_LINES keeps scouter's
 // greedy iteration order, which the engine's tie-breaking depends on. Each list
@@ -754,16 +666,12 @@ const HYPER_DISPLAY_ORDER: Record<OptimizeTarget, HyperLineId[]> = {
 };
 
 function HyperLineRow({
-  theme,
-  inputStyle,
   id,
   label,
   current,
   recommended,
   onChange,
 }: {
-  theme: AppTheme;
-  inputStyle: CSSProperties;
   id: HyperLineId;
   label: string;
   current: number;
@@ -781,7 +689,7 @@ function HyperLineRow({
         </label>
       </th>
       <td className="hyper-now" style={cell}>
-        <NumberInput inputStyle={inputStyle} id={inputId} value={current} onChange={onChange} max={HYPER_MAX_LEVEL} />
+        <NumberInput id={inputId} value={current} onChange={onChange} max={HYPER_MAX_LEVEL} />
       </td>
       {/* Weight carries the changed/unchanged split alongside color, so it survives
           both a monochrome read and a screen reader (which gets the suffix). */}
@@ -801,9 +709,9 @@ function HyperLineRow({
  *  bossing run leans on, and the archer crit-rate overflow the kernel otherwise
  *  values. The preset line is the actionable half — the stat window above has to
  *  be the one the mobbing preset produces for any of this to mean anything. */
-function MobbingNote({ theme }: { theme: AppTheme }) {
+function MobbingNote() {
   return (
-    <WarnNote theme={theme}>
+    <WarnNote>
       The mobbing hyper stat optimizer only pulls information from the panels above, as typical
       bossing buffs and links do not apply here. Archer crit rate is ignored due to Vicious Shot
       being 25% uptime. Ensure you have switched to your mobbing preset for the values entered above.
@@ -812,8 +720,6 @@ function MobbingNote({ theme }: { theme: AppTheme }) {
 }
 
 function HyperPanel({
-  theme,
-  styles,
   profile,
   standalone,
   target,
@@ -825,8 +731,6 @@ function HyperPanel({
   hasStats,
   apply,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   profile: ClassDamageProfile;
   standalone: boolean;
   target: OptimizeTarget;
@@ -844,12 +748,11 @@ function HyperPanel({
     (id) => id !== "subStat2" || profile.subStat2 !== null,
   );
   return (
-    <div className="fade-in panel-card" style={styles.sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       {/* Counts what the Best column spends, not the Now column: the number belongs
           to the recommendation the panel is making. The greedy stops once no line's
           next level is affordable, so a few points can be left over. */}
       <PanelTitle
-        theme={theme}
         title="Hyper Stat"
         tooltip={HYPER_PANEL_TOOLTIP}
         aside={
@@ -859,14 +762,13 @@ function HyperPanel({
         }
       />
       <GainBanner
-        theme={theme}
         gainPct={result.gainPct}
         label={`${mobbing ? "mobbing" : "bossing"} damage vs your current hyper stats`}
         alreadyOptimal={result.alreadyOptimal}
         pending={hyperPending(hasStats, result.pointsAvailable)}
       />
       {!tracked && (
-        <WarnNote theme={theme}>
+        <WarnNote>
           No Hyper Stat allocation is tracked for this character. Your stats above already include
           your in-game hyper stats, so enter your current levels below (or set them in character
           setup) to keep the gain accurate.
@@ -874,7 +776,7 @@ function HyperPanel({
       )}
       {/* A mobbing run never calibrates, so the calibration notice would only be
           restating what the mobbing note already says at more length. */}
-      {mobbing ? <MobbingNote theme={theme} /> : calibrationNotice && <CalibrationNote theme={theme} notice={calibrationNotice} />}
+      {mobbing ? <MobbingNote /> : calibrationNotice && <CalibrationNote notice={calibrationNotice} />}
       <table className="hyper-table">
         <caption className="sr-only">
           Hyper Stat levels: your current level per line and the recommended level.
@@ -888,17 +790,15 @@ function HyperPanel({
             `display: block` would collapse the header row. */}
         <thead>
           <tr>
-            <th scope="col" style={{ ...styles.labelStyle, textAlign: "left" }}>Stat</th>
-            <th scope="col" style={{ ...styles.labelStyle, textAlign: "center" }}>Now</th>
-            <th scope="col" style={{ ...styles.labelStyle, textAlign: "right" }}>Best</th>
+            <th scope="col" style={{ color: theme.muted, textAlign: "left" }}>Stat</th>
+            <th scope="col" style={{ color: theme.muted, textAlign: "center" }}>Now</th>
+            <th scope="col" style={{ color: theme.muted, textAlign: "right" }}>Best</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((id) => (
             <HyperLineRow
               key={id}
-              theme={theme}
-              inputStyle={styles.inputStyle}
               id={id}
               label={hyperLineLabel(id, profile, standalone)}
               current={alloc[id]}
@@ -910,8 +810,6 @@ function HyperPanel({
       </table>
       {apply && (
         <ApplyPanel
-          theme={theme}
-          styles={styles}
           // Gated on the columns on screen: with Now and Best identical there is
           // nothing to do in-game, so there is nothing to confirm having done.
           // (That covers `alreadyOptimal`, which returns the current allocation.)
@@ -929,7 +827,7 @@ function HyperPanel({
 // ── HEXA Stat ─────────────────────────────────────────────────────────────────
 
 /** Segmented level indicator (one pip per level), matching the character setup flow. */
-function LineLevelBar({ theme, level }: { theme: AppTheme; level: number }) {
+function LineLevelBar({ level }: { level: number }) {
   // Two style objects for the whole bar rather than one per pip: nine of these
   // bars re-render on every keystroke in the stat fields.
   const filled: CSSProperties = { flex: 1, height: 3, borderRadius: 2, background: theme.accent, transition: "background 0.1s ease" };
@@ -948,8 +846,6 @@ function LineLevelBar({ theme, level }: { theme: AppTheme; level: number }) {
    core they belong to, so each label carries the rest of its old aria-label in an
    sr-only span, leaving the accessible names exactly as complete as before. */
 function HexaLineRow({
-  theme,
-  styles,
   profile,
   standalone,
   idPrefix,
@@ -961,8 +857,6 @@ function HexaLineRow({
   onTypeChange,
   onLevelChange,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   profile: ClassDamageProfile;
   standalone: boolean;
   idPrefix: string;
@@ -994,13 +888,13 @@ function HexaLineRow({
             <span aria-hidden="true">Lv</span>
             <span className="sr-only">{HEXA_LINE_LABELS[role]} level, {coreLabel}</span>
           </label>
-          <NumberInput inputStyle={styles.inputStyle} id={levelId} value={level} onChange={onLevelChange} max={HEXA_MAX_LINE_LEVEL} width={46} />
+          <NumberInput id={levelId} value={level} onChange={onLevelChange} max={HEXA_MAX_LINE_LEVEL} width={46} />
         </div>
       </div>
       <select
         id={statId}
         className="tool-select"
-        style={{ ...styles.selectStyle, width: "100%" }}
+        style={{ width: "100%" }}
         value={type}
         onChange={(e) => onTypeChange(e.target.value as HexaStatType | "")}
       >
@@ -1009,7 +903,7 @@ function HexaLineRow({
           <option key={o.value} value={o.value}>{hexaTypeLabel(o.value, profile, standalone)}</option>
         ))}
       </select>
-      <LineLevelBar theme={theme} level={level} />
+      <LineLevelBar level={level} />
       {/* "Best" carries the meaning in words; a glyph here announced inconsistently. */}
       {rec && (
         <div style={{ fontSize: "0.76rem", fontWeight: 700, color: theme.accentText }}>
@@ -1021,8 +915,6 @@ function HexaLineRow({
 }
 
 function CoreCard({
-  theme,
-  styles,
   profile,
   standalone,
   index,
@@ -1031,8 +923,6 @@ function CoreCard({
   onUnlockedChange,
   onLineChange,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   profile: ClassDamageProfile;
   standalone: boolean;
   index: number;
@@ -1085,8 +975,6 @@ function CoreCard({
               style={li === 0 ? undefined : { marginTop: "0.7rem", paddingTop: "0.7rem", borderTop: `1px solid ${theme.border}` }}
             >
               <HexaLineRow
-                theme={theme}
-                styles={styles}
                 profile={profile}
                 standalone={standalone}
                 idPrefix={`hexa-${index}-${role}`}
@@ -1107,8 +995,6 @@ function CoreCard({
 }
 
 function HexaPanel({
-  theme,
-  styles,
   profile,
   standalone,
   cores,
@@ -1120,8 +1006,6 @@ function HexaPanel({
   hasStats,
   apply,
 }: {
-  theme: AppTheme;
-  styles: ToolStyles;
   profile: ClassDamageProfile;
   standalone: boolean;
   cores: HexaCore[];
@@ -1150,33 +1034,29 @@ function HexaPanel({
     );
   });
   return (
-    <div className="fade-in panel-card" style={styles.sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       <PanelTitle
-        theme={theme}
         title="HEXA Stat"
         subtitle="Each core has 20 levels split across three lines (the split is set in-game, not chosen). Keeping your levels fixed, this finds the best stat type for each line; any line with a better pick shows it under the level bar."
       />
       <GainBanner
-        theme={theme}
         gainPct={result.gainPct}
         label="bossing damage from re-assigning your HEXA lines"
         alreadyOptimal={result.alreadyOptimal}
         pending={hexaPending(hasStats, tracked)}
       />
       {!tracked && (
-        <WarnNote theme={theme}>
+        <WarnNote>
           No HEXA Stat data is tracked. Enter each core&apos;s line stat and level (they total 20 per
           maxed core), or set them in character setup, to get a recommendation.
         </WarnNote>
       )}
       {/* HEXA runs through the same kernel as Hyper, so it needs the same footing. */}
-      {calibrationNotice && <CalibrationNote theme={theme} notice={calibrationNotice} />}
+      {calibrationNotice && <CalibrationNote notice={calibrationNotice} />}
       <div className="stat-opt-core-grid">
         {cores.map((core, i) => (
           <CoreCard
             key={CORE_LABELS[i]}
-            theme={theme}
-            styles={styles}
             profile={profile}
             standalone={standalone}
             index={i}
@@ -1189,8 +1069,6 @@ function HexaPanel({
       </div>
       {apply && (
         <ApplyPanel
-          theme={theme}
-          styles={styles}
           disabled={unchanged || hexaPending(hasStats, tracked) !== null}
           apply={apply}
         />
@@ -1239,12 +1117,12 @@ const PRESET_LABELS: Record<string, string> = Object.fromEntries(
 const TARGET_OPTIONS: readonly OptimizeTarget[] = ["bossing", "mobbing"];
 const TARGET_LABELS: Record<OptimizeTarget, string> = { bossing: "Bossing", mobbing: "Mobbing" };
 
-function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatOptimizerState; styles: ToolStyles }) {
+function CharacterControls({ opt }: { opt: StatOptimizerState; }) {
   // Both are Hyper Stat concerns: HEXA Stat has no presets to pick between and
   // is a bossing decision, so neither control is offered while it's on screen.
   const hyperMode = opt.mode === "hyper";
   return (
-    <div className="fade-in panel-card" style={styles.sectionPanel}>
+    <div className="tool-panel fade-in panel-card">
       {/* Layout in ROW_PICKER_CSS: it aligns on `flex-end` (the character picker
           holds an avatar and is taller than the 34px controls beside it, so
           centering left its box bottom floating above theirs), and restacks on a
@@ -1255,11 +1133,9 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
           // sits directly beside the picker instead of at the far edge.
           <div className="stat-opt-char">
             <CharacterSyncPanel
-              theme={theme}
               characters={opt.characters}
               selectedCharName={opt.selectedCharName}
               onCharChange={opt.handleCharChange}
-              inputStyle={styles.inputStyle}
             />
           </div>
         ) : (
@@ -1274,12 +1150,11 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
           {/* The box fills its column, and the column is what's 72px wide (and
               drops that cap on a phone, where it takes half the line). */}
           <div className="stat-opt-level-field">
-            <label className="tool-field-label" htmlFor="stat-opt-level" style={styles.labelStyle}>Level</label>
+            <label className="tool-field-label" htmlFor="stat-opt-level">Level</label>
             {/* Seeds from a stored character but stays editable, so levelling between
                 lookups doesn't strand the tool; the typed level is saved per character
                 and recomputes the hyper-point budget (untracked spending still off). */}
             <NumberInput
-              inputStyle={styles.inputStyle}
               id="stat-opt-level"
               value={opt.active.inputs.level}
               onChange={opt.setLevel}
@@ -1289,9 +1164,8 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
           </div>
           {hyperMode && (
             <div>
-              <LabelWithInfo theme={theme} styles={styles} label="Hyper Preset" tooltip={PRESET_TOOLTIP} />
+              <LabelWithInfo label="Hyper Preset" tooltip={PRESET_TOOLTIP} />
               <SegmentedToggle
-                theme={theme}
                 options={PRESET_OPTIONS}
                 labels={PRESET_LABELS}
                 value={String(opt.active.presetIndex)}
@@ -1315,9 +1189,8 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
               for the recommendation to be tuned against. */}
           {opt.activeTarget === "bossing" && (
             <div>
-              <LabelWithInfo theme={theme} styles={styles} label="Boss PDR" tooltip={BOSS_PDR_TOOLTIP} />
+              <LabelWithInfo label="Boss PDR" tooltip={BOSS_PDR_TOOLTIP} />
               <SegmentedToggle
-                theme={theme}
                 options={BOSS_PDR_OPTIONS}
                 labels={BOSS_PDR_LABELS}
                 value={bossPdrChoice(opt.bossPdrPct)}
@@ -1331,9 +1204,8 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
           )}
           {hyperMode && (
             <div>
-              <LabelWithInfo theme={theme} styles={styles} label="Optimize for" tooltip={TARGET_TOOLTIP} />
+              <LabelWithInfo label="Optimize for" tooltip={TARGET_TOOLTIP} />
               <SegmentedToggle
-                theme={theme}
                 options={TARGET_OPTIONS}
                 labels={TARGET_LABELS}
                 value={opt.target}
@@ -1351,7 +1223,7 @@ function CharacterControls({ theme, opt, styles }: { theme: AppTheme; opt: StatO
   );
 }
 
-function StatOptimizerContent({ theme, styles, opt }: { theme: AppTheme; styles: ToolStyles; opt: StatOptimizerState }) {
+function StatOptimizerContent({ opt }: { opt: StatOptimizerState }) {
   const { state } = opt;
   // No character behind the numbers, so the seed's class-shaped placeholders
   // (STR main / DEX secondary) are withheld rather than presented as facts.
@@ -1372,11 +1244,9 @@ function StatOptimizerContent({ theme, styles, opt }: { theme: AppTheme; styles:
 
   return (
     <>
-      <CharacterControls theme={theme} opt={opt} styles={styles} />
+      <CharacterControls opt={opt} />
 
       <StatsPanel
-        theme={theme}
-        styles={styles}
         profile={state.profile}
         standalone={standalone}
         target={opt.activeTarget}
@@ -1388,8 +1258,6 @@ function StatOptimizerContent({ theme, styles, opt }: { theme: AppTheme; styles:
       <div id={MODE_PANEL_ID}>
         {opt.result.mode === "hyper" ? (
           <HyperPanel
-            theme={theme}
-            styles={styles}
             profile={state.profile}
             standalone={standalone}
             target={opt.activeTarget}
@@ -1403,8 +1271,6 @@ function StatOptimizerContent({ theme, styles, opt }: { theme: AppTheme; styles:
           />
         ) : (
           <HexaPanel
-            theme={theme}
-            styles={styles}
             profile={state.profile}
             standalone={standalone}
             cores={state.cores}
@@ -1429,54 +1295,41 @@ function StatOptimizerContent({ theme, styles, opt }: { theme: AppTheme; styles:
  *  one desktop number left the swap shifting the page by hundreds of pixels on
  *  a phone. Sized against the first-load state (blank stats, Hyper mode, the
  *  untracked-allocation note showing). */
-function LoadingPlaceholder({ styles }: { styles: ToolStyles }) {
+function LoadingPlaceholder() {
   return (
     <>
-      <div className="panel-card stat-opt-skeleton-chars" style={styles.sectionPanel} />
-      <div className="panel-card stat-opt-skeleton-stats" style={styles.sectionPanel} />
-      <div className="panel-card stat-opt-skeleton-mode" style={styles.sectionPanel} />
+      <div className="tool-panel panel-card stat-opt-skeleton-chars" />
+      <div className="tool-panel panel-card stat-opt-skeleton-stats" />
+      <div className="tool-panel panel-card stat-opt-skeleton-mode" />
     </>
   );
 }
 
-/* Concatenated once at module scope, not per render, and passed as a single text
-   child: two children serialize differently on server and client and trip a
-   hydration mismatch. */
-const STAT_OPT_CSS = CORE_GRID_CSS + HYPER_TABLE_CSS + ROW_PICKER_CSS + SKELETON_CSS;
-
-export default function StatOptimizerWorkspace({ theme }: { theme: AppTheme }) {
+export default function StatOptimizerWorkspace() {
   const opt = useStatOptimizer();
-  // The one `toolStyles` call for the whole tree; every panel and row takes it as
-  // a prop rather than rebuilding six style objects apiece. It used to run ~20-30
-  // times a render (once per input box, stat row and HEXA line), and every
-  // keystroke in a stat field re-renders all of them.
-  const styles = toolStyles(theme);
 
   return (
     <div className="page-content">
-      <style>{STAT_OPT_CSS}</style>
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Stat Optimizer"
           description="Find the best Hyper Stat and HEXA Stat allocation for bossing, valued against the boss defense you set, or the best Hyper Stat allocation for mobbing."
         />
 
         <SegmentedToggle
-          theme={theme}
+          panel
           options={MODE_OPTIONS}
           labels={MODE_LABELS}
           value={opt.mode}
           ariaLabel="Optimizer"
           ariaControls={MODE_PANEL_ID}
           onChange={opt.setMode}
-          sectionPanel={styles.sectionPanel}
         />
 
         {opt.mounted ? (
-          <StatOptimizerContent theme={theme} styles={styles} opt={opt} />
+          <StatOptimizerContent opt={opt} />
         ) : (
-          <LoadingPlaceholder styles={styles} />
+          <LoadingPlaceholder />
         )}
       </div>
     </div>

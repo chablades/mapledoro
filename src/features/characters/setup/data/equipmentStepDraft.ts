@@ -6,10 +6,10 @@
 */
 
 import type { CSSProperties } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import type { StoredCharacterEquipment, StoredEquipmentItem, StoredEquipmentPreset } from "../../model/charactersStore";
 import type { SymbolState } from "../../../tools/symbols/useSymbolState";
 import type { StoredFlameLine } from "./flameData";
+import { theme } from "../../../../components/themes";
 
 export type SlotKey =
   | "ring1" | "ring2" | "ring3" | "ring4" | "skillRing"
@@ -71,17 +71,9 @@ export interface EquipmentDraft extends Partial<Record<SharedSlotKey, EquipmentI
   symbolLevels?: Record<string, string>;
 }
 
-export function parseEquipmentStepDraft(raw: string): EquipmentDraft {
-  try { return JSON.parse(raw) as EquipmentDraft; } catch { return {}; }
-}
-
-export function serializeEquipmentStepDraft(draft: EquipmentDraft): string {
-  return JSON.stringify(draft);
-}
-
 /** Minimal item shape both StoredEquipmentItem (id optional) and this file's own
  *  EquipmentItem (id required) satisfy structurally. */
-export interface EquipmentLikeItem {
+interface EquipmentLikeItem {
   id?: string;
   name: string;
 }
@@ -99,7 +91,7 @@ export interface EquipmentLike {
  * The active preset's effective weapon/secondary from a live, not-yet-saved Equipment
  * step draft, accounting for presets 1-2 being sparse per-slot overlays on preset 0 (see
  * EquipmentDraft's own comment above). Same per-slot merge as draftPresetToStored in
- * useCharacterSetupController.ts. It lets the Stats step's Quick Questions re-derive Genesis
+ * setupCommit.ts. It lets the Stats step's Quick Questions re-derive Genesis
  * Liberation, Weapon Hand and Ruin Force Shield from this session's in-progress Equipment
  * edits rather than only what was persisted before this session. Without it, clearing the
  * weapon or secondary mid-session and going back to Quick Questions would keep showing the
@@ -142,7 +134,7 @@ export function storedPresetToDraft(preset: StoredEquipmentPreset): SlotMap {
 }
 
 /** Presets 1-2 are stored dense (every slot resolved, see draftPresetToStored's own
- *  fallback-to-base merge in useCharacterSetupController.ts), but the draft/activeGrid
+ *  fallback-to-base merge in setupCommit.ts), but the draft/activeGrid
  *  model needs them sparse, where only a slot diverged from preset 0 appears, so untouched
  *  slots keep mirroring preset 0 live. This diffs the stored preset against the stored base
  *  and keeps only the slots that differ. */
@@ -216,26 +208,44 @@ export const COL6_SLOTS: SlotKey[] = ["hat", "top", "bottom", "shoulder", "andro
 export const COL7_SLOTS: SlotKey[] = ["cape", "glove", "shoe", "medal", "heart", "badge"];
 export const CENTER_BOTTOM_SLOTS: SlotKey[] = ["weapon", "secondary", "emblem"];
 
-export const slotCellStyle = (theme: AppTheme, isActive: boolean): CSSProperties => ({
+/** Size and layout of one gear slot. Its border, fill and hover are `.eq-slot-cell`. */
+export const slotCellStyle: CSSProperties = {
   width: SLOT_SIZE, height: SLOT_SIZE,
-  border: `1px solid ${isActive ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: isActive ? `${theme.accent}15` : theme.bg,
   display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
   gap: 2, cursor: "pointer",
-  outline: "2px solid transparent", outlineOffset: 2,
-  transition: "border-color 0.15s, background 0.15s",
   overflow: "hidden", padding: "2px 3px", boxSizing: "border-box",
   font: "inherit", textAlign: "inherit",
-});
+};
 
 // No display here: globals.css hides the carousel arrows by default and the grid's narrow-width
 // container query shows them as flex. An inline display would beat that rule and show them on
 // wide screens too.
-export const navBtnStyle = (theme: AppTheme): CSSProperties => ({
+export const navBtnStyle: CSSProperties = {
   border: `1px solid ${theme.border}`,
   borderRadius: 8,
   background: theme.bg,
   color: theme.text,
   width: 44, height: 48, cursor: "pointer",
-});
+};
+
+// ── The skill ring cog on a ring's tile (the setup grid and the profile's read-only one) ──
+
+// On the tooltip wrapper, not the cog: HoverTooltip wraps the cog in its own div, which is
+// what has to sit in the tile's corner.
+export const cogCornerStyle: CSSProperties = { position: "absolute", right: 4, bottom: 4, zIndex: 1, lineHeight: 0 };
+
+/** Solid once a skill ring is in, an outline while the slot is empty. */
+export function cogStyle(filled: boolean, isActive: boolean): CSSProperties {
+  return {
+    width: 22, height: 22, padding: 0, borderRadius: "50%",
+    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", font: "inherit",
+    background: filled ? theme.accent : theme.panel,
+    color: filled ? theme.accentOn : theme.accentText,
+    border: `1.5px solid ${isActive ? theme.text : theme.accent}`,
+  };
+}
+
+export const levelSuffix = (level: number | null) => (level ? ` (Lv. ${level})` : "");
+export const skillRingLabel = (item: EquipmentItem, level: number | null) => `Skill Ring: ${item.name}${levelSuffix(level)}`;
+export const EMPTY_SKILL_RING_LABEL = "Skill Ring: empty (needs Lv. 4+)";

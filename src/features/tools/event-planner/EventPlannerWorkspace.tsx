@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ToolHeader } from "../../../components/ToolHeader";
@@ -15,7 +14,6 @@ import { formatMeso, formatMesoFull } from "../format";
 import { Toggle, PanelDivider, ActionButton, ToolNumberInput } from "../shared-ui";
 import { MVP_OPTIONS } from "../shared-data";
 import { BOOM_TIER_COUNT, type MvpTier } from "../star-force/star-force-data";
-import { toolStyles } from "../tool-styles";
 import { controlHeightStyle, dataTableTd, statValueStyle, toggleControlStyle } from "../shared-styles";
 import { SearchableSelect } from "../SearchableSelect";
 import {
@@ -25,8 +23,10 @@ import {
   type EventItem,
 } from "./event-items";
 import { useEventPlannerState, type PlannerEntry, type EntryCost } from "./useEventPlannerState";
-import { useEventPlannerForm, type FormState, type FormAction } from "./useEventPlannerForm";
+import { useEventPlannerForm, type FormState } from "./useEventPlannerForm";
 import type { StoredCharacterRecord } from "../../characters/model/charactersStore";
+import { theme } from "../../../components/themes";
+import "./EventPlannerWorkspace.css";
 
 // ── Shared sub-components ────────────────────────────────────────────────────
 
@@ -40,15 +40,11 @@ function ItemIcon({ item, size = 28 }: { item: EventItem; size?: number }) {
 const ITEM_TRIGGER_HEIGHT = 46;
 
 function ItemSelector({
-  theme,
   value,
   onChange,
-  inputStyle,
 }: {
-  theme: AppTheme;
   value: string | null;
   onChange: (itemId: string | null) => void;
-  inputStyle: React.CSSProperties;
 }) {
   const [search, setSearch] = useState("");
 
@@ -70,14 +66,12 @@ function ItemSelector({
   return (
     <div style={{ flex: 1, minWidth: 200 }}>
       <SearchableSelect
-        theme={theme}
         sections={sections}
         selectedLabel={selectedItem?.name ?? null}
         getKey={(item) => item.id}
         onSelect={(item) => onChange(item.id)}
         ariaLabel="Item"
         placeholder="Search items..."
-        inputStyle={inputStyle}
         triggerHeight={ITEM_TRIGGER_HEIGHT}
         emptyLabel="No items found"
         search={search}
@@ -107,14 +101,12 @@ function ItemSelector({
 // ── Summary strip ────────────────────────────────────────────────────────────
 
 function PlanSummary({
-  theme,
   grandTotal,
   entryCount,
   clearEntries,
   panelStyle,
   clearAllButtonStyle,
 }: {
-  theme: AppTheme;
   grandTotal: { cost: number; booms: number };
   entryCount: number;
   clearEntries: () => void;
@@ -122,7 +114,7 @@ function PlanSummary({
   clearAllButtonStyle: React.CSSProperties;
 }) {
   const statLabel: React.CSSProperties = { color: theme.muted };
-  const statValue = statValueStyle(theme);
+  const statValue = statValueStyle;
   return (
     <div className="fade-in panel-card" style={panelStyle}>
       <div
@@ -141,7 +133,7 @@ function PlanSummary({
         </div>
         <div>
           <div className="tool-field-label" style={statLabel}>Expected Spares</div>
-          <div style={{ ...statValue, color: grandTotal.booms > 0 ? statusText(theme, "danger") : theme.text }}>
+          <div style={{ ...statValue, color: grandTotal.booms > 0 ? statusText("danger") : theme.text }}>
             {grandTotal.booms === 0 ? "0" : grandTotal.booms.toFixed(1)}
           </div>
         </div>
@@ -150,7 +142,6 @@ function PlanSummary({
           <div style={statValue}>{entryCount}</div>
         </div>
         <ConfirmButton
-          theme={theme}
           label="Clear All"
           title="Clear all items?"
           message="This removes every item from the plan. This can't be undone."
@@ -165,7 +156,7 @@ function PlanSummary({
 
 // ── Empty state ──────────────────────────────────────────────────────────────
 
-function EmptyPlanState({ theme, panelStyle }: { theme: AppTheme; panelStyle: React.CSSProperties }) {
+function EmptyPlanState({ panelStyle }: { panelStyle: React.CSSProperties }) {
   return (
     <div className="fade-in panel-card" style={{ ...panelStyle, textAlign: "center" }}>
       <div style={{ fontSize: "0.9rem", fontWeight: 800, color: theme.text }}>
@@ -246,11 +237,9 @@ const REMOVE_BUTTON_STYLE: React.CSSProperties = {
 
 /** Read-only ✓/— cell for a per-entry option. */
 function StatusCell({
-  theme,
   on,
   tdStyle,
 }: {
-  theme: AppTheme;
   on: boolean;
   tdStyle: React.CSSProperties;
 }) {
@@ -262,14 +251,12 @@ function StatusCell({
 }
 
 function PlanRowCells({
-  theme,
   entry,
   cost,
   item,
   tdStyle,
   removeEntry,
 }: {
-  theme: AppTheme;
   entry: PlannerEntry;
   cost: EntryCost;
   item: EventItem;
@@ -294,18 +281,17 @@ function PlanRowCells({
       <td style={tdStyle} title={`${formatMesoFull(cost.cost)} mesos`}>
         {formatMeso(cost.cost)}
       </td>
-      <td style={{ ...tdStyle, color: cost.booms > 0 ? statusText(theme, "danger") : theme.muted }}>
+      <td style={{ ...tdStyle, color: cost.booms > 0 ? statusText("danger") : theme.muted }}>
         {cost.booms === 0 ? "0" : cost.booms.toFixed(1)}
       </td>
       {/* Tier > 1 overrides safeguard, so show the effective status. */}
-      <StatusCell tdStyle={tdStyle} theme={theme} on={entry.safeguard && entry.boomTier <= 1} />
+      <StatusCell tdStyle={tdStyle} on={entry.safeguard && entry.boomTier <= 1} />
       <td style={{ ...tdStyle, textAlign: "center", color: entry.boomTier > 1 ? theme.text : theme.muted }}>
         {entry.boomTier > 1 ? `${entry.boomTier}×` : "—"}
       </td>
       <td style={tdStyle}>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <ConfirmButton
-            theme={theme}
             label="✕"
             ariaLabel={`Remove ${item.name}`}
             title="Remove this item?"
@@ -321,14 +307,12 @@ function PlanRowCells({
 }
 
 function CharacterPlanPanel({
-  theme,
   name,
   record,
   rows,
   removeEntry,
   panelStyle,
 }: {
-  theme: AppTheme;
   name: string;
   record: StoredCharacterRecord | null;
   rows: PlanRow[];
@@ -359,7 +343,7 @@ function CharacterPlanPanel({
     whiteSpace: "nowrap",
   };
   const tdStyle: React.CSSProperties = {
-    ...dataTableTd(theme),
+    ...dataTableTd,
     padding: "12px 14px",
     textAlign: "right",
     whiteSpace: "nowrap",
@@ -377,7 +361,7 @@ function CharacterPlanPanel({
           gap: "0.7rem",
         }}
       >
-        <CharacterAvatarBox theme={theme} record={record} size={42} />
+        <CharacterAvatarBox record={record} size={42} />
         <div>
           <h2 style={{ fontSize: "0.9rem", fontWeight: 800, color: theme.text, margin: 0 }}>
             {name}
@@ -442,7 +426,6 @@ function CharacterPlanPanel({
               return (
                 <tr key={entry.id}>
                   <PlanRowCells
-                    theme={theme}
                     entry={entry}
                     cost={cost}
                     item={item}
@@ -462,11 +445,9 @@ function CharacterPlanPanel({
 // ── Event settings ───────────────────────────────────────────────────────────
 
 function EventSettingsSection({
-  theme, costDiscount, boomReduction, safeguard, mvp, boomTier,
+  costDiscount, boomReduction, safeguard, mvp, boomTier,
   setCostDiscount, setBoomReduction, setSafeguard, setMvp, setBoomTier,
-  selectStyle,
 }: {
-  theme: AppTheme;
   costDiscount: boolean;
   boomReduction: boolean;
   safeguard: boolean;
@@ -477,7 +458,6 @@ function EventSettingsSection({
   setSafeguard: (v: boolean) => void;
   setMvp: (v: MvpTier) => void;
   setBoomTier: (v: number) => void;
-  selectStyle: React.CSSProperties;
 }) {
   // The next item's Enhancement Mode tier > 1 overrides its safeguard, so disable
   // that toggle. The events stay enabled — they stack with Enhancement Mode and
@@ -491,12 +471,12 @@ function EventSettingsSection({
     <div className="ep-form-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "0.75rem" }}>
       <div className="ep-setting-row" style={rowStyle}>
         <span className="section-label" style={narrowLabelStyle}>Events</span>
-        <Toggle theme={theme} label="30% Off Cost" checked={costDiscount} style={toggleControlStyle} onChange={setCostDiscount} />
-        <Toggle theme={theme} label="30% Boom Reduction" checked={boomReduction} style={toggleControlStyle} onChange={setBoomReduction} />
+        <Toggle label="30% Off Cost" checked={costDiscount} style={toggleControlStyle} onChange={setCostDiscount} />
+        <Toggle label="30% Boom Reduction" checked={boomReduction} style={toggleControlStyle} onChange={setBoomReduction} />
       </div>
       <div className="ep-setting-row" style={rowStyle}>
         <span className="section-label" style={labelStyle}>Options</span>
-        <Toggle theme={theme} label="Safeguard (15-17)" checked={safeguard} disabled={tierActive} style={toggleControlStyle} onChange={setSafeguard} />
+        <Toggle label="Safeguard (15-17)" checked={safeguard} disabled={tierActive} style={toggleControlStyle} onChange={setSafeguard} />
       </div>
       <div className="ep-setting-row" style={rowStyle}>
         <span className="section-label" style={narrowLabelStyle}>MVP</span>
@@ -504,7 +484,7 @@ function EventSettingsSection({
           className="tool-select"
           value={mvp}
           onChange={(e) => setMvp(e.target.value as MvpTier)}
-          style={{ ...selectStyle, ...controlHeightStyle, width: 130 }}
+          style={{ ...controlHeightStyle, width: 130 }}
         >
           {MVP_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
@@ -535,17 +515,15 @@ function EventSettingsSection({
 // ── Add item form ─────────────────────────────────────────────────────────────
 
 function AddItemForm({
-  theme, form, dispatchForm, characters, itemMaxStar, canAdd, addHint, handleAdd, styles,
+  form, patchForm, characters, itemMaxStar, canAdd, addHint, handleAdd,
 }: {
-  theme: AppTheme;
   form: FormState;
-  dispatchForm: React.Dispatch<FormAction>;
+  patchForm: (patch: Partial<FormState>) => void;
   characters: StoredCharacterRecord[];
   itemMaxStar: number;
   canAdd: boolean;
   addHint: string | null;
   handleAdd: () => void;
-  styles: ReturnType<typeof toolStyles>;
 }) {
   return (
     <div className="ep-form-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "0.75rem", alignItems: "end" }}>
@@ -553,32 +531,30 @@ function AddItemForm({
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Character</div>
         <div style={{ display: "flex", gap: 6 }}>
           <CharacterDropdown
-            theme={theme}
             characters={characters}
             selectedCharName={form.char === "" ? null : form.char}
-            onCharChange={(name) => dispatchForm({ type: "setChar", value: name ?? "" })}
-            inputStyle={styles.inputStyle}
+            onCharChange={(name) => patchForm({ char: name ?? "" })}
             nullOption={{ label: "Unspecified", subtitle: "No character" }}
             extraOption={{ value: "__custom__", label: "Other", subtitle: "Enter a name" }}
             triggerStyle={{ maxWidth: "none", minWidth: 160 }}
           />
           {form.char === "__custom__" && (
-            <input className="tool-input" type="text" value={form.charCustom} onChange={(e) => dispatchForm({ type: "setCharCustom", value: e.target.value })} placeholder="Character name" aria-label="Character name" style={{ ...styles.inputStyle, flex: 1, minWidth: 0, alignSelf: "stretch" }} />
+            <input className="tool-input" type="text" value={form.charCustom} onChange={(e) => patchForm({ charCustom: e.target.value })} placeholder="Character name" aria-label="Character name" style={{ flex: 1, minWidth: 0, alignSelf: "stretch" }} />
           )}
         </div>
       </div>
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Item</div>
-        <ItemSelector theme={theme} value={form.item} onChange={(v) => dispatchForm({ type: "setItem", value: v })} inputStyle={styles.inputStyle} />
+        <ItemSelector value={form.item} onChange={(v) => patchForm({ item: v })} />
       </div>
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Stars</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <select className="tool-select" value={form.currentStar} onChange={(e) => dispatchForm({ type: "setCurrentStar", value: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
+          <select className="tool-select" value={form.currentStar} onChange={(e) => patchForm({ currentStar: Number(e.target.value) })} style={{ width: 80 }}>
             {Array.from({ length: itemMaxStar }, (_, i) => i).map((s) => <option key={s} value={s}>{s}★</option>)}
           </select>
           <span style={{ color: theme.muted, fontWeight: 700, fontSize: "0.82rem" }}>→</span>
-          <select className="tool-select" value={form.targetStar} onChange={(e) => dispatchForm({ type: "setTargetStar", value: Number(e.target.value) })} style={{ ...styles.selectStyle, width: 80 }}>
+          <select className="tool-select" value={form.targetStar} onChange={(e) => patchForm({ targetStar: Number(e.target.value) })} style={{ width: 80 }}>
             {Array.from({ length: itemMaxStar }, (_, i) => i + 1).map((s) => <option key={s} value={s}>{s}★</option>)}
           </select>
         </div>
@@ -586,11 +562,11 @@ function AddItemForm({
       <div>
         <div className="section-label" style={{ color: theme.muted, marginBottom: 4, fontSize: "0.75rem" }}>Replace Cost</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <ToolNumberInput min={0} value={form.replaceCost} onKeyDown={replaceZeroOnDigit} onCommit={(value) => dispatchForm({ type: "setReplaceCost", value })} placeholder="0" style={{ ...styles.inputStyle, ...controlHeightStyle, width: 120 }} />
-          <ActionButton theme={theme} label="+ Add" disabled={!canAdd} onClick={handleAdd} style={{ marginLeft: "auto", ...controlHeightStyle, padding: "0 22px" }} />
+          <ToolNumberInput min={0} value={form.replaceCost} onKeyDown={replaceZeroOnDigit} onCommit={(value) => patchForm({ replaceCost: value })} placeholder="0" style={{ ...controlHeightStyle, width: 120 }} />
+          <ActionButton label="+ Add" disabled={!canAdd} onClick={handleAdd} style={{ marginLeft: "auto", ...controlHeightStyle, padding: "0 22px" }} />
         </div>
         {addHint && (
-          <div role="status" style={{ marginTop: 6, fontSize: "0.75rem", fontWeight: 600, color: statusText(theme, "danger") }}>
+          <div role="status" style={{ marginTop: 6, fontSize: "0.75rem", fontWeight: 600, color: statusText("danger") }}>
             {addHint}
           </div>
         )}
@@ -601,7 +577,7 @@ function AddItemForm({
 
 // ── Main workspace ───────────────────────────────────────────────────────────
 
-export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
+export default function EventPlannerWorkspace() {
   const {
     mounted,
     characters,
@@ -616,19 +592,14 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
     grandTotal,
   } = useEventPlannerState();
 
-  const styles = toolStyles(theme);
-
   // ── Add-item form state ──
 
-  const { form, dispatchForm, itemMaxStar, canAdd, addHint, handleAdd } =
+  const { form, patchForm, itemMaxStar, canAdd, addHint, handleAdd } =
     useEventPlannerForm(addEntry);
 
   // ── Group entries by character ──
 
-  const charByName = useMemo(
-    () => new Map(characters.map((c) => [c.characterName, c])),
-    [characters],
-  );
+  const charByName = new Map(characters.map((c) => [c.characterName, c]));
 
   const groupedEntries = useMemo(() => {
     const groups = new Map<string, PlanRow[]>();
@@ -643,11 +614,11 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
 
   // ── Styles ──
 
-  const panelStyle: React.CSSProperties = styles.sectionPanel;
+  const panelStyle: React.CSSProperties = { background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" };
 
   const clearAllButtonStyle: React.CSSProperties = {
     padding: "6px 14px", borderRadius: "8px", fontSize: "0.75rem", fontWeight: 700,
-    color: statusText(theme, "danger"), background: theme.timerBg, border: `1px solid ${theme.border}`,
+    color: statusText("danger"), background: theme.timerBg, border: `1px solid ${theme.border}`,
     userSelect: "none",
   };
 
@@ -655,43 +626,9 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
 
   return (
     <div className="page-content">
-      <style>{`
-        /* !important beats the inline borderBottom from dataTableTd, so the last
-           row's line doesn't double up against the panel's own bottom border. */
-        .ep-plan-table tbody tr:last-child td { border-bottom: none !important; }
-
-        /* Keeps the columns readable rather than crushed. The wrapper's
-           overflow-x: auto scrolls it on a narrow screen. */
-        .ep-plan-table { min-width: 760px; }
-        /* Line the outer columns up with the panel header's 1.25rem inset
-           instead of stopping short of it. */
-        .ep-plan-table th:first-child,
-        .ep-plan-table td:first-child { padding-left: 1.25rem; }
-        .ep-plan-table th:last-child,
-        .ep-plan-table td:last-child { padding-right: 1.25rem; }
-        /* A flex item's automatic minimum size is its min-content width, and a
-           select's min-content is its widest option, so a long character name
-           would push the row wider than the screen instead of shrinking it. */
-        .ep-setting-row > * { min-width: 0; }
-        @media (max-width: 860px) {
-          .ep-form-grid { grid-template-columns: minmax(0, 1fr) !important; }
-          /* Stack each settings row: label on its own line, controls filling
-             the full width below (the boom slider + value wrap to a new line). */
-          .ep-setting-row > .section-label { flex-basis: 100%; }
-          .ep-setting-row > .tool-btn { flex: 1; justify-content: center; }
-          .ep-setting-row > .tool-select { flex: 1; }
-        }
-        @media (max-width: 560px) {
-          /* Two pills sharing a phone-width row leaves each too narrow for its
-             label ("30% Boom Reduction", "Safeguard (15-17)"), which then wraps
-             mid-phrase. One per row instead. */
-          .ep-setting-row > .tool-btn { flex-basis: 100%; }
-        }
-      `}</style>
 
       <div className="tool-container">
         <ToolHeader
-          theme={theme}
           title="Event Planner"
           description="Star force spending for the whole event, item by item."
         />
@@ -699,7 +636,6 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
         {/* Settings + add form share one panel to keep the header area short. */}
         <div className="fade-in panel-card" style={{ ...panelStyle, overflow: "visible", position: "relative", zIndex: 10 }}>
           <EventSettingsSection
-            theme={theme}
             costDiscount={state.costDiscount}
             boomReduction={state.boomReduction}
             safeguard={form.safeguard}
@@ -707,30 +643,26 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
             boomTier={form.boomTier}
             setCostDiscount={setCostDiscount}
             setBoomReduction={setBoomReduction}
-            setSafeguard={(v) => dispatchForm({ type: "setSafeguard", value: v })}
+            setSafeguard={(v) => patchForm({ safeguard: v })}
             setMvp={setMvp}
-            setBoomTier={(v) => dispatchForm({ type: "setBoomTier", value: v })}
-            selectStyle={styles.selectStyle}
+            setBoomTier={(v) => patchForm({ boomTier: v })}
           />
-          <PanelDivider theme={theme} />
+          <PanelDivider />
           <AddItemForm
-            theme={theme}
             form={form}
-            dispatchForm={dispatchForm}
+            patchForm={patchForm}
             characters={characters}
             itemMaxStar={itemMaxStar}
             canAdd={canAdd}
             addHint={addHint}
             handleAdd={handleAdd}
-            styles={styles}
           />
         </div>
 
-        {state.entries.length === 0 && <EmptyPlanState theme={theme} panelStyle={panelStyle} />}
+        {state.entries.length === 0 && <EmptyPlanState panelStyle={panelStyle} />}
 
         {state.entries.length > 0 && (
           <PlanSummary
-            theme={theme}
             grandTotal={grandTotal}
             entryCount={state.entries.length}
             clearEntries={clearEntries}
@@ -742,7 +674,6 @@ export default function EventPlannerWorkspace({ theme }: { theme: AppTheme }) {
         {Array.from(groupedEntries.entries()).map(([name, rows]) => (
           <CharacterPlanPanel
             key={name}
-            theme={theme}
             name={name}
             record={charByName.get(name) ?? null}
             rows={rows}

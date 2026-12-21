@@ -2,39 +2,35 @@
 
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import type { AppTheme } from "./themes";
 import { STATUS, statusText } from "./statusColors";
 import WarningIcon from "./WarningIcon";
+import { theme } from "./themes";
 
-function modalPanelStyle(theme: AppTheme): CSSProperties {
-  return {
-    width: "min(420px, 100%)",
-    borderRadius: "14px",
-    border: `1px solid ${theme.border}`,
-    background: theme.panel,
-    color: theme.text,
-    padding: "1rem",
-    boxShadow: "0 16px 48px rgba(0,0,0,0.24)",
-    display: "grid",
-    gap: "0.75rem",
-  };
-}
+const modalPanelStyle: CSSProperties = {
+  width: "min(420px, 100%)",
+  borderRadius: "14px",
+  border: `1px solid ${theme.border}`,
+  background: theme.panel,
+  color: theme.text,
+  padding: "1rem",
+  boxShadow: "0 16px 48px rgba(0,0,0,0.24)",
+  display: "grid",
+  gap: "0.75rem",
+};
 
-function cancelButtonStyle(theme: AppTheme): CSSProperties {
-  return {
-    border: `1px solid ${theme.border}`,
-    borderRadius: "10px",
-    background: theme.bg,
-    color: theme.text,
-    fontFamily: "inherit",
-    fontWeight: 800,
-    fontSize: "0.86rem",
-    padding: "0.5rem 0.75rem",
-    cursor: "pointer",
-  };
-}
+const cancelButtonStyle: CSSProperties = {
+  border: `1px solid ${theme.border}`,
+  borderRadius: "10px",
+  background: theme.bg,
+  color: theme.text,
+  fontFamily: "inherit",
+  fontWeight: 800,
+  fontSize: "0.86rem",
+  padding: "0.5rem 0.75rem",
+  cursor: "pointer",
+};
 
-function confirmButtonStyle(theme: AppTheme, danger: boolean): CSSProperties {
+function confirmButtonStyle(danger: boolean): CSSProperties {
   return {
     border: `1px solid ${danger ? STATUS.danger.fill : theme.accent}`,
     borderRadius: "10px",
@@ -49,7 +45,6 @@ function confirmButtonStyle(theme: AppTheme, danger: boolean): CSSProperties {
 }
 
 interface ConfirmModalProps {
-  theme: AppTheme;
   title: string;
   description: string;
   /** Optional standalone callout below the description for a consequence worth calling out
@@ -62,7 +57,6 @@ interface ConfirmModalProps {
 }
 
 export default function ConfirmModal({
-  theme,
   title,
   description,
   warning,
@@ -84,7 +78,7 @@ export default function ConfirmModal({
         padding: "1rem",
       }}
     >
-      <div style={modalPanelStyle(theme)}>
+      <div style={modalPanelStyle}>
         <p style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>
           {title}
         </p>
@@ -92,8 +86,8 @@ export default function ConfirmModal({
           {description}
         </p>
         {warning && (
-          <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.4rem", color: statusText(theme, "warning"), fontSize: "0.86rem", fontWeight: 800 }}>
-            <WarningIcon color={statusText(theme, "warning")} />
+          <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.4rem", color: statusText("warning"), fontSize: "0.86rem", fontWeight: 800 }}>
+            <WarningIcon color={statusText("warning")} />
             {warning}
           </p>
         )}
@@ -101,14 +95,14 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            style={cancelButtonStyle(theme)}
+            style={cancelButtonStyle}
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            style={confirmButtonStyle(theme, confirmDanger)}
+            style={confirmButtonStyle(confirmDanger)}
           >
             {confirmLabel}
           </button>

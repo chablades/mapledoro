@@ -1,24 +1,23 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
-import Image from "next/image";
+import { type CSSProperties } from "react";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
 import { CLASS_SKILL_DATA } from "../data/classSkillData";
 import {
   OZ_RING_ICON_IDS,
   OZ_RING_MAX_LEVEL,
   getOzWeaponJumpVariant,
-  parseOzRingsDraft,
+  EMPTY_OZ_RINGS_DRAFT,
   sanitizeOzRingLevel,
-  serializeOzRingsDraft,
   type OzRingId,
   type OzRingsDraft,
 } from "../data/ozRingData";
 import SetupStepFrame from "./SetupStepFrame";
 import InfoTooltip from "./InfoTooltip";
+import EquipItemIcon from "./EquipItemIcon";
 import { LeveledIconTile } from "./LeveledIconTile";
+import { theme } from "../../../../components/themes";
 
 // manifests/v<ver>/item.json, Item/Consume. Green/Red Jade's raw art fills its canvas
 // edge-to-edge (31x26, no padding) while Black/White Jade/Life have a visible margin
@@ -41,69 +40,38 @@ const OZ_RING_TOOLTIP = {
   link: { href: "https://maplestorywiki.net/w/Skill_Rings", label: "MapleStory Wiki: Skill Rings" },
 };
 
-// A missing/failed icon falls back to the ring's name-initial (mirrors VMatrixNodeIcon's
-// treatment) rather than a stray broken-image glyph. Each Oz Ring has a distinct name,
-// unlike HEXA Stat's shared-prefix case, which needed a slot number instead.
-function OzRingIcon({ id, name, theme, size = 32 }: { id: string; name: string; theme: AppTheme; size?: number }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  const src = resourceImageUrl("item", id, "iconRaw.png");
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image src={src} alt={name} width={size} height={size} unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ objectFit: "contain", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {name.match(/[a-zA-Z0-9]/)?.[0] ?? "?"}
-      </div>
-    </>
-  );
-}
-
 interface OzRingsSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   stepNumber: number;
   totalSteps: number;
   jobName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: OzRingsDraft | undefined;
+  onChange: (value: OzRingsDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
   onValidityChange?: (valid: boolean, substepIndex?: number) => void;
 }
 
-const sectionLabelStyle = (theme: AppTheme): CSSProperties => ({
+const sectionLabelStyle: CSSProperties = {
   margin: "0 0 0.4rem", fontSize: "0.75rem", fontWeight: 800,
   textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted,
-});
+};
 
 export default function OzRingsSetupStep({
-  theme, step, stepNumber, totalSteps, jobName = "", value, onChange, onBack, onNext, onFinish, onValidityChange,
+  step, stepNumber, totalSteps, jobName = "", value, onChange, onBack, onNext, onFinish, onValidityChange,
 }: OzRingsSetupStepProps) {
   const classData = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName);
   const weaponJump = getOzWeaponJumpVariant(classData?.requiredStats ?? []);
-  const draft = parseOzRingsDraft(value);
+  const draft = value ?? EMPTY_OZ_RINGS_DRAFT;
 
   function setLevel(ring: OzRingId, val: string) {
     const next: OzRingsDraft = { levels: { ...draft.levels, [ring]: sanitizeOzRingLevel(ring, val) } };
-    onChange(serializeOzRingsDraft(next));
+    onChange(next);
   }
 
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -116,8 +84,8 @@ export default function OzRingsSetupStep({
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", maxWidth: 360 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.4rem" }}>
-            <span style={{ ...sectionLabelStyle(theme), margin: 0 }}>Ring Levels</span>
-            <InfoTooltip content={OZ_RING_TOOLTIP} theme={theme} />
+            <span style={{ ...sectionLabelStyle, margin: 0 }}>Ring Levels</span>
+            <InfoTooltip content={OZ_RING_TOOLTIP} />
           </div>
           <p style={{ margin: "0 0 0.4rem", fontSize: "0.75rem", color: theme.muted }}>
             Leave at 0 if unused.
@@ -125,12 +93,12 @@ export default function OzRingsSetupStep({
         </div>
 
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <LeveledIconTile icon={<OzRingIcon id={OZ_RING_ICON_IDS.restraint} name="Ring of Restraint" theme={theme} />} name="Ring of Restraint"
-            level={draft.levels.restraint ?? ""} onLevel={(v) => setLevel("restraint", v)} max={OZ_RING_MAX_LEVEL.restraint} theme={theme} />
-          <LeveledIconTile icon={<OzRingIcon id={weaponJump.iconId} name={weaponJump.label} theme={theme} />} name={weaponJump.label}
-            level={draft.levels.weaponJump ?? ""} onLevel={(v) => setLevel("weaponJump", v)} max={OZ_RING_MAX_LEVEL.weaponJump} theme={theme} />
-          <LeveledIconTile icon={<OzRingIcon id={OZ_RING_ICON_IDS.continuous} name="Continuous Ring" theme={theme} />} name="Continuous Ring"
-            level={draft.levels.continuous ?? ""} onLevel={(v) => setLevel("continuous", v)} max={OZ_RING_MAX_LEVEL.continuous} theme={theme} />
+          <LeveledIconTile icon={<EquipItemIcon id={OZ_RING_ICON_IDS.restraint} name="Ring of Restraint" />} name="Ring of Restraint"
+            level={draft.levels.restraint ?? ""} onLevel={(v) => setLevel("restraint", v)} max={OZ_RING_MAX_LEVEL.restraint} />
+          <LeveledIconTile icon={<EquipItemIcon id={weaponJump.iconId} name={weaponJump.label} />} name={weaponJump.label}
+            level={draft.levels.weaponJump ?? ""} onLevel={(v) => setLevel("weaponJump", v)} max={OZ_RING_MAX_LEVEL.weaponJump} />
+          <LeveledIconTile icon={<EquipItemIcon id={OZ_RING_ICON_IDS.continuous} name="Continuous Ring" />} name="Continuous Ring"
+            level={draft.levels.continuous ?? ""} onLevel={(v) => setLevel("continuous", v)} max={OZ_RING_MAX_LEVEL.continuous} />
         </div>
       </div>
     </SetupStepFrame>

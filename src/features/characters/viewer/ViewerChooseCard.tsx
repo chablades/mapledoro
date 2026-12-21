@@ -1,43 +1,22 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type DragEvent } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { CHARACTERS_COPY } from "../tabs/content";
-import { secondaryButtonStyle, subtitleStyle, titleStyle } from "../tabs/components/uiStyles";
+import { subtitleStyle, titleStyle } from "../tabs/components/uiStyles";
 import ExportMention from "../tabs/components/ExportMention";
 import { useTouchDevice } from "../share/useTouchDevice";
 import BackToHubLink from "../tabs/components/BackToHubLink";
 import CardOutline from "../share/CardOutline";
+import { theme } from "../../../components/themes";
+import "./ViewerChooseCard.css";
 
 const COPY = CHARACTERS_COPY.characterViewer;
-
-export const viewerChooseStyles = `
-  .viewer-drop {
-    display: grid; justify-items: center; gap: 0.55rem;
-    margin: 0.4rem auto 0; padding: 0.75rem 1rem 0.6rem;
-    background: none; border: none; border-radius: 14px;
-    font: inherit; color: inherit; cursor: pointer;
-  }
-  .viewer-drop:disabled { cursor: progress; }
-  .viewer-drop svg { width: 148px; height: auto; display: block; }
-  .viewer-card-outline { stroke: var(--viewer-line); transition: stroke 180ms ease; }
-  .viewer-drop:not(:disabled):hover .viewer-card-outline,
-  .viewer-drop:focus-visible .viewer-card-outline,
-  .viewer-drop.is-dragging .viewer-card-outline { stroke: var(--viewer-accent); }
-  .viewer-drop:focus-visible { outline: 2px solid var(--viewer-accent); outline-offset: 2px; }
-  .viewer-drop.is-reading .viewer-qr-finders { animation: viewerScan 0.9s ease-in-out infinite alternate; }
-  @keyframes viewerScan { from { stroke-opacity: 0.2; } to { stroke-opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) {
-    .viewer-drop.is-reading .viewer-qr-finders { animation: none; }
-  }
-`;
 
 const captionTitleStyle: CSSProperties = { fontSize: "0.92rem", fontWeight: 800 };
 
 /** What /characters/view shows before a card is open (and what the hub's View tile opens). */
-export default function ViewerChooseCard({ theme, reading, error, onFile }: {
-  theme: AppTheme;
+export default function ViewerChooseCard({ reading, error, onFile }: {
   reading: boolean;
   error: string | null;
   onFile: (file: File) => void;
@@ -66,18 +45,18 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
   return (
     <>
       <div style={{ marginBottom: "0.65rem" }}>
-        <BackToHubLink theme={theme} />
+        <BackToHubLink />
       </div>
-      <h1 style={titleStyle()}>{COPY.title}</h1>
-      <p style={subtitleStyle(theme)}>
+      <h1 style={titleStyle}>{COPY.title}</h1>
+      <p style={subtitleStyle}>
         {COPY.subtitlePrefix}{" "}
-        <ExportMention theme={theme} label={COPY.subtitleSuffix} punctuation={isTouch ? "," : "."} />
+        <ExportMention label={COPY.subtitleSuffix} punctuation={isTouch ? "," : "."} />
         {isTouch && " " + COPY.subtitleQr}
       </p>
-      <p style={{ ...subtitleStyle(theme), marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
+      <p style={{ ...subtitleStyle, marginTop: "0.25rem" }}>{COPY.subtitleNote}</p>
 
       {error && (
-        <p role="alert" style={{ margin: "0.9rem 0 0", color: statusText(theme, "danger"), fontWeight: 700, fontSize: "0.85rem" }}>
+        <p role="alert" style={{ margin: "0.9rem 0 0", color: statusText("danger"), fontWeight: 700, fontSize: "0.85rem" }}>
           {error}
         </p>
       )}
@@ -92,7 +71,7 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <CardOutline theme={theme} />
+        <CardOutline />
         <span role="status" style={{ display: "grid", justifyItems: "center", gap: "0.1rem" }}>
           {reading ? (
             <span style={{ ...captionTitleStyle, color: theme.muted }}>{COPY.reading}</span>
@@ -111,7 +90,7 @@ export default function ViewerChooseCard({ theme, reading, error, onFile }: {
             type="button"
             disabled={reading}
             onClick={() => scanInputRef.current?.click()}
-            style={secondaryButtonStyle(theme)}
+            className="btn"
           >
             {COPY.scanQrButton}
           </button>

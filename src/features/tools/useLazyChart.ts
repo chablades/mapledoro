@@ -1,25 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
-
-/** A react-chartjs-2 chart, typed loosely so panels can pass their own data/options shapes. */
-export type ChartComponent = ComponentType<{ data: unknown; options: unknown }>;
-
-type ChartModule = typeof import("chart.js");
-type ChartName = "Bar" | "Line";
-type Registerables = (chart: ChartModule) => Parameters<ChartModule["Chart"]["register"]>;
+import { useEffect, useState } from "react";
 
 // Module scope rather than inside the hook: the compiler can't yet lower dynamic
 // import() expressions, and one in the hook body would leave the whole hook unoptimized.
-async function loadCharts<N extends ChartName>(
-  names: readonly N[],
-  registerables: Registerables,
-): Promise<Record<N, ChartComponent>> {
-  const [chartModule, reactChart] = await Promise.all([import("chart.js"), import("react-chartjs-2")]);
-  chartModule.Chart.register(...registerables(chartModule));
-  const resolved = {} as Record<N, ChartComponent>;
-  for (const name of names) resolved[name] = reactChart[name] as ChartComponent;
-  return resolved;
+async function loadCharts() {
+  const [c, { Line, Bar }] = await Promise.all([import("chart.js"), import("react-chartjs-2")]);
+  // chart.js only draws what has been registered, and its registry is global, so
+  // this is the union of what every chart panel needs. Add to it when a new panel
+  // needs another scale, element, or plugin.
+  c.Chart.register(
+    c.CategoryScale, c.LinearScale, c.PointElement, c.LineElement, c.BarElement,
+    c.Tooltip, c.Legend, c.Filler,
+  );
+  return { Line, Bar };
 }
 
 /**
@@ -27,35 +21,20 @@ async function loadCharts<N extends ChartName>(
  *
  * Together they are ~180 KB, and every panel that uses them is conditional
  * (nothing simulated yet, nothing tracked with income, no drops logged), so the
- * cost is only worth paying once the panel is actually on screen. `registerables`
- * picks the scales and elements that panel needs, since chart.js only draws what
- * has been registered.
+ * cost is only worth paying once the panel is actually on screen.
  *
  * Returns `null` until the modules land, and stays `null` if the chunk fails to
  * load, which renders the panel as nothing rather than breaking the page.
  */
-export function useLazyChart<N extends ChartName>(
-  names: readonly N[],
-  registerables: Registerables,
-): Record<N, ChartComponent> | null {
-  const [charts, setCharts] = useState<Record<N, ChartComponent> | null>(null);
-  // Captured on first render: the loader below runs once and must not re-run when
-  // a caller passes fresh inline arrays/closures on later renders.
-  const argsRef = useRef({ names, registerables });
+export function useLazyChart(): Awaited<ReturnType<typeof loadCharts>> | null {
+  const [charts, setCharts] = useState<Awaited<ReturnType<typeof loadCharts>> | null>(null);
 
   useEffect(() => {
-    let alive = true;
-    const { names, registerables } = argsRef.current;
-    loadCharts(names, registerables)
-      .then((resolved) => {
-        if (alive) setCharts(resolved);
-      })
+    loadCharts()
+      .then(setCharts)
       .catch(() => {
         // Chunk failed to load; leave `charts` null so the panel renders nothing.
       });
-    return () => {
-      alive = false;
-    };
   }, []);
 
   return charts;

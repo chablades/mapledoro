@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { AppTheme } from "../../components/themes";
 import { usePickerCoords } from "../../lib/usePickerCoords";
 import { ActionButton } from "../tools/shared-ui";
-import { toolStyles } from "../tools/tool-styles";
+import { theme } from "../../components/themes";
+import "./GuessControls.css";
 
 const optionBtn: CSSProperties = {
   display: "flex",
@@ -26,7 +26,6 @@ const optionBtn: CSSProperties = {
 /* ------------------------------------------------------------------ */
 
 function GuessPicker({
-  theme,
   options,
   placeholder,
   ariaLabel,
@@ -37,7 +36,6 @@ function GuessPicker({
   onStage,
   onSubmit,
 }: {
-  theme: AppTheme;
   options: string[];
   placeholder: string;
   ariaLabel: string;
@@ -115,7 +113,6 @@ function GuessPicker({
 
   return (
     <div ref={ref} style={{ position: "relative", flex: 1, minWidth: 220 }}>
-      <style>{`.game-option:hover:not(:disabled) { background: ${theme.accentSoft}; }`}</style>
       <input
         type="text"
         role="combobox"
@@ -131,7 +128,7 @@ function GuessPicker({
         }}
         onFocus={openMenu}
         onKeyDown={handleKeyDown}
-        style={{ ...toolStyles(theme).inputStyle, width: "100%", height: 40, boxSizing: "border-box" }}
+        style={{ width: "100%", height: 40, boxSizing: "border-box" }}
       />
       {open && typeof document !== "undefined" && createPortal(
         <div ref={portalRef} id={listboxId} role="listbox" style={menuStyle}>
@@ -180,7 +177,6 @@ function GuessPicker({
  * that state resets with it.
  */
 export function GuessControls({
-  theme,
   done,
   options,
   placeholder,
@@ -190,7 +186,6 @@ export function GuessControls({
   onSubmit,
   onViewResults,
 }: {
-  theme: AppTheme;
   done: boolean;
   options: string[];
   placeholder: string;
@@ -214,7 +209,7 @@ export function GuessControls({
   if (done) {
     return (
       <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.1rem" }}>
-        <ActionButton theme={theme} label="View Results" onClick={onViewResults} />
+        <ActionButton label="View Results" onClick={onViewResults} />
       </div>
     );
   }
@@ -222,7 +217,6 @@ export function GuessControls({
   return (
     <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.1rem", flexWrap: "wrap" }}>
       <GuessPicker
-        theme={theme}
         options={options}
         placeholder={placeholder}
         ariaLabel={ariaLabel}
@@ -240,7 +234,6 @@ export function GuessControls({
         onSubmit={submit}
       />
       <ActionButton
-        theme={theme}
         label="Guess"
         onClick={() => submit()}
         disabled={staged === null || guessed.has(staged)}

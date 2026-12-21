@@ -10,7 +10,7 @@ import { computeScouterResult } from "./engine/scouterLocal";
 import { scouterResultFor, type ScouterErrorReason, type ScouterResultEntry } from "./scouterResult";
 import type { StoredCharacterRecord } from "../model/charactersStore";
 
-export type ScouterSimulatorRunResult =
+type ScouterSimulatorRunResult =
   | { status: "ok"; entry: ScouterResultEntry }
   | { status: "unsupported" }
   | { status: "error"; reason: ScouterErrorReason; detail?: string };

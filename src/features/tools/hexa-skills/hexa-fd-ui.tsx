@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { ProgressBar } from "../../../components/ProgressBar";
 import HoverTooltip from "../../../components/HoverTooltip";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { SkillIcon } from "./hexa-ui";
 import { fmtNum } from "./hexa-format";
 import type { FdBreakdown, GuideResult, GuideStep, FdNodeContribution } from "./hexa-fd";
+import { theme } from "../../../components/themes";
 
 const KIND_LABEL: Record<GuideStep["kind"], string> = {
   origin: "Origin",
@@ -120,7 +120,7 @@ const hecateBanner: CSSProperties = {
   marginBottom: "12px",
 };
 
-function GuideTip({ step, rank, theme }: { step: GuideStep; rank: number; theme: AppTheme }) {
+function GuideTip({ step, rank }: { step: GuideStep; rank: number; }) {
   // A HEXA Stat core is rolled, not leveled, so it has no level range, no fixed final damage
   // and no fixed fragment cost. The tooltip just names it and says where it lands in the order.
   if (step.kind === "hexaStat") {
@@ -149,7 +149,7 @@ function GuideTip({ step, rank, theme }: { step: GuideStep; rank: number; theme:
   );
 }
 
-function GuideTile({ step, rank, theme, onClick }: { step: GuideStep; rank: number; theme: AppTheme; onClick: () => void }) {
+function GuideTile({ step, rank, onClick }: { step: GuideStep; rank: number; onClick: () => void }) {
   const tileStyle: CSSProperties = {
     ...guideTile,
     background: theme.panel,
@@ -157,7 +157,7 @@ function GuideTile({ step, rank, theme, onClick }: { step: GuideStep; rank: numb
   };
   const body = (
     <>
-      <SkillIcon iconId={step.iconId} iconUrl={step.iconUrl} name={step.name} theme={theme} />
+      <SkillIcon iconId={step.iconId} iconUrl={step.iconUrl} name={step.name} />
       <span style={{ ...guideLevelText, color: theme.text }}>
         {step.fromLevel}
         <span style={{ color: theme.muted }}>→</span>
@@ -170,9 +170,9 @@ function GuideTile({ step, rank, theme, onClick }: { step: GuideStep; rank: numb
   // button: clicking it would "mark as done" something the tracker doesn't hold a level for.
   if (step.kind === "hexaStat") {
     return (
-      <HoverTooltip theme={theme} label={<GuideTip step={step} rank={rank} theme={theme} />}>
+      <HoverTooltip label={<GuideTip step={step} rank={rank} />}>
         <div style={tileStyle}>
-          <SkillIcon iconId={step.iconId} iconUrl={step.iconUrl} name={step.name} theme={theme} />
+          <SkillIcon iconId={step.iconId} iconUrl={step.iconUrl} name={step.name} />
           <span style={{ ...guideLevelText, color: theme.muted }}>Stat</span>
         </div>
       </HoverTooltip>
@@ -180,7 +180,7 @@ function GuideTile({ step, rank, theme, onClick }: { step: GuideStep; rank: numb
   }
 
   return (
-    <HoverTooltip theme={theme} label={<GuideTip step={step} rank={rank} theme={theme} />}>
+    <HoverTooltip label={<GuideTip step={step} rank={rank} />}>
       <button type="button" onClick={onClick} style={tileStyle}>
         {body}
       </button>
@@ -208,14 +208,10 @@ function describeSteps(steps: GuideStep[]): string {
 }
 
 export function GuideView({
-  theme,
   guide,
-  sectionPanel,
   onApply,
 }: {
-  theme: AppTheme;
   guide: GuideResult;
-  sectionPanel: CSSProperties;
   /** Record the given guide steps as leveled in game. */
   onApply: (steps: GuideStep[]) => void;
 }) {
@@ -225,8 +221,8 @@ export function GuideView({
 
   if (guide.steps.length === 0) {
     return (
-      <section className="fade-in panel-card" style={{ ...sectionPanel, textAlign: "center", padding: "3rem 1.5rem" }}>
-        <h2 className="tool-panel-title" style={{ color: theme.text }}>
+      <section className="tool-panel fade-in panel-card" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+        <h2 className="tool-panel-title">
           Every skill is at its desired level.
         </h2>
         <p style={{ fontSize: "0.82rem", color: theme.muted, fontWeight: 600, margin: 0 }}>
@@ -239,10 +235,10 @@ export function GuideView({
   return (
     // overflow visible so the tile tooltips can draw over the panel's border
     // (.panel-card clips to its rounded corners by default).
-    <section className="fade-in panel-card" style={{ ...sectionPanel, overflow: "visible" }}>
+    <section className="tool-panel fade-in panel-card" style={{ overflow: "visible" }}>
       <div style={headerRow}>
         <div>
-          <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+          <h2 className="tool-panel-title" style={{ margin: 0 }}>
             Leveling Guide
           </h2>
           <p style={{ ...subStyle, color: theme.muted, margin: "2px 0 0" }}>
@@ -269,7 +265,7 @@ export function GuideView({
       <div style={guideGrid}>
         {guide.steps.map((step, i) => (
           <div key={`${step.code}-${step.toLevel}`} style={guideCell}>
-            <GuideTile step={step} rank={i + 1} theme={theme} onClick={() => setPendingRank(i + 1)} />
+            <GuideTile step={step} rank={i + 1} onClick={() => setPendingRank(i + 1)} />
             {i < guide.steps.length - 1 && (
               <span aria-hidden="true" style={{ ...guideArrow, color: theme.muted }}>
                 →
@@ -281,7 +277,6 @@ export function GuideView({
 
       {pendingRank != null && (
         <ConfirmModal
-          theme={theme}
           title={pendingRank === 1 ? "Mark step 1 as done?" : `Mark steps 1 to ${pendingRank} as done?`}
           description={`This raises ${describeSteps(pendingSteps)} in your tracker.`}
           warning="Only confirm if you've already leveled these skills in game."
@@ -299,12 +294,12 @@ export function GuideView({
 
 // ── FD Breakdown ─────────────────────────────────────────────────────────────
 
-function BreakdownRow({ item, maxContribution, theme }: { item: FdNodeContribution; maxContribution: number; theme: AppTheme }) {
+function BreakdownRow({ item, maxContribution }: { item: FdNodeContribution; maxContribution: number; }) {
   const { node, currentFd, maxFd } = item;
   const barPct = maxContribution > 0 ? (currentFd / maxContribution) * 100 : 0;
   return (
     <div style={rowStyle}>
-      <SkillIcon iconId={node.iconId} iconUrl={node.iconUrl} name={node.name} theme={theme} />
+      <SkillIcon iconId={node.iconId} iconUrl={node.iconUrl} name={node.name} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ ...nameStyle, color: theme.text }}>
           {node.name}
@@ -350,23 +345,19 @@ function BreakdownRow({ item, maxContribution, theme }: { item: FdNodeContributi
 }
 
 export function FdBreakdownView({
-  theme,
   breakdown,
-  sectionPanel,
 }: {
-  theme: AppTheme;
   breakdown: FdBreakdown;
-  sectionPanel: CSSProperties;
 }) {
   const pct = breakdown.totalMax > 0 ? (breakdown.totalCurrent / breakdown.totalMax) * 100 : 0;
   // Contributions share one scale so the bars compare against the biggest node.
   const maxContribution = breakdown.nodes.reduce((m, n) => Math.max(m, n.maxFd), 0);
 
   return (
-    <section className="fade-in panel-card" style={sectionPanel}>
+    <section className="tool-panel fade-in panel-card">
       <div style={headerRow}>
         <div>
-          <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+          <h2 className="tool-panel-title" style={{ margin: 0 }}>
             FD Breakdown
           </h2>
           <p style={{ ...subStyle, color: theme.muted, margin: "2px 0 0" }}>
@@ -383,11 +374,11 @@ export function FdBreakdownView({
         </div>
       </div>
 
-      <ProgressBar pct={pct} theme={theme} label="HEXA final damage earned" />
+      <ProgressBar pct={pct} label="HEXA final damage earned" />
       <div style={{ height: "12px" }} />
 
       {breakdown.nodes.map((item) => (
-        <BreakdownRow key={item.node.code} item={item} maxContribution={maxContribution} theme={theme} />
+        <BreakdownRow key={item.node.code} item={item} maxContribution={maxContribution} />
       ))}
     </section>
   );

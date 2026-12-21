@@ -46,7 +46,7 @@ export type LegionArtifactStatId =
   | "criticalDamage" | "multiTargetExp" | "statusResistance" | "summonDuration"
   | "finalAttackDamage";
 
-export interface LegionArtifactStatDef {
+interface LegionArtifactStatDef {
   id: LegionArtifactStatId;
   label: string;
   /** Increment granted at each of the 10 effective levels (index 0 = level 1, index 9 =
@@ -140,20 +140,6 @@ export interface LegionArtifactBoardDraft {
   // input's own sanitizer for the clamp and leading-zero handling.
   artifactLevel?: string;
   crystals?: LegionCrystalDraft[];
-}
-
-export function parseLegionArtifactBoardDraft(raw: string): LegionArtifactBoardDraft {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed as LegionArtifactBoardDraft : {};
-  } catch {
-    return {};
-  }
-}
-
-export function serializeLegionArtifactBoardDraft(draft: LegionArtifactBoardDraft): string {
-  return JSON.stringify(draft);
 }
 
 function sanitizeCrystalLevel(level: number | undefined): number {

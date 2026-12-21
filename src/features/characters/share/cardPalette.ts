@@ -85,41 +85,57 @@ function paletteFor(hue: number, chromaScale: number): CardPalette {
 // Skin tones are skipped so faces don't tint every card orange.
 const isSkin = (L: number, C: number, H: number, maxL: number, maxC: number) => H > 25 && H < 80 && L > maxL && C < maxC;
 
-/** Chroma-weighted dominant hue over opaque, colourful, non-skin pixels (10-degree buckets). */
-function dominantHue(pixels: Uint8ClampedArray): number {
+// sRGB bytes to linear light, looked up rather than computed for each pixel.
+const LINEAR = Array.from({ length: 256 }, (_, v) => toLinear(v / 255));
+
+/** What the palette needs from the art, read in one pass over its pixels:
+ *  `hue` is the chroma-weighted dominant hue over opaque, colourful, non-skin pixels (10-degree
+ *  buckets); `colourShare` is the share of the body (bright highlights and glows excluded) that
+ *  has real colour. The colour maths is rgbToOklch's, written out so a pixel allocates nothing:
+ *  a card's art is a few hundred thousand pixels. */
+function artColour(pixels: Uint8ClampedArray): { hue: number; colourShare: number } {
   const weight = Array.from({ length: 36 }, () => 0);
   const hueSum = Array.from({ length: 36 }, () => 0);
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] < 200) continue;
-    const { L, C, H } = rgbToOklch(pixels[i], pixels[i + 1], pixels[i + 2]);
-    if (C < 0.04 || L < 0.25 || isSkin(L, C, H, 0.72, 0.12)) continue;
-    const k = Math.floor(H / 10);
-    weight[k] += C;
-    hueSum[k] += C * H;
-  }
-  const best = weight.indexOf(Math.max(...weight));
-  return weight[best] > 0 ? hueSum[best] / weight[best] : FALLBACK_HUE;
-}
-
-/** Share of the body (bright highlights and glows excluded) that has real colour. */
-function colourShare(pixels: Uint8ClampedArray): number {
   let body = 0;
   let colourful = 0;
   for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] < 250) continue;
-    const { L, C, H } = rgbToOklch(pixels[i], pixels[i + 1], pixels[i + 2]);
-    if (L > 0.82) continue;
-    body++;
-    if (C >= 0.05 && L >= 0.25 && !isSkin(L, C, H, 0.6, 0.13)) colourful++;
+    const alpha = pixels[i + 3];
+    if (alpha < 200) continue;
+    const r = LINEAR[pixels[i]];
+    const g = LINEAR[pixels[i + 1]];
+    const b = LINEAR[pixels[i + 2]];
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    const C = Math.hypot(A, B);
+    const H = ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360;
+    if (C >= 0.04 && L >= 0.25 && !isSkin(L, C, H, 0.72, 0.12)) {
+      const k = Math.floor(H / 10);
+      weight[k] += C;
+      hueSum[k] += C * H;
+    }
+    if (alpha >= 250 && L <= 0.82) {
+      body++;
+      if (C >= 0.05 && L >= 0.25 && !isSkin(L, C, H, 0.6, 0.13)) colourful++;
+    }
   }
-  return body ? colourful / body : 0;
+  const best = weight.indexOf(Math.max(...weight));
+  return {
+    hue: weight[best] > 0 ? hueSum[best] / weight[best] : FALLBACK_HUE,
+    colourShare: body ? colourful / body : 0,
+  };
 }
 
 /** The card palette for a class, from its art's pixels (or null when it has no art). */
 export function cardPaletteFor(className: string, artPixels: Uint8ClampedArray | null): CardPalette {
   const override = OVERRIDES[className];
   if (!artPixels) return paletteFor(override?.hue ?? FALLBACK_HUE, NEUTRAL_CHROMA_SCALE);
-  const hue = override?.hue ?? dominantHue(artPixels);
-  const neutral = override?.neutral ?? (override?.hue === undefined && colourShare(artPixels) < NEUTRAL_SHARE);
-  return paletteFor(hue, neutral ? NEUTRAL_CHROMA_SCALE : 1);
+  // A class with its hue set by hand keeps its full colour and needs nothing from the art.
+  if (override?.hue !== undefined) return paletteFor(override.hue, override.neutral ? NEUTRAL_CHROMA_SCALE : 1);
+  const art = artColour(artPixels);
+  const neutral = override?.neutral ?? art.colourShare < NEUTRAL_SHARE;
+  return paletteFor(art.hue, neutral ? NEUTRAL_CHROMA_SCALE : 1);
 }

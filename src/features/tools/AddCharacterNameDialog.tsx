@@ -1,24 +1,22 @@
 "use client";
 
 import { useRef } from "react";
-import type { AppTheme } from "../../components/themes";
 import { statusText } from "../../components/statusColors";
 import { CharacterPickerRow } from "./CharacterPickerRow";
 import { ToolDialog } from "./ToolDialog";
-import { toolStyles } from "./tool-styles";
 import type { CharacterNamePicker } from "./useCharacterNamePicker";
+import { theme } from "../../components/themes";
+import "./AddCharacterNameDialog.css";
 
 /**
  * Step one of the "add a character" flow shared by the manually-populated
  * trackers: type a name or pick one of the imported characters, then continue.
  */
 export function AddCharacterNameDialog({
-  theme,
   picker,
   onNext,
   onClose,
 }: {
-  theme: AppTheme;
   picker: CharacterNamePicker;
   onNext: () => void;
   onClose: () => void;
@@ -35,7 +33,6 @@ export function AddCharacterNameDialog({
     nameTaken,
   } = picker;
   const hasAvailable = available.length > 0;
-  const styles = toolStyles(theme);
   // Focus once on mount only — re-running this on every render would fight the
   // user for focus (e.g. after they click away to select text elsewhere).
   const hasAutoFocusedRef = useRef(false);
@@ -53,7 +50,6 @@ export function AddCharacterNameDialog({
         type="button"
         className="tool-btn tool-dialog-btn"
         onClick={onClose}
-        style={styles.dialogBtnStyle}
       >
         Cancel
       </button>
@@ -63,7 +59,7 @@ export function AddCharacterNameDialog({
         disabled={!canProceed}
         onClick={onNext}
         style={{
-          ...(canProceed ? styles.dialogPrimaryBtnStyle : styles.dialogBtnStyle),
+          ...(canProceed ? { color: theme.accentText, background: theme.accentSoft, borderColor: theme.accent } : { color: theme.muted, background: theme.timerBg, borderColor: theme.border }),
           opacity: canProceed ? 1 : 0.5,
           cursor: canProceed ? "pointer" : "not-allowed",
         }}
@@ -77,14 +73,13 @@ export function AddCharacterNameDialog({
      already added, so a disabled button with no reason reads as a bug when the
      same name was just typed by hand. */
   const takenNote = nameTaken ? (
-    <div role="alert" style={{ fontSize: "0.78rem", fontWeight: 700, color: statusText(theme, "warning") }}>
+    <div role="alert" style={{ fontSize: "0.78rem", fontWeight: 700, color: statusText("warning") }}>
       {pendingName} is already in this tracker.
     </div>
   ) : null;
 
   return (
-    <ToolDialog theme={theme} title="Add Character" onClose={onClose} footer={footer}>
-      <style>{`.char-pick-row:hover { border-color: ${theme.accent} !important; }`}</style>
+    <ToolDialog title="Add Character" onClose={onClose} footer={footer}>
 
       {hasAvailable ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -116,7 +111,6 @@ export function AddCharacterNameDialog({
               ref={focusOnce}
               className="tool-input"
               style={{
-                ...styles.inputStyle,
                 width: "calc(100% - 1.5rem)",
                 marginLeft: "1.5rem",
               }}
@@ -152,7 +146,6 @@ export function AddCharacterNameDialog({
               {available.map((c) => (
                 <CharacterPickerRow
                   key={c.characterName}
-                  theme={theme}
                   character={c}
                   selected={selectedChar?.characterName === c.characterName}
                   onSelect={() => setSelectedChar(c)}
@@ -174,7 +167,7 @@ export function AddCharacterNameDialog({
           }}
           ref={focusOnce}
           className="tool-input"
-          style={{ ...styles.inputStyle, width: "100%" }}
+          style={{ width: "100%" }}
         />
       )}
       {takenNote}

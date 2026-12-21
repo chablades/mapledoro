@@ -3,26 +3,27 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils";
-import Image from "next/image";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
-import type { AppTheme } from "../../../../components/themes";
 import type { SetupStepDefinition } from "../steps";
+import type { LinkSkillsDraft } from "../types";
 import HoverTooltip from "../../../../components/HoverTooltip";
 import { useMounted } from "../../../../lib/useMounted";
-import { linkSkillsStoredToDraftString, readCharactersStore, type StoredCharacterRecord, type LinkSkillId, type LinkSkillsData } from "../../model/charactersStore";
+import { linkSkillsStoredToDraft, readCharactersStore, type StoredCharacterRecord, type LinkSkillId, type LinkSkillsData } from "../../model/charactersStore";
 import { LINK_SKILLS, computeLinkSkillsFromRoster, linkSkillFloorsForCharacter, bestKnownLinkSkillFloors, linkSkillForClass, type LinkSkillDef } from "../data/linkSkillsData";
 import { LINK_SKILL_TO_SCOUTER_KEY } from "../../scouter/scouterLinkSkills";
 import SetupStepFrame from "./SetupStepFrame";
+import { LinkSkillIcon } from "./LinkSkillIcon";
 import InfoTooltip, { type TooltipContent } from "./InfoTooltip";
+import { theme } from "../../../../components/themes";
+import "./LinkSkillsSetupStep.css";
 
 interface LinkSkillsEditorProps {
-  theme: AppTheme;
   jobName?: string;
   characterRoster?: StoredCharacterRecord[];
   confirmedWorldId?: number;
   confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: LinkSkillsDraft | undefined;
+  onChange: (value: LinkSkillsDraft) => void;
 }
 
 interface LinkSkillsSetupStepProps extends LinkSkillsEditorProps {
@@ -35,7 +36,7 @@ interface LinkSkillsSetupStepProps extends LinkSkillsEditorProps {
   onFinish: () => void;
 }
 
-type LinkSkillsDraft = Partial<Record<LinkSkillId, string>>;
+const EMPTY_LINK_SKILLS_DRAFT: LinkSkillsDraft = {};
 
 // manifests/v<ver>/skill.json
 const LINK_MANAGER_SKILL_ID = "0001251"; // "Link Manager"
@@ -52,7 +53,7 @@ const MASTER_LEVEL_ROWS: { label: string; note: string }[] = [
   { label: "Master Lv. 3", note: "Character Lv. 210" },
 ];
 
-function masterLevelTooltip(theme: AppTheme): TooltipContent {
+function masterLevelTooltip(): TooltipContent {
   return {
     title: "Master Levels",
     description: (
@@ -76,51 +77,11 @@ function masterLevelTooltip(theme: AppTheme): TooltipContent {
   };
 }
 
-function parseDraft(raw: string): LinkSkillsDraft {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as LinkSkillsDraft;
-  } catch { /* ignore */ }
-  return {};
-}
-
-// Exported for reuse by LegionPanel's Link Skills cards/chips.
-export function LinkSkillIcon({ iconId, name, theme, size = 32 }: { iconId: string; name: string; theme: AppTheme; size?: number }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image
-          src={resourceImageUrl("skill", iconId, "icon.png")}
-          alt={name}
-          width={size}
-          height={size}
-          unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ borderRadius: "6px", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {name.match(/[a-zA-Z0-9]/)?.[0] ?? "?"}
-      </div>
-    </>
-  );
-}
-
 // Reset a native button back to plain content so the icon reads the same as a static
 // image at rest. The accent ring on hover and focus is the only cue this is clickable,
 // matching the tap-target-friendly, chrome-at-rest-free style used elsewhere in setup.
-// Real CSS :hover/:focus-visible (see .link-skill-max-btn in LinkSkillsEditor's own
-// <style> block) for pointer/keyboard, plus LinkSkillRow's own JS-driven "flashing" state
+// Real CSS :hover/:focus-visible (see .link-skill-max-btn in
+// LinkSkillsSetupStep.css) for pointer/keyboard, plus LinkSkillRow's own JS-driven "flashing" state
 // for a guaranteed-visible tap flash (see MAX_BTN_FLASH_MS). Not JS mouseenter, mouseleave,
 // focus or blur handlers, since touch devices routinely fire a tap's synthetic mouseenter
 // and focus without a matching mouseleave or blur, leaving the ring lit permanently after a
@@ -141,7 +102,7 @@ const linkSkillMaxButtonStyle: CSSProperties = {
   transition: "outline-color 0.15s ease",
 };
 
-const linkLevelInputStyle = (theme: AppTheme): CSSProperties => ({
+const linkLevelInputStyle: CSSProperties = {
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
   borderRadius: "6px",
@@ -152,10 +113,7 @@ const linkLevelInputStyle = (theme: AppTheme): CSSProperties => ({
   fontWeight: 700,
   padding: "0.25rem 0.35rem",
   textAlign: "center",
-  outline: "2px solid transparent",
-  outlineOffset: "2px",
-  transition: "outline-color 0.15s ease",
-});
+};
 
 // Renders a token list (class names, "name (Lv N)" entries) so long lines wrap
 // between tokens rather than inside one. A plain joined string lets the browser
@@ -185,13 +143,12 @@ const MAX_BTN_FLASH_MS = 180;
  *  setup-step-only concepts, a propagation source and a per-character floor, and stay
  *  undefined there. */
 export function LinkSkillRow({
-  skill, value, source, onUpdate, theme, fullWidth, min,
+  skill, value, source, onUpdate, fullWidth, min,
 }: {
   skill: LinkSkillDef;
   value: string;
   source?: string[];
   onUpdate: (id: LinkSkillId, val: string) => void;
-  theme: AppTheme;
   fullWidth?: boolean;
   min?: number;
 }) {
@@ -218,7 +175,7 @@ export function LinkSkillRow({
       background: theme.bg,
       ...(fullWidth ? { gridColumn: "1 / -1" } : {}),
     }}>
-      <HoverTooltip label={`Set to max (${skill.maxLevel})`} theme={theme} style={{ flexShrink: 0 }}>
+      <HoverTooltip label={`Set to max (${skill.maxLevel})`} style={{ flexShrink: 0 }}>
         <button
           type="button"
           className="link-skill-max-btn"
@@ -226,7 +183,7 @@ export function LinkSkillRow({
           onClick={handleMaxClick}
           style={flashing ? { ...linkSkillMaxButtonStyle, outline: `2px solid ${theme.accent}` } : linkSkillMaxButtonStyle}
         >
-          <LinkSkillIcon iconId={skill.iconId} name={skill.name} theme={theme} />
+          <LinkSkillIcon iconId={skill.iconId} name={skill.name} />
         </button>
       </HoverTooltip>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -244,6 +201,7 @@ export function LinkSkillRow({
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexShrink: 0 }}>
         <input
+          className="focus-ring"
           type="text"
           inputMode="numeric"
           aria-label={`${skill.name} level`}
@@ -255,9 +213,7 @@ export function LinkSkillRow({
             if (!isNaN(n) && n > skill.maxLevel) { onUpdate(skill.id, String(skill.maxLevel)); return; }
             onUpdate(skill.id, sanitized);
           }}
-          onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
           onBlur={(e) => {
-            e.currentTarget.style.outlineColor = "transparent";
             const raw = e.currentTarget.value;
             if (raw === "") return;
             const parsed = parseInt(raw, 10);
@@ -266,7 +222,7 @@ export function LinkSkillRow({
             if (parsed > skill.maxLevel) onUpdate(skill.id, String(skill.maxLevel));
           }}
           onKeyDown={numericKeyDown}
-          style={linkLevelInputStyle(theme)}
+          style={linkLevelInputStyle}
         />
         <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>/ {skill.maxLevel}</span>
       </div>
@@ -361,10 +317,10 @@ function seedSuggestion(
  *  what mastery the roster proves, never to overwrite this character's own saved choice of
  *  which links it has equipped. */
 function LinkSkillsEditor({
-  theme, jobName = "", value, onChange,
+  jobName = "", value, onChange,
   characterRoster = [], confirmedWorldId, confirmedCharacterName,
 }: LinkSkillsEditorProps) {
-  const draft = parseDraft(value);
+  const draft = value ?? EMPTY_LINK_SKILLS_DRAFT;
   const initialValueRef = useRef(value);
 
   // This character's own floor: only the one skill its class belongs to, never every skill
@@ -434,13 +390,13 @@ function LinkSkillsEditor({
     }
     if (Object.keys(reconciled).length > 0) {
       // react-doctor-disable-next-line no-pass-data-to-parent
-      onChange(linkSkillsStoredToDraftString(reconciled));
+      onChange(linkSkillsStoredToDraft(reconciled));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleUpdate(id: LinkSkillId, val: string) {
-    onChange(JSON.stringify({ ...draft, [id]: val }));
+    onChange({ ...draft, [id]: val });
   }
 
   // This step asks only about the hand-picked link skills MapleScouter's payload accepts
@@ -453,30 +409,14 @@ function LinkSkillsEditor({
 
   return (
     <div className="link-skills-root">
-      <style>{`
-        .link-skills-root { container-type: inline-size; }
-        .link-skills-grid { grid-template-columns: 1fr 1fr; }
-        .link-skills-root .link-skill-max-btn:focus-visible,
-        .link-skills-root .link-skill-max-btn:active {
-          outline-color: ${theme.accent} !important;
-        }
-        @media (hover: hover) and (pointer: fine) {
-          .link-skills-root .link-skill-max-btn:hover {
-            outline-color: ${theme.accent} !important;
-          }
-        }
-        @container (max-width: 480px) {
-          .link-skills-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div style={{ marginBottom: "0.8rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.35rem" }}>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>Where can I find this?</p>
-          <InfoTooltip content={WHERE_TOOLTIP} theme={theme} />
+          <InfoTooltip content={WHERE_TOOLTIP} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.5rem" }}>
           <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>What do the levels mean?</p>
-          <InfoTooltip content={masterLevelTooltip(theme)} theme={theme} />
+          <InfoTooltip content={masterLevelTooltip()} />
         </div>
         <p style={{ margin: 0, fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>
           Only enter levels for the link skills equipped on this character&apos;s bossing setup, not every link skill on your account.
@@ -493,7 +433,6 @@ function LinkSkillsEditor({
             value={draft[skill.id] ?? ""}
             source={sources[skill.id]}
             onUpdate={handleUpdate}
-            theme={theme}
             min={floors[skill.id]}
           />
         ))}
@@ -504,7 +443,6 @@ function LinkSkillsEditor({
             value={draft[skill.id] ?? ""}
             source={sources[skill.id]}
             onUpdate={handleUpdate}
-            theme={theme}
             fullWidth
             min={floors[skill.id]}
           />
@@ -515,11 +453,10 @@ function LinkSkillsEditor({
 }
 
 export default function LinkSkillsSetupStep({
-  theme, step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
+  step, stepNumber, totalSteps, onBack, onNext, onFinish, ...editorProps
 }: LinkSkillsSetupStepProps) {
   return (
     <SetupStepFrame
-      theme={theme}
       stepLabel={step.label}
       stepNumber={stepNumber}
       totalSteps={totalSteps}
@@ -528,7 +465,7 @@ export default function LinkSkillsSetupStep({
       onNext={onNext}
       onFinish={onFinish}
     >
-      <LinkSkillsEditor theme={theme} {...editorProps} />
+      <LinkSkillsEditor {...editorProps} />
     </SetupStepFrame>
   );
 }

@@ -2,22 +2,14 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../../components/themes";
 import { resourceImageUrl } from "../../../../lib/mapleResource";
+import { theme } from "../../../../components/themes";
 
-// A missing/failed icon falls back to the item's name-initial (mirrors VMatrixNodeIcon's
-// treatment) instead of a stray broken-image glyph. `revealed` mirrors ItemIcon's own prop
-// (androids' actual-appearance variant vs. their pre-equip egg icon).
-export default function EquipItemIcon({ id, name, theme, size, revealed }: {
-  id: string;
-  name: string;
-  theme: AppTheme;
-  size: number;
-  revealed?: boolean;
-}) {
+/** An icon that falls back to the name's first letter when it is missing or fails to load,
+ *  instead of a stray broken-image glyph. */
+export function InitialFallbackIcon({ src, name, size }: { src: string; name: string; size: number }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
-  const src = resourceImageUrl("item", id, `iconRaw${revealed ? "D" : ""}.png`);
   return (
     <>
       <div ref={wrapperRef} style={{ flexShrink: 0 }}>
@@ -38,4 +30,15 @@ export default function EquipItemIcon({ id, name, theme, size, revealed }: {
       </div>
     </>
   );
+}
+
+/** An item's icon. `revealed` mirrors ItemIcon's own prop (androids' actual-appearance variant
+ *  vs. their pre-equip egg icon). */
+export default function EquipItemIcon({ id, name, size = 32, revealed }: {
+  id: string;
+  name: string;
+  size?: number;
+  revealed?: boolean;
+}) {
+  return <InitialFallbackIcon src={resourceImageUrl("item", id, `iconRaw${revealed ? "D" : ""}.png`)} name={name} size={size} />;
 }

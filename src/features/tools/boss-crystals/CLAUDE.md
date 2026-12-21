@@ -8,26 +8,23 @@
 - **Monthly bosses** — `Boss.monthly` (Black Mage) resets on the 1st at 00:00 UTC (`currentMonthId` /
   `monthId`), not the Thursday weekly reset. Their crystal is exempt from the per-character 14 cap
   (`calcCharacterProgress` adds them on top as `monthlyCrystals`) but still counts toward the
-  account-wide 180. Keep monthly bosses last in `BOSSES` so their rows stay contiguous for the XLSX
-  top-14 formula, which caps over non-monthly rows and totals monthly rows on their own row.
-  Meso totals on the cards, the dialog preview, Weekly Progress and the export are weekly only; the
+  account-wide 180.
+  Meso totals on the cards, the dialog preview and Weekly Progress are weekly only; the
   monthly income shows only as the header's separate "+ monthly" figure.
 - **Server multiplier** — Heroic is full value, reboot divides by 5. Values in `bosses.ts` are heroic
   gross.
 - **World filter** — the Heroic/Interactive toggle is a *filter*, not just a multiplier. Each
   `CharacterEntry` carries a `world` (imported chars derive it from `worldID` via `worldServerType`;
   typed chars take the current toggle), and only matching-world characters, totals, the per-world 180
-  cap, the import picker, and export are shown. A single-world roster opens on that world.
+  cap, and the import picker are shown. A single-world roster opens on that world.
   Pre-world-tracking saves migrate to the last-saved server.
 - **Saved rows are matched by boss name** — `saveState` writes `bossNames` (the list order at save
   time) and `loadState` maps each saved row to today's `BOSSES` by name, so adding, removing or
   reordering bosses never shifts anyone's plan. Saves from before `bossNames` existed are read with
   `LEGACY_BOSS_NAMES`; keep it as long as such saves may exist, and add every new boss to
   `ADDED_SINCE_V272` so it stays out of that list.
-- **XLSX export** is zero-dependency (hand-rolled CRC32/ZIP). Don't replace it with a library.
 - **`cleared` vs `checked`** — `checked` means the boss is in the character's weekly plan (drives
-  income and export); `cleared` means completed this week (the card checkbox). Export reads
-  `checked`/`partySize` only; never serialize `cleared`.
+  income); `cleared` means completed this week (the card checkbox).
 - **Weekly cleared reset** — `currentWeekId()` is the UTC date of the most recent Thursday 00:00
   reset. `loadState` wipes `cleared` when the stored `weekId` differs, and the hook re-checks every
   60s while open. Weekly Progress mesos and the cleared pill count only cleared bosses within each

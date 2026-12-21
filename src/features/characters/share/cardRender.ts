@@ -4,7 +4,14 @@
 
 import { cardPaletteFor, type CardPalette } from "./cardPalette";
 
-export interface CardContent {
+/** One stretch of a QR's text, written in its own mode: alphanumeric packs the card data
+ *  tighter than bytes, but only holds digits, capitals and a few symbols. */
+interface QrPart {
+  text: string;
+  mode: "Byte" | "Alphanumeric";
+}
+
+interface CardContent {
   ign: string;
   level: number;
   /** Display class name, e.g. "Dual Blade". */
@@ -17,7 +24,8 @@ export interface CardContent {
   /** Live Scouter Boss 380 figure, or null when the character isn't set up. */
   scouter: number | null;
   date: string;
-  qr: { modules: boolean[][] };
+  /** What the card's QR says, in order. */
+  qr: QrPart[];
 }
 
 const W = 750;
@@ -269,6 +277,16 @@ function drawClassArt(ctx: CanvasRenderingContext2D, art: HTMLImageElement, pixe
   ctx.drawImage(fadedArt(art, k, b.touch), COLUMNS[1] - b.x0 * k, artTop - b.y0 * k);
 }
 
+/** The QR as a grid of dark and light squares. */
+async function qrModules(parts: QrPart[]): Promise<boolean[][]> {
+  const { default: qrcode } = await import("qrcode-generator");
+  const qr = qrcode(0, "L");
+  for (const part of parts) qr.addData(part.text, part.mode);
+  qr.make();
+  const n = qr.getModuleCount();
+  return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (__, c) => qr.isDark(r, c)));
+}
+
 function drawQr(ctx: CanvasRenderingContext2D, p: CardPalette, f: ReturnType<typeof fontFamilies>, modules: boolean[][]) {
   roundRect(ctx, QR_PLATE.x, QR_PLATE.y, QR_PLATE.size, QR_PLATE.size, 14);
   ctx.fillStyle = "#ffffff";
@@ -299,8 +317,9 @@ export async function renderCharacterCard(content: CardContent): Promise<Uint8Ar
   // A canvas draws with whatever is loaded at that moment, so every face and weight the card
   // uses is loaded first; a missing one falls back to a system serif in some browsers.
   await Promise.all([`700 42px ${fonts.heading}`, `700 20px ${fonts.body}`, `800 30px ${fonts.body}`].map((font) => document.fonts.load(font)));
-  const [avatar, art, doro, worldIcon] = await Promise.all([
+  const [avatar, art, doro, worldIcon, modules] = await Promise.all([
     loadImage(content.avatarUrl), loadImage(content.classArtUrl), loadImage("/icons/doro.png"), loadImage(content.worldIconUrl),
+    qrModules(content.qr),
   ]);
   const artPixels = art ? pixelsOf(art) : null;
   const palette = cardPaletteFor(content.className, artPixels);
@@ -319,7 +338,7 @@ export async function renderCharacterCard(content: CardContent): Promise<Uint8Ar
   drawWindow(ctx, palette, fonts, content, avatar, doro);
   const nameBottom = drawStats(ctx, palette, fonts, content, worldIcon);
   if (art && artPixels) drawClassArt(ctx, art, artPixels, nameBottom);
-  drawQr(ctx, palette, fonts, content.qr.modules);
+  drawQr(ctx, palette, fonts, modules);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("PNG encoding failed");

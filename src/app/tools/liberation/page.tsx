@@ -9,7 +9,7 @@ import LiberationWorkspace from "../../../features/tools/liberation/LiberationWo
 export default function LiberationPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <LiberationWorkspace theme={theme} />}
+      <LiberationWorkspace />
     </AppShell>
   );
 }

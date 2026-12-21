@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { useMounted } from "../../../lib/useMounted";
-import type { AppTheme } from "../../../components/themes";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ToolHeader } from "../../../components/ToolHeader";
@@ -19,22 +18,20 @@ import {
   getSelection,
 } from "./useLiberationState";
 import { formatLongDate } from "../date";
-import { toolStyles } from "../tool-styles";
 import { PanelDivider, Toggle, ToolNumberInput } from "../shared-ui";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { BossCard } from "./BossCard";
 import { ResultsPanel, type ResultRow } from "./ResultsPanel";
 import { CLEARED_HINT } from "./copy";
 import AstraSection from "./AstraSection";
+import { theme } from "../../../components/themes";
+import "./LiberationWorkspace.css";
 
 type LiberationTab = LiberationType | "astra";
 
 // -- Config Section -----------------------------------------------------------
 
 function LiberationConfigSection({
-  theme,
-  sectionPanel,
-  inputStyle,
   type,
   quests,
   questIdx,
@@ -47,9 +44,6 @@ function LiberationConfigSection({
   onStartDateChange,
   onGenesisPassToggle,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-  inputStyle: React.CSSProperties;
   type: LiberationType;
   quests: LiberationQuest[];
   questIdx: number;
@@ -69,8 +63,8 @@ function LiberationConfigSection({
   const fieldLabel: React.CSSProperties = { color: theme.muted };
 
   return (
-    <section className="fade-in panel-card" style={sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Starting Point</h2>
+    <section className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title">Starting Point</h2>
       <div className="tool-control-row">
         <div style={{ flex: "1 1 220px" }}>
           <label className="tool-field-label" htmlFor={questId} style={fieldLabel}>Current Quest</label>
@@ -83,7 +77,6 @@ function LiberationConfigSection({
               onCurrentTracesChange(0);
             }}
             style={{
-              ...inputStyle,
               width: "100%",
             }}
           >
@@ -107,7 +100,7 @@ function LiberationConfigSection({
             value={currentTraces}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onCurrentTracesChange}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
 
@@ -119,7 +112,7 @@ function LiberationConfigSection({
             type="date"
             value={startDate}
             onChange={(e) => onStartDateChange(e.target.value)}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
 
@@ -131,7 +124,6 @@ function LiberationConfigSection({
               {"\u00A0"}
             </div>
             <Toggle
-              theme={theme}
               label="Genesis Pass"
               checked={genesisPass}
               onChange={onGenesisPassToggle}
@@ -147,7 +139,6 @@ function LiberationConfigSection({
 // -- Progress Bar -------------------------------------------------------------
 
 function LiberationProgressBar({
-  theme,
   tracesCompleted,
   totalNeeded,
   traceNameShort,
@@ -155,7 +146,6 @@ function LiberationProgressBar({
   totalQuests,
   progressPct,
 }: {
-  theme: AppTheme;
   tracesCompleted: number;
   totalNeeded: number;
   traceNameShort: string;
@@ -173,7 +163,7 @@ function LiberationProgressBar({
           marginBottom: "8px",
         }}
       >
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>Liberation Progress</h2>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>Liberation Progress</h2>
         <div
           style={{
             fontSize: "0.75rem",
@@ -184,7 +174,7 @@ function LiberationProgressBar({
           {tracesCompleted.toLocaleString()} / {totalNeeded.toLocaleString()} {traceNameShort}
         </div>
       </div>
-      <ProgressBar pct={progressPct} theme={theme} label={`Liberation progress, ${traceNameShort.toLowerCase()}`} />
+      <ProgressBar pct={progressPct} label={`Liberation progress, ${traceNameShort.toLowerCase()}`} />
       <div
         style={{
           display: "flex",
@@ -205,14 +195,10 @@ function LiberationProgressBar({
 // -- Results Section ----------------------------------------------------------
 
 function LiberationResultsSection({
-  theme,
-  sectionPanel,
   result,
   traceName,
   traceNameShort,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
   result: CalcResult;
   traceName: string;
   traceNameShort: string;
@@ -234,8 +220,6 @@ function LiberationResultsSection({
 
   return (
     <ResultsPanel
-      theme={theme}
-      sectionPanel={sectionPanel}
       metrics={[
         { label: "Completion Date", value: never ? "Never" : formatLongDate(result.completionDate), danger: never },
         {
@@ -262,15 +246,14 @@ function LiberationResultsSection({
 
 // -- Main Component -----------------------------------------------------------
 
-export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
+export default function LiberationWorkspace() {
   const mounted = useMounted();
 
   const liberation = useLiberationState();
   const {
     characters, selectedCharName, handleCharChange,
     type, questIdx, currentTraces, genesisPass, startDate, selections,
-    setQuestIdx, setCurrentTraces, setGenesisPass, setStartDate,
-    setDifficulty, setPartySize, setCleared, resetBosses, switchType,
+    patch, patchProgress, patchSelection, resetBosses,
     bosses, quests, totalNeeded, result, tracesCompleted, progressPct,
   } = liberation;
 
@@ -286,11 +269,8 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
       return;
     }
     setShowAstra(false);
-    switchType(tab);
+    patch({ type: tab });
   };
-
-  const styles = toolStyles(theme);
-  const { inputStyle, sectionPanel } = styles;
 
   const traceName = type === "genesis" ? "Traces of Darkness" : "Determination";
   const traceNameShort = type === "genesis" ? "Traces" : "Determination";
@@ -299,23 +279,16 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
 
   return (
     <>
-      <style>{`
-        @media (max-width: 860px) {
-          .segmented-toggle-track { flex-wrap: wrap; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="tool-container">
           <ToolHeader
-            theme={theme}
             title="Liberation Tracker"
             description="Genesis, Destiny, and Astra Secondary progress with estimated completion dates."
           />
 
           <div className="fade-in" style={{ marginBottom: "1.25rem" }}>
             <SegmentedToggle
-              theme={theme}
               options={["genesis", "destiny", "destiny2", "astra"] as const}
               value={activeTab}
               labels={{
@@ -331,23 +304,20 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
           </div>
 
           {showAstra ? (
-            <AstraSection theme={theme} />
+            <AstraSection />
           ) : (
           <>
 
           {/* Character + liberation progress share one panel to keep the page
               header area short. */}
-          <div className="fade-in panel-card" style={sectionPanel}>
+          <div className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
             <CharacterSyncPanel
-              theme={theme}
               characters={characters}
               selectedCharName={selectedCharName}
               onCharChange={handleCharChange}
-              inputStyle={inputStyle}
             />
-            <PanelDivider theme={theme} />
+            <PanelDivider />
             <LiberationProgressBar
-              theme={theme}
               tracesCompleted={tracesCompleted}
               totalNeeded={totalNeeded}
               traceNameShort={traceNameShort}
@@ -358,9 +328,6 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
           </div>
 
           <LiberationConfigSection
-            theme={theme}
-            sectionPanel={sectionPanel}
-            inputStyle={inputStyle}
             type={type}
             quests={quests}
             questIdx={questIdx}
@@ -368,13 +335,13 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
             startDate={startDate}
             genesisPass={genesisPass}
             traceNameShort={traceNameShort}
-            onQuestIdxChange={setQuestIdx}
-            onCurrentTracesChange={setCurrentTraces}
-            onStartDateChange={setStartDate}
-            onGenesisPassToggle={() => setGenesisPass((p) => !p)}
+            onQuestIdxChange={(index) => patchProgress({ questIdx: index })}
+            onCurrentTracesChange={(traces) => patchProgress({ currentTraces: traces })}
+            onStartDateChange={(date) => patch({ startDate: date })}
+            onGenesisPassToggle={() => patch({ genesisPass: !genesisPass })}
           />
 
-          <section className="fade-in panel-card" style={sectionPanel}>
+          <section className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
             <div
               style={{
                 display: "flex",
@@ -383,13 +350,12 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
                 gap: "0.5rem",
               }}
             >
-              <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+              <h2 className="tool-panel-title" style={{ margin: 0 }}>
                 Boss Selection
               </h2>
 
               <div style={{ marginLeft: "auto" }}>
                 <ConfirmButton
-                  theme={theme}
                   label="Reset"
                   title="Reset boss selection?"
                   message="This clears the bosses and difficulties you've selected for this tab. Your quest progress and current traces stay."
@@ -421,11 +387,9 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
                     clearedThisWeek={sel.clearedThisWeek}
                     traces={traces}
                     resetLabel={boss.reset === "monthly" ? "month" : "week"}
-                    theme={theme}
-                    inputStyle={inputStyle}
-                    onDifficultyChange={(diffIdx) => setDifficulty(boss.name, diffIdx)}
-                    onPartySizeChange={(size) => setPartySize(boss.name, size)}
-                    onClearedChange={(cleared) => setCleared(boss.name, cleared)}
+                    onDifficultyChange={(difficultyIdx) => patchSelection(boss.name, { difficultyIdx })}
+                    onPartySizeChange={(partySize) => patchSelection(boss.name, { partySize })}
+                    onClearedChange={(clearedThisWeek) => patchSelection(boss.name, { clearedThisWeek })}
                   />
                 );
               })}
@@ -433,8 +397,6 @@ export default function LiberationWorkspace({ theme }: { theme: AppTheme }) {
           </section>
 
           <LiberationResultsSection
-            theme={theme}
-            sectionPanel={sectionPanel}
             result={result}
             traceName={traceName}
             traceNameShort={traceNameShort}

@@ -21,14 +21,12 @@ export interface DocPage {
 
 interface DocSection {
   title: string;
-  summary: string;
   pages: DocPage[];
 }
 
 export const DOC_SECTIONS: DocSection[] = [
   {
     title: "Character stats",
-    summary: "How the stat window's numbers are calculated.",
     pages: [
       {
         title: "Basic Stats",

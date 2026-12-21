@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import {
   BOOL_BUFFS, primaryStatForClass, getStatPotionTiers, statAbbrev,
@@ -8,44 +7,45 @@ import {
   type BoolBuffId, type BoolBuffEntry, type StatId, type BoolBuffIconType,
 } from "../data/buffsData";
 import { CLASS_SKILL_DATA } from "../data/classSkillData";
+import { theme, alpha } from "../../../../components/themes";
 
 // Split out of BuffsSetupStep.tsx so that file can stay component-exports-only
 // under only-export-components, since a non-component export there defeats Fast Refresh. Used by
 // BuffsSetupStep.tsx's own tile rendering and ScouterSimulatorDialog.tsx's condensed Buffs tab.
 
-export const boolTileStyle = (active: boolean, theme: AppTheme): CSSProperties => ({
+export const boolTileStyle = (active: boolean): CSSProperties => ({
   width: 52, height: 52, flexShrink: 0,
   border: `1px solid ${active ? theme.accent : theme.border}`,
   borderRadius: 8,
-  background: active ? `${theme.accent}15` : theme.bg,
+  background: active ? alpha(theme.accent, 0.08) : theme.bg,
   cursor: "pointer", padding: 0, lineHeight: 0,
   display: "flex", alignItems: "center", justifyContent: "center",
 });
 
-export const renownInputStyle = (theme: AppTheme, active: boolean): CSSProperties => ({
+export const renownInputStyle = (active: boolean): CSSProperties => ({
   width: 40, textAlign: "center",
   border: `1px solid ${active ? theme.accent : theme.border}`,
   borderRadius: 6,
-  background: active ? `${theme.accent}10` : theme.bg,
+  background: active ? alpha(theme.accent, 0.06) : theme.bg,
   color: theme.text,
   fontFamily: "inherit", fontWeight: 700, fontSize: "0.8rem",
   padding: "0.2rem", boxSizing: "border-box",
 });
 
-export const pickOneGroupStyle = (theme: AppTheme): CSSProperties => ({
+export const pickOneGroupStyle: CSSProperties = {
   position: "relative",
   display: "flex", gap: 8, flexWrap: "wrap",
   border: `1px dashed ${theme.border}`,
   borderRadius: 8, padding: "6px 6px 4px",
   marginTop: 6,
-});
+};
 
-export const pickOneLabelStyle = (theme: AppTheme): CSSProperties => ({
+export const pickOneLabelStyle: CSSProperties = {
   position: "absolute", top: -9, left: 8,
   fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase",
   letterSpacing: "0.04em", color: theme.muted,
   background: theme.bg, padding: "0 4px",
-});
+};
 
 // A couple of bool buffs swap their catalog icon for a class/stat-specific one.
 export function buffIconOverride(id: BoolBuffId, primaryStat: StatId, jobName: string): BoolBuffIconType | undefined {
@@ -61,11 +61,11 @@ export function buffSecondIconOverride(id: BoolBuffId, jobName: string): BoolBuf
   return undefined;
 }
 
-function sparklingRedStarTooltip(theme: AppTheme): ReactNode {
+function sparklingRedStarTooltip(): ReactNode {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span>Sparkling Red Star Potion</span>
-      <span style={{ color: statusText(theme, "danger"), paddingLeft: "0.6em", fontStyle: "italic" }}>cannot be used with Blue Star Potion</span>
+      <span style={{ color: statusText("danger"), paddingLeft: "0.6em", fontStyle: "italic" }}>cannot be used with Blue Star Potion</span>
       <span style={{ opacity: 0.6, color: theme.muted }}>or</span>
       <span>Advanced Boss Rush Boost Potion</span>
       <span style={{ opacity: 0.7 }}>+20% Boss DMG</span>
@@ -73,7 +73,7 @@ function sparklingRedStarTooltip(theme: AppTheme): ReactNode {
   );
 }
 
-function fishBuffTooltip(theme: AppTheme): ReactNode {
+function fishBuffTooltip(): ReactNode {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span>Tree Ornament</span>
@@ -86,7 +86,7 @@ function fishBuffTooltip(theme: AppTheme): ReactNode {
   );
 }
 
-function extremePotionMergedTooltip(theme: AppTheme, primaryStat: StatId, effect: string): ReactNode {
+function extremePotionMergedTooltip(primaryStat: StatId, effect: string): ReactNode {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span>{extremePotionLabel(primaryStat)}</span>
@@ -145,7 +145,7 @@ function withDemonAvengerHp(effect: string, id: BoolBuffId, jobName: string): st
 
 /** The Advanced Stat Potion tile's tooltip, for the Buffs step and the Scouter Simulator alike:
  *  the Tier X potion (or its pill) for each of the class's main stats, then their +30. */
-export function statPotionTooltip(theme: AppTheme, stats: StatId[]): ReactNode {
+export function statPotionTooltip(stats: StatId[]): ReactNode {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       {stats.flatMap((s) => {
@@ -172,7 +172,7 @@ function namedEffectTooltip(name: string, effect: string): ReactNode {
 
 /** A tile standing for several items with the same effect: their names joined by "or", then the
  *  effect, the same shape as fishBuffTooltip. */
-function sameEffectTooltip(theme: AppTheme, names: string[], effect: string): ReactNode {
+function sameEffectTooltip(names: string[], effect: string): ReactNode {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       {names.flatMap((name, i) => [
@@ -185,26 +185,26 @@ function sameEffectTooltip(theme: AppTheme, names: string[], effect: string): Re
 }
 
 /** The tooltips that depend on the class: which items a tile stands for, or its attack type. */
-function classTileLabel(id: BoolBuffEntry["id"], primaryStat: StatId, theme: AppTheme, jobName: string): ReactNode | undefined {
+function classTileLabel(id: BoolBuffEntry["id"], primaryStat: StatId, jobName: string): ReactNode | undefined {
   // Cider raises only ATT, so it only stands in for Tengu's Judgement on a physical class.
   if (id === "tengusJudgement") {
     const magic = CLASS_SKILL_DATA.find((c) => c.nexonJobName === jobName)?.requiredStats.includes("magicAtt") ?? false;
-    return sameEffectTooltip(theme, ["Tengu's Judgement", "Cold Winter Energy", ...(magic ? [] : ["Cider"])], magic ? "+20 Magic ATT" : "+20 ATT");
+    return sameEffectTooltip(["Tengu's Judgement", "Cold Winter Energy", ...(magic ? [] : ["Cider"])], magic ? "+20 Magic ATT" : "+20 ATT");
   }
   if (id === "heroEcho") return namedEffectTooltip(heroEchoName(jobName), "+4% ATT/Magic ATT");
   if (id === "extremePotion") {
     const att = withDemonAvengerHp(primaryStat === "int" ? "+30 Magic ATT" : "+30 ATT", id, jobName);
-    return isHurricaneClass(jobName) ? namedEffectTooltip(extremePotionLabel(primaryStat), att) : extremePotionMergedTooltip(theme, primaryStat, `${att}, +1 Attack Speed`);
+    return isHurricaneClass(jobName) ? namedEffectTooltip(extremePotionLabel(primaryStat), att) : extremePotionMergedTooltip(primaryStat, `${att}, +1 Attack Speed`);
   }
   return undefined;
 }
 
-export function boolBuffLabel(id: BoolBuffEntry["id"], primaryStat: ReturnType<typeof primaryStatForClass>, theme: AppTheme, jobName: string): ReactNode | undefined {
-  const classLabel = classTileLabel(id, primaryStat, theme, jobName);
+export function boolBuffLabel(id: BoolBuffEntry["id"], primaryStat: ReturnType<typeof primaryStatForClass>, jobName: string): ReactNode | undefined {
+  const classLabel = classTileLabel(id, primaryStat, jobName);
   if (classLabel) return classLabel;
-  if (id === "magicPotionV") return sameEffectTooltip(theme, ["Yakisoba", "Advanced Magic Potion V"], "+10 Magic ATT");
-  if (id === "sparklingRedStar") return sparklingRedStarTooltip(theme);
-  if (id === "fishBuff") return fishBuffTooltip(theme);
+  if (id === "magicPotionV") return sameEffectTooltip(["Yakisoba", "Advanced Magic Potion V"], "+10 Magic ATT");
+  if (id === "sparklingRedStar") return sparklingRedStarTooltip();
+  if (id === "fishBuff") return fishBuffTooltip();
   const effect = BUFF_EFFECTS[id];
   if (effect) return namedEffectTooltip(BOOL_BUFFS.find((b) => b.id === id)?.name ?? id, withDemonAvengerHp(effect, id, jobName));
   // Its stats as the Scouter engine applies them (genePassBoost in scouterLocal.ts).

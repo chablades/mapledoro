@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { usePerCharacterToolState } from "../usePerCharacterToolState";
 import { utcDateStr } from "../date";
 import {
@@ -14,7 +13,7 @@ import {
 
 // -- Types --------------------------------------------------------------------
 
-export interface AstraBossSelection {
+interface AstraBossSelection {
   difficultyIdx: number | null;
   partySize: number;
   clearedThisWeek: boolean;
@@ -35,12 +34,14 @@ interface AstraSavedState {
 
 // -- Helpers ------------------------------------------------------------------
 
+const UNSELECTED: AstraBossSelection = { difficultyIdx: null, partySize: 1, clearedThisWeek: false, vouchersKept: 0 };
+
 
 export function getAstraSelection(
   selections: Record<string, AstraBossSelection>,
   bossName: string,
 ): AstraBossSelection {
-  return selections[bossName] ?? { difficultyIdx: null, partySize: 1, clearedThisWeek: false, vouchersKept: 0 };
+  return selections[bossName] ?? UNSELECTED;
 }
 
 // -- Calculation --------------------------------------------------------------
@@ -267,21 +268,9 @@ function calculateAstra(
   };
 }
 
-// -- Form State ---------------------------------------------------------------
+// -- Hook ---------------------------------------------------------------------
 
-interface AstraFormState {
-  missionIdx: number;
-  currentTraces: number;
-  currentFragments: number;
-  startDate: string;
-  dailyQuestId: string;
-  daysPerWeek: number;
-  futureQuestDate: string;
-  futureQuestId: string;
-  selections: Record<string, AstraBossSelection>;
-}
-
-function defaultAstraForm(): AstraFormState {
+function defaultAstraState(): AstraSavedState {
   return {
     missionIdx: 0,
     currentTraces: 0,
@@ -291,133 +280,37 @@ function defaultAstraForm(): AstraFormState {
     daysPerWeek: 7,
     futureQuestDate: "",
     futureQuestId: "",
-    selections: {},
+    bosses: {},
   };
 }
 
-function savedToForm(saved: AstraSavedState): AstraFormState {
-  return {
-    missionIdx: saved.missionIdx,
-    currentTraces: saved.currentTraces,
-    currentFragments: saved.currentFragments,
-    startDate: saved.startDate,
-    dailyQuestId: saved.dailyQuestId,
-    daysPerWeek: saved.daysPerWeek,
-    futureQuestDate: saved.futureQuestDate,
-    futureQuestId: saved.futureQuestId,
-    selections: saved.bosses,
-  };
-}
-
-function formToSaved(form: AstraFormState): AstraSavedState {
-  return {
-    missionIdx: form.missionIdx,
-    currentTraces: form.currentTraces,
-    currentFragments: form.currentFragments,
-    startDate: form.startDate,
-    dailyQuestId: form.dailyQuestId,
-    daysPerWeek: form.daysPerWeek,
-    futureQuestDate: form.futureQuestDate,
-    futureQuestId: form.futureQuestId,
-    bosses: form.selections,
-  };
-}
-
-// -- Hook ---------------------------------------------------------------------
-
-function parseAstra(saved: AstraSavedState | null): AstraFormState {
-  return saved ? savedToForm(saved) : defaultAstraForm();
-}
+const parseAstra = (saved: AstraSavedState | null): AstraSavedState => saved ?? defaultAstraState();
+const serializeAstra = (state: AstraSavedState): AstraSavedState => state;
 
 export function useAstraState() {
-  const {
-    mounted,
-    characters,
-    selectedCharName,
-    handleCharChange,
-    state: form,
-    update: updateForm,
-  } = usePerCharacterToolState({
+  const { mounted, characters, selectedCharName, handleCharChange, state, update } = usePerCharacterToolState({
     toolKey: "astra",
     parse: parseAstra,
-    serialize: formToSaved,
+    serialize: serializeAstra,
+  });
+  const { missionIdx, currentTraces, currentFragments, startDate, dailyQuestId, daysPerWeek, futureQuestDate, futureQuestId } = state;
+  const selections = state.bosses;
+
+  /** Sets any of the plain fields. Traces are capped at what the game lets you hold. */
+  const patch = (change: Partial<Omit<AstraSavedState, "bosses">>) => update((prev) => {
+    const next = { ...prev, ...change };
+    return { ...next, currentTraces: Math.min(next.currentTraces, MAX_TRACES_CAPACITY) };
   });
 
-  const {
-    missionIdx, currentTraces, currentFragments, startDate,
-    dailyQuestId, daysPerWeek, futureQuestDate, futureQuestId, selections,
-  } = form;
+  const patchSelection = (bossName: string, change: Partial<AstraBossSelection>) => update((prev) => ({
+    ...prev,
+    bosses: { ...prev.bosses, [bossName]: { ...getAstraSelection(prev.bosses, bossName), ...change } },
+  }));
 
-  const setMissionIdx = useCallback((v: number) => updateForm((f) => ({ ...f, missionIdx: v })), [updateForm]);
-  const setCurrentTraces = useCallback((v: number) => updateForm((f) => ({ ...f, currentTraces: Math.min(v, MAX_TRACES_CAPACITY) })), [updateForm]);
-  const setCurrentFragments = useCallback((v: number) => updateForm((f) => ({ ...f, currentFragments: v })), [updateForm]);
-  const setStartDate = useCallback((v: string) => updateForm((f) => ({ ...f, startDate: v })), [updateForm]);
-  const setDailyQuestId = useCallback((v: string) => updateForm((f) => ({ ...f, dailyQuestId: v })), [updateForm]);
-  const setDaysPerWeek = useCallback((v: number) => updateForm((f) => ({ ...f, daysPerWeek: v })), [updateForm]);
-  const setFutureQuestDate = useCallback((v: string) => updateForm((f) => ({ ...f, futureQuestDate: v })), [updateForm]);
-  const setFutureQuestId = useCallback((v: string) => updateForm((f) => ({ ...f, futureQuestId: v })), [updateForm]);
-
-  const setDifficulty = useCallback(
-    (bossName: string, diffIdx: number | null) => {
-      updateForm((f) => ({
-        ...f,
-        selections: {
-          ...f.selections,
-          [bossName]: { ...getAstraSelection(f.selections, bossName), difficultyIdx: diffIdx, vouchersKept: 0 },
-        },
-      }));
-    },
-    [updateForm],
-  );
-
-  const setPartySize = useCallback(
-    (bossName: string, size: number) => {
-      updateForm((f) => ({
-        ...f,
-        selections: {
-          ...f.selections,
-          [bossName]: { ...getAstraSelection(f.selections, bossName), partySize: size },
-        },
-      }));
-    },
-    [updateForm],
-  );
-
-  const setCleared = useCallback(
-    (bossName: string, cleared: boolean) => {
-      updateForm((f) => ({
-        ...f,
-        selections: {
-          ...f.selections,
-          [bossName]: { ...getAstraSelection(f.selections, bossName), clearedThisWeek: cleared },
-        },
-      }));
-    },
-    [updateForm],
-  );
-
-  const setVouchersKept = useCallback(
-    (bossName: string, count: number) => {
-      updateForm((f) => ({
-        ...f,
-        selections: {
-          ...f.selections,
-          [bossName]: { ...getAstraSelection(f.selections, bossName), vouchersKept: count },
-        },
-      }));
-    },
-    [updateForm],
-  );
-
-  const resetBosses = useCallback(() => {
-    updateForm((f) => {
-      const next: Record<string, AstraBossSelection> = { ...f.selections };
-      for (const boss of ASTRA_BOSSES) {
-        next[boss.name] = { difficultyIdx: null, partySize: 1, clearedThisWeek: false, vouchersKept: 0 };
-      }
-      return { ...f, selections: next };
-    });
-  }, [updateForm]);
+  const resetBosses = () => update((prev) => ({
+    ...prev,
+    bosses: { ...prev.bosses, ...Object.fromEntries(ASTRA_BOSSES.map((boss) => [boss.name, UNSELECTED])) },
+  }));
 
   const result = calculateAstra(
     missionIdx, currentTraces, currentFragments, startDate,
@@ -447,18 +340,8 @@ export function useAstraState() {
     futureQuestDate,
     futureQuestId,
     selections,
-    setMissionIdx,
-    setCurrentTraces,
-    setCurrentFragments,
-    setStartDate,
-    setDailyQuestId,
-    setDaysPerWeek,
-    setFutureQuestDate,
-    setFutureQuestId,
-    setDifficulty,
-    setPartySize,
-    setCleared,
-    setVouchersKept,
+    patch,
+    patchSelection,
     resetBosses,
     result,
     tracesCompleted,

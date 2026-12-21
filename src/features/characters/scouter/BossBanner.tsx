@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { bossSplashUrl } from "../../../lib/mapleResource";
 import { BOSS_ART_POSITION, DEFAULT_ART_POSITION } from "./bossArt";
+import { theme } from "../../../components/themes";
 
 const BANNER_WIDTH = 180;
 const BANNER_HEIGHT = 64;
 
-function bannerMaskStyle(): CSSProperties {
-  return {
-    position: "absolute", inset: 0,
-    maskImage: "linear-gradient(to right, black 55%, transparent 100%)",
-    WebkitMaskImage: "linear-gradient(to right, black 55%, transparent 100%)",
-  };
-}
+const bannerMaskStyle: CSSProperties = {
+  position: "absolute", inset: 0,
+  maskImage: "linear-gradient(to right, black 55%, transparent 100%)",
+  WebkitMaskImage: "linear-gradient(to right, black 55%, transparent 100%)",
+};
 
 const bannerScrimStyle: CSSProperties = {
   position: "absolute", inset: 0,
@@ -32,8 +30,7 @@ const bannerNameStyle: CSSProperties = {
 // right edge through bannerMaskStyle rather than hard-cropped, so it blends into the row's
 // background instead of reading as a cropped rectangle. Same dual-render-with-refs fallback as
 // FallbackSpriteIcon, sized for a banner rather than a small icon.
-export default function BossBanner({ theme, boss, iconId, displayName }: {
-  theme: AppTheme; boss: string; iconId: string | undefined; displayName: string;
+export default function BossBanner({ boss, iconId, displayName }: { boss: string; iconId: string | undefined; displayName: string;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
@@ -50,7 +47,7 @@ export default function BossBanner({ theme, boss, iconId, displayName }: {
     <div style={containerStyle}>
       {iconId && (
         <div ref={wrapperRef} style={{ position: "absolute", inset: 0 }}>
-          <div style={bannerMaskStyle()}>
+          <div style={bannerMaskStyle}>
             <Image
               src={bossSplashUrl(iconId)}
               alt=""

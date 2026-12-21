@@ -8,7 +8,7 @@ results differ only in the `metrics` / `milestones` / `breakdown` / `totals` arr
 near-identical copies before; keep them as one. `CLEARED_HINT` in `copy.ts` is the single source for
 the "cleared delays, doesn't reduce" explanation, shown once under each boss grid rather than as a
 per-chip `title` (hover-only, unreachable on touch). The card grid is the global `.tool-card-grid`
-class in `globals.css`, not a workspace `<style>` block, so `AstraSection` styles correctly alone.
+class in `globals.css`, not in a workspace stylesheet, so `AstraSection` styles correctly alone.
 
 **Reset cadence (simulator correctness):**
 - **Weekly bosses** reset **Thursday 00:00 UTC**, which the simulator iterates as the reset day. The

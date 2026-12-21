@@ -1,6 +1,5 @@
 import type { StoredCharacterRecord } from "../model/charactersStore";
 import { toCharacterKey } from "../model/characterKeys";
-import { CHARACTERS_TRANSITION_MS } from "./useSetupFlowTransitions";
 
 export type DirectorySortBy = "name" | "level" | "class" | "world";
 
@@ -113,21 +112,11 @@ export function paginate<T>(items: T[], page: number, pageSize: number) {
   return { pageItems: items.slice(start, start + pageSize), pageCount, clampedPage };
 }
 
-export function getDirectoryRevealDelays(
-  fastDirectoryRevealOnce: boolean,
-  hasChampionSection: boolean,
-) {
-  if (fastDirectoryRevealOnce) {
-    return { mainDelay: 24, championDelay: 56, mulesDelay: hasChampionSection ? 88 : 56 };
-  }
-  return { mainDelay: 60, championDelay: 120, mulesDelay: hasChampionSection ? 180 : 120 };
-}
-
-export function getDirectoryRevealStyle(visible: boolean) {
+/** A directory section's entrance: each fades up a beat after the one before it (Main, then
+ *  Champions, then Mules). */
+export function getDirectoryRevealStyle(order: number) {
   return {
-    opacity: visible ? 1 : 0,
-    transform: visible ? "translateY(0)" : "translateY(10px)",
-    transition: `opacity ${CHARACTERS_TRANSITION_MS.standard}ms ease, transform ${CHARACTERS_TRANSITION_MS.standard}ms ease`,
-    pointerEvents: visible ? ("auto" as const) : ("none" as const),
+    animation: "searchCardFadeIn var(--characters-standard) ease both",
+    animationDelay: `${order * 60}ms`,
   };
 }

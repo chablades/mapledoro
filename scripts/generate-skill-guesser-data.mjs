@@ -1,10 +1,12 @@
 /*
-  Generates the obfuscated daily-puzzle payload for the Skill Guesser game.
+  Generates the obfuscated daily-puzzle payload for the Skill Guesser game. Safe to re-run on
+  every patch: days already served are frozen into puzzle-history.generated.ts first, and only
+  the days after them are rebuilt (see daily-game-history.mjs).
 
-  Usage: node scripts/generate-skill-guesser-data.mjs
+  Usage: node scripts/generate-skill-guesser-data.mjs [--lead-days=N]
 
   Sources:
-  - manifests/v270/skill.json — skill id -> name. MapleStory skill ids encode the
+  - the current manifest's skill.json — skill id -> name. MapleStory skill ids encode the
     owning job: floor(id / 10000) is the job id (e.g. 1121011 -> 112 = Hero 4th job).
     Each class's HEXA job group (x14/x20/x36) carries the origin/ascent skills and
     mastery add-on skills with their own per-skill icons, so HEXA content is
@@ -26,20 +28,29 @@
     both by known hyper suffix and by base-skill-name match.
   - A name appearing in more than one class pool is dropped from all of them.
 
-  Output: src/features/games/skill-guesser/puzzle-data.generated.ts containing a
-  base64(XOR(json)) payload of [resourceType, skillId, skillName, className]
-  tuples in daily order (resourceType: 0 = skill, 1 = hexa-skill, 2 = erda-skill),
-  so answers aren't trivially readable from the bundle.
+  Output, both in src/features/games/skill-guesser/ and both a base64(XOR(json)) payload of
+  [resourceType, skillId, skillName, className] tuples in daily order (resourceType:
+  0 = skill, 1 = hexa-skill, 2 = erda-skill), so answers aren't trivially readable from the
+  bundle:
+  - puzzle-history.generated.ts — every day already served, appended to and never rebuilt.
+  - puzzle-data.generated.ts — the days after those, rebuilt here.
 */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { arrange, encodePayload, freezeHistory, mulberry32, shuffle, unseenFirst } from "./daily-game-history.mjs";
+import { manifestFile } from "./manifest-version.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const GAME_DIR = join(ROOT, "src/features/games/skill-guesser");
 const PUZZLE_COUNT = 365;
+// Nothing served in the last REPEAT_GAP days comes back within the first REPEAT_GAP new ones.
+const REPEAT_GAP = 90;
 const SEED = 0x269;
 const XOR_KEY = "mapledoro-skill-guesser";
+// The UTC day of puzzle #1. Must match PUZZLE_CLOCK in the game's puzzles.ts.
+const EPOCH_UTC_MS = Date.UTC(2026, 5, 11);
 
 // ── Class -> job-id prefixes (1st/2nd/3rd/4th job + HEXA add-on group) ──────
 
@@ -78,6 +89,7 @@ const CLASS_JOB_PREFIXES = {
   "Blaster": [3700, 3710, 3711, 3712, 3714],
   "Demon Slayer": [3100, 3110, 3111, 3112, 3114],
   "Demon Avenger": [3101, 3120, 3121, 3122, 3124],
+  "Lethe": [19200, 19210, 19211, 19212, 19214],
   "Kaiser": [6100, 6110, 6111, 6112, 6114],
   "Angelic Buster": [6500, 6510, 6511, 6512, 6514],
   "Cadena": [6400, 6410, 6411, 6412, 6414],
@@ -133,30 +145,9 @@ const HYPER_SUFFIXES = new Set([
   "Fury", "Boost",
 ]);
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle(arr, rng) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 // ── Load sources ────────────────────────────────────────────────────────────
 
-const skillManifest = JSON.parse(readFileSync(join(ROOT, "manifests/v270/skill.json"), "utf8")).entries;
+const skillManifest = JSON.parse(readFileSync(join(ROOT, manifestFile("skill.json")), "utf8")).entries;
 
 const classesTs = readFileSync(join(ROOT, "src/features/games/skill-guesser/classes.ts"), "utf8");
 const answerPool = new Set([...classesTs.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]));
@@ -182,6 +173,12 @@ function parseHexaClassSkills() {
     const hexaName = block.match(/className: "([^"]+)"/)?.[1];
     if (!hexaName) continue;
     const className = HEXA_CLASS_NAME_MAP[hexaName] ?? hexaName;
+    // A class the game has not added yet (no job ids here, no entry in classes.ts) is left out
+    // rather than blocking the patch's regeneration. A class it does know must match by name.
+    if (!answerPool.has(className) && !(className in CLASS_JOB_PREFIXES)) {
+      console.warn(`WARNING: ${className} is not in the game yet (add it to CLASS_JOB_PREFIXES and classes.ts); skipped`);
+      continue;
+    }
     if (!answerPool.has(className)) throw new Error(`hexa class "${hexaName}" not in answer pool`);
     const originAscent = [];
     for (const role of ["origin", "ascent"]) {
@@ -286,11 +283,24 @@ for (const [cls, { originAscent }] of hexaClassSkills) {
   }
 }
 
-// ── Select PUZZLE_COUNT entries, balanced across classes ────────────────────
+// ── Freeze the days already served, then pick the days after them ──────────
 
-const rng = mulberry32(SEED);
+const frozen = freezeHistory({
+  game: "Mapledle",
+  epochUtcMs: EPOCH_UTC_MS,
+  xorKey: XOR_KEY,
+  history: { path: join(GAME_DIR, "puzzle-history.generated.ts"), exportName: "SKILL_GUESSER_PUZZLE_HISTORY", script: "generate-skill-guesser-data.mjs" },
+  current: { path: join(GAME_DIR, "puzzle-data.generated.ts"), exportName: "SKILL_GUESSER_PUZZLE_DATA" },
+});
+const keyOf = (e) => `${e.type}:${e.id}`;
+const frozenKeys = frozen.map(([type, id]) => `${type}:${id}`);
+const seenKeys = new Set(frozenKeys);
+
+// Seeded by how many days are frozen, so a re-run on the same day deals the same list.
+const rng = mulberry32(SEED + frozen.length);
 const classOrder = shuffle([...pools.keys()], rng);
-for (const pool of pools.values()) shuffle(pool, rng);
+// Balanced across classes, taking each class's never-served skills first.
+for (const [cls, pool] of pools) pools.set(cls, unseenFirst(shuffle(pool, rng), seenKeys, keyOf));
 
 const picks = [];
 for (let round = 0; picks.length < PUZZLE_COUNT; round++) {
@@ -306,35 +316,27 @@ for (let round = 0; picks.length < PUZZLE_COUNT; round++) {
   if (!added) break;
 }
 
-shuffle(picks, rng);
-// Spread out same-class neighbors so consecutive days differ.
-for (let i = 1; i < picks.length; i++) {
-  if (picks[i].className !== picks[i - 1].className) continue;
-  for (let j = i + 1; j < picks.length; j++) {
-    if (picks[j].className !== picks[i - 1].className) {
-      [picks[i], picks[j]] = [picks[j], picks[i]];
-      break;
-    }
-  }
-}
+arrange(shuffle(picks, rng), {
+  groupOf: (e) => e.className,
+  keyOf,
+  recentKeys: new Set(frozenKeys.slice(-REPEAT_GAP)),
+  gap: REPEAT_GAP,
+});
 
-// ── Emit ────────────────────────────────────────────────────────────────────
+// ── Emit ───────────────────────────────────────────────────────────────────
 
-const payload = JSON.stringify(picks.map((e) => [e.type, e.id, e.name, e.className]));
-const bytes = Buffer.from(payload, "utf8");
-for (let i = 0; i < bytes.length; i++) bytes[i] ^= XOR_KEY.charCodeAt(i % XOR_KEY.length);
-
-const outPath = join(ROOT, "src/features/games/skill-guesser/puzzle-data.generated.ts");
+const outPath = join(GAME_DIR, "puzzle-data.generated.ts");
 writeFileSync(
   outPath,
   `// AUTO-GENERATED by scripts/generate-skill-guesser-data.mjs — do not edit.\n` +
     `// base64(XOR(json)) payload of [resourceType, skillId, skillName, className]\n` +
-    `// tuples in daily order; decoded by puzzles.ts. Obfuscated so the answer\n` +
-    `// isn't trivially readable from the bundle or devtools.\n` +
-    `export const SKILL_GUESSER_PUZZLE_DATA =\n  "${bytes.toString("base64")}";\n`,
+    `// tuples in daily order, for the days after puzzle-history.generated.ts;\n` +
+    `// decoded by puzzles.ts. Obfuscated so the answer isn't trivially readable\n` +
+    `// from the bundle or devtools.\n` +
+    `export const SKILL_GUESSER_PUZZLE_DATA =\n  "${encodePayload(picks.map((e) => [e.type, e.id, e.name, e.className]), XOR_KEY)}";\n`,
 );
 
 const counts = picks.reduce((m, e) => m.set(e.className, (m.get(e.className) ?? 0) + 1), new Map());
-console.log(`wrote ${picks.length} puzzles to ${outPath}`);
+console.log(`wrote ${picks.length} puzzles to ${outPath} (${picks.filter((e) => !seenKeys.has(keyOf(e))).length} never served before)`);
 console.log("pool sizes:", [...pools.entries()].map(([c, p]) => `${c}: ${p.length}`).join(", "));
 console.log("picked per class:", [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c}: ${n}`).join(", "));

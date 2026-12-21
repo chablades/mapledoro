@@ -88,7 +88,7 @@ export const BOSSES: Boss[] = [
   { name: "Bellona (Hard)", icon: icon("41"), meso: 4135000000, maxParty: 3, shared: ["Bellona (Easy)", "Bellona (Normal)"] },
   { name: "Jupiter (Normal)", icon: icon("38"), meso: 2965000000, maxParty: 3, shared: ["Jupiter (Hard)"] },
   { name: "Jupiter (Hard)", icon: icon("38"), meso: 5953000000, maxParty: 3, shared: ["Jupiter (Normal)"] },
-  // Monthly boss. Keep last so its rows stay contiguous for the XLSX top-14 formula.
+  // Monthly boss.
   { name: "Black Mage (Hard)", icon: icon("25"), meso: 4500000000, monthly: true, shared: ["Black Mage (Extreme)"] },
   { name: "Black Mage (Extreme)", icon: icon("25"), meso: 18000000000, monthly: true, shared: ["Black Mage (Hard)"] },
 ];

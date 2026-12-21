@@ -2,12 +2,12 @@
 
 import { useId, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import { alpha, type AppTheme } from "../../../components/themes";
+import { alpha, theme } from "../../../components/themes";
 import { ToolNumberInput } from "../shared-ui";
 
 /** The shape both Liberation and Astra bosses share. Astra difficulties add a
  *  voucher marker; Liberation bosses add a monthly reset. */
-export interface BossCardDifficulty {
+interface BossCardDifficulty {
   label: string;
   traces: number;
   hasVoucher?: boolean;
@@ -37,14 +37,6 @@ const affixStyle: CSSProperties = { fontSize: "0.75rem", fontWeight: 700 };
 
 /** Difficulty pill. `accent` is a fill, never ink: the label takes `accentText`
  *  on the soft tint so it stays readable in both color modes. */
-function pillStyle(theme: AppTheme, active: boolean): CSSProperties {
-  return {
-    color: active ? theme.accentText : theme.muted,
-    background: active ? theme.accentSoft : "transparent",
-    border: active ? "none" : `1px solid ${theme.border}`,
-  };
-}
-
 export function BossCard({
   name,
   icon,
@@ -55,8 +47,6 @@ export function BossCard({
   clearedThisWeek,
   traces,
   resetLabel,
-  theme,
-  inputStyle,
   onDifficultyChange,
   onPartySizeChange,
   onClearedChange,
@@ -71,8 +61,6 @@ export function BossCard({
   clearedThisWeek: boolean;
   traces: number;
   resetLabel: "week" | "month";
-  theme: AppTheme;
-  inputStyle: CSSProperties;
   onDifficultyChange: (diffIdx: number | null) => void;
   onPartySizeChange: (size: number) => void;
   onClearedChange: (cleared: boolean) => void;
@@ -121,7 +109,6 @@ export function BossCard({
             className="btn-reset pill-btn"
             aria-pressed={difficultyIdx === di}
             onClick={() => onDifficultyChange(difficultyIdx === di ? null : di)}
-            style={pillStyle(theme, difficultyIdx === di)}
           >
             {diff.label} ({diff.traces}){diff.hasVoucher && " ★"}
           </button>
@@ -139,7 +126,7 @@ export function BossCard({
             value={partySize}
             disabled={!isActive}
             onCommit={onPartySizeChange}
-            style={{ ...inputStyle, width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: isActive ? "text" : "not-allowed" }}
+            style={{ width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: isActive ? "text" : "not-allowed" }}
           />
         </div>
 
@@ -149,12 +136,6 @@ export function BossCard({
           disabled={!isActive}
           aria-pressed={cleared}
           onClick={() => onClearedChange(!clearedThisWeek)}
-          style={{
-            cursor: isActive ? "pointer" : "not-allowed",
-            color: cleared ? theme.accentText : theme.muted,
-            background: cleared ? theme.accentSoft : "transparent",
-            border: `1px solid ${cleared ? alpha(theme.accent, 0.27) : theme.border}`,
-          }}
         >
           {cleared ? "Cleared" : "Not cleared"}
         </button>

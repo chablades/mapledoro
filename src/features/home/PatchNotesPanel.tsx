@@ -2,9 +2,9 @@
 
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import Panel from "../../components/Panel";
-import type { AppTheme } from "../../components/themes";
 import { FALLBACK_PATCH_NOTES } from "./patchNotesFallback";
 import { getPatchNotesSnapshot, subscribePatchNotes } from "./patchNotesStore";
+import { theme } from "../../components/themes";
 
 const PATCH_DISPLAY_LIMIT = 3;
 const PATCH_FILTERS = ["All", "MAINTENANCE", "SALE", "UPDATE", "EVENTS", "COMMUNITY"] as const;
@@ -21,7 +21,7 @@ const filterBtnBase: CSSProperties = {
   transition: "background 0.15s, color 0.15s",
 };
 
-export default function PatchNotesPanel({ theme }: { theme: AppTheme }) {
+export default function PatchNotesPanel() {
   const patchNotes = useSyncExternalStore(subscribePatchNotes, getPatchNotesSnapshot, () => FALLBACK_PATCH_NOTES);
   const [patchFilter, setPatchFilter] = useState<PatchFilter>("All");
   const [patchExpanded, setPatchExpanded] = useState(false);
@@ -74,7 +74,7 @@ export default function PatchNotesPanel({ theme }: { theme: AppTheme }) {
     transition: "background 0.15s",
   };
   return (
-    <Panel theme={theme}>
+    <Panel>
       <div
         style={{
           padding: "0.9rem 1.25rem 0.5rem",

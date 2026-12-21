@@ -1,7 +1,6 @@
 // Dev-only preview drill for the Scouter figure's UI states, letting a developer eyeball every
 // status and tooltip variant without triggering each one for real (a failed data load is awkward
-// to reproduce on demand). This is throwaway visual-QA tooling, not a permanent feature. Every entry point is behind NODE_ENV,
-// the same convention as wipeTripwire.ts's __mapledoroTestTripwire drill.
+// to reproduce on demand). This is throwaway visual-QA tooling, not a permanent feature. Every entry point is behind NODE_ENV.
 
 import type { ScouterFigureStatus } from "./useScouterResult";
 

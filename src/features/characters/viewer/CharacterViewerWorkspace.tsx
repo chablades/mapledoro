@@ -8,18 +8,17 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import type { AppTheme } from "../../../components/themes";
 import { readCharactersStore, selectCharacterByIgn, type CharacterExportWorldData, type StoredCharacterRecord } from "../model/charactersStore";
 import type { NormalizedCharacterData } from "../model/types";
 import { readCharacterFile, readCharacterQrData, type CharacterFileResult, type QrSource } from "../share/readCharacterFile";
 import { stashPendingImport } from "../share/pendingImport";
 import { ScouterWorldContext } from "../scouter/scouterWorldContext";
 import type { ScouterPayloadContext } from "../scouter/scouterApi";
-import { getCharacterSetupFlowStyles } from "../tabs/CharacterSetupFlow.styles";
 import { fetchFreshCharacter } from "../tabs/useAutoRefresh";
 import { panelCardStyle } from "../tabs/components/uiStyles";
 import CharacterProfileOverviewScreen, { type ProfileScreenActions, type ProfileScreenModel } from "../tabs/screens/CharacterProfileOverviewScreen";
-import ViewerChooseCard, { viewerChooseStyles } from "./ViewerChooseCard";
+import ViewerChooseCard from "./ViewerChooseCard";
+import "../tabs/CharacterSetupFlow.css";
 import ViewerProfileCard from "./ViewerProfileCard";
 
 type ViewState =
@@ -72,10 +71,10 @@ const viewerProfileActions: ProfileScreenActions = {
 };
 
 const viewerProfileSetup: ProfileScreenModel["setup"] = {
-  isUiLocked: false, isDeleteTransitioning: false, lastActiveBookmarkId: null, lastActiveBookmarkSubView: null,
+  lastActiveBookmarkId: null, lastActiveBookmarkSubView: null,
 };
 
-export default function CharacterViewerWorkspace({ theme }: { theme: AppTheme }) {
+export default function CharacterViewerWorkspace() {
   const router = useRouter();
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => null);
   const linkData = hash && hash.length > 1 ? hash.slice(1) : null;
@@ -138,14 +137,11 @@ export default function CharacterViewerWorkspace({ theme }: { theme: AppTheme })
 
   return (
     <>
-      <style>{getCharacterSetupFlowStyles(theme)}</style>
-      <style>{viewerChooseStyles}</style>
       <main className="characters-main" style={{ flex: 1, position: "relative" }}>
         {shown && scouterContext ? (
           <div className="fade-in characters-content setup-active">
             <div className="search-pane">
               <ViewerProfileCard
-                theme={theme}
                 character={shown}
                 existsInDirectory={existsInDirectory}
                 fromQr={viewing?.qrSource !== undefined}
@@ -154,12 +150,12 @@ export default function CharacterViewerWorkspace({ theme }: { theme: AppTheme })
               />
             </div>
             <div className="preview-pane">
-              <aside className="character-search-panel setup-panel setup-panel-visible" style={{ ...panelCardStyle(theme, "0"), position: "relative" }}>
+              <aside className="character-search-panel setup-panel setup-panel-visible" style={{ ...panelCardStyle("0"), position: "relative" }}>
                 <div className="setup-step-content initial-reveal-fade">
                   <ScouterWorldContext value={scouterContext}>
                     <CharacterProfileOverviewScreen
                       key={shown.characterName}
-                      model={{ theme, profile: { confirmedCharacter: shown }, setup: viewerProfileSetup }}
+                      model={{ profile: { confirmedCharacter: shown }, setup: viewerProfileSetup }}
                       actions={viewerProfileActions}
                     />
                   </ScouterWorldContext>
@@ -170,10 +166,9 @@ export default function CharacterViewerWorkspace({ theme }: { theme: AppTheme })
         ) : (
           <div className="fade-in characters-content">
             <div className="search-pane">
-              <section className="character-search-panel search-card search-fade-in" style={panelCardStyle(theme, "1.5rem")}>
+              <section className="character-search-panel search-card search-fade-in" style={panelCardStyle("1.5rem")}>
                 {hash !== null && (
                   <ViewerChooseCard
-                    theme={theme}
                     reading={reading}
                     error={view.status === "error" ? view.message : null}
                     onFile={(file) => void handleFile(file)}

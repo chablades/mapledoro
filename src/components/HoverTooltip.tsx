@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { AppTheme } from "./themes";
 import { MODAL_OPENED_EVENT } from "./ModalShell";
+import { theme } from "./themes";
 
 const EDGE_MARGIN = 8;
 const GAP = 6;
@@ -21,9 +21,8 @@ function isHoverCapable(): boolean {
  * CharacterSetupFlow.styles.ts) silently clips an absolutely-positioned bubble. InfoTooltip.tsx
  * hit the same class of bug earlier and uses the same fix.
  */
-export default function HoverTooltip({ label, theme, style, className, children }: {
+export default function HoverTooltip({ label, style, className, children }: {
   label: ReactNode;
-  theme: AppTheme;
   style?: CSSProperties;
   className?: string;
   children: ReactNode;

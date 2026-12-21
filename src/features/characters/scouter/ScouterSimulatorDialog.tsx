@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import ModalShell from "../../../components/ModalShell";
-import { dialogBtnColors, dialogPrimaryBtnColors, type AppTheme } from "../../../components/themes";
+import { theme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import HoverTooltip from "../../../components/HoverTooltip";
 import { ItemIcon } from "../../../components/ResourceImage";
@@ -40,6 +40,7 @@ import type { ScouterErrorReason } from "./scouterResult";
 import type { ScouterSimulatorApplyResult } from "./useScouterSimulator";
 import { useScouterSimulatorDraft, type InfoDraft, type ScouterSimulatorDraft, type SimulatorTab } from "./useScouterSimulatorDraft";
 import { hexaCoreFields } from "./hexaSimulatorFields";
+import "./ScouterSimulatorDialog.css";
 
 // Same copy this codebase already uses for the real result's failure states (ScouterFigure.tsx/
 // CharacterProfileOverviewScreen.tsx), kept as a small local copy rather than a shared export,
@@ -78,15 +79,11 @@ const MAX_CHARACTER_LEVEL = 300;
 // with real headroom over the current achievable max.
 const ARCANE_AND_SACRED_FORCE_MAX = 1750;
 
-function sectionLabelStyle(theme: AppTheme): CSSProperties {
-  return { margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted };
-}
+const sectionLabelStyle: CSSProperties = { margin: "0 0 0.5rem", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: theme.muted };
 
 // The same divider sectionLabelStyle in StatsSetupStep.tsx uses under Combat Stats and
 // Symbols. Only the Input tab mirrors that step closely enough to want it.
-function dividedSectionLabelStyle(theme: AppTheme): CSSProperties {
-  return { ...sectionLabelStyle(theme), paddingBottom: "0.25rem", borderBottom: `1px solid ${theme.border}` };
-}
+const dividedSectionLabelStyle: CSSProperties = { ...sectionLabelStyle, paddingBottom: "0.25rem", borderBottom: `1px solid ${theme.border}` };
 
 // Overrides tool-field-label's default sizing for the Level/Arcane Force/Sacred Power row.
 // Those 3 fields share a fixed 3-column grid down to mobile widths, where the class's
@@ -94,7 +91,7 @@ function dividedSectionLabelStyle(theme: AppTheme): CSSProperties {
 const levelRowLabelStyle: CSSProperties = { margin: "0 0 4px", fontSize: "0.75rem", fontWeight: 800, textTransform: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
 // Renders both the full and abbreviated label text and lets a container query (scoped to
-// .scouter-sim-level-grid, see the <style> block below) pick which one shows. It reacts to
+// .scouter-sim-level-grid, see ScouterSimulatorDialog.css) pick which one shows. It reacts to
 // the grid column's rendered width rather than a viewport breakpoint, so it abbreviates only
 // once the column is too narrow for the full text, not on screen size alone.
 function LevelRowLabel({ full, short }: { full: string; short: string }) {
@@ -122,9 +119,7 @@ const inputNoticeBoxStyle: CSSProperties = {
 // BuffsSetupStep.tsx's own maxWidth: 520 container, which wraps at the same row width. This
 // popup is wider at 700px, so without a matching cap here rows would fit more than 8 tiles
 // and read as differently shaped from the real setup step.
-function tileRowStyle(): CSSProperties {
-  return { display: "flex", gap: 8, flexWrap: "wrap", maxWidth: 480 };
-}
+const tileRowStyle: CSSProperties = { display: "flex", gap: 8, flexWrap: "wrap", maxWidth: 480 };
 
 // ── Buffs tab ────────────────────────────────────────────────────────────────
 
@@ -136,8 +131,7 @@ function tileRowStyle(): CSSProperties {
 const UNGROUPED_BUFFS = BOOL_BUFFS.filter((b) => !b.group && b.id !== "extremeGreenPotion");
 const STAT_POTION_INSERT_IDX = UNGROUPED_BUFFS.findIndex((b) => b.id === "sparklingRedStar") + 1;
 
-function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
-  theme: AppTheme; draft: BuffsDraft; onChange: (next: BuffsDraft) => void; primaryStat: ReturnType<typeof primaryStatForClass>; jobName: string;
+function BuffsTab({ draft, onChange, primaryStat, jobName, level }: { draft: BuffsDraft; onChange: (next: BuffsDraft) => void; primaryStat: ReturnType<typeof primaryStatForClass>; jobName: string;
   /** The simulation's level, for Maxed Symbols' warning on symbols above it. */
   level: number;
 }) {
@@ -159,40 +153,38 @@ function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
       entry={b}
       active={draft.bools[b.id] ?? false}
       onToggle={() => toggleBool(b.id)}
-      theme={theme}
       iconOverride={buffIconOverride(b.id, primaryStat, jobName)}
       secondIconOverride={buffSecondIconOverride(b.id, jobName)}
-      label={boolBuffLabel(b.id, primaryStat, theme, jobName)}
+      label={boolBuffLabel(b.id, primaryStat, jobName)}
     />
   );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
       <div>
-        <p style={sectionLabelStyle(theme)}>Guild Buffs</p>
-        <div style={tileRowStyle()}>
+        <p style={sectionLabelStyle}>Guild Buffs</p>
+        <div style={tileRowStyle}>
           {GUILD_BUFFS.map((b) => (
             <LeveledIconTile
               key={b.id}
-              icon={<BuffIconImage icon={{ kind: "skill", id: b.skillId }} name={b.name} theme={theme} size={32} />}
+              icon={<BuffIconImage icon={{ kind: "skill", id: b.skillId }} name={b.name} size={32} />}
               name={b.name}
               level={draft.guild[b.id] ?? ""}
               max={GUILD_BUFF_MAX}
               onLevel={(v) => setGuild(b.id, v)}
-              theme={theme}
             />
           ))}
         </div>
       </div>
 
       <div>
-        <p style={sectionLabelStyle(theme)}>Buffs</p>
-        <div style={tileRowStyle()}>
+        <p style={sectionLabelStyle}>Buffs</p>
+        <div style={tileRowStyle}>
           {UNGROUPED_BUFFS.slice(0, STAT_POTION_INSERT_IDX).map(renderBuffTile)}
-          <HoverTooltip theme={theme} label={statPotionTooltip(theme, classMainStats.length > 0 ? classMainStats : [primaryStat])}>
-            <button type="button" onClick={toggleStatPotion} aria-label="Advanced Stat Potion (Tier X)" aria-pressed={statPotionTier > 0} style={boolTileStyle(statPotionTier > 0, theme)}>
+          <HoverTooltip label={statPotionTooltip(classMainStats.length > 0 ? classMainStats : [primaryStat])}>
+            <button type="button" onClick={toggleStatPotion} aria-label="Advanced Stat Potion (Tier X)" aria-pressed={statPotionTier > 0} style={boolTileStyle(statPotionTier > 0)}>
               <div style={{ opacity: statPotionTier > 0 ? 1 : 0.32, filter: statPotionTier > 0 ? "none" : "grayscale(1)", lineHeight: 0 }}>
-                <BuffIconImage icon={{ kind: "item", id: statTier10.itemId }} name={statTier10.name} theme={theme} size={32} />
+                <BuffIconImage icon={{ kind: "item", id: statTier10.itemId }} name={statTier10.name} size={32} />
               </div>
             </button>
           </HoverTooltip>
@@ -206,8 +198,8 @@ function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
         // dashed border trailing past the last tile. A plain flex div with no explicit width
         // is block-level and fills its parent. The real setup step's narrower 520px column
         // mostly hides this; this popup's wider body makes it obvious.
-        <div key={groupId} style={{ ...pickOneGroupStyle(theme), width: "fit-content" }}>
-          <span style={pickOneLabelStyle(theme)}>pick one</span>
+        <div key={groupId} style={{ ...pickOneGroupStyle, width: "fit-content" }}>
+          <span style={pickOneLabelStyle}>pick one</span>
           {/* react-doctor-disable-next-line js-combine-iterations -- BOOL_BUFFS is a small fixed roster, extra pass is negligible per the rule's own FP criteria */}
           {BOOL_BUFFS.filter((b) => groupSet.has(b.id) && buffShownForClass(b, usesMagicAtt)).map(renderBuffTile)}
         </div>
@@ -216,17 +208,17 @@ function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
       {/* Never for a legacy class, who can't have Sacred Symbols. */}
       {!classData?.isLegacy && (
         <div>
-          <p style={sectionLabelStyle(theme)}>Maxed Symbols</p>
-          <MaxedSymbolTiles theme={theme} characterLevel={level} selected={draft.symbols} onToggle={(area) => onChange({ ...draft, symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
+          <p style={sectionLabelStyle}>Maxed Symbols</p>
+          <MaxedSymbolTiles characterLevel={level} selected={draft.symbols} onToggle={(area) => onChange({ ...draft, symbols: { ...draft.symbols, [area]: !draft.symbols[area] } })} />
         </div>
       )}
       <div>
-        <p style={sectionLabelStyle(theme)}>Champion&apos;s Renown</p>
+        <p style={sectionLabelStyle}>Champion&apos;s Renown</p>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ opacity: 1, lineHeight: 0, flexShrink: 0 }}>
-            <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" theme={theme} size={32} />
+            <BuffIconImage icon={{ kind: "skill", id: RENOWN_SKILL_ID }} name="Champion's Renown" size={32} />
           </div>
-          <div style={tileRowStyle()}>
+          <div style={tileRowStyle}>
             {RENOWN_STATS.map((r) => (
               <RenownCol
                 key={r.id}
@@ -234,7 +226,6 @@ function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
                 fullLabel={r.label}
                 value={draft.renown[r.id] ?? ""}
                 onChange={(v) => setRenown(r.id, sanitizeRenownLevel(v))}
-                theme={theme}
               />
             ))}
           </div>
@@ -244,19 +235,12 @@ function BuffsTab({ theme, draft, onChange, primaryStat, jobName, level }: {
   );
 }
 
-const hexaSectionBtnStyle: CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: 0,
-  cursor: "pointer",
-};
-
 /** Small text-only "Reset" link, same look as HexaSection's own Max All/Clear. Used next to
  *  the Level/Arc. Force/Sac. Power row and next to the tab switcher, where it resets whichever
  *  tab is active, so every group of simulated fields has one way back to real values. */
-function ResetLink({ theme, onReset, label = "Reset" }: { theme: AppTheme; onReset: () => void; label?: string }) {
+function ResetLink({ onReset, label = "Reset" }: { onReset: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onReset} style={{ ...hexaSectionBtnStyle, color: theme.muted }}>
+    <button type="button" className="section-btn section-btn-tight" onClick={onReset}>
       {label}
     </button>
   );
@@ -264,16 +248,14 @@ function ResetLink({ theme, onReset, label = "Reset" }: { theme: AppTheme; onRes
 
 // ── HEXA tab ─────────────────────────────────────────────────────────────────
 
-function HexaSection({ theme, label, fields, hexaCores, onChange }: {
-  theme: AppTheme; label: string; fields: { field: SimulatorHexaCoreField; label: string; name: string; iconId: string; iconUrl?: string }[];
+function HexaSection({ label, fields, hexaCores, onChange }: { label: string; fields: { field: SimulatorHexaCoreField; label: string; name: string; iconId: string; iconUrl?: string }[];
   hexaCores: Record<SimulatorHexaCoreField, number>; onChange: (field: SimulatorHexaCoreField, value: number) => void;
 }) {
   return (
     <div>
       <SectionLabel
-        theme={theme}
         label={label}
-        btnStyle={hexaSectionBtnStyle}
+        tight
         onMaxAll={() => fields.forEach(({ field }) => onChange(field, SIMULATOR_HEXA_CORE_MAX))}
         onClear={() => fields.forEach(({ field }) => onChange(field, HEXA_CORE_MIN[field] ?? 0))}
       />
@@ -284,13 +266,12 @@ function HexaSection({ theme, label, fields, hexaCores, onChange }: {
         {fields.map(({ field, name, iconId, iconUrl }) => (
           <LeveledIconTile
             key={field}
-            icon={<SkillIcon iconId={iconId} iconUrl={iconUrl} name={name} theme={theme} size={32} />}
+            icon={<SkillIcon iconId={iconId} iconUrl={iconUrl} name={name} size={32} />}
             name={name}
             level={String(hexaCores[field])}
             min={HEXA_CORE_MIN[field] ?? 0}
             max={SIMULATOR_HEXA_CORE_MAX}
             onLevel={(v) => onChange(field, Math.max(HEXA_CORE_MIN[field] ?? 0, Math.min(SIMULATOR_HEXA_CORE_MAX, Number.parseInt(v, 10) || 0)))}
-            theme={theme}
           />
         ))}
       </div>
@@ -302,7 +283,7 @@ function HexaSection({ theme, label, fields, hexaCores, onChange }: {
 // gets real HEXA numbers back. But simulating HEXA below the level it unlocks at is a "what if
 // I were also higher level" combination rather than a straightforward one, so it requires the
 // Level row bumped to 260+ first instead of showing right away.
-function HexaLockedMessage({ theme }: { theme: AppTheme }) {
+function HexaLockedMessage() {
   return (
     <p style={{ margin: 0, fontSize: "0.85rem", color: theme.muted, fontWeight: 700, textAlign: "center", padding: "1.5rem 0" }}>
       HEXA Matrix unlocks at level 260. Set the Level row above to 260 or higher to simulate it.
@@ -310,8 +291,7 @@ function HexaLockedMessage({ theme }: { theme: AppTheme }) {
   );
 }
 
-function HexaTab({ theme, classDef, hexaCores, onChange }: {
-  theme: AppTheme; classDef: HexaClassDef | null; hexaCores: Record<SimulatorHexaCoreField, number>; onChange: (field: SimulatorHexaCoreField, value: number) => void;
+function HexaTab({ classDef, hexaCores, onChange }: { classDef: HexaClassDef | null; hexaCores: Record<SimulatorHexaCoreField, number>; onChange: (field: SimulatorHexaCoreField, value: number) => void;
 }) {
   const all = hexaCoreFields(classDef);
   /* oxlint-disable-next-line lucid/no-repeated-search */ /* react-doctor-disable-next-line js-set-map-lookups -- all is a fixed 13-entry HEXA core list, fields is 1-4 entries; a Set would cost more to build than the plain .includes scan. */
@@ -321,10 +301,10 @@ function HexaTab({ theme, classDef, hexaCores, onChange }: {
   // whose fixed columns can't hold a 4-wide row on narrow viewports.
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-      <HexaSection theme={theme} label="Skill Nodes" fields={byField(["skillCore1", "skillCore2", "skillCore3"])} hexaCores={hexaCores} onChange={onChange} />
-      <HexaSection theme={theme} label="Mastery" fields={byField(["masteryCore1", "masteryCore2", "masteryCore3", "masteryCore4"])} hexaCores={hexaCores} onChange={onChange} />
-      <HexaSection theme={theme} label="Enhancement" fields={byField(["reinCore1", "reinCore2", "reinCore3", "reinCore4"])} hexaCores={hexaCores} onChange={onChange} />
-      <HexaSection theme={theme} label="Common" fields={byField(["generalCore2", "generalCore3"])} hexaCores={hexaCores} onChange={onChange} />
+      <HexaSection label="Skill Nodes" fields={byField(["skillCore1", "skillCore2", "skillCore3"])} hexaCores={hexaCores} onChange={onChange} />
+      <HexaSection label="Mastery" fields={byField(["masteryCore1", "masteryCore2", "masteryCore3", "masteryCore4"])} hexaCores={hexaCores} onChange={onChange} />
+      <HexaSection label="Enhancement" fields={byField(["reinCore1", "reinCore2", "reinCore3", "reinCore4"])} hexaCores={hexaCores} onChange={onChange} />
+      <HexaSection label="Common" fields={byField(["generalCore2", "generalCore3"])} hexaCores={hexaCores} onChange={onChange} />
     </div>
   );
 }
@@ -337,25 +317,23 @@ function HexaTab({ theme, classDef, hexaCores, onChange }: {
 const SIMULATOR_SINGLE_LINK_SKILLS = SIMULATOR_LINK_SKILLS.filter((s) => s.maxLevel === 3);
 const SIMULATOR_MULTI_LINK_SKILLS = SIMULATOR_LINK_SKILLS.filter((s) => s.maxLevel > 3);
 
-function LinkSkillsTab({ theme, linkSkills, onChange }: {
-  theme: AppTheme; linkSkills: Record<LinkSkillId, number>; onChange: (id: LinkSkillId, value: number) => void;
+function LinkSkillsTab({ linkSkills, onChange }: { linkSkills: Record<LinkSkillId, number>; onChange: (id: LinkSkillId, value: number) => void;
 }) {
   const handleUpdate = (id: LinkSkillId, val: string) => onChange(id, Number.parseInt(val, 10) || 0);
   return (
     <div className="scouter-sim-link-skills-root">
       <SectionLabel
-        theme={theme}
         label="Link Skills"
-        btnStyle={hexaSectionBtnStyle}
+        tight
         onMaxAll={() => SIMULATOR_LINK_SKILLS.forEach((s) => onChange(s.id, s.maxLevel))}
         onClear={() => SIMULATOR_LINK_SKILLS.forEach((s) => onChange(s.id, 0))}
       />
       <div className="scouter-sim-link-skills-grid" style={{ display: "grid", gap: "0.5rem" }}>
         {SIMULATOR_SINGLE_LINK_SKILLS.map((skill) => (
-          <LinkSkillRow key={skill.id} skill={skill} value={String(linkSkills[skill.id])} onUpdate={handleUpdate} theme={theme} />
+          <LinkSkillRow key={skill.id} skill={skill} value={String(linkSkills[skill.id])} onUpdate={handleUpdate} />
         ))}
         {SIMULATOR_MULTI_LINK_SKILLS.map((skill) => (
-          <LinkSkillRow key={skill.id} skill={skill} value={String(linkSkills[skill.id])} onUpdate={handleUpdate} theme={theme} fullWidth />
+          <LinkSkillRow key={skill.id} skill={skill} value={String(linkSkills[skill.id])} onUpdate={handleUpdate} fullWidth />
         ))}
       </div>
     </div>
@@ -372,14 +350,13 @@ function ozRingRows(weaponJumpLabel: string, weaponJumpIconId: string): { id: Oz
   ];
 }
 
-function OzRingsTab({ theme, draft, onChange, weaponJumpLabel, weaponJumpIconId }: {
-  theme: AppTheme; draft: OzRingsDraft; onChange: (next: OzRingsDraft) => void; weaponJumpLabel: string; weaponJumpIconId: string;
+function OzRingsTab({ draft, onChange, weaponJumpLabel, weaponJumpIconId }: { draft: OzRingsDraft; onChange: (next: OzRingsDraft) => void; weaponJumpLabel: string; weaponJumpIconId: string;
 }) {
   const setLevel = (id: OzRingId, val: string) => onChange({ ...draft, levels: { ...draft.levels, [id]: sanitizeOzRingLevel(id, val) } });
   return (
     <div>
-      <p style={sectionLabelStyle(theme)}>Ring Levels</p>
-      <div style={tileRowStyle()}>
+      <p style={sectionLabelStyle}>Ring Levels</p>
+      <div style={tileRowStyle}>
         {ozRingRows(weaponJumpLabel, weaponJumpIconId).map(({ id, label, iconId }) => (
           <LeveledIconTile
             key={id}
@@ -388,7 +365,6 @@ function OzRingsTab({ theme, draft, onChange, weaponJumpLabel, weaponJumpIconId 
             level={draft.levels[id] ?? ""}
             max={OZ_RING_MAX_LEVEL[id]}
             onLevel={(v) => setLevel(id, v)}
-            theme={theme}
           />
         ))}
       </div>
@@ -472,8 +448,7 @@ function sanitizeLimitedInput(raw: string, limit: InputLimit): string {
  *  ToolNumberInput's own draft/commit split. Sets the focus outline color inline, following
  *  StatsSetupStep.tsx's pattern, rather than relying on :focus-visible, which lights up only
  *  for keyboard focus in most browsers and leaves a mouse click into the box unhighlighted. */
-function LimitedNumberInput({ theme, value, limit, onChange, style, ariaLabel }: {
-  theme: AppTheme; value: number; limit: InputLimit; onChange: (v: number) => void;
+function LimitedNumberInput({ value, limit, onChange, style, ariaLabel }: { value: number; limit: InputLimit; onChange: (v: number) => void;
   style: CSSProperties; ariaLabel: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -497,17 +472,17 @@ function LimitedNumberInput({ theme, value, limit, onChange, style, ariaLabel }:
   };
   return (
     <input
+      className="focus-ring"
       type="text" inputMode={limit.decimal ? "decimal" : "numeric"} aria-label={ariaLabel}
       value={draft ?? (value === 0 ? "" : String(value))} placeholder="0" style={style}
       onKeyDown={keyDown}
-      onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; e.currentTarget.select(); }}
+      onFocus={(e) => { e.currentTarget.select(); }}
       onChange={(e) => {
         const sanitized = sanitizeLimitedInput(e.target.value, limit);
         setDraft(sanitized);
         commit(sanitized);
       }}
       onBlur={(e) => {
-        e.currentTarget.style.outlineColor = "transparent";
         setDraft(null);
         commit(e.target.value);
       }}
@@ -515,13 +490,12 @@ function LimitedNumberInput({ theme, value, limit, onChange, style, ariaLabel }:
   );
 }
 
-function TripleInputBox({ label, sublabel, value, limit, onChange, inputStyle, theme }: {
-  theme: AppTheme; inputStyle: CSSProperties; label: string; sublabel: string; value: number;
+function TripleInputBox({ label, sublabel, value, limit, onChange }: { label: string; sublabel: string; value: number;
   limit: InputLimit; onChange: (v: number) => void;
 }) {
   return (
     <div>
-      <LimitedNumberInput theme={theme} value={value} limit={limit} onChange={onChange} ariaLabel={label} style={{ ...inputStyle, width: "100%" }} />
+      <LimitedNumberInput value={value} limit={limit} onChange={onChange} ariaLabel={label} style={{ background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "100%" }} />
       <p style={{ margin: 0, marginTop: "0.15rem", fontSize: "0.75rem", color: theme.muted, fontWeight: 700, textAlign: "center" }}>{sublabel}</p>
     </div>
   );
@@ -529,8 +503,7 @@ function TripleInputBox({ label, sublabel, value, limit, onChange, inputStyle, t
 
 type StatFamilyInputKey = keyof SimulatorInputOverrides;
 
-function TripleInputRow({ theme, inputStyle, label, baseKey, percentKey, absKey, per9Key, base, percent, abs, per9Levels, onChange }: {
-  theme: AppTheme; inputStyle: CSSProperties; label: string;
+function TripleInputRow({ label, baseKey, percentKey, absKey, per9Key, base, percent, abs, per9Levels, onChange }: { label: string;
   baseKey: StatFamilyInputKey; percentKey: StatFamilyInputKey;
   absKey: StatFamilyInputKey; per9Key: StatFamilyInputKey;
   base: number; percent: number; abs: number; per9Levels: number;
@@ -540,10 +513,10 @@ function TripleInputRow({ theme, inputStyle, label, baseKey, percentKey, absKey,
     <div>
       <p style={{ margin: 0, marginBottom: "0.25rem", fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>{label}</p>
       <div style={{ ...tripleInputGridStyle, gridTemplateColumns: "repeat(4, 1fr)" }}>
-        <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${label} base value`} sublabel="Base Value" value={base} limit={INPUT_FIELD_LIMITS[baseKey]} onChange={(v) => onChange("base", v)} />
-        <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${label} percent value`} sublabel="% Value" value={percent} limit={INPUT_FIELD_LIMITS[percentKey]} onChange={(v) => onChange("percent", v)} />
-        <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${label} percent not applied`} sublabel="% Not Applied" value={abs} limit={INPUT_FIELD_LIMITS[absKey]} onChange={(v) => onChange("abs", v)} />
-        <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${label} per 9 levels`} sublabel="Per 9 Levels" value={per9Levels} limit={INPUT_FIELD_LIMITS[per9Key]} onChange={(v) => onChange("per9Levels", v)} />
+        <TripleInputBox label={`${label} base value`} sublabel="Base Value" value={base} limit={INPUT_FIELD_LIMITS[baseKey]} onChange={(v) => onChange("base", v)} />
+        <TripleInputBox label={`${label} percent value`} sublabel="% Value" value={percent} limit={INPUT_FIELD_LIMITS[percentKey]} onChange={(v) => onChange("percent", v)} />
+        <TripleInputBox label={`${label} percent not applied`} sublabel="% Not Applied" value={abs} limit={INPUT_FIELD_LIMITS[absKey]} onChange={(v) => onChange("abs", v)} />
+        <TripleInputBox label={`${label} per 9 levels`} sublabel="Per 9 Levels" value={per9Levels} limit={INPUT_FIELD_LIMITS[per9Key]} onChange={(v) => onChange("per9Levels", v)} />
       </div>
     </div>
   );
@@ -552,19 +525,17 @@ function TripleInputRow({ theme, inputStyle, label, baseKey, percentKey, absKey,
 // Same compact row shape StatsSetupStep.tsx's own CombatStatCell uses: ellipsis-truncated
 // label on the left, fixed-width input on the right, optional % suffix badge. Not Field's
 // label-above-input stacking, which reads much taller than the real setup step.
-function InputGroupField({ theme, inputStyle, label, value, limit, onChange, suffix = "%" }: {
-  theme: AppTheme; inputStyle: CSSProperties; label: string; value: number;
+function InputGroupField({ label, value, limit, onChange, suffix = "%" }: { label: string; value: number;
   limit: InputLimit; onChange: (v: number) => void; suffix?: string | null;
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem", minWidth: 0 }}>
       <span style={{ fontSize: "0.78rem", color: theme.muted, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
       <div style={{ position: "relative", flexShrink: 0 }}>
-        <LimitedNumberInput
-          theme={theme} value={value} limit={limit} onChange={onChange} ariaLabel={label}
-          style={suffix ? { ...inputStyle, width: "4.6rem", paddingRight: "1.15rem" } : { ...inputStyle, width: "4.6rem" }}
+        <LimitedNumberInput value={value} limit={limit} onChange={onChange} ariaLabel={label}
+          style={suffix ? { background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "4.6rem", paddingRight: "1.15rem" } : { background: theme.timerBg, borderColor: theme.border, color: theme.text, width: "4.6rem" }}
         />
-        {suffix && <span style={inputSuffixStyle(theme)}>{suffix}</span>}
+        {suffix && <span style={inputSuffixStyle}>{suffix}</span>}
       </div>
     </div>
   );
@@ -583,15 +554,13 @@ const COMBAT_RIGHT_FIELDS: { key: StatFamilyInputKey; label: string; suffix?: st
   { key: "buffDuration", label: "Buff Duration" },
 ];
 
-function InputTab({ theme, finalDmgPercent, onFinalDmgChange, input, onInputChange, statLabels, usesMagicWeapon }: {
-  theme: AppTheme; finalDmgPercent: number; onFinalDmgChange: (v: number) => void;
+function InputTab({ finalDmgPercent, onFinalDmgChange, input, onInputChange, statLabels, usesMagicWeapon }: { finalDmgPercent: number; onFinalDmgChange: (v: number) => void;
   input: Record<keyof SimulatorInputOverrides, number>; onInputChange: (key: keyof SimulatorInputOverrides, value: number) => void;
   statLabels: ReturnType<typeof simulatorStatLabels>;
   usesMagicWeapon: boolean;
 }) {
-  const inputStyle = statInputStyle(theme);
   const field = (key: StatFamilyInputKey, label: string, suffix: string | null = "%") => (
-    <InputGroupField key={key} theme={theme} inputStyle={inputStyle} label={label} value={input[key]} limit={INPUT_FIELD_LIMITS[key]} onChange={(v) => onInputChange(key, v)} suffix={suffix} />
+    <InputGroupField key={key} label={label} value={input[key]} limit={INPUT_FIELD_LIMITS[key]} onChange={(v) => onInputChange(key, v)} suffix={suffix} />
   );
   const tripleField = (
     label: string,
@@ -601,8 +570,7 @@ function InputTab({ theme, finalDmgPercent, onFinalDmgChange, input, onInputChan
     const keyFor = { base: baseKey, percent: percentKey, abs: absKey, per9Levels: per9Key } as const;
     return (
       <TripleInputRow
-        key={baseKey}
-        theme={theme} inputStyle={inputStyle} label={label}
+        key={baseKey} label={label}
         baseKey={baseKey} percentKey={percentKey} absKey={absKey} per9Key={per9Key}
         base={input[baseKey]} percent={input[percentKey]} abs={input[absKey]} per9Levels={input[per9Key]}
         onChange={(field2, v) => onInputChange(keyFor[field2], v)}
@@ -613,13 +581,13 @@ function InputTab({ theme, finalDmgPercent, onFinalDmgChange, input, onInputChan
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
       <div style={inputNoticeBoxStyle}>
-        <span style={{ fontSize: "0.75rem", color: statusText(theme, "info"), flexShrink: 0, lineHeight: 1 }}>★</span>
-        <p style={{ margin: 0, fontSize: "0.82rem", color: statusText(theme, "info"), fontWeight: 700 }}>
+        <span style={{ fontSize: "0.75rem", color: statusText("info"), flexShrink: 0, lineHeight: 1 }}>★</span>
+        <p style={{ margin: 0, fontSize: "0.82rem", color: statusText("info"), fontWeight: 700 }}>
           Values here are added on top of your current stats, not set directly.
         </p>
       </div>
       <div>
-        <p style={dividedSectionLabelStyle(theme)}>Basic Stats</p>
+        <p style={dividedSectionLabelStyle}>Basic Stats</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
           {statLabels.main && tripleField(statLabels.main.label, "mainStat", "mainStatPer", "mainStatAbs", "mainStat9Level")}
           {statLabels.sub && tripleField(statLabels.sub.label, "subStat", "subStatPer", "subStatAbs", "subStat9Level")}
@@ -627,28 +595,28 @@ function InputTab({ theme, finalDmgPercent, onFinalDmgChange, input, onInputChan
           <div>
             <p style={{ margin: 0, marginBottom: "0.25rem", fontSize: "0.82rem", fontWeight: 800, color: theme.text }}>{atkLabel}</p>
             <div style={tripleInputGridStyle}>
-              <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${atkLabel} base value`} sublabel="Base Value" value={input.atk} limit={INPUT_FIELD_LIMITS.atk} onChange={(v) => onInputChange("atk", v)} />
-              <TripleInputBox theme={theme} inputStyle={inputStyle} label={`${atkLabel} percent value`} sublabel="% Value" value={input.atkPer} limit={INPUT_FIELD_LIMITS.atkPer} onChange={(v) => onInputChange("atkPer", v)} />
+              <TripleInputBox label={`${atkLabel} base value`} sublabel="Base Value" value={input.atk} limit={INPUT_FIELD_LIMITS.atk} onChange={(v) => onInputChange("atk", v)} />
+              <TripleInputBox label={`${atkLabel} percent value`} sublabel="% Value" value={input.atkPer} limit={INPUT_FIELD_LIMITS.atkPer} onChange={(v) => onInputChange("atkPer", v)} />
             </div>
           </div>
         </div>
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle(theme)}>Combat Stats</p>
+        <p style={dividedSectionLabelStyle}>Combat Stats</p>
         <div style={{ display: "flex", minWidth: 0, gap: "1.1rem" }}>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
             {COMBAT_LEFT_FIELDS.map(({ key, label, suffix }) => field(key, label, suffix === undefined ? "%" : suffix))}
           </div>
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-            <InputGroupField theme={theme} inputStyle={inputStyle} label="Final Damage" value={finalDmgPercent} limit={FINAL_DMG_LIMIT} onChange={onFinalDmgChange} />
+            <InputGroupField label="Final Damage" value={finalDmgPercent} limit={FINAL_DMG_LIMIT} onChange={onFinalDmgChange} />
             {COMBAT_RIGHT_FIELDS.map(({ key, label, suffix }) => field(key, label, suffix === undefined ? "%" : suffix))}
           </div>
         </div>
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle(theme)}>Other</p>
+        <p style={dividedSectionLabelStyle}>Other</p>
         {/* Same two-column shape as Combat Stats so "All Stat" lines up with that section's
             left column instead of spanning the whole width. */}
         <div style={{ display: "flex", minWidth: 0, gap: "1.1rem" }}>
@@ -700,8 +668,7 @@ const WEAPON_HAND_OPTIONS = [
   { value: "2h", label: "Two-Handed" },
 ];
 
-function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRuinForceShield, showEpheniaSoul }: {
-  theme: AppTheme;
+function InfoTab({ info, onChange, simulatedLevel, showWeaponHand, showRuinForceShield, showEpheniaSoul }: {
   info: InfoDraft;
   onChange: <K extends keyof InfoDraft>(key: K, value: InfoDraft[K]) => void;
   simulatedLevel: number;
@@ -717,13 +684,12 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
       <div>
-        <p style={dividedSectionLabelStyle(theme)}>Character Info</p>
+        <p style={dividedSectionLabelStyle}>Character Info</p>
         {simulatedLevel >= GENESIS_LIBERATION_LEVEL && (
           <ChecklistCheckbox
             label="Genesis Liberation complete"
             checked={info.isLiberated}
             onToggle={(v) => onChange("isLiberated", v)}
-            theme={theme}
           />
         )}
         {showRuinForceShield && (
@@ -731,7 +697,6 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
             label="Ruin Force Shield equipped"
             checked={info.hasRuinForceShield}
             onToggle={(v) => onChange("hasRuinForceShield", v)}
-            theme={theme}
           />
         )}
         {showWeaponHand && (
@@ -740,7 +705,6 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
             options={WEAPON_HAND_OPTIONS}
             value={info.weaponHand}
             onToggle={(v) => onChange("weaponHand", (v as "1h" | "2h") ?? info.weaponHand)}
-            theme={theme}
           />
         )}
         <ChecklistGroup
@@ -748,24 +712,21 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
           options={showEpheniaSoul ? EPHENIA_SOUL_OPTIONS : MU_GONG_SOUL_OPTIONS}
           value={soulRadioValue(info.soulType, info.soulLevel)}
           onToggle={setSoul}
-          theme={theme}
         />
         <ChecklistGroup
           question="Inner Ability line"
           options={IA_LINE_OPTIONS}
           value={info.innerAbilityLine}
           onToggle={(v) => onChange("innerAbilityLine", (v as InfoDraft["innerAbilityLine"]) ?? "neither")}
-          theme={theme}
         />
       </div>
 
       <div>
-        <p style={dividedSectionLabelStyle(theme)}>Account</p>
+        <p style={dividedSectionLabelStyle}>Account</p>
         <ChecklistCheckbox
           label="Legion Artifact: +1 target on multi-target skills"
           checked={info.artifactExtraTarget}
           onToggle={(v) => onChange("artifactExtraTarget", v)}
-          theme={theme}
         />
         {/* Label-above-a-narrow-box, same shape as the real Quick Questions step's
             LegionFinalAttackField -- just without its "?" tooltip, which renders dead
@@ -776,14 +737,13 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
           </p>
           <div style={{ position: "relative", width: "5rem" }}>
             <LimitedNumberInput
-              theme={theme}
               value={info.artifactFinalAttackDmg}
               limit={FINAL_ATTACK_LIMIT}
               onChange={(v) => onChange("artifactFinalAttackDmg", v)}
               ariaLabel="Final Attack Skill Damage"
-              style={{ ...statInputStyle(theme), width: "100%", paddingRight: "1.15rem" }}
+              style={{ ...statInputStyle(), width: "100%", paddingRight: "1.15rem" }}
             />
-            <span style={inputSuffixStyle(theme)}>%</span>
+            <span style={inputSuffixStyle}>%</span>
           </div>
         </div>
         <ChecklistGroup
@@ -791,7 +751,6 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
           options={WH_RANK_OPTIONS}
           value={info.wildHunterRank}
           onToggle={(v) => onChange("wildHunterRank", (v as InfoDraft["wildHunterRank"]) ?? "none")}
-          theme={theme}
         />
       </div>
     </div>
@@ -802,9 +761,8 @@ function InfoTab({ theme, info, onChange, simulatedLevel, showWeaponHand, showRu
  *  (plus the HEXA tab's own locked-or-not choice) doesn't add to the dialog function's
  *  control-flow complexity alongside everything else it already coordinates. */
 function TabContent({
-  theme, draft, character, hexaClassDef, primaryStat, statLabels, ozClassInfo, usesMagicWeapon, setupOptionsDef,
+  draft, character, hexaClassDef, primaryStat, statLabels, ozClassInfo, usesMagicWeapon, setupOptionsDef,
 }: {
-  theme: AppTheme;
   draft: ScouterSimulatorDraft;
   character: StoredCharacterRecord;
   hexaClassDef: HexaClassDef | null;
@@ -816,15 +774,14 @@ function TabContent({
 }) {
   switch (draft.tab) {
     case "buffs":
-      return <BuffsTab theme={theme} draft={draft.buffsDraft} onChange={draft.setBuffsDraft} primaryStat={primaryStat} jobName={character.jobName} level={draft.level} />;
+      return <BuffsTab draft={draft.buffsDraft} onChange={draft.setBuffsDraft} primaryStat={primaryStat} jobName={character.jobName} level={draft.level} />;
     case "hexa":
       return draft.level < 260
-        ? <HexaLockedMessage theme={theme} />
-        : <HexaTab theme={theme} classDef={hexaClassDef} hexaCores={draft.hexaCores} onChange={draft.setHexaCore} />;
+        ? <HexaLockedMessage />
+        : <HexaTab classDef={hexaClassDef} hexaCores={draft.hexaCores} onChange={draft.setHexaCore} />;
     case "ozRings":
       return (
         <OzRingsTab
-          theme={theme}
           draft={draft.ozRingsDraft}
           onChange={draft.setOzRingsDraft}
           weaponJumpLabel={ozClassInfo.label}
@@ -832,11 +789,10 @@ function TabContent({
         />
       );
     case "linkSkills":
-      return <LinkSkillsTab theme={theme} linkSkills={draft.linkSkills} onChange={draft.setLinkSkill} />;
+      return <LinkSkillsTab linkSkills={draft.linkSkills} onChange={draft.setLinkSkill} />;
     case "extras":
       return (
         <InfoTab
-          theme={theme}
           info={draft.info}
           onChange={draft.setInfoField}
           simulatedLevel={draft.level}
@@ -848,7 +804,6 @@ function TabContent({
     case "input":
       return (
         <InputTab
-          theme={theme}
           finalDmgPercent={draft.finalDmgPercent}
           onFinalDmgChange={draft.setFinalDmgPercent}
           input={draft.input}
@@ -863,7 +818,6 @@ function TabContent({
 // ── Main dialog ──────────────────────────────────────────────────────────────
 
 export default function ScouterSimulatorDialog({
-  theme,
   character,
   applying,
   previousOverrides,
@@ -871,7 +825,6 @@ export default function ScouterSimulatorDialog({
   onReset,
   onClose,
 }: {
-  theme: AppTheme;
   character: StoredCharacterRecord;
   applying: boolean;
   /** The last-applied simulation's overrides, if one is currently active. Reopening the
@@ -897,7 +850,7 @@ export default function ScouterSimulatorDialog({
   // Whether the class's attack stat is Magic ATT (used for the Input tab's ATT delta label).
   const required = classData?.requiredStats ?? [];
   const usesMagicWeapon = required.includes("magicAtt") && !required.includes("attackPower");
-  const inputStyle = statInputStyle(theme);
+  const inputStyle = statInputStyle();
 
   const draft = useScouterSimulatorDraft(character, hexaClassDef, previousOverrides);
   const [error, setError] = useState<{ reason: ScouterErrorReason; detail?: string } | null>(null);
@@ -928,7 +881,6 @@ export default function ScouterSimulatorDialog({
 
   return (
     <ModalShell
-      theme={theme}
       className="scouter-simulator-dialog"
       ariaLabel="Scouter Simulator"
       onClose={onClose}
@@ -937,28 +889,6 @@ export default function ScouterSimulatorDialog({
       {/* Mobile: the subtitle only matters the first time this dialog opens, and the level
           row/tab switcher's padding is generous enough on desktop to eat most of a phone
           viewport's height before any real tab content shows -- shrink both there. */}
-      <style>{`
-        .scouter-sim-level-grid { container-type: inline-size; }
-        .scouter-sim-label-short { display: none; }
-        @container (max-width: 340px) {
-          .scouter-sim-label-full { display: none; }
-          .scouter-sim-label-short { display: inline; }
-        }
-        @media (max-width: 480px) {
-          .scouter-simulator-dialog .scouter-sim-subtitle { display: none; }
-          .scouter-simulator-dialog .scouter-sim-header { padding: 0.7rem 0.85rem 0.55rem; }
-          .scouter-simulator-dialog .scouter-sim-level-row { padding: 0.5rem 0.85rem; gap: 0.45rem; }
-        }
-        /* The dialog itself is a fixed-width modal narrower than the viewport, so a viewport
-           @media query never crosses on a real phone -- needs its own container query, same
-           fix the real Links setup step's .link-skills-grid already uses (container-type on
-           the wrapping root, not the grid itself, matching that file's own structure). */
-        .scouter-sim-link-skills-root { container-type: inline-size; }
-        .scouter-sim-link-skills-grid { grid-template-columns: 1fr 1fr; }
-        @container (max-width: 480px) {
-          .scouter-sim-link-skills-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div className="scouter-sim-header" style={{ padding: "1rem 1.1rem 0.75rem", borderBottom: `1px solid ${theme.border}` }}>
         <span className="panel-header-title" style={{ color: theme.text, fontSize: "1.05rem" }}>
           Scouter Simulation
@@ -977,28 +907,27 @@ export default function ScouterSimulatorDialog({
           <div className="scouter-sim-level-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, flex: 1 }}>
             <div style={{ minWidth: 0 }}>
               <LevelRowLabel full="Level" short="Level" />
-              <LimitedNumberInput theme={theme} value={draft.level} limit={{ min: 1, max: MAX_CHARACTER_LEVEL, decimal: false }} onChange={draft.setLevel} ariaLabel="Simulated level" style={{ ...inputStyle, width: "100%" }} />
+              <LimitedNumberInput value={draft.level} limit={{ min: 1, max: MAX_CHARACTER_LEVEL, decimal: false }} onChange={draft.setLevel} ariaLabel="Simulated level" style={{ ...inputStyle, width: "100%" }} />
             </div>
             <div style={{ minWidth: 0 }}>
               <LevelRowLabel full="Arcane Force" short="Arc. Force" />
-              <LimitedNumberInput theme={theme} value={draft.arcaneForce} limit={{ max: ARCANE_AND_SACRED_FORCE_MAX, decimal: false }} onChange={draft.setArcaneForce} ariaLabel="Simulated Arcane Force" style={{ ...inputStyle, width: "100%" }} />
+              <LimitedNumberInput value={draft.arcaneForce} limit={{ max: ARCANE_AND_SACRED_FORCE_MAX, decimal: false }} onChange={draft.setArcaneForce} ariaLabel="Simulated Arcane Force" style={{ ...inputStyle, width: "100%" }} />
             </div>
             <div style={{ minWidth: 0 }}>
               <LevelRowLabel full="Sacred Power" short="Sac. Power" />
-              <LimitedNumberInput theme={theme} value={draft.authenticForce} limit={{ max: ARCANE_AND_SACRED_FORCE_MAX, decimal: false }} onChange={draft.setAuthenticForce} ariaLabel="Simulated Sacred Power" style={{ ...inputStyle, width: "100%" }} />
+              <LimitedNumberInput value={draft.authenticForce} limit={{ max: ARCANE_AND_SACRED_FORCE_MAX, decimal: false }} onChange={draft.setAuthenticForce} ariaLabel="Simulated Sacred Power" style={{ ...inputStyle, width: "100%" }} />
             </div>
           </div>
-          <ResetLink theme={theme} onReset={draft.resetLevelRow} />
+          <ResetLink onReset={draft.resetLevelRow} />
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-          <PillGroup theme={theme} options={hexaLegacyBlocked ? TAB_OPTIONS.filter((o) => o.value !== "hexa") : TAB_OPTIONS} value={draft.tab} onChange={draft.setTab} wrap />
-          <ResetLink theme={theme} onReset={RESET_BY_TAB[draft.tab]} label="Reset Tab" />
+          <PillGroup options={hexaLegacyBlocked ? TAB_OPTIONS.filter((o) => o.value !== "hexa") : TAB_OPTIONS} value={draft.tab} onChange={draft.setTab} wrap />
+          <ResetLink onReset={RESET_BY_TAB[draft.tab]} label="Reset Tab" />
         </div>
       </div>
 
       <div style={{ padding: "0.85rem 1.1rem", overflowY: "auto", flex: 1, minHeight: 0 }}>
-        <TabContent
-          theme={theme} draft={draft} character={character} hexaClassDef={hexaClassDef}
+        <TabContent draft={draft} character={character} hexaClassDef={hexaClassDef}
           primaryStat={primaryStat} statLabels={statLabels} ozClassInfo={ozClassInfo}
           usesMagicWeapon={usesMagicWeapon} setupOptionsDef={classData?.setupOptionsDef}
         />
@@ -1006,20 +935,20 @@ export default function ScouterSimulatorDialog({
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "0.55rem", padding: "0.8rem 1.1rem", borderTop: `1px solid ${theme.border}` }}>
         {error && (
-          <p style={{ margin: 0, marginRight: "auto", fontSize: "0.8rem", fontWeight: 700, color: statusText(theme, "danger") }}>
+          <p style={{ margin: 0, marginRight: "auto", fontSize: "0.8rem", fontWeight: 700, color: statusText("danger") }}>
             {SIMULATOR_ERROR_TEXT[error.reason]}
             {error.detail && <><br />{error.detail}</>}
           </p>
         )}
-        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn" style={dialogBtnColors(theme)}>
+        <button type="button" onClick={onClose} className="tool-btn tool-dialog-btn">
           Cancel
         </button>
         <button
           type="button"
           onClick={handleApply}
           disabled={applying}
-          className="tool-btn tool-dialog-btn"
-          style={{ ...dialogPrimaryBtnColors(theme), opacity: applying ? 0.6 : 1, cursor: applying ? "default" : "pointer" }}
+          className="tool-dialog-btn-primary tool-btn tool-dialog-btn"
+          style={{ opacity: applying ? 0.6 : 1, cursor: applying ? "default" : "pointer" }}
         >
           {applying ? "Applying…" : "Apply"}
         </button>

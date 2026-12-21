@@ -8,7 +8,7 @@ import type { Route } from "next";
 import AppShell from "../../components/AppShell";
 import { LinkRow, LinkRowPanel } from "../../components/LinkRow";
 import { ItemIcon, SkillIcon } from "../../components/ResourceImage";
-import type { AppTheme } from "../../components/themes";
+import { theme } from "../../components/themes";
 
 type ToolCard = {
   title: string;
@@ -139,7 +139,7 @@ function toolIcon(tool: ToolCard) {
   return tool.icon;
 }
 
-function ToolsContent({ theme }: { theme: AppTheme }) {
+function ToolsContent() {
   return (
     <div className="page-content">
       <div className="page-container">
@@ -152,7 +152,7 @@ function ToolsContent({ theme }: { theme: AppTheme }) {
 
         <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           {SECTIONS.map((section) => (
-            <LinkRowPanel key={section.label} label={section.label} theme={theme}>
+            <LinkRowPanel key={section.label} label={section.label}>
               {section.tools.map((tool) => (
                 <LinkRow
                   key={tool.title}
@@ -168,7 +168,6 @@ function ToolsContent({ theme }: { theme: AppTheme }) {
                       </span>
                     )
                   }
-                  theme={theme}
                 />
               ))}
             </LinkRowPanel>
@@ -182,7 +181,7 @@ function ToolsContent({ theme }: { theme: AppTheme }) {
 export default function ToolsPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <ToolsContent theme={theme} />}
+      <ToolsContent />
     </AppShell>
   );
 }

@@ -15,7 +15,7 @@ export const GUILD_BUFF_MAX = 15;
 
 export type GuildBuffId = "bossSlayers" | "undeterred" | "forTheGuild" | "hardHitter";
 
-export interface GuildBuffEntry {
+interface GuildBuffEntry {
   id: GuildBuffId;
   name: string;
   skillId: string;
@@ -48,7 +48,7 @@ const STAT_LABELS: Record<StatId, string> = { str: "Strength", dex: "Dexterity",
 const STAT_SHORT: Record<StatId, string> = { str: "STR", dex: "DEX", int: "INT", luk: "LUK" };
 const STAT_ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
 
-export interface StatPotionTier {
+interface StatPotionTier {
   tier: number; // 1–10
   name: string; // "Advanced Intelligence Potion IX"
   pillName: string; // "Advanced Intelligence Pill IX"
@@ -262,7 +262,7 @@ export const RENOWN_SKILL_ID = "80003819"; // Champion Insignia: All Stats (gene
 
 export type RenownStatId = "allStats" | "atkMagAtk" | "bossDmg" | "ignoreDef" | "critDmg";
 
-export interface RenownEntry {
+interface RenownEntry {
   id: RenownStatId;
   label: string;
   shortLabel: string;
@@ -295,25 +295,9 @@ export function emptyBuffsDraft(): BuffsDraft {
   return { guild: {}, statPotionTier: "0", bools: {}, renown: {}, symbols: {} };
 }
 
-export function parseBuffsDraft(value: string): BuffsDraft {
-  if (!value) return emptyBuffsDraft();
-  try {
-    const p = JSON.parse(value) as Partial<BuffsDraft>;
-    if (p && typeof p === "object" && !Array.isArray(p)) {
-      return {
-        guild: p.guild ?? {},
-        statPotionTier: p.statPotionTier ?? "0",
-        bools: p.bools ?? {},
-        renown: p.renown ?? {},
-        symbols: p.symbols ?? {},
-      };
-    }
-  } catch { /* fall through */ }
-  return emptyBuffsDraft();
-}
-
-export function serializeBuffsDraft(draft: BuffsDraft): string {
-  return JSON.stringify(draft);
+/** Fills in any section a draft saved by an older version of the step is missing. */
+export function normalizeBuffsDraft(draft: Partial<BuffsDraft> | undefined): BuffsDraft {
+  return { ...emptyBuffsDraft(), ...draft };
 }
 
 export function sanitizeGuildLevel(raw: string): string {

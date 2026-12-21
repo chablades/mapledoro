@@ -6,10 +6,10 @@
 */
 import React, { type CSSProperties } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { CLASSES, CLASS_REGIONS, type ClassEntry } from "../character-guides/classData";
 import { classGuideInfo, classTags, TAG_CATEGORIES, type ClassTag } from "./newPlayerGuideData";
+import { theme } from "../../../components/themes";
 
 const gridStyle: CSSProperties = {
   display: "grid",
@@ -78,10 +78,10 @@ function categoryLabel(tag: ClassTag): string {
   return TAG_CATEGORIES.find((c) => c.id === tag.category)?.label ?? tag.category;
 }
 
-function TagChip({ tag, theme }: { tag: ClassTag; theme: AppTheme }) {
+function TagChip({ tag }: { tag: ClassTag; }) {
   // A tag with no status is a neutral badge; a status tag borrows the per-mode
   // status ink so it stays readable on both panel surfaces.
-  const color = tag.status ? statusText(theme, tag.status) : theme.badgeText;
+  const color = tag.status ? statusText(tag.status) : theme.badgeText;
   return (
     <span
       style={{
@@ -97,7 +97,7 @@ function TagChip({ tag, theme }: { tag: ClassTag; theme: AppTheme }) {
   );
 }
 
-function ClassInfoPanel({ cls, theme, id }: { cls: ClassEntry; theme: AppTheme; id: string }) {
+function ClassInfoPanel({ cls, id }: { cls: ClassEntry; id: string }) {
   const tags = orderedTags(cls.name);
   const override = classGuideInfo(cls.name).routeOverride;
   return (
@@ -125,7 +125,7 @@ function ClassInfoPanel({ cls, theme, id }: { cls: ClassEntry; theme: AppTheme; 
         {tags.length > 0 && (
           <div style={chipRowStyle}>
             {tags.map((tag) => (
-              <TagChip key={tag.id} tag={tag} theme={theme} />
+              <TagChip key={tag.id} tag={tag} />
             ))}
           </div>
         )}
@@ -141,13 +141,11 @@ function ClassInfoPanel({ cls, theme, id }: { cls: ClassEntry; theme: AppTheme; 
 
 function ClassTile({
   cls,
-  theme,
   selected,
   panelId,
   onToggle,
 }: {
   cls: ClassEntry;
-  theme: AppTheme;
   selected: boolean;
   panelId: string;
   onToggle: () => void;
@@ -159,13 +157,6 @@ function ClassTile({
       aria-expanded={selected}
       aria-controls={panelId}
       onClick={onToggle}
-      style={{ transform: selected ? "scale(1.05)" : undefined }}
-      onMouseEnter={(e) => {
-        if (!selected) e.currentTarget.style.transform = "scale(1.05)";
-      }}
-      onMouseLeave={(e) => {
-        if (!selected) e.currentTarget.style.transform = "scale(1)";
-      }}
     >
       <div
         className="class-picker-icon"
@@ -187,11 +178,9 @@ function ClassTile({
 /* Controlled: the page owns the selection because a class can carry a route
    override that drops whole level bands from the walkthrough below. */
 export default function ClassPicker({
-  theme,
   selected,
   onSelect,
 }: {
-  theme: AppTheme;
   selected: string | null;
   onSelect: (name: string | null) => void;
 }) {
@@ -215,12 +204,11 @@ export default function ClassPicker({
                 <React.Fragment key={cls.name}>
                   <ClassTile
                     cls={cls}
-                    theme={theme}
                     selected={isSelected}
                     panelId={panelId}
                     onToggle={() => toggle(cls.name)}
                   />
-                  {isSelected && <ClassInfoPanel cls={cls} theme={theme} id={panelId} />}
+                  {isSelected && <ClassInfoPanel cls={cls} id={panelId} />}
                 </React.Fragment>
               );
             })}

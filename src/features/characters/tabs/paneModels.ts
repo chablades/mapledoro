@@ -1,10 +1,12 @@
-import type { AppTheme } from "../../../components/themes";
 import type { NormalizedCharacterData } from "../model/types";
 import type { ImportSectionId, OverviewSectionId, LinkSkillsData, StoredCharacterRecord, StoredLegionArtifact, StoredScouterLegion } from "../model/charactersStore";
 import type { SetupFlowId } from "../setup/flows";
+import type { SetupStepDrafts } from "../setup/types";
 import type { MapleScouterImportResult } from "../setup/data/maplescouterImportData";
 import type { SetupMode } from "../model/constants";
-import type { RosterRole } from "./useCharacterSetupController";
+
+// Role chosen on the import screen's role picker for a freshly imported character.
+export type RosterRole = "mule" | "main" | "champion";
 
 // A character's directory role, shared between CharacterProfileScreen's own role chips
 // and WorldImportModeScreen's role-transition labels.
@@ -36,23 +38,8 @@ export interface SetupDraftSummary {
 }
 
 export interface SearchPaneModel {
-  theme: AppTheme;
-  shell: {
-    isDraftHydrated: boolean;
-    isConfirmFadeOut: boolean;
-    confirmTransitionSource: "found-character" | "resume" | null;
-    isModeTransitioning: boolean;
-    isSearchFadeIn: boolean;
-    isBackTransitioning: boolean;
-    isSwitchingToDirectory: boolean;
-    // See PreviewPaneModel["setup"]'s isDeleteTransitioning. Slows this pane's own
-    // profile-to-directory fade to match the profile binder's closing animation.
-    isDeleteTransitioning: boolean;
-    isUiLocked: boolean;
-  };
   search: {
     setupMode: SetupMode;
-    setupFlowStarted: boolean;
     hasCompletedRequiredFlow: boolean;
     drafts: SetupDraftSummary[];
     query: string;
@@ -67,7 +54,6 @@ export interface SearchPaneModel {
     // It remains NormalizedCharacterData during the initial setup flow before it's saved.
     confirmedCharacter: StoredCharacterRecord | null;
     confirmedImageLoaded: boolean;
-    showCharacterDirectory: boolean;
     canViewCharacterDirectory: boolean;
     isAddingCharacter: boolean;
     setupStepActive: boolean;
@@ -119,15 +105,10 @@ export interface SearchPaneActions {
 }
 
 export interface PreviewPaneModel {
-  theme: AppTheme;
   preview: {
     // foundCharacter is the raw API response before the user confirms/saves it
     foundCharacter: NormalizedCharacterData | null;
-    previewCardReady: boolean;
-    previewContentReady: boolean;
     previewImageLoaded: boolean;
-    isConfirmFadeOut: boolean;
-    isModeTransitioning: boolean;
     // True when the searched character already has a started, resumable draft. The
     // preview then offers Resume or Start fresh instead of a plain confirm.
     foundCharacterHasResumableDraft: boolean;
@@ -136,24 +117,12 @@ export interface PreviewPaneModel {
     isStaleFallbackPreview: boolean;
   };
   setup: {
-    setupFlowStarted: boolean;
-    setupPanelVisible: boolean;
-    suppressLayoutTransition: boolean;
-    isBackTransitioning: boolean;
-    isFinishingSetup: boolean;
-    isSwitchingToDirectory: boolean;
-    isSwitchingToProfile: boolean;
-    // Drives the profile binder's own "closing" animation when the confirmed character is
-    // being deleted, instead of the plain fade every other isSwitchingToDirectory transition
-    // gets. See CharacterProfileOverviewScreen's profile-binder-closing class.
-    isDeleteTransitioning: boolean;
-    isUiLocked: boolean;
+    /** Which screen fills the pane, or null while only the search result preview shows. */
+    screen: "directory" | "quick-setup-intro" | "setup-flow" | "profile-overview" | null;
     activeFlowId: SetupFlowId;
-    completedFlowIds: SetupFlowId[];
-    showFlowOverview: boolean;
-    showCharacterDirectory: boolean;
+    /** Whether the character being set up is already in the roster. */
+    characterIsSaved: boolean;
     hasCompletedRequiredSetupEver: boolean;
-    fastDirectoryRevealOnce: boolean;
     // Which profile bookmark to return to once the profile-overview screen remounts
     // after an optional flow finishes (that screen's own "active bookmark" state is
     // local and doesn't survive the unmount). Null means no bookmark to restore.
@@ -171,10 +140,7 @@ export interface PreviewPaneModel {
     setupConfineToSubstep: boolean;
     substepJumpNonce: number;
     stepValidityById: Record<string, boolean>;
-    activeSetupStepValue: string;
-    statsRawValue: string;
-    equipmentRawValue: string;
-    legionArtifactsRawValue: string;
+    stepDrafts: SetupStepDrafts;
   };
   profile: {
     confirmedCharacter: StoredCharacterRecord | null;
@@ -205,7 +171,7 @@ export interface PreviewPaneActions {
   jumpToSubstep: (step: number, substepIndex: number) => void;
   onValidityChange: (stepId: string, valid: boolean) => void;
   reportCurrentSubstep: (substepIndex: number) => void;
-  stepValueChange: (value: string) => void;
+  updateStepDraft: (patch: SetupStepDrafts) => void;
   applyMapleScouterImport: (result: MapleScouterImportResult) => void;
   finishSetupFlow: () => void;
   openCharacterSearch: () => void;

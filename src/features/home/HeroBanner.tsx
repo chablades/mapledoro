@@ -2,8 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../components/themes";
 import { useMounted } from "../../lib/useMounted";
+import { theme } from "../../components/themes";
 
 /* Kept short enough to sit on one line at the bubble's max width, so poking
    Doro for a new phrase never reflows the banner. */
@@ -21,7 +21,7 @@ const DORO_PHRASES = [
   "erm",
 ];
 
-export default function HeroBanner({ theme }: { theme: AppTheme }) {
+export default function HeroBanner() {
   const mounted = useMounted();
   const [phraseIndex, setPhraseIndex] = useState(() =>
     Math.floor(Math.random() * DORO_PHRASES.length),
@@ -126,7 +126,7 @@ export default function HeroBanner({ theme }: { theme: AppTheme }) {
             aria-label="Poke Doro for a new phrase"
           >
             <Image
-              src="/icons/doro.png"
+              src="/icons/doro-192.png"
               alt=""
               width={84}
               height={84}

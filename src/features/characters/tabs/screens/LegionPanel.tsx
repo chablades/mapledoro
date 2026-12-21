@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useMounted } from "../../../../lib/useMounted";
 import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import { WORLD_NAMES } from "../../model/constants";
@@ -11,24 +11,23 @@ import {
   LEGION_CRYSTALS, MAX_ARTIFACT_LEVEL, MIN_ARTIFACT_LEVEL, MIN_CRYSTAL_LEVEL, MAX_CRYSTAL_LEVEL, MAX_STAT_TOTAL_LEVEL,
   LEGION_ARTIFACT_STATS, getLegionArtifactStat, isCrystalUnlocked, effectiveCrystal,
   computeRawStatLevels, effectiveStatLevel, statBonusValue, toStoredLegionCrystals,
-  parseLegionArtifactBoardDraft, deriveLegionArtifactFields,
+  deriveLegionArtifactFields, type LegionArtifactBoardDraft,
   type LegionCrystalDraft, type LegionCrystalDef,
 } from "../../setup/data/legionArtifactData";
 import { LINK_SKILLS, LINK_SKILL_BRANCH_ORDER, computeLinkSkillsFromRoster, type LinkSkillBranch } from "../../setup/data/linkSkillsData";
-import { LinkSkillIcon } from "../../setup/components/LinkSkillsSetupStep";
+import { LinkSkillIcon } from "../../setup/components/LinkSkillIcon";
 import { LegionArtifactsEditor, CrystalIcon } from "../../setup/components/LegionArtifactsSetupStep";
-import type { AppTheme } from "../../../../components/themes";
 import { statusText } from "../../../../components/statusColors";
 import { legionCrystalIconUrl } from "../../../../lib/mapleResource";
 import { numericKeyDown, sanitizeDigitsInput } from "../../../../lib/inputUtils";
 import { statInputStyle } from "../../setup/components/QuestionControls";
 import CharacterAvatar, { FALLBACK_SRC } from "../components/CharacterAvatar";
+import { theme, alpha } from "../../../../components/themes";
+import HoverTooltip from "../../../../components/HoverTooltip";
+import PencilIcon from "../components/PencilIcon";
+import "./LegionPanel.css";
 
 type LegionSection = "artifact" | "linkSkills";
-
-// Module-level so useSyncExternalStore gets a stable reference: an inline arrow would be a
-// new function every render and make it resubscribe each time.
-const emptySubscribe = () => () => undefined;
 
 // Lets the header's Save button (see LegionPanel) trigger whichever *EditPanel is
 // currently mounted, without lifting its local draft state up out of the component
@@ -36,19 +35,9 @@ const emptySubscribe = () => () => undefined;
 type EditorHandle = { save: () => void };
 
 interface LegionPanelProps {
-  theme: AppTheme;
   worldId: number;
   worldCharacters: StoredCharacterRecord[];
   onBack: () => void;
-}
-
-function backButtonStyle(theme: AppTheme): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", justifyContent: "center",
-    width: 30, height: 30, flexShrink: 0,
-    color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-    borderRadius: 8, cursor: "pointer",
-  };
 }
 
 function BackIcon() {
@@ -59,7 +48,7 @@ function BackIcon() {
   );
 }
 
-function segmentButtonStyle(theme: AppTheme, active: boolean): CSSProperties {
+function segmentButtonStyle(active: boolean): CSSProperties {
   return {
     flex: 1, border: `1px solid ${active ? theme.border : "transparent"}`,
     background: active ? theme.panel : "transparent",
@@ -71,39 +60,11 @@ function segmentButtonStyle(theme: AppTheme, active: boolean): CSSProperties {
 
 // Same pencil affordance as the profile binder's BookmarkPageHeader
 // (CharacterProfileOverviewScreen.tsx), re-declared here since it isn't exported.
-function pencilButtonStyle(theme: AppTheme): CSSProperties {
-  return {
-    display: "flex", alignItems: "center", justifyContent: "center",
-    width: 26, height: 26, flexShrink: 0,
-    color: theme.muted, background: theme.bg, border: `1px solid ${theme.border}`,
-    borderRadius: 8, cursor: "pointer",
-  };
-}
-
-function PencilIcon() {
-  return (
-    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-  );
-}
-
-function saveButtonStyle(theme: AppTheme): CSSProperties {
-  return {
-    border: "none", borderRadius: 8,
-    background: theme.accent, color: theme.accentOn,
-    fontFamily: "inherit", fontWeight: 800, fontSize: "0.75rem",
-    padding: "0.4rem 0.7rem", cursor: "pointer",
-  };
-}
-
-function ArtifactStatRow({ theme, label, level, wasted, wastedCrystals, value }: {
-  theme: AppTheme; label: string; level?: number; wasted?: number;
+function ArtifactStatRow({ label, level, wasted, wastedCrystals, value }: { label: string; level?: number; wasted?: number;
   wastedCrystals?: string[]; value: string;
 }) {
   const levelBadge = (
-    <span style={{ fontSize: 12, fontWeight: 700, color: wasted ? statusText(theme, "danger") : theme.muted }}>
+    <span style={{ fontSize: 12, fontWeight: 700, color: wasted ? statusText("danger") : theme.muted }}>
       Lv. {level}{wasted ? ` · +${wasted} wasted` : ""}
     </span>
   );
@@ -126,15 +87,13 @@ function ArtifactStatRow({ theme, label, level, wasted, wastedCrystals, value }:
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "6px 0", borderBottom: `1px solid ${theme.border}` }}>
       <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
         {level !== undefined && wasted && wastedCrystals?.length ? (
-          <HoverTooltip
-            theme={theme}
+          <LegionTip
             label={`${wasted} level${wastedPlural} wasted`}
             sublabel={wastedSublabel}
             ariaLabel={wastedAriaLabel}
-            wrapSublabel
           >
             {levelBadge}
-          </HoverTooltip>
+          </LegionTip>
         ) : (level !== undefined && levelBadge)}
         <span style={{ fontSize: 12, color: theme.muted }}>{label}</span>
       </span>
@@ -145,7 +104,7 @@ function ArtifactStatRow({ theme, label, level, wasted, wastedCrystals, value }:
 
 // Same 5-diamond pip read as the setup step's LevelPipsStatic, just re-declared here
 // since it's a tiny static render and the setup step doesn't export it.
-function CrystalPips({ level, theme }: { level: number; theme: AppTheme }) {
+function CrystalPips({ level }: { level: number; }) {
   return (
     <div style={{ display: "flex", gap: 3 }}>
       {Array.from({ length: MAX_CRYSTAL_LEVEL }, (_, i) => (
@@ -164,12 +123,12 @@ function CrystalPips({ level, theme }: { level: number; theme: AppTheme }) {
   );
 }
 
-function crystalTileStyle(theme: AppTheme, unlocked: boolean): CSSProperties {
+function crystalTileStyle(unlocked: boolean): CSSProperties {
   return {
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
     width: "100%", aspectRatio: "1", minWidth: 0,
     borderRadius: 12, border: `2px solid ${theme.border}`,
-    background: unlocked ? theme.bg : `${theme.muted}0d`,
+    background: unlocked ? theme.bg : alpha(theme.muted, 0.05),
     opacity: unlocked ? 1 : 0.55, boxSizing: "border-box",
   };
 }
@@ -177,8 +136,7 @@ function crystalTileStyle(theme: AppTheme, unlocked: boolean): CSSProperties {
 // Read-only mirror of the setup step's crystal tile: same icon + level-pip look, but a
 // hover tooltip stands in for the setup step's click-to-open stat picker, since there's
 // nothing to edit here.
-function CrystalTile({ theme, index, def, crystal, unlocked }: {
-  theme: AppTheme;
+function CrystalTile({ index, def, crystal, unlocked }: {
   index: number;
   def: LegionCrystalDef;
   crystal: LegionCrystalDraft;
@@ -189,8 +147,8 @@ function CrystalTile({ theme, index, def, crystal, unlocked }: {
 
   if (!unlocked) {
     return (
-      <div className="legion-crystal-tile" style={crystalTileStyle(theme, false)} title={`${def.name}, Lv ${def.requiredArtifactLevel}+ required`}>
-        <CrystalIcon src={iconSrc} name={def.name} theme={theme} />
+      <div className="legion-crystal-tile" style={crystalTileStyle(false)} title={`${def.name}, Lv ${def.requiredArtifactLevel}+ required`}>
+        <CrystalIcon src={iconSrc} name={def.name} />
         <span style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.muted, textTransform: "uppercase", letterSpacing: "0.03em" }}>
           Lv {def.requiredArtifactLevel}+
         </span>
@@ -203,12 +161,12 @@ function CrystalTile({ theme, index, def, crystal, unlocked }: {
     .filter((name): name is string => Boolean(name));
 
   return (
-    <HoverTooltip theme={theme} label={def.name} sublabel={statNames.join(" · ")} wrapperStyle={{ width: "100%" }}>
-      <div className="legion-crystal-tile" style={crystalTileStyle(theme, true)}>
-        <CrystalPips level={level} theme={theme} />
-        <CrystalIcon src={iconSrc} name={def.name} theme={theme} />
+    <LegionTip label={def.name} sublabel={statNames.join(" · ")} wrapperStyle={{ width: "100%" }}>
+      <div className="legion-crystal-tile" style={crystalTileStyle(true)}>
+        <CrystalPips level={level} />
+        <CrystalIcon src={iconSrc} name={def.name} />
       </div>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
@@ -229,12 +187,11 @@ function resolveResyncedField<T>(wasProvenBefore: boolean, after: T | undefined,
 // re-enters edit mode (it only mounts while editing=true). The draft is purely local
 // until Save. Closing without saving, by tab switch or going back to Directory, unmounts
 // this component and discards it, same as backing out of the wizard mid-step.
-function LegionArtifactEditPanel({ theme, worldId, worldLegionArtifact, onSave, ref }: {
-  theme: AppTheme; worldId: number; worldLegionArtifact?: StoredLegionArtifact; onSave: () => void; ref?: Ref<EditorHandle>;
+function LegionArtifactEditPanel({ worldId, worldLegionArtifact, onSave, ref }: { worldId: number; worldLegionArtifact?: StoredLegionArtifact; onSave: () => void; ref?: Ref<EditorHandle>;
 }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState<LegionArtifactBoardDraft>({});
   function handleSave() {
-    const parsed = parseLegionArtifactBoardDraft(value);
+    const parsed = value;
     // The level input allows a blank mid-typing state (see clampArtifactLevelInput's own
     // comment), which Number() would collapse to 0, a level below the minimum that wipes
     // the whole board back to "Not set up yet." A blank field on Save means untouched, not
@@ -278,18 +235,17 @@ function LegionArtifactEditPanel({ theme, worldId, worldLegionArtifact, onSave, 
     onSave();
   }
   useImperativeHandle(ref, () => ({ save: handleSave }));
-  return <LegionArtifactsEditor theme={theme} worldLegionArtifact={worldLegionArtifact} value={value} onChange={setValue} />;
+  return <LegionArtifactsEditor worldLegionArtifact={worldLegionArtifact} value={value} onChange={setValue} />;
 }
 
-function LegionArtifactSection({ theme, worldId, editing, onEditDone, editorRef }: {
-  theme: AppTheme; worldId: number; editing: boolean; onEditDone: () => void; editorRef: Ref<EditorHandle>;
+function LegionArtifactSection({ worldId, editing, onEditDone, editorRef }: { worldId: number; editing: boolean; onEditDone: () => void; editorRef: Ref<EditorHandle>;
 }) {
   const mounted = useMounted();
   const legion = mounted ? readCharactersStore().legionArtifactByWorld[String(worldId)] : undefined;
   const artifactLevel = legion?.artifactLevel;
 
   if (editing) {
-    return <LegionArtifactEditPanel theme={theme} worldId={worldId} worldLegionArtifact={legion} onSave={onEditDone} ref={editorRef} />;
+    return <LegionArtifactEditPanel worldId={worldId} worldLegionArtifact={legion} onSave={onEditDone} ref={editorRef} />;
   }
 
   if (!artifactLevel) {
@@ -350,20 +306,6 @@ function LegionArtifactSection({ theme, worldId, editing, onEditDone, editorRef 
 
   return (
     <div className="legion-artifact-root" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <style>{`
-        .legion-artifact-root { container-type: inline-size; }
-        /* minmax(0, 116px) lets each column shrink past its 116px preferred size instead
-           of a fixed px track, which refuses to compress below its own content and forces
-           the whole grid to overflow on narrow phones no matter what breakpoint number a
-           fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
-           so this scales fluidly with zero breakpoints needed. */
-        .legion-artifact-crystal-grid { grid-template-columns: repeat(3, minmax(0, 116px)); min-width: 0; }
-        .legion-artifact-layout { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: stretch; }
-        .legion-artifact-crystal-col { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-        @container (max-width: 620px) {
-          .legion-artifact-layout { grid-template-columns: 1fr; }
-        }
-      `}</style>
       <div className="legion-artifact-layout">
         {/* Artifact Level travels with the crystal grid as one block, not a separate
             full-width header, so the two stay visually attached when this column gets
@@ -383,7 +325,6 @@ function LegionArtifactSection({ theme, worldId, editing, onEditDone, editorRef 
               {LEGION_CRYSTALS.map((def, index) => (
                 <CrystalTile
                   key={def.id}
-                  theme={theme}
                   index={index}
                   def={def}
                   crystal={resolvedCrystals[index]}
@@ -402,7 +343,6 @@ function LegionArtifactSection({ theme, worldId, editing, onEditDone, editorRef 
               {bonusRows.map((row) => (
                 <ArtifactStatRow
                   key={row.id}
-                  theme={theme}
                   label={row.label}
                   level={row.effective}
                   wasted={row.wasted}
@@ -418,104 +358,36 @@ function LegionArtifactSection({ theme, worldId, editing, onEditDone, editorRef 
   );
 }
 
-// Centered above the trigger and shrink-wrapped to its own text (not the setup wizard's
-// InfoTooltip popup, which is left-anchored and fixed-width for its own "?" button
-// context), nudging sideways via shiftX only when centering would clip past the
-// viewport edge, same idea as InfoTooltip's own edge-avoidance but centered by default.
-function hoverTooltipPopupStyle(theme: AppTheme, shiftX: number, wrapSublabel?: boolean): CSSProperties {
-  return {
-    position: "absolute", bottom: "calc(100% + 0.4rem)", left: "50%",
-    transform: `translateX(calc(-50% + ${shiftX}px))`,
-    zIndex: 200, background: theme.bg, border: `1px solid ${theme.border}`,
-    borderRadius: 10, padding: "0.4rem 0.6rem",
-    width: wrapSublabel ? 220 : "max-content", maxWidth: "calc(100vw - 16px)",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.15)", textAlign: "center",
-  };
-}
+const tipDetailStyle: CSSProperties = { display: "block", marginTop: "0.1rem", fontWeight: 600, color: theme.muted };
 
-function HoverTooltip({ theme, label, sublabel, ariaLabel, wrapSublabel, wrapperStyle, children }: {
-  theme: AppTheme; label: string; sublabel?: ReactNode; ariaLabel?: string; wrapSublabel?: boolean;
-  wrapperStyle?: CSSProperties; children: ReactNode;
+/** The shared tooltip with a name over an optional detail line. What it wraps here is art with
+ *  no control of its own, so the wrapper is focusable and labelled for keyboards and screen
+ *  readers. */
+function LegionTip({ label, sublabel, ariaLabel, wrapperStyle, children }: {
+  label: string; sublabel?: ReactNode; ariaLabel?: string; wrapperStyle?: CSSProperties; children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const [shiftX, setShiftX] = useState(0);
-  // Touch devices have no hover at all, so mouseenter/mouseleave never fire there,
-  // so fall back to tap-to-toggle instead. Hover support doesn't change mid-session for
-  // any real device this app needs to support. Read via useSyncExternalStore (not a lazy
-  // useState initializer) since this value feeds an unconditional inline style below. A
-  // plain useState would seed the server's `false` and never reconcile it against the
-  // client's real value, causing a hydration mismatch on hover-capable devices.
-  const supportsHover = useSyncExternalStore(
-    emptySubscribe,
-    () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches,
-    () => false,
-  );
-  const containerRef = useRef<HTMLDivElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const container = containerRef.current;
-    const popup = popupRef.current;
-    if (!container || !popup) return;
-    const margin = 8;
-    const centerX = container.getBoundingClientRect().left + container.offsetWidth / 2;
-    const halfPopup = popup.offsetWidth / 2;
-    if (centerX - halfPopup < margin) {
-      setShiftX(margin - (centerX - halfPopup));
-    } else if (centerX + halfPopup > window.innerWidth - margin) {
-      setShiftX(window.innerWidth - margin - (centerX + halfPopup));
-    } else {
-      setShiftX(0);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (supportsHover || !open) return;
-    function handleOutsideTap(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideTap);
-    return () => document.removeEventListener("mousedown", handleOutsideTap);
-  }, [supportsHover, open]);
-
-  const triggerProps = supportsHover
-    ? { onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) }
-    : { onClick: () => setOpen((o) => !o) };
-
   return (
-    <div
-      ref={containerRef}
-      role="button"
-      tabIndex={0}
-      aria-label={ariaLabel ?? (typeof sublabel === "string" ? `${label}, ${sublabel}` : label)}
-      style={{ position: "relative", display: "inline-flex", cursor: supportsHover ? "default" : "pointer", minWidth: 0, ...wrapperStyle }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((o) => !o); }
-      }}
-      {...triggerProps}
+    <HoverTooltip
+      style={{ minWidth: 0, ...wrapperStyle }}
+      label={sublabel ? <>{label}<span style={tipDetailStyle}>{sublabel}</span></> : label}
     >
-      {children}
-      {open && (
-        <div
-          ref={popupRef}
-          style={hoverTooltipPopupStyle(theme, shiftX, wrapSublabel)}
-        >
-          <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: theme.text, whiteSpace: "nowrap" }}>{label}</p>
-          {sublabel && (
-            <p style={{ margin: 0, marginTop: "0.1rem", fontSize: "0.75rem", color: theme.muted, whiteSpace: wrapSublabel ? "normal" : "nowrap" }}>{sublabel}</p>
-          )}
-        </div>
-      )}
-    </div>
+      <span
+        role="img"
+        // Focusable so a keyboard can reach the tooltip, the only place this detail is shown.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        aria-label={ariaLabel ?? (typeof sublabel === "string" ? `${label}, ${sublabel}` : label)}
+        style={{ display: "flex", width: "100%", minWidth: 0 }}
+      >
+        {children}
+      </span>
+    </HoverTooltip>
   );
 }
 
-function MissingCharacterSlot({ theme, size }: { theme: AppTheme; size: number }) {
+function MissingCharacterSlot({ size }: { size: number }) {
   return (
-    <HoverTooltip theme={theme} label="No tracked character">
+    <LegionTip label="No tracked character">
       <div style={{ width: size, height: size, opacity: 0.6 }}>
         <CharacterAvatar
           src={FALLBACK_SRC}
@@ -525,7 +397,7 @@ function MissingCharacterSlot({ theme, size }: { theme: AppTheme; size: number }
           style={{ objectFit: "contain", objectPosition: "center bottom" }}
         />
       </div>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
@@ -534,13 +406,12 @@ function MissingCharacterSlot({ theme, size }: { theme: AppTheme; size: number }
 // reads as "why is this 9/9 with only 2 characters," when the third class's contribution is
 // an untracked lump baked into the stored total. See computeLinkSkillsFromRoster's own doc
 // comment on that limitation.
-function SpriteRow({ theme, characters, missingCount, size }: {
-  theme: AppTheme; characters: StoredCharacterRecord[]; missingCount: number; size: number;
+function SpriteRow({ characters, missingCount, size }: { characters: StoredCharacterRecord[]; missingCount: number; size: number;
 }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }}>
       {characters.map((c) => (
-        <HoverTooltip key={c.characterName} theme={theme} label={c.characterName} sublabel={`Lv. ${c.level}`}>
+        <LegionTip key={c.characterName} label={c.characterName} sublabel={`Lv. ${c.level}`}>
           <div style={{ width: size, height: size, flexShrink: 0 }}>
             <CharacterAvatar
               src={c.characterImgURL}
@@ -550,11 +421,11 @@ function SpriteRow({ theme, characters, missingCount, size }: {
               style={{ objectFit: "contain", objectPosition: "center bottom" }}
             />
           </div>
-        </HoverTooltip>
+        </LegionTip>
       ))}
       {Array.from({ length: missingCount }, (_, i) => (
         // react-doctor-disable-next-line no-array-index-as-key -- interchangeable placeholder slots, no identity to key on
-        <MissingCharacterSlot key={`missing-${i}`} theme={theme} size={size} />
+        <MissingCharacterSlot key={`missing-${i}`} size={size} />
       ))}
     </div>
   );
@@ -575,8 +446,7 @@ function SpriteRow({ theme, characters, missingCount, size }: {
 // complete a partial row of otherwise-active cards, never for the full backlog of
 // untracked skills (see LinkSkillsSection: that stays a compact chip list, so a future
 // 40+-skill roster still can't turn this into an endless wall of empty cards).
-function LinkSkillCard({ theme, skill, eligible, level, handTotal, spriteSize, dormant = false }: {
-  theme: AppTheme;
+function LinkSkillCard({ skill, eligible, level, handTotal, spriteSize, dormant = false }: {
   skill: (typeof LINK_SKILLS)[number];
   eligible: StoredCharacterRecord[];
   level: number | undefined;
@@ -592,7 +462,7 @@ function LinkSkillCard({ theme, skill, eligible, level, handTotal, spriteSize, d
       padding: "0.85rem 1rem", borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.bg,
       opacity: dormant ? 0.6 : 1,
     }}>
-      <LinkSkillIconWithContributors theme={theme} skill={skill} eligible={eligible} handTotal={handTotal} size={44} />
+      <LinkSkillIconWithContributors skill={skill} eligible={eligible} handTotal={handTotal} size={44} />
       <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
         <span style={{ fontSize: "0.85rem", fontWeight: 800, color: theme.text, lineHeight: 1.25 }}>
           {skill.name}
@@ -603,7 +473,7 @@ function LinkSkillCard({ theme, skill, eligible, level, handTotal, spriteSize, d
       </div>
       {!dormant && (
         <div style={{ justifySelf: "end" }}>
-          <SpriteRow theme={theme} characters={eligible} missingCount={skill.classes.length - eligible.length} size={spriteSize} />
+          <SpriteRow characters={eligible} missingCount={skill.classes.length - eligible.length} size={spriteSize} />
         </div>
       )}
     </div>
@@ -615,8 +485,7 @@ const DIMMED_OPACITY = 0.55;
 // Hovering (or tapping) a link skill's icon lists what feeds its total: the winning tracked
 // character per member class, plus a hand-entered total when one beats what they prove.
 // `dimmed` fades only the icon: opacity on a parent would fade the tooltip popup with it.
-function LinkSkillIconWithContributors({ theme, skill, eligible, handTotal, size, dimmed = false }: {
-  theme: AppTheme; skill: (typeof LINK_SKILLS)[number]; eligible: StoredCharacterRecord[];
+function LinkSkillIconWithContributors({ skill, eligible, handTotal, size, dimmed = false }: { skill: (typeof LINK_SKILLS)[number]; eligible: StoredCharacterRecord[];
   handTotal: number | undefined; size: number; dimmed?: boolean;
 }) {
   const lines = eligible.map((c) => `${c.characterName} (Lv. ${c.level})`);
@@ -625,15 +494,15 @@ function LinkSkillIconWithContributors({ theme, skill, eligible, handTotal, size
     ? lines.map((line) => <span key={line} style={{ display: "block" }}>{line}</span>)
     : "No tracked characters";
   return (
-    <HoverTooltip theme={theme} label={skill.name} sublabel={sublabel} ariaLabel={`${skill.name} contributors`} wrapperStyle={{ flexShrink: 0, display: "flex" }}>
+    <LegionTip label={skill.name} sublabel={sublabel} ariaLabel={`${skill.name} contributors`} wrapperStyle={{ flexShrink: 0, display: "flex" }}>
       <span style={{ display: "flex", opacity: dimmed ? DIMMED_OPACITY : 1 }}>
-        <LinkSkillIcon iconId={skill.iconId} name={skill.name} theme={theme} size={size} />
+        <LinkSkillIcon iconId={skill.iconId} name={skill.name} size={size} />
       </span>
-    </HoverTooltip>
+    </LegionTip>
   );
 }
 
-function DormantSkillChip({ theme, skill }: { theme: AppTheme; skill: (typeof LINK_SKILLS)[number] }) {
+function DormantSkillChip({ skill }: { skill: (typeof LINK_SKILLS)[number] }) {
   return (
     <div
       title={`${skill.name}: no progress`}
@@ -643,7 +512,7 @@ function DormantSkillChip({ theme, skill }: { theme: AppTheme; skill: (typeof LI
         border: `1px solid ${theme.border}`, background: theme.bg, opacity: 0.6,
       }}
     >
-      <LinkSkillIcon iconId={skill.iconId} name={skill.name} theme={theme} size={18} />
+      <LinkSkillIcon iconId={skill.iconId} name={skill.name} size={18} />
       <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>{skill.name}</span>
     </div>
   );
@@ -654,8 +523,7 @@ function DormantSkillChip({ theme, skill }: { theme: AppTheme; skill: (typeof LI
 // LinkSkillsSection). With 53+ classes across 11 branches now covered (see
 // linkSkillsData.ts), showing every branch's cards at once would turn this into an
 // endless scroll even for a modest roster.
-function LinkSkillBranchGrids({ theme, active, dormant }: {
-  theme: AppTheme;
+function LinkSkillBranchGrids({ active, dormant }: {
   active: { skill: (typeof LINK_SKILLS)[number]; eligible: StoredCharacterRecord[]; level: number | undefined; handTotal: number | undefined }[];
   dormant: { skill: (typeof LINK_SKILLS)[number] }[];
 }) {
@@ -664,38 +532,24 @@ function LinkSkillBranchGrids({ theme, active, dormant }: {
 
   return (
     <div className="legion-link-skills-root" style={{ display: "grid", gap: 10 }}>
-      <style>{`
-        .legion-link-skills-root { container-type: inline-size; }
-        .legion-single-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .legion-multi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        @container (max-width: 900px) {
-          .legion-single-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @container (max-width: 600px) {
-          .legion-multi-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-        @container (max-width: 480px) {
-          .legion-single-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-      `}</style>
       {activeSingle.length > 0 && (
         <div className="legion-single-grid" style={{ display: "grid", gap: 10 }}>
           {activeSingle.map(({ skill, eligible, level, handTotal }) => (
-            <LinkSkillCard key={skill.id} theme={theme} skill={skill} eligible={eligible} level={level} handTotal={handTotal} spriteSize={56} />
+            <LinkSkillCard key={skill.id} skill={skill} eligible={eligible} level={level} handTotal={handTotal} spriteSize={56} />
           ))}
         </div>
       )}
       {activeMulti.length > 0 && (
         <div className="legion-multi-grid" style={{ display: "grid", gap: 10 }}>
           {activeMulti.map(({ skill, eligible, level, handTotal }) => (
-            <LinkSkillCard key={skill.id} theme={theme} skill={skill} eligible={eligible} level={level} handTotal={handTotal} spriteSize={56} />
+            <LinkSkillCard key={skill.id} skill={skill} eligible={eligible} level={level} handTotal={handTotal} spriteSize={56} />
           ))}
         </div>
       )}
       {dormant.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {dormant.map(({ skill }) => (
-            <DormantSkillChip key={skill.id} theme={theme} skill={skill} />
+            <DormantSkillChip key={skill.id} skill={skill} />
           ))}
         </div>
       )}
@@ -706,8 +560,7 @@ function LinkSkillBranchGrids({ theme, active, dormant }: {
 // The landing "All" view: one dense row per skill with icon, name and level, and no sprite
 // cards. Scannable at a glance across every branch without the vertical weight of the full
 // card grids. Clicking a branch pill switches to LinkSkillBranchGrids instead.
-function LinkSkillCompactRow({ theme, skill, level, eligible, handTotal }: {
-  theme: AppTheme; skill: (typeof LINK_SKILLS)[number]; level: number | undefined;
+function LinkSkillCompactRow({ skill, level, eligible, handTotal }: { skill: (typeof LINK_SKILLS)[number]; level: number | undefined;
   eligible: StoredCharacterRecord[]; handTotal: number | undefined;
 }) {
   const hasProgress = Boolean(level);
@@ -716,7 +569,7 @@ function LinkSkillCompactRow({ theme, skill, level, eligible, handTotal }: {
       display: "flex", alignItems: "center", gap: 10,
       padding: "0.4rem 0.6rem", borderRadius: 8,
     }}>
-      <LinkSkillIconWithContributors theme={theme} skill={skill} eligible={eligible} handTotal={handTotal} size={24} dimmed={!hasProgress} />
+      <LinkSkillIconWithContributors skill={skill} eligible={eligible} handTotal={handTotal} size={24} dimmed={!hasProgress} />
       <span style={{ flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", opacity: hasProgress ? 1 : DIMMED_OPACITY }}>
         {skill.name}
       </span>
@@ -726,27 +579,13 @@ function LinkSkillCompactRow({ theme, skill, level, eligible, handTotal }: {
     </div>
   );
 }
-
-// Shared by the "All" view and the hand-entry editor, which lay out the same skill list.
-const ALL_GRID_CSS = `
-  .legion-link-skills-all-root { container-type: inline-size; }
-  .legion-link-skills-all-grid { display: grid; gap: 2px 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @container (max-width: 860px) {
-    .legion-link-skills-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @container (max-width: 520px) {
-    .legion-link-skills-all-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-`;
-
 const totalsEditRowStyle: CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "0.4rem 0.6rem" };
 
 // Hand entry for players who don't track every character on the world. Each field opens at
 // the level currently shown and can't go below what the tracked roster proves. Save keeps
 // only values above that proof, so a field left at its prefilled roster value doesn't
 // outlive the character it came from if that character is deleted later.
-function LinkSkillTotalsEditPanel({ theme, rosterLevels, handTotals, onSave, ref }: {
-  theme: AppTheme; rosterLevels: LinkSkillsData; handTotals: LinkSkillsData;
+function LinkSkillTotalsEditPanel({ rosterLevels, handTotals, onSave, ref }: { rosterLevels: LinkSkillsData; handTotals: LinkSkillsData;
   onSave: (kept: LinkSkillsData) => void; ref?: Ref<EditorHandle>;
 }) {
   const [draft, setDraft] = useState<Partial<Record<keyof LinkSkillsData, string>>>(() => {
@@ -773,35 +612,33 @@ function LinkSkillTotalsEditPanel({ theme, rosterLevels, handTotals, onSave, ref
     setDraft((prev) => ({ ...prev, [skill.id]: !isNaN(n) && n > skill.maxLevel ? String(skill.maxLevel) : sanitized }));
   }
   function handleBlur(skill: (typeof LINK_SKILLS)[number], input: HTMLInputElement) {
-    input.style.outlineColor = "transparent";
     const floor = rosterLevels[skill.id] ?? 0;
     const n = parseInt(input.value, 10);
     if (isNaN(n) || n < floor) setDraft((prev) => ({ ...prev, [skill.id]: String(floor) }));
   }
   return (
     <div className="legion-link-skills-all-root" style={{ display: "grid", gap: 10 }}>
-      <style>{ALL_GRID_CSS}</style>
       <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
         Enter your link skill totals from in-game if you don&apos;t track every character on this world. A total can&apos;t go below what your tracked characters already prove.
       </p>
       <div className="legion-link-skills-all-grid">
         {LINK_SKILLS.map((skill) => (
           <div key={skill.id} style={totalsEditRowStyle}>
-            <LinkSkillIcon iconId={skill.iconId} name={skill.name} theme={theme} size={24} />
+            <LinkSkillIcon iconId={skill.iconId} name={skill.name} size={24} />
             <span style={{ flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: theme.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {skill.name}
             </span>
             <input
+              className="focus-ring"
               type="text"
               inputMode="numeric"
               aria-label={`${skill.name} total`}
               value={draft[skill.id] ?? ""}
               placeholder="0"
               onChange={(e) => handleChange(skill, e.target.value)}
-              onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
               onBlur={(e) => handleBlur(skill, e.currentTarget)}
               onKeyDown={numericKeyDown}
-              style={{ ...statInputStyle(theme, "3rem"), flexShrink: 0, textAlign: "center" }}
+              style={{ ...statInputStyle("3rem"), flexShrink: 0, textAlign: "center" }}
             />
             <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted, flexShrink: 0, width: "4ch" }}>/ {skill.maxLevel}</span>
           </div>
@@ -817,8 +654,7 @@ function LinkSkillTotalsEditPanel({ theme, rosterLevels, handTotals, onSave, ref
 // entered by hand here for characters that aren't tracked.
 type LinkSkillTab = "All" | LinkSkillBranch;
 
-function LinkSkillsSection({ theme, worldId, worldCharacters, editing, onEditDone, editorRef }: {
-  theme: AppTheme; worldId: number; worldCharacters: StoredCharacterRecord[];
+function LinkSkillsSection({ worldId, worldCharacters, editing, onEditDone, editorRef }: { worldId: number; worldCharacters: StoredCharacterRecord[];
   editing: boolean; onEditDone: () => void; editorRef: Ref<EditorHandle>;
 }) {
   const mounted = useMounted();
@@ -870,21 +706,11 @@ function LinkSkillsSection({ theme, worldId, worldCharacters, editing, onEditDon
   const tabsMask = edgeFadeMask(atStart, atEnd);
 
   if (editing) {
-    return <LinkSkillTotalsEditPanel theme={theme} rosterLevels={rosterLevels} handTotals={handTotals} onSave={saveHandTotals} ref={editorRef} />;
+    return <LinkSkillTotalsEditPanel rosterLevels={rosterLevels} handTotals={handTotals} onSave={saveHandTotals} ref={editorRef} />;
   }
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <style>{`
-        .legion-link-skill-tabs {
-          display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-          scrollbar-width: thin;
-          scrollbar-color: ${theme.border} transparent;
-        }
-        .legion-link-skill-tabs::-webkit-scrollbar { height: 6px; }
-        .legion-link-skill-tabs::-webkit-scrollbar-track { background: transparent; }
-        .legion-link-skill-tabs::-webkit-scrollbar-thumb { background: ${theme.border}; border-radius: 999px; }
-      `}</style>
       <div
         ref={tabsRef}
         className="legion-link-skill-tabs"
@@ -909,16 +735,14 @@ function LinkSkillsSection({ theme, worldId, worldCharacters, editing, onEditDon
       </div>
       {tab === "All" ? (
         <div className="legion-link-skills-all-root">
-          <style>{ALL_GRID_CSS}</style>
           <div className="legion-link-skills-all-grid">
             {withEligibility.map(({ skill, level, eligible, handTotal }) => (
-              <LinkSkillCompactRow key={skill.id} theme={theme} skill={skill} level={level} eligible={eligible} handTotal={handTotal} />
+              <LinkSkillCompactRow key={skill.id} skill={skill} level={level} eligible={eligible} handTotal={handTotal} />
             ))}
           </div>
         </div>
       ) : (
         <LinkSkillBranchGrids
-          theme={theme}
           active={active.filter((entry) => entry.skill.branch === tab)}
           dormant={dormant.filter((entry) => entry.skill.branch === tab)}
         />
@@ -927,7 +751,7 @@ function LinkSkillsSection({ theme, worldId, worldCharacters, editing, onEditDon
   );
 }
 
-export default function LegionPanel({ theme, worldId, worldCharacters, onBack }: LegionPanelProps) {
+export default function LegionPanel({ worldId, worldCharacters, onBack }: LegionPanelProps) {
   // Link Skills is the landing tab: in-game, the Legion Artifact only unlocks after
   // accumulating Link Skill levels, so Link Skills is the thing every account has.
   const [section, setSection] = useState<LegionSection>("linkSkills");
@@ -947,7 +771,7 @@ export default function LegionPanel({ theme, worldId, worldCharacters, onBack }:
   return (
     <div className="fade-in">
       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
-        <button type="button" onClick={onBack} aria-label="Back to directory" style={backButtonStyle(theme)}>
+        <button type="button" onClick={onBack} aria-label="Back to directory" className="icon-btn" style={{ width: 30, height: 30 }}>
           <BackIcon />
         </button>
         <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0, flex: 1 }}>
@@ -962,10 +786,10 @@ export default function LegionPanel({ theme, worldId, worldCharacters, onBack }:
             section's own content, so opening the editor (and its Save button replacing
             this one) never shifts anything below it. */}
         {(editing
-          ? <button type="button" onClick={() => editorRef.current?.save()} style={saveButtonStyle(theme)}>Save</button>
+          ? <button type="button" className="btn btn-primary btn-sm" onClick={() => editorRef.current?.save()}>Save</button>
           : (
-            <HoverTooltip label={`Edit ${sectionLabel}`} theme={theme}>
-              <button type="button" aria-label={`Edit ${sectionLabel}`} onClick={() => setEditing(true)} style={pencilButtonStyle(theme)}>
+            <HoverTooltip label={`Edit ${sectionLabel}`}>
+              <button type="button" aria-label={`Edit ${sectionLabel}`} onClick={() => setEditing(true)} className="icon-btn">
                 <PencilIcon />
               </button>
             </HoverTooltip>
@@ -973,10 +797,10 @@ export default function LegionPanel({ theme, worldId, worldCharacters, onBack }:
       </div>
 
       <div style={{ display: "flex", gap: 3, padding: 3, background: theme.bg, border: `1px solid ${theme.border}`, borderRadius: 12, marginBottom: "0.75rem" }} role="tablist" aria-label="Legion sections">
-        <button type="button" role="tab" aria-selected={section === "linkSkills"} onClick={() => selectSection("linkSkills")} style={segmentButtonStyle(theme, section === "linkSkills")}>
+        <button type="button" role="tab" aria-selected={section === "linkSkills"} onClick={() => selectSection("linkSkills")} style={segmentButtonStyle(section === "linkSkills")}>
           Link Skills
         </button>
-        <button type="button" role="tab" aria-selected={section === "artifact"} onClick={() => selectSection("artifact")} style={segmentButtonStyle(theme, section === "artifact")}>
+        <button type="button" role="tab" aria-selected={section === "artifact"} onClick={() => selectSection("artifact")} style={segmentButtonStyle(section === "artifact")}>
           Legion Artifact
         </button>
       </div>
@@ -984,20 +808,10 @@ export default function LegionPanel({ theme, worldId, worldCharacters, onBack }:
       {/* Same page-swap read as the profile binder's 0.2s fade-up: the key remount
           re-runs the entrance whenever the tab changes. Visible state is the default,
           the keyframes only animate toward it. */}
-      <style>{`
-        @keyframes legion-section-reveal {
-          from { opacity: 0; transform: translateY(4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .legion-section-content { animation: legion-section-reveal 0.2s ease-out both; }
-        @media (prefers-reduced-motion: reduce) {
-          .legion-section-content { animation: none !important; }
-        }
-      `}</style>
       <div key={section} className="legion-section-content">
         {section === "artifact"
-          ? <LegionArtifactSection theme={theme} worldId={worldId} editing={editing} onEditDone={() => setEditing(false)} editorRef={editorRef} />
-          : <LinkSkillsSection theme={theme} worldId={worldId} worldCharacters={worldCharacters} editing={editing} onEditDone={() => setEditing(false)} editorRef={editorRef} />}
+          ? <LegionArtifactSection worldId={worldId} editing={editing} onEditDone={() => setEditing(false)} editorRef={editorRef} />
+          : <LinkSkillsSection worldId={worldId} worldCharacters={worldCharacters} editing={editing} onEditDone={() => setEditing(false)} editorRef={editorRef} />}
       </div>
     </div>
   );

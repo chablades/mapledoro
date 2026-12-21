@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import type { AppTheme } from "../../../components/themes";
 import { replaceZeroOnDigit } from "../numberInputHandlers";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { CharacterSyncPanel } from "../../../components/CharacterSyncPanel";
@@ -21,7 +20,6 @@ import {
   getAstraSelection,
 } from "./useAstraState";
 import { formatLongDate } from "../date";
-import { toolStyles } from "../tool-styles";
 import { PanelDivider, ToolNumberInput } from "../shared-ui";
 import { dataTableTd, dataTableTh } from "../shared-styles";
 import { formatMeso } from "../format";
@@ -30,20 +28,17 @@ import { ConfirmButton } from "../../../components/ConfirmButton";
 import { BossCard } from "./BossCard";
 import { ResultsPanel, type ResultRow } from "./ResultsPanel";
 import { CLEARED_HINT } from "./copy";
+import { theme } from "../../../components/themes";
 
 // -- Voucher Input ------------------------------------------------------------
 
 function VoucherInput({
   activeDiff,
   vouchersKept,
-  theme,
-  inputStyle,
   onVouchersKeptChange,
 }: {
   activeDiff: { voucherCount: number; voucherValue: number };
   vouchersKept: number;
-  theme: AppTheme;
-  inputStyle: React.CSSProperties;
   onVouchersKeptChange: (count: number) => void;
 }) {
   const uid = useId();
@@ -58,7 +53,7 @@ function VoucherInput({
         value={vouchersKept}
         onKeyDown={replaceZeroOnDigit}
         onCommit={onVouchersKeptChange}
-        style={{ ...inputStyle, width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: "text" }}
+        style={{ width: "48px", textAlign: "center", padding: "4px 6px", fontSize: "0.75rem", cursor: "text" }}
       />
       <span style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
         / {activeDiff.voucherCount} ({activeDiff.voucherValue} frags ea.)
@@ -70,9 +65,6 @@ function VoucherInput({
 // -- Config Section -----------------------------------------------------------
 
 function AstraConfigSection({
-  theme,
-  sectionPanel,
-  inputStyle,
   missionIdx,
   currentTraces,
   currentFragments,
@@ -82,9 +74,6 @@ function AstraConfigSection({
   onCurrentFragmentsChange,
   onStartDateChange,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-  inputStyle: React.CSSProperties;
   missionIdx: number;
   currentTraces: number;
   currentFragments: number;
@@ -98,8 +87,8 @@ function AstraConfigSection({
   const fieldLabel: React.CSSProperties = { color: theme.muted };
 
   return (
-    <section className="fade-in panel-card" style={sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Starting Point</h2>
+    <section className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title">Starting Point</h2>
       <div className="tool-control-row">
         <div style={{ flex: "1 1 180px" }}>
           <label className="tool-field-label" htmlFor={`${uid}-mission`} style={fieldLabel}>Current Mission</label>
@@ -112,7 +101,7 @@ function AstraConfigSection({
               onCurrentTracesChange(0);
               onCurrentFragmentsChange(0);
             }}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           >
             {ASTRA_MISSIONS.map((m, i) => (
               <option key={m.label} value={i}>
@@ -132,7 +121,7 @@ function AstraConfigSection({
             value={currentTraces}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onCurrentTracesChange}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
 
@@ -145,7 +134,7 @@ function AstraConfigSection({
             value={currentFragments}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onCurrentFragmentsChange}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
 
@@ -157,7 +146,7 @@ function AstraConfigSection({
             type="date"
             value={startDate}
             onChange={(e) => onStartDateChange(e.target.value)}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -168,9 +157,6 @@ function AstraConfigSection({
 // -- Daily Quests Section -----------------------------------------------------
 
 function AstraDailyQuestSection({
-  theme,
-  sectionPanel,
-  inputStyle,
   dailyQuestId,
   daysPerWeek,
   futureQuestDate,
@@ -180,9 +166,6 @@ function AstraDailyQuestSection({
   onFutureQuestDateChange,
   onFutureQuestIdChange,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-  inputStyle: React.CSSProperties;
   dailyQuestId: string;
   daysPerWeek: number;
   futureQuestDate: string;
@@ -196,8 +179,8 @@ function AstraDailyQuestSection({
   const fieldLabel: React.CSSProperties = { color: theme.muted };
 
   return (
-    <section className="fade-in panel-card" style={sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Daily Quests (Erion&apos;s Fragments)</h2>
+    <section className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title">Daily Quests (Erion&apos;s Fragments)</h2>
       <div className="tool-control-row">
         <div style={{ flex: "1 1 250px" }}>
           <label className="tool-field-label" htmlFor={`${uid}-quest`} style={fieldLabel}>Highest Daily Quest</label>
@@ -206,7 +189,7 @@ function AstraDailyQuestSection({
             className="tool-select"
             value={dailyQuestId}
             onChange={(e) => onDailyQuestIdChange(e.target.value)}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           >
             {ASTRA_DAILY_QUESTS.map((q) => (
               <option key={q.id} value={q.id}>
@@ -226,7 +209,7 @@ function AstraDailyQuestSection({
             value={daysPerWeek}
             onKeyDown={replaceZeroOnDigit}
             onCommit={onDaysPerWeekChange}
-            style={{ ...inputStyle, width: "100%" }}
+            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -244,7 +227,7 @@ function AstraDailyQuestSection({
               type="date"
               value={futureQuestDate}
               onChange={(e) => onFutureQuestDateChange(e.target.value)}
-              style={{ ...inputStyle, width: "100%" }}
+              style={{ width: "100%" }}
             />
           </div>
           <div style={{ flex: "1 1 250px" }}>
@@ -254,7 +237,7 @@ function AstraDailyQuestSection({
               className="tool-select"
               value={futureQuestId}
               onChange={(e) => onFutureQuestIdChange(e.target.value)}
-              style={{ ...inputStyle, width: "100%" }}
+              style={{ width: "100%" }}
             >
               <option value="">(none)</option>
               {ASTRA_DAILY_QUESTS.map((q) => (
@@ -273,12 +256,10 @@ function AstraDailyQuestSection({
 // -- Progress -----------------------------------------------------------------
 
 function AstraProgressSection({
-  theme,
   tracesCompleted,
   fragmentsCompleted,
   missionIdx,
 }: {
-  theme: AppTheme;
   tracesCompleted: number;
   fragmentsCompleted: number;
   missionIdx: number;
@@ -289,12 +270,12 @@ function AstraProgressSection({
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "8px" }}>
-        <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>Traces Progress</h2>
+        <h2 className="tool-panel-title" style={{ margin: 0 }}>Traces Progress</h2>
         <div style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.accentText }}>
           {tracesCompleted.toLocaleString()} / {ASTRA_TOTAL_TRACES.toLocaleString()}
         </div>
       </div>
-      <ProgressBar pct={tracesPct} theme={theme} label="Astra fierce battle traces progress" />
+      <ProgressBar pct={tracesPct} label="Astra fierce battle traces progress" />
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
         <span>Mission {missionIdx + 1} of {ASTRA_MISSIONS.length}</span>
         <span>{tracesPct.toFixed(1)}%</span>
@@ -302,12 +283,12 @@ function AstraProgressSection({
 
       <div style={{ marginTop: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "8px" }}>
-          <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>Fragments Progress</h2>
+          <h2 className="tool-panel-title" style={{ margin: 0 }}>Fragments Progress</h2>
           <div style={{ fontSize: "0.75rem", fontWeight: 800, color: theme.accentText }}>
             {fragmentsCompleted.toLocaleString()} / {ASTRA_TOTAL_FRAGMENTS.toLocaleString()}
           </div>
         </div>
-        <ProgressBar pct={fragsPct} theme={theme} label="Astra Erion's fragments progress" />
+        <ProgressBar pct={fragsPct} label="Astra Erion's fragments progress" />
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "6px", fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
           <span>{fragsPct.toFixed(1)}%</span>
         </div>
@@ -319,12 +300,8 @@ function AstraProgressSection({
 // -- Results ------------------------------------------------------------------
 
 function AstraResultsSection({
-  theme,
-  sectionPanel,
   result,
 }: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
   result: AstraCalcResult;
 }) {
   const never = result.completionDate === "Never";
@@ -345,8 +322,6 @@ function AstraResultsSection({
 
   return (
     <ResultsPanel
-      theme={theme}
-      sectionPanel={sectionPanel}
       metrics={[
         { label: "Completion Date", value: never ? "Never" : formatLongDate(result.completionDate), danger: never },
         {
@@ -398,19 +373,13 @@ const TRANSFER_ITEM_NAME: React.CSSProperties = {
   letterSpacing: "normal",
 };
 
-function AstraTransferSection({
-  theme,
-  sectionPanel,
-}: {
-  theme: AppTheme;
-  sectionPanel: React.CSSProperties;
-}) {
-  const thStyle: React.CSSProperties = { ...dataTableTh(theme), textAlign: "center", verticalAlign: "bottom" };
-  const tdStyle: React.CSSProperties = { ...dataTableTd(theme), textAlign: "center" };
+function AstraTransferSection() {
+  const thStyle: React.CSSProperties = { ...dataTableTh, textAlign: "center", verticalAlign: "bottom" };
+  const tdStyle: React.CSSProperties = { ...dataTableTd, textAlign: "center" };
 
   return (
-    <section className="fade-in panel-card" style={sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Secondary Transfer Costs</h2>
+    <section className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title">Secondary Transfer Costs</h2>
       <p style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted, margin: "0 0 1rem", lineHeight: 1.4 }}>
         Meso cost to transfer an existing secondary into its Astra counterpart, by the star force on the item you are transferring in.
       </p>
@@ -463,10 +432,8 @@ function AstraTransferSection({
 
 // -- Main Component -----------------------------------------------------------
 
-export default function AstraSection({ theme }: { theme: AppTheme }) {
+export default function AstraSection() {
   const state = useAstraState();
-  const styles = toolStyles(theme);
-  const { inputStyle, sectionPanel } = styles;
 
   if (!state.mounted) return null;
 
@@ -474,17 +441,14 @@ export default function AstraSection({ theme }: { theme: AppTheme }) {
     <>
       {/* Character + mission progress share one panel to keep the page header
           area short. */}
-      <div className="fade-in panel-card" style={sectionPanel}>
+      <div className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
         <CharacterSyncPanel
-          theme={theme}
           characters={state.characters}
           selectedCharName={state.selectedCharName}
           onCharChange={state.handleCharChange}
-          inputStyle={inputStyle}
         />
-        <PanelDivider theme={theme} />
+        <PanelDivider />
         <AstraProgressSection
-          theme={theme}
           tracesCompleted={state.tracesCompleted}
           fragmentsCompleted={state.fragmentsCompleted}
           missionIdx={state.missionIdx}
@@ -492,41 +456,34 @@ export default function AstraSection({ theme }: { theme: AppTheme }) {
       </div>
 
       <AstraConfigSection
-        theme={theme}
-        sectionPanel={sectionPanel}
-        inputStyle={inputStyle}
         missionIdx={state.missionIdx}
         currentTraces={state.currentTraces}
         currentFragments={state.currentFragments}
         startDate={state.startDate}
-        onMissionIdxChange={state.setMissionIdx}
-        onCurrentTracesChange={state.setCurrentTraces}
-        onCurrentFragmentsChange={state.setCurrentFragments}
-        onStartDateChange={state.setStartDate}
+        onMissionIdxChange={(missionIdx) => state.patch({ missionIdx })}
+        onCurrentTracesChange={(currentTraces) => state.patch({ currentTraces })}
+        onCurrentFragmentsChange={(currentFragments) => state.patch({ currentFragments })}
+        onStartDateChange={(startDate) => state.patch({ startDate })}
       />
 
       <AstraDailyQuestSection
-        theme={theme}
-        sectionPanel={sectionPanel}
-        inputStyle={inputStyle}
         dailyQuestId={state.dailyQuestId}
         daysPerWeek={state.daysPerWeek}
         futureQuestDate={state.futureQuestDate}
         futureQuestId={state.futureQuestId}
-        onDailyQuestIdChange={state.setDailyQuestId}
-        onDaysPerWeekChange={state.setDaysPerWeek}
-        onFutureQuestDateChange={state.setFutureQuestDate}
-        onFutureQuestIdChange={state.setFutureQuestId}
+        onDailyQuestIdChange={(dailyQuestId) => state.patch({ dailyQuestId })}
+        onDaysPerWeekChange={(daysPerWeek) => state.patch({ daysPerWeek })}
+        onFutureQuestDateChange={(futureQuestDate) => state.patch({ futureQuestDate })}
+        onFutureQuestIdChange={(futureQuestId) => state.patch({ futureQuestId })}
       />
 
-      <section className="fade-in panel-card" style={sectionPanel}>
+      <section className="fade-in panel-card" style={{ background: theme.panel, border: `1px solid ${theme.border}`, padding: "1.25rem", marginBottom: "1.25rem" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
-          <h2 className="tool-panel-title" style={{ margin: 0, color: theme.text }}>
+          <h2 className="tool-panel-title" style={{ margin: 0 }}>
             Boss Selection
           </h2>
           <div style={{ marginLeft: "auto" }}>
             <ConfirmButton
-              theme={theme}
               label="Reset"
               title="Reset boss selection?"
               message="This clears the Astra bosses and difficulties you've selected. Your mission progress and current totals stay."
@@ -555,19 +512,15 @@ export default function AstraSection({ theme }: { theme: AppTheme }) {
                 clearedThisWeek={sel.clearedThisWeek}
                 traces={traces}
                 resetLabel="week"
-                theme={theme}
-                inputStyle={inputStyle}
-                onDifficultyChange={(diffIdx) => state.setDifficulty(boss.name, diffIdx)}
-                onPartySizeChange={(size) => state.setPartySize(boss.name, size)}
-                onClearedChange={(cleared) => state.setCleared(boss.name, cleared)}
+                onDifficultyChange={(difficultyIdx) => state.patchSelection(boss.name, { difficultyIdx, vouchersKept: 0 })}
+                onPartySizeChange={(partySize) => state.patchSelection(boss.name, { partySize })}
+                onClearedChange={(clearedThisWeek) => state.patchSelection(boss.name, { clearedThisWeek })}
               >
                 {activeDiff?.hasVoucher && (
                   <VoucherInput
                     activeDiff={activeDiff}
                     vouchersKept={sel.vouchersKept}
-                    theme={theme}
-                    inputStyle={inputStyle}
-                    onVouchersKeptChange={(count) => state.setVouchersKept(boss.name, count)}
+                    onVouchersKeptChange={(vouchersKept) => state.patchSelection(boss.name, { vouchersKept })}
                   />
                 )}
               </BossCard>
@@ -577,12 +530,10 @@ export default function AstraSection({ theme }: { theme: AppTheme }) {
       </section>
 
       <AstraResultsSection
-        theme={theme}
-        sectionPanel={sectionPanel}
         result={state.result}
       />
 
-      <AstraTransferSection theme={theme} sectionPanel={sectionPanel} />
+      <AstraTransferSection />
     </>
   );
 }

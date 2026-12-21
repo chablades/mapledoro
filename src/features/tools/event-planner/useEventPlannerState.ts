@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState } from "react";
 import { useMounted } from "../../../lib/useMounted";
 import {
   readCharactersStore,
@@ -34,15 +34,6 @@ interface SavedState {
   mvp: MvpTier;
   entries: PlannerEntry[];
 }
-
-// Saves predating per-entry options stored boom tier globally and their
-// entries lack the field. (Entries may also carry a stale `starCatch` from
-// before v271 removed the minigame; it is ignored.)
-type LegacyEntry = Omit<PlannerEntry, "boomTier"> & Partial<Pick<PlannerEntry, "boomTier">>;
-type LegacySavedState = Partial<Omit<SavedState, "entries">> & {
-  boomTier?: number;
-  entries?: LegacyEntry[];
-};
 
 export interface EntryCost {
   cost: number;
@@ -95,89 +86,59 @@ function computeEntryCost(entry: PlannerEntry, settings: SavedState): EntryCost 
 export function useEventPlannerState() {
   const mounted = useMounted();
 
-  const characters: StoredCharacterRecord[] = useMemo(
-    () => (mounted ? selectCharactersList(readCharactersStore()) : []),
-    [mounted],
-  );
+  const characters: StoredCharacterRecord[] = mounted ? selectCharactersList(readCharactersStore()) : [];
 
   const [state, setState] = useState<SavedState>(() => {
     if (typeof window === "undefined") return defaultState();
-    const saved = readGlobalTool<LegacySavedState>("eventPlanner");
+    const saved = readGlobalTool<Partial<SavedState>>("eventPlanner");
     const defaults = defaultState();
     return {
       costDiscount: saved?.costDiscount ?? defaults.costDiscount,
       boomReduction: saved?.boomReduction ?? defaults.boomReduction,
       mvp: saved?.mvp ?? defaults.mvp,
-      // Older saves stored boom tier globally: fold it into each entry;
-      // entries that already carry their own value win.
-      entries: (saved?.entries ?? []).map((e) => ({
-        boomTier: saved?.boomTier ?? 1,
-        ...e,
-      })),
+      entries: saved?.entries ?? [],
     };
   });
 
   /** Persists as part of the state update, so the write can't drift from the state it
    *  describes. A `useEffect` watching `state` would also fire on mount and write a
    *  record for someone who has only ever looked at the page. */
-  const update = useCallback((updater: (s: SavedState) => SavedState) => {
+  const update = (updater: (s: SavedState) => SavedState) => {
     setState((s) => {
       const next = updater(s);
       writeGlobalTool("eventPlanner", next);
       return next;
     });
-  }, []);
+  };
 
   // Settings callbacks
-  const setCostDiscount = useCallback(
-    (v: boolean) => update((s) => ({ ...s, costDiscount: v })),
-    [update],
-  );
-  const setBoomReduction = useCallback(
-    (v: boolean) => update((s) => ({ ...s, boomReduction: v })),
-    [update],
-  );
-  const setMvp = useCallback(
-    (v: MvpTier) => update((s) => ({ ...s, mvp: v })),
-    [update],
-  );
+  const setCostDiscount = (v: boolean) => update((s) => ({ ...s, costDiscount: v }));
+  const setBoomReduction = (v: boolean) => update((s) => ({ ...s, boomReduction: v }));
+  const setMvp = (v: MvpTier) => update((s) => ({ ...s, mvp: v }));
 
   // Entry management
-  const addEntry = useCallback(
-    (entry: Omit<PlannerEntry, "id">) => {
+  const addEntry = (entry: Omit<PlannerEntry, "id">) => {
       update((s) => ({
         ...s,
         entries: [...s.entries, { ...entry, id: crypto.randomUUID() }],
       }));
-    },
-    [update],
-  );
+    };
 
-  const removeEntry = useCallback(
-    (id: string) => {
+  const removeEntry = (id: string) => {
       update((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== id) }));
-    },
-    [update],
-  );
+    };
 
-  const clearEntries = useCallback(() => {
+  const clearEntries = () => {
     update((s) => ({ ...s, entries: [] }));
-  }, [update]);
+  };
 
   // Cost computation
-  const entryCosts = useMemo(
-    () => state.entries.map((e) => computeEntryCost(e, state)),
-    [state],
-  );
+  const entryCosts = state.entries.map((e) => computeEntryCost(e, state));
 
-  const grandTotal = useMemo(
-    () =>
-      entryCosts.reduce(
+  const grandTotal = entryCosts.reduce(
         (acc, c) => ({ cost: acc.cost + c.cost, booms: acc.booms + c.booms }),
         { cost: 0, booms: 0 },
-      ),
-    [entryCosts],
-  );
+      );
 
   return {
     mounted,

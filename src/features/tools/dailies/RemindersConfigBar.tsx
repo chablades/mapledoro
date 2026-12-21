@@ -1,38 +1,25 @@
 "use client";
 
-import type { AppTheme } from "../../../components/themes";
 import { ItemIcon } from "../../../components/ResourceImage";
 import {
   REMINDER_DEFS,
   useRemindersState,
   type ReminderDef,
 } from "../../../lib/reminders";
-
-// Colors only; shape comes from the shared `.tool-check-item` class.
-function reminderItemStyle(
-  theme: AppTheme,
-  done: boolean,
-): React.CSSProperties {
-  return {
-    background: done ? theme.accentSoft : theme.timerBg,
-    border: `1px solid ${done ? theme.accent : theme.border}`,
-    color: done ? theme.accentText : theme.text,
-  };
-}
+import { theme } from "../../../components/themes";
+import "./RemindersConfigBar.css";
 
 function ReminderCheckItem({
-  theme,
   def,
   done,
   onToggle,
 }: {
-  theme: AppTheme;
   def: ReminderDef;
   done: boolean;
   onToggle: () => void;
 }) {
   return (
-    <label className="tool-check-item" style={reminderItemStyle(theme, done)}>
+    <label className="tool-check-item" data-on={done}>
       <input
         type="checkbox"
         checked={done}
@@ -53,29 +40,13 @@ function ReminderCheckItem({
   );
 }
 
-export default function RemindersConfigBar({ theme }: { theme: AppTheme }) {
+export default function RemindersConfigBar() {
   const { mounted, isCompleted, toggleCompleted } = useRemindersState();
 
   if (!mounted) return null;
 
   return (
     <>
-      <style>{`
-        .reminders-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-        .reminders-bar-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-        /* The label alone runs ~180px, so below this it can no longer share a
-           line with a check and leave room for the rest. */
-        @media (max-width: 700px) {
-          .reminders-bar { display: block; }
-          .reminders-bar-label { display: block; margin-bottom: 0.5rem; }
-        }
-        /* Narrow enough that the three checks stop fitting on one line, which
-           would strand one of them; full-width rows instead of a ragged wrap. */
-        @media (max-width: 560px) {
-          .reminders-bar-items { display: grid; grid-template-columns: 1fr; }
-          .reminders-bar-items .tool-check-item { min-height: 44px; padding: 5px 12px; }
-        }
-      `}</style>
 
       <div
         className="fade-in panel-card"
@@ -104,7 +75,6 @@ export default function RemindersConfigBar({ theme }: { theme: AppTheme }) {
             {REMINDER_DEFS.map((def) => (
               <ReminderCheckItem
                 key={def.id}
-                theme={theme}
                 def={def}
                 done={isCompleted(def.id)}
                 onToggle={() => toggleCompleted(def.id)}

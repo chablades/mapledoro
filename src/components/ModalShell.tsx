@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "./themes";
+import { useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from "react";
+import { theme } from "./themes";
+import "./ModalShell.css";
 
 /** Fired on `window` every time a ModalShell-based dialog opens -- see HoverTooltip.tsx,
  *  which listens for this to force-close a bubble stuck open by its own trigger. */
@@ -13,14 +14,12 @@ export const MODAL_OPENED_EVENT = "mapledoro:modal-opened";
  *  wait for the open state can target the consumer `className` scoped to
  *  `[open]` (the dialog stays display:none until showModal() runs). */
 export default function ModalShell({
-  theme,
   ariaLabel,
   onClose,
   className,
   style,
   children,
 }: {
-  theme: AppTheme;
   ariaLabel: string;
   onClose: () => void;
   className?: string;
@@ -31,10 +30,7 @@ export default function ModalShell({
   // The latest onClose, so the open effect below runs once. Callers often pass an inline arrow,
   // and re-running that effect on every render would refocus the dialog, pulling focus out of
   // whatever input the user is typing in.
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
 
   // Mounted fresh per session, so open once on mount. Backdrop click-to-close
   // is a pointer-only convenience (keyboard users dismiss via Escape/cancel),
@@ -55,7 +51,7 @@ export default function ModalShell({
     // the accessible name is still announced and Tab still walks the contents.
     dlg.focus();
     const onBackdropClick = (e: MouseEvent) => {
-      if (e.target === dlg) onCloseRef.current();
+      if (e.target === dlg) close();
     };
     dlg.addEventListener("click", onBackdropClick);
     return () => dlg.removeEventListener("click", onBackdropClick);
@@ -104,12 +100,6 @@ export default function ModalShell({
       onCancel={onClose}
       style={{ ...baseStyle, ...style }}
     >
-      <style>{`
-        dialog.modal-shell::backdrop { background: rgba(15, 23, 42, 0.42); }
-        /* The shell takes focus on open purely to keep the ring off the first
-           control, so it shouldn't paint a ring of its own. */
-        dialog.modal-shell:focus { outline: none; }
-      `}</style>
       {children}
     </dialog>
   );

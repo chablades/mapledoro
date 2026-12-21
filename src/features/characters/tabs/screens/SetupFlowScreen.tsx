@@ -6,7 +6,7 @@ import { readCharactersStore, selectCharacterById, type StoredScouterLegion, typ
 import { toCharacterKey } from "../../model/characterKeys";
 import { findScouterSetupGap } from "../../scouter/scouterApi";
 import { getClassSetupOverrides } from "../../setup/data/nexonJobMapping";
-import { getVisibleSteps, getVisibleStepInfo, getRequiredSetupFlowId, getStepSubsteps, getFirstInvalidStepIndex, getFirstInvalidSubstepIndex, getFlowStepByIndex, getStepValidityKey } from "../../setup/flows";
+import { getVisibleSteps, getVisibleStepInfo, getStepSubsteps, getFirstInvalidStepIndex, getFirstInvalidSubstepIndex, getFlowStepByIndex, getStepValidityKey } from "../../setup/flows";
 
 interface SetupFlowScreenProps {
   model: PreviewPaneModel;
@@ -31,7 +31,7 @@ function canSaveAndFinishEarly(
 }
 
 export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps) {
-  const { theme, setup } = model;
+  const { setup } = model;
   const confirmed = model.profile.confirmedCharacter;
   const jobName = confirmed?.jobName ?? "";
   const { gender, skipMarriage } = getClassSetupOverrides(jobName);
@@ -43,7 +43,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   // quick flow hasn't been completed yet. Once it has, step 0 shows the character's profile
   // instead (see getActiveScreenId in PreviewSetupPane.tsx), so the "Setup selection" menu
   // entry would be a misleading label there and is omitted.
-  const canBackToIntro = !setup.completedFlowIds.includes(getRequiredSetupFlowId());
+  const canBackToIntro = !setup.characterIsSaved;
   // Mirrors the Next button's own gate (SetupStepFrame's nextDisabled, reported up via
   // onValidityChange): forward jumps are blocked past the earliest step (in this
   // flow's order) whose last-known validity is false. Recomputed from the persisted
@@ -52,7 +52,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   // away from it, so the block has to hold even after backing out or switching flows, not
   // only while sitting on the broken step.
   const firstInvalidStepIndex = getFirstInvalidStepIndex(
-    setup.activeFlowId, setup.stepValidityById, gender, skipMarriage, setup.statsRawValue, confirmed?.level, jobName,
+    setup.activeFlowId, setup.stepValidityById, gender, skipMarriage, setup.stepDrafts.stats, confirmed?.level, jobName,
   );
   const saveAndFinish = canSaveAndFinishEarly(setup, confirmed, firstInvalidStepIndex) ? () => actions.finishSetupFlow() : null;
   const jumpSteps = visibleSteps.map((s) => {
@@ -62,7 +62,7 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
     // onward within it, and every step strictly after it, are blocked, since jumping between
     // substeps of the step being fixed skips past nothing.
     const firstInvalidSubstep = s.index === firstInvalidStepIndex
-      ? getFirstInvalidSubstepIndex(s.stepId, setup.activeFlowId, setup.stepValidityById, jobName, setup.statsRawValue, confirmed?.level)
+      ? getFirstInvalidSubstepIndex(s.stepId, setup.activeFlowId, setup.stepValidityById, jobName, setup.stepDrafts.stats, confirmed?.level)
       : null;
     const substeps = labels?.map((label, i) => ({
       label,
@@ -91,7 +91,6 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
   return (
     <>
       <StepJumpMenu
-        theme={theme}
         steps={jumpSteps}
         currentVisibleNumber={visibleNumber}
         totalSteps={visibleTotal}
@@ -107,7 +106,6 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
       />
       <SaveAndFinishContext value={saveAndFinish}>
         <StepRenderer
-          theme={theme}
           flowId={setup.activeFlowId}
           stepIndex={setup.setupStepIndex}
           jobName={jobName}
@@ -123,13 +121,11 @@ export default function SetupFlowScreen({ model, actions }: SetupFlowScreenProps
           confirmedWorldId={confirmed?.worldID}
           worldScouterLegion={worldScouterLegion}
           worldLegionArtifact={worldLegionArtifact}
-          equipmentRawValue={setup.equipmentRawValue}
-          legionArtifactsRawValue={setup.legionArtifactsRawValue}
+          drafts={setup.stepDrafts}
+          onDraftChange={actions.updateStepDraft}
           characterLevel={confirmed?.level}
           confirmedCharacterName={confirmed?.characterName}
           confirmedCharacterImgURL={confirmed?.characterImgURL}
-          stepValue={setup.activeSetupStepValue}
-          onStepValueChange={actions.stepValueChange}
           onMapleScouterImport={actions.applyMapleScouterImport}
           onBackStep={() => actions.setSetupStepWithDirection(setup.setupStepIndex - 1)}
           onNextStep={() => actions.setSetupStepWithDirection(setup.setupStepIndex + 1)}

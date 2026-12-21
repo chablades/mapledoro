@@ -23,13 +23,13 @@ import { SACRED_SYMBOL_BOSSES } from "../../scouter/sacredSymbols";
 import { LINK_SKILLS } from "./linkSkillsData";
 import { CLASS_SKILL_DATA } from "./classSkillData";
 import { TRIPLE_STAT_FIELDS, STAT_LABELS, type TripleStatFieldId } from "./statFields";
-import { serializeStatsStepDraft, storedStatsToStatsStepDraft, type StatsStepDraft, type TripleStatDraft } from "./statsStepDraft";
-import { serializeOzRingsDraft, OZ_RING_MAX_LEVEL, type OzRingId } from "./ozRingData";
-import { serializeBuffsDraft, emptyBuffsDraft, BOOL_BUFFS, GUILD_BUFFS, RENOWN_STATS, type BuffsDraft } from "./buffsData";
+import { storedStatsToStatsStepDraft, type StatsStepDraft, type TripleStatDraft } from "./statsStepDraft";
+import { OZ_RING_MAX_LEVEL, type OzRingId } from "./ozRingData";
+import { emptyBuffsDraft, BOOL_BUFFS, GUILD_BUFFS, RENOWN_STATS, type BuffsDraft } from "./buffsData";
 import { whRankForLevel } from "./scouterQuestionsData";
 import { common3Skill, findClassById } from "../../../tools/hexa-skills/hexa-classes";
 import { isRebootWorld } from "./rebootData";
-import type { SetupStepInputById } from "../types";
+import type { SetupStepDrafts } from "../types";
 
 /** The wrapper MapleScouter's "Save preset" download writes around the ScouterUserStat. */
 interface MapleScouterExportFile {
@@ -120,7 +120,7 @@ export interface MapleScouterImportResult {
   payload: ScouterUserStat;
 }
 
-export interface MapleScouterImportFailure {
+interface MapleScouterImportFailure {
   ok: false;
   error: MapleScouterImportError;
   /** For "class-mismatch"/"unknown-class": the class name we read out of the export. */
@@ -193,7 +193,7 @@ function buildImportWarnings({ payload, level, expectedLevel, expectedWorldId, c
 
 // ── Entry point ─────────────────────────────────────────────────────────────
 
-export interface ParseExportContext {
+interface ParseExportContext {
   /** The confirmed character's Nexon jobName. The export must be for the same class or it's
    *  refused, since importing a Bishop's numbers onto a Kanna is always a mistake. */
   jobName: string;
@@ -257,8 +257,8 @@ export function parseMapleScouterExport(
 
 // ── Draft mapping ───────────────────────────────────────────────────────────
 //
-// Every value ends up in a setup-step draft string (the `stats`, `oz_rings`, `buffs`,
-// `link_skills`, `hexa_matrix` slots of SetupStepInputById). The account-level bits (Wild
+// Every value ends up in a setup-step draft (the `stats`, `oz_rings`, `buffs`,
+// `link_skills`, `hexa_matrix` slots of SetupStepDrafts). The account-level bits (Wild
 // Hunter Legion rank, Legion Artifact) ride in the stats draft's `scouterQuestions` block,
 // which the existing finish path (applyMapleScouterFlow / buildFullSetupRecord ->
 // applyScouterLegionForWorld) already persists per-world, so there is no separate
@@ -509,12 +509,12 @@ function buildHexaDraft(payload: ScouterUserStat): Record<string, unknown> | nul
   return { origin, ascent, skill3, mastery, enhancement, common };
 }
 
-export interface MapleScouterImportDrafts {
-  /** Partial SetupStepInputById, merged onto the live setup drafts. */
-  stepDrafts: SetupStepInputById;
+interface MapleScouterImportDrafts {
+  /** Merged onto the live setup drafts. */
+  stepDrafts: SetupStepDrafts;
 }
 
-/** Turns a parsed export into setup-step draft strings. Every step the MapleScouter Setup
+/** Turns a parsed export into setup-step drafts. Every step the MapleScouter Setup
  *  and Full Setup flows share gets seeded, and the flow's own steps then render these for
  *  the player to review before Finish.
  *
@@ -530,7 +530,7 @@ export function mapImportToDrafts(
   const classData = CLASS_SKILL_DATA.find((c) => c.id === classId);
   const requiredStats = classData?.requiredStats ?? [];
 
-  const stepDrafts: SetupStepInputById = {};
+  const stepDrafts: SetupStepDrafts = {};
 
   const statsBase: StatsStepDraft = storedRecord
     ? storedStatsToStatsStepDraft({
@@ -542,18 +542,18 @@ export function mapImportToDrafts(
         innerAbilityLine: storedRecord.scouter?.innerAbilityLine,
       })
     : {};
-  stepDrafts.stats = serializeStatsStepDraft(buildStatsDraft(payload, classId, requiredStats, statsBase));
+  stepDrafts.stats = buildStatsDraft(payload, classId, requiredStats, statsBase);
 
   const ozRings = buildOzRingsDraft(payload);
-  if (Object.keys(ozRings.levels).length > 0) stepDrafts.oz_rings = serializeOzRingsDraft(ozRings);
+  if (Object.keys(ozRings.levels).length > 0) stepDrafts.oz_rings = ozRings;
 
-  stepDrafts.buffs = serializeBuffsDraft(buildBuffsDraft(payload));
+  stepDrafts.buffs = buildBuffsDraft(payload);
 
   const linkSkills = buildLinkSkillsDraft(payload);
-  if (Object.keys(linkSkills).length > 0) stepDrafts.link_skills = JSON.stringify(linkSkills);
+  if (Object.keys(linkSkills).length > 0) stepDrafts.link_skills = linkSkills;
 
   const hexa = buildHexaDraft(payload);
-  if (hexa) stepDrafts.hexa_matrix = JSON.stringify(hexa);
+  if (hexa) stepDrafts.hexa_matrix = hexa;
 
   return { stepDrafts };
 }

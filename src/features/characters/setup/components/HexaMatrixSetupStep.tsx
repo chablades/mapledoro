@@ -6,9 +6,9 @@ import { joinWithAnd } from "../../../../lib/textUtils";
 import { useKeyboardListNav } from "../../../../lib/useKeyboardListNav";
 import { searchAndRank } from "../../../../lib/searchMatch";
 import Image from "next/image";
-import type { AppTheme } from "../../../../components/themes";
 import { STATUS, statusText } from "../../../../components/statusColors";
 import type { SetupStepDefinition } from "../steps";
+import type { HexaMatrixDraft } from "../types";
 import type { SetupFlowId } from "../flows";
 import { DropdownChevron } from "../../DropdownChevron";
 import type { HexaClassDef, HexaSkillDef } from "../../../../features/tools/hexa-skills/hexa-classes";
@@ -17,14 +17,14 @@ import { resourceImageUrl } from "../../../../lib/mapleResource";
 import { getClassDataByNexonJobName } from "../data/classSkillData";
 import type { HexaStatEntry, HexaStatSlot, HexaStatNode } from "../data/hexaStatData";
 import { HEXA_STAT_OPTIONS, HEXA_STAT_NODE_MAX_LEVEL, getHexaStatBonus, getMainStatLabel, getAttackLabel, hexaStatSlotLevelSum } from "../data/hexaStatData";
-import { readSavedHexaValue } from "../data/hexaMatrixDraft";
 import SetupStepFrame from "./SetupStepFrame";
+import { HexaStatNodeIcon } from "./HexaStatNodeIcon";
 import { CopyFromPreset } from "./CopyFromPreset";
 import { LeveledIconTile } from "./LeveledIconTile";
 import SectionLabel from "./SectionLabel";
+import { theme } from "../../../../components/themes";
 
 interface HexaMatrixSetupStepProps {
-  theme: AppTheme;
   step: SetupStepDefinition;
   flowId?: SetupFlowId;
   stepNumber: number;
@@ -41,9 +41,8 @@ interface HexaMatrixSetupStepProps {
   characterRoster?: import("../../model/charactersStore").StoredCharacterRecord[];
   confirmedWorldId?: number;
   characterLevel?: number;
-  confirmedCharacterName?: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: HexaMatrixDraft | undefined;
+  onChange: (value: HexaMatrixDraft) => void;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;
@@ -63,48 +62,7 @@ type OpenHexaStatField = HexaStatField | null;
 
 const HEXA_STAT_DEFS: HexaSkillDef[] = HEXA_STAT_SKILLS;
 
-// A missing/failed icon falls back to the 1-based slot number rather than the shared
-// "HEXA Stat" name's initial (all 3 nodes share that prefix, so a letter wouldn't
-// distinguish them) or a bare broken-image glyph.
-export function HexaStatNodeIcon({ id, slot, theme, size = 28, disabled = false }: {
-  id: string; slot: number; theme: AppTheme; size?: number; disabled?: boolean;
-}) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
-  const src = resourceImageUrl("hexa-skill", id, disabled ? "iconDisabled.png" : "icon.png");
-  return (
-    <>
-      <div ref={wrapperRef} style={{ flexShrink: 0 }}>
-        <Image src={src} alt={`HEXA Stat ${slot}`} width={size} height={size} unoptimized
-          onError={() => {
-            if (wrapperRef.current) wrapperRef.current.style.display = "none";
-            if (fallbackRef.current) fallbackRef.current.style.display = "flex";
-          }}
-          style={{ borderRadius: "6px", display: "block" }}
-        />
-      </div>
-      <div ref={fallbackRef} style={{
-        display: "none", alignItems: "center", justifyContent: "center", width: size, height: size,
-        borderRadius: "6px", flexShrink: 0, fontWeight: 800, fontSize: Math.max(12, size * 0.35),
-        background: "rgba(127,127,127,0.18)", color: theme.muted,
-      }}>
-        {slot}
-      </div>
-    </>
-  );
-}
-
-// Padding plus a matching negative margin grows the clickable box toward a 44px touch
-// target without shifting surrounding layout. The button still occupies its original
-// space, and responds to clicks slightly outside its visible text.
-const sectionBtnStyle: React.CSSProperties = {
-  background: "none", border: "none", font: "inherit",
-  fontSize: "0.75rem", fontWeight: 800,
-  padding: "15px 6px", margin: "-15px -6px",
-  cursor: "pointer",
-};
-
-const levelRowInputStyle = (theme: AppTheme): React.CSSProperties => ({
+const levelRowInputStyle: React.CSSProperties = {
   width: "2.2rem",
   border: `1px solid ${theme.border}`,
   borderRadius: "6px",
@@ -115,12 +73,9 @@ const levelRowInputStyle = (theme: AppTheme): React.CSSProperties => ({
   fontWeight: 700,
   padding: "0.25rem 0.35rem",
   textAlign: "center",
-  outline: "2px solid transparent",
-  outlineOffset: "2px",
-  transition: "outline-color 0.15s ease",
-});
+};
 
-const statDropdownMenuStyle = (theme: AppTheme, openUpward: boolean): React.CSSProperties => ({
+const statDropdownMenuStyle = (openUpward: boolean): React.CSSProperties => ({
   position: "absolute", left: 0, right: 0, zIndex: 310,
   ...(openUpward ? { bottom: "calc(100% + 4px)" } : { top: "calc(100% + 4px)" }),
   borderRadius: "8px", overflow: "hidden",
@@ -128,43 +83,16 @@ const statDropdownMenuStyle = (theme: AppTheme, openUpward: boolean): React.CSSP
   boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
 });
 
-const statDropdownClearRowStyle = (theme: AppTheme): React.CSSProperties => ({
-  display: "block", width: "100%", padding: "0.3rem 0.6rem",
-  background: "transparent", border: "none", borderBottom: `1px solid ${theme.border}`,
-  cursor: "pointer", fontFamily: "inherit",
-  fontSize: "0.75rem", fontWeight: 600, color: theme.muted, textAlign: "left",
-});
-
-const statDropdownSearchInputStyle = (theme: AppTheme): React.CSSProperties => ({
+const statDropdownSearchInputStyle: React.CSSProperties = {
   width: "100%", boxSizing: "border-box", borderRadius: 6,
   fontFamily: "inherit", fontSize: "0.78rem", fontWeight: 600,
   padding: "0.3rem 0.5rem", outline: "none", border: `1px solid ${theme.border}`,
   background: theme.bg, color: theme.text,
-});
+};
 
-function statDropdownOptionBackground(theme: AppTheme, isSelected: boolean, isHighlighted: boolean): string {
-  if (isSelected) return `${theme.accent}33`;
-  if (isHighlighted) return `${theme.accent}22`;
-  return "transparent";
-}
+const statDropdownOptionStyle: React.CSSProperties = { padding: "0.35rem 0.6rem", fontSize: "0.82rem", fontWeight: 700 };
 
-const statDropdownOptionStyle = (theme: AppTheme, isSelected: boolean, isHighlighted: boolean): React.CSSProperties => ({
-  display: "block", width: "100%", textAlign: "left",
-  padding: "0.35rem 0.6rem", border: "none",
-  borderBottom: `1px solid ${theme.border}`,
-  background: statDropdownOptionBackground(theme, isSelected, isHighlighted),
-  color: theme.text,
-  fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 700,
-  cursor: "pointer",
-});
-
-const presetToggleButtonStyle = (theme: AppTheme, isActive: boolean): React.CSSProperties => ({
-  border: "none", borderRadius: "8px", cursor: "pointer",
-  padding: "0.4rem 0.7rem", minHeight: 32, fontFamily: "inherit",
-  fontSize: "0.78rem", fontWeight: 700,
-  color: isActive ? theme.accentOn : theme.muted,
-  background: isActive ? theme.accent : "transparent",
-});
+const presetToggleStyle: React.CSSProperties = { padding: "0.4rem 0.7rem", minHeight: 32, fontSize: "0.78rem" };
 
 function emptyEntry(): HexaStatEntry { return { type: "", level: 0 }; }
 function emptySlot(): HexaStatSlot { return { main: emptyEntry(), alt: [emptyEntry(), emptyEntry()] }; }
@@ -325,12 +253,9 @@ function levelText(v: unknown): string {
   return typeof v === "number" || typeof v === "string" ? String(v) : "";
 }
 
-function parseDraft(raw: string, classDef: HexaClassDef): HexaDraft {
-  const empty = emptyLevels(classDef);
-  if (!raw) return empty;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== "object") return empty;
+function normalizeDraft(parsed: HexaMatrixDraft | undefined, classDef: HexaClassDef): HexaDraft {
+  if (!parsed) return emptyLevels(classDef);
+  {
     // Normalizes to strings regardless of whether the source is a number (a prefill
     // from real saved tool data) or already a string (a prior draft). Both land here.
     const padBlank = (arr: unknown, len: number): string[] => {
@@ -349,10 +274,10 @@ function parseDraft(raw: string, classDef: HexaClassDef): HexaDraft {
       skill3: clampLevelInput(levelText(parsed.skill3), MAX_LEVEL),
       hexaStat: [parseNode(rawSlots[0]), parseNode(rawSlots[1]), parseNode(rawSlots[2])],
     };
-  } catch { return empty; }
+  }
 }
 
-function SkillIcon({ skill, theme, size = 28 }: { skill: HexaSkillDef; theme: AppTheme; size?: number }) {
+function SkillIcon({ skill, size = 28 }: { skill: HexaSkillDef; size?: number }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const src = skill.iconUrl ?? (skill.iconId !== "" ? resourceImageUrl("hexa-skill", skill.iconId, "icon.png") : null);
@@ -384,28 +309,27 @@ function SkillIcon({ skill, theme, size = 28 }: { skill: HexaSkillDef; theme: Ap
 // of the saved data, so a 0 typed this session shows as a literal "0" instead of collapsing
 // back to the placeholder. See the `touchedLevels` tracking in the main component below for
 // how it's set.
-function LevelInput({ value, onChange, theme, min = 0, max = MAX_LEVEL, label, touched = false, onTouch }: { value: number; onChange: (v: number) => void; theme: AppTheme; min?: number; max?: number; label?: string; touched?: boolean; onTouch?: () => void }) {
+function LevelInput({ value, onChange, min = 0, max = MAX_LEVEL, label, touched = false, onTouch }: { value: number; onChange: (v: number) => void; min?: number; max?: number; label?: string; touched?: boolean; onTouch?: () => void }) {
   const showBlank = value === 0 && !touched;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexShrink: 0 }}>
       <input
+        className="focus-ring"
         type="text"
         inputMode="numeric"
         aria-label={label}
         value={showBlank ? "" : String(value)}
         placeholder={String(min)}
         onChange={(e) => { onTouch?.(); onChange(clampNumber(Number(e.target.value) || 0, max, min)); }}
-        onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-        onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         onKeyDown={numericKeyDown}
-        style={levelRowInputStyle(theme)}
+        style={levelRowInputStyle}
       />
       <span style={{ fontSize: "0.75rem", color: theme.muted, fontWeight: 700 }}>/ {max}</span>
     </div>
   );
 }
 
-function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, onClose, theme, isError, disabledTypes }: {
+function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, onClose, isError, disabledTypes }: {
   value: string;
   options: { value: string; label: string }[];
   onChange: (val: string) => void;
@@ -417,7 +341,6 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
-  theme: AppTheme;
   isError?: boolean;
   /** Stat types already used elsewhere, on sibling lines or other nodes. Excluded from the
    *  list entirely rather than greyed out, so there's nothing to pick by accident. */
@@ -513,18 +436,15 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
     color: selected ? theme.text : theme.muted,
     fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 700,
     padding: "0.25rem 0.5rem", cursor: "pointer",
-    outline: "2px solid transparent", outlineOffset: "2px",
-    transition: "outline-color 0.15s ease",
   };
 
   return (
     <div ref={containerRef} style={{ position: "relative", flex: 1, minWidth: 0 }}>
       <button
+        className="focus-ring"
         type="button"
         onClick={(e) => { if (isStrayClick(e)) { return; } onToggle(); }}
         onKeyDown={handleTriggerKeyDown}
-        onFocus={(e) => { e.currentTarget.style.outlineColor = theme.accent; }}
-        onBlur={(e) => { e.currentTarget.style.outlineColor = "transparent"; }}
         style={triggerStyle}
       >
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -535,12 +455,12 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
         </span>
       </button>
       {isOpen && (
-        <div ref={menuRef} style={statDropdownMenuStyle(theme, openUpward)}>
+        <div ref={menuRef} style={statDropdownMenuStyle(openUpward)}>
           {selected && (
             <button
               type="button"
               onClick={() => { onChange(""); onClose(); }}
-              style={statDropdownClearRowStyle(theme)}
+              className="menu-option menu-option-clear"
             >
               — Clear —
             </button>
@@ -554,7 +474,7 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
               placeholder="Search…"
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              style={statDropdownSearchInputStyle(theme)}
+              style={statDropdownSearchInputStyle}
             />
           </div>
           <div style={{ maxHeight: 220, overflowY: "auto" }}>
@@ -567,9 +487,10 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
                   ref={itemRef(i)}
                   type="button"
                   onClick={() => pick(o.value, false)}
-                  style={statDropdownOptionStyle(theme, isSelected, isHighlighted)}
-                  onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = `${theme.accent}22`; }}
-                  onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
+                  className="menu-option"
+                  data-current={isSelected}
+                  data-highlighted={isHighlighted}
+                  style={statDropdownOptionStyle}
                 >
                   {o.label}
                 </button>
@@ -587,7 +508,7 @@ function StatDropdown({ value, options, onChange, onAdvance, isOpen, onToggle, o
   );
 }
 
-function StatProgressBar({ level, theme }: { level: number; theme: AppTheme }) {
+function StatProgressBar({ level }: { level: number; }) {
   return (
     <div style={{ display: "flex", gap: "2px" }}>
       {Array.from({ length: MAX_STAT_ENTRY_LEVEL }, (_, i) => (
@@ -604,12 +525,11 @@ function StatProgressBar({ level, theme }: { level: number; theme: AppTheme }) {
 }
 
 function HexaStatRow({
-  entry, onUpdate, theme, isPrimary, classId, mainStatLabel, attackLabel, isError, disabledTypes,
+  entry, onUpdate, isPrimary, classId, mainStatLabel, attackLabel, isError, disabledTypes,
   levelTouched, onLevelTouch, isOpen, onToggle, onClose, onAdvance,
 }: {
   entry: HexaStatEntry;
   onUpdate: (e: HexaStatEntry) => void;
-  theme: AppTheme;
   isPrimary: boolean;
   classId: string;
   mainStatLabel: string;
@@ -647,7 +567,6 @@ function HexaStatRow({
             isOpen={isOpen}
             onToggle={onToggle}
             onClose={onClose}
-            theme={theme}
             isError={isError}
             disabledTypes={disabledTypes}
           />
@@ -658,10 +577,10 @@ function HexaStatRow({
             {bonus}
           </span>
         </div>
-        <LevelInput value={entry.level} onChange={(v) => onUpdate({ ...entry, level: v })} theme={theme} max={MAX_STAT_ENTRY_LEVEL} label="Stat level"
+        <LevelInput value={entry.level} onChange={(v) => onUpdate({ ...entry, level: v })} max={MAX_STAT_ENTRY_LEVEL} label="Stat level"
           touched={levelTouched} onTouch={onLevelTouch} />
       </div>
-      <StatProgressBar level={entry.level} theme={theme} />
+      <StatProgressBar level={entry.level} />
     </div>
   );
 }
@@ -670,10 +589,9 @@ function HexaStatRow({
 // Extracted so the main step component stays under the cognitive-complexity cap; it's
 // also the only substep the MapleScouter flow renders (skill levels, no HEXA Stat).
 function HexaSkillLevelsSubstep({
-  theme, classDef, step, levels, update, stepNumber, totalSteps,
+  classDef, step, levels, update, stepNumber, totalSteps,
   substepIndex, substepCount, animStyle, showHexaStat, onBack, onContinue, onNext, onFinish, onValidityChange,
 }: {
-  theme: AppTheme;
   classDef: HexaClassDef;
   step: SetupStepDefinition;
   levels: HexaDraft;
@@ -695,7 +613,7 @@ function HexaSkillLevelsSubstep({
   const stepLabel = isShine ? "Erda Link" : step.label;
   return (
     <div key={0} style={animStyle}>
-      <SetupStepFrame theme={theme} stepLabel={stepLabel} stepNumber={stepNumber} totalSteps={totalSteps}
+      <SetupStepFrame stepLabel={stepLabel} stepNumber={stepNumber} totalSteps={totalSteps}
         substepIndex={substepIndex} substepCount={substepCount}
         onValidityChange={onValidityChange}
         description={isShine ? "Enter your Erda Link skill levels." : "Enter your HEXA skill levels."}
@@ -707,23 +625,23 @@ function HexaSkillLevelsSubstep({
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
 
           <div>
-            <SectionLabel label="Skill Nodes" theme={theme} btnStyle={sectionBtnStyle}
+            <SectionLabel label="Skill Nodes"
               onMaxAll={() => update({ origin: String(MAX_LEVEL), skill3: String(MAX_LEVEL), ...(classDef.ascent ? { ascent: String(MAX_LEVEL) } : {}) })}
               onClear={() => update({ origin: "0", skill3: "", ...(classDef.ascent ? { ascent: "" } : {}) })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-              <LeveledIconTile icon={<SkillIcon skill={classDef.origin} theme={theme} size={32} />} name={classDef.origin.name} level={levels.origin}
-                onLevel={(v) => update({ origin: clampLevelInput(v, MAX_LEVEL, 1) })} max={MAX_LEVEL} min={1} theme={theme} />
+              <LeveledIconTile icon={<SkillIcon skill={classDef.origin} size={32} />} name={classDef.origin.name} level={levels.origin}
+                onLevel={(v) => update({ origin: clampLevelInput(v, MAX_LEVEL, 1) })} max={MAX_LEVEL} min={1} />
               {classDef.ascent && (
-                <LeveledIconTile icon={<SkillIcon skill={classDef.ascent} theme={theme} size={32} />} name={classDef.ascent.name} level={levels.ascent}
-                  onLevel={(v) => update({ ascent: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} theme={theme} />
+                <LeveledIconTile icon={<SkillIcon skill={classDef.ascent} size={32} />} name={classDef.ascent.name} level={levels.ascent}
+                  onLevel={(v) => update({ ascent: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} />
               )}
-              <LeveledIconTile icon={<SkillIcon skill={classDef.skill3} theme={theme} size={32} />} name={classDef.skill3.name} level={levels.skill3}
-                onLevel={(v) => update({ skill3: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} theme={theme} />
+              <LeveledIconTile icon={<SkillIcon skill={classDef.skill3} size={32} />} name={classDef.skill3.name} level={levels.skill3}
+                onLevel={(v) => update({ skill3: clampLevelInput(v, MAX_LEVEL) })} max={MAX_LEVEL} />
             </div>
           </div>
 
           <div>
-            <SectionLabel label="Mastery" theme={theme} btnStyle={sectionBtnStyle}
+            <SectionLabel label="Mastery"
               onMaxAll={() => update({ mastery: classDef.mastery.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ mastery: classDef.mastery.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
@@ -731,7 +649,7 @@ function HexaSkillLevelsSubstep({
                 const skill = { iconId: node.iconId, iconUrl: node.iconUrl, name: node.skills.join("\n") };
                 return (
                   // react-doctor-disable-next-line no-array-index-as-key
-                  <LeveledIconTile key={`mastery-${i}`} icon={<SkillIcon skill={skill} theme={theme} size={32} />} name={skill.name}
+                  <LeveledIconTile key={`mastery-${i}`} icon={<SkillIcon skill={skill} size={32} />} name={skill.name}
                     level={levels.mastery[i] ?? ""}
                     onLevel={(v) => {
                       const next = [...levels.mastery];
@@ -739,7 +657,6 @@ function HexaSkillLevelsSubstep({
                       update({ mastery: next });
                     }}
                     max={MAX_LEVEL}
-                    theme={theme}
                   />
                 );
               })}
@@ -747,12 +664,12 @@ function HexaSkillLevelsSubstep({
           </div>
 
           <div>
-            <SectionLabel label="Enhancement" theme={theme} btnStyle={sectionBtnStyle}
+            <SectionLabel label="Enhancement"
               onMaxAll={() => update({ enhancement: classDef.enhancement.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ enhancement: classDef.enhancement.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
               {classDef.enhancement.map((skill, i) => (
-                <LeveledIconTile key={`enhancement-${skill.name}`} icon={<SkillIcon skill={skill} theme={theme} size={32} />} name={skill.name}
+                <LeveledIconTile key={`enhancement-${skill.name}`} icon={<SkillIcon skill={skill} size={32} />} name={skill.name}
                   level={levels.enhancement[i] ?? ""}
                   onLevel={(v) => {
                     const next = [...levels.enhancement];
@@ -760,19 +677,18 @@ function HexaSkillLevelsSubstep({
                     update({ enhancement: next });
                   }}
                   max={MAX_LEVEL}
-                  theme={theme}
                 />
               ))}
             </div>
           </div>
 
           <div>
-            <SectionLabel label="Common" theme={theme} btnStyle={sectionBtnStyle}
+            <SectionLabel label="Common"
               onMaxAll={() => update({ common: commonSkills.map(() => String(MAX_LEVEL)) })}
               onClear={() => update({ common: commonSkills.map(() => "") })} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
               {commonSkills.map((skill, i) => (
-                <LeveledIconTile key={skill.name} icon={<SkillIcon skill={skill} theme={theme} size={32} />} name={skill.name}
+                <LeveledIconTile key={skill.name} icon={<SkillIcon skill={skill} size={32} />} name={skill.name}
                   level={levels.common[i] ?? ""}
                   onLevel={(v) => {
                     const next = [...levels.common];
@@ -780,7 +696,6 @@ function HexaSkillLevelsSubstep({
                     update({ common: next });
                   }}
                   max={MAX_LEVEL}
-                  theme={theme}
                 />
               ))}
             </div>
@@ -798,12 +713,11 @@ function HexaSkillLevelsSubstep({
 // parent and is passed down, so switching between substeps doesn't reset it. This component
 // mounts and unmounts with the substep, while the parent does not.
 function HexaStatSubstep({
-  theme, stepNumber, totalSteps, substepIndex, substepCount, animStyle,
+  stepNumber, totalSteps, substepIndex, substepCount, animStyle,
   characterLevel, classData, hexaStat, activeSlot, selectNode,
   openField, setOpenField, touchedLevels, markLevelTouched,
   update, onBack, onNext, onFinish, onValidityChange,
 }: {
-  theme: AppTheme;
   stepNumber: number;
   totalSteps: number;
   substepIndex: number;
@@ -901,7 +815,7 @@ function HexaStatSubstep({
 
   return (
     <div key={1} style={animStyle}>
-      <SetupStepFrame theme={theme} stepLabel="HEXA Stat" stepNumber={stepNumber} totalSteps={totalSteps}
+      <SetupStepFrame stepLabel="HEXA Stat" stepNumber={stepNumber} totalSteps={totalSteps}
         substepIndex={substepIndex} substepCount={substepCount}
         description="Set your HEXA Stat nodes."
         onBack={onBack} onNext={onNext} onFinish={onFinish}
@@ -940,7 +854,7 @@ function HexaStatSubstep({
                   style={tabStyle}
                   aria-label={def.name}
                 >
-                  <HexaStatNodeIcon id={def.iconId} slot={i + 1} theme={theme} size={36} disabled={iconDisabled} />
+                  <HexaStatNodeIcon id={def.iconId} slot={i + 1} size={36} disabled={iconDisabled} />
                 </button>
               );
             })}
@@ -961,23 +875,23 @@ function HexaStatSubstep({
                 {PRESET_LABELS.map((label, p) => {
                   const isActive = activePreset === p;
                   return (
-                    <button key={label} type="button" className="tap-target-44" onClick={() => setActivePreset(p)} style={presetToggleButtonStyle(theme, isActive)}>
+                    <button key={label} type="button" className="tool-btn pill-group-option tap-target-44" aria-pressed={isActive} onClick={() => setActivePreset(p)} style={presetToggleStyle}>
                       {label}
                     </button>
                   );
                 })}
               </div>
             </div>
-            <span style={{ fontSize: "0.78rem", fontWeight: 800, color: slotOverLimit ? statusText(theme, "danger") : theme.muted }}>
+            <span style={{ fontSize: "0.78rem", fontWeight: 800, color: slotOverLimit ? statusText("danger") : theme.muted }}>
               {slotLevelSum} / {HEXA_STAT_NODE_MAX_LEVEL} levels used
             </span>
           </div>
 
-          <CopyFromPreset theme={theme} count={PRESET_LABELS.length} active={activePreset} onCopy={copyPreset} onClear={clearPreset} />
+          <CopyFromPreset count={PRESET_LABELS.length} active={activePreset} onCopy={copyPreset} onClear={clearPreset} />
 
           <div>
-            <SectionLabel label="Main Stat" theme={theme} />
-            <HexaStatRow entry={slot.main} theme={theme} isPrimary={true} isError={mainError}
+            <SectionLabel label="Main Stat" />
+            <HexaStatRow entry={slot.main} isPrimary={true} isError={mainError}
               disabledTypes={mainDisabled}
               classId={classData?.id ?? ""} mainStatLabel={mainStatLabel} attackLabel={attackLabel}
               levelTouched={touchedLevels.has(`${activeSlot}-${activePreset}-main`)}
@@ -991,13 +905,13 @@ function HexaStatSubstep({
           </div>
 
           <div>
-            <SectionLabel label="Alternative Stats" theme={theme} />
+            <SectionLabel label="Alternative Stats" />
             <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
               {slot.alt.map((entry, i) => {
                 const field: HexaStatField = i === 0 ? "alt0" : "alt1";
                 return (
                   // react-doctor-disable-next-line no-array-index-as-key
-                  <HexaStatRow key={i} entry={entry} theme={theme} isPrimary={false} isError={altErrors[i]}
+                  <HexaStatRow key={i} entry={entry} isPrimary={false} isError={altErrors[i]}
                     disabledTypes={altDisabled[i]}
                     classId={classData?.id ?? ""} mainStatLabel={mainStatLabel} attackLabel={attackLabel}
                     levelTouched={touchedLevels.has(`${activeSlot}-${activePreset}-alt${i}`)}
@@ -1049,8 +963,8 @@ function hexaStatFrameProps(
 }
 
 export default function HexaMatrixSetupStep({
-  theme, step, flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange,
-  confirmedCharacterName, characterLevel, value, onChange, onBack, onNext, onFinish,
+  step, flowId, stepNumber, totalSteps, jobName = "", direction = "forward", targetSubstep, confineToSubstep, onValidityChange, onSubstepChange,
+  characterLevel, value, onChange, onBack, onNext, onFinish,
 }: HexaMatrixSetupStepProps) {
   // MapleScouter only needs hexa skill levels, so the HEXA Stat substep is gated out
   // of that flow (mirrors how Stats gates its hyper-stat substep). Two substeps
@@ -1059,7 +973,6 @@ export default function HexaMatrixSetupStep({
   const substepCount = showHexaStat ? 2 : 1;
   const classData = getClassDataByNexonJobName(jobName);
   const classDef = classData?.id ? findClassById(classData.id) : null;
-  const initialValueRef = useRef(value);
 
   const [substep, setSubstep] = useState(() => targetSubstep ?? (direction === "backward" && showHexaStat ? 1 : 0));
   // Reports the mount-time default once (so entering a step "backward," which starts
@@ -1092,21 +1005,9 @@ export default function HexaMatrixSetupStep({
     setTouchedLevels((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
   }
 
-  // One-shot mount-time backfill from the character's saved tools data, only when this step
-  // lands blank. It can't run during render, since it depends on a client-only localStorage
-  // read. Not worth lifting into the parent controller, which owns none of this step's
-  // domain logic, for a fetch that fires once at mount.
-  useEffect(() => {
-    if (initialValueRef.current) return;
-    const saved = readSavedHexaValue(classDef, confirmedCharacterName);
-    // react-doctor-disable-next-line no-pass-data-to-parent
-    if (saved) onChange(saved);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   if (!classDef) {
     return (
-      <SetupStepFrame theme={theme} stepLabel={step.label} stepNumber={stepNumber} totalSteps={totalSteps}
+      <SetupStepFrame stepLabel={step.label} stepNumber={stepNumber} totalSteps={totalSteps}
         description="HEXA Matrix data is not available for this class yet."
         onBack={onBack} onNext={onNext} onFinish={onFinish} onValidityChange={onValidityChange}
       >
@@ -1131,11 +1032,11 @@ export default function HexaMatrixSetupStep({
     animationFillMode: "both",
   } : {};
 
-  const levels = parseDraft(value, classDef);
+  const levels = normalizeDraft(value, classDef);
   const hexaStat = levels.hexaStat;
 
   function update(patch: Partial<HexaDraft>) {
-    onChange(JSON.stringify({ ...levels, ...patch }));
+    onChange({ ...levels, ...patch });
   }
 
   // Under confinement (opened from a profile bookmark's edit pencil for just one sub-view),
@@ -1147,8 +1048,7 @@ export default function HexaMatrixSetupStep({
   if (substep === 0) {
     const frame = hexaSkillFrameProps(confined, showHexaStat, substep, substepCount, () => goToSubstep(1), onNext, onFinish);
     return (
-      <HexaSkillLevelsSubstep
-        theme={theme} classDef={classDef} step={step} levels={levels} update={update}
+      <HexaSkillLevelsSubstep classDef={classDef} step={step} levels={levels} update={update}
         stepNumber={stepNumber} totalSteps={totalSteps}
         substepIndex={frame.substepIndex} substepCount={frame.substepCount} animStyle={substepAnimStyle}
         showHexaStat={frame.showHexaStat}
@@ -1160,8 +1060,7 @@ export default function HexaMatrixSetupStep({
 
   const statFrame = hexaStatFrameProps(confined, substepCount, () => goToSubstep(0), onBack);
   return (
-    <HexaStatSubstep
-      theme={theme} stepNumber={stepNumber} totalSteps={totalSteps}
+    <HexaStatSubstep stepNumber={stepNumber} totalSteps={totalSteps}
       substepIndex={statFrame.substepIndex} substepCount={statFrame.substepCount}
       animStyle={substepAnimStyle}
       characterLevel={characterLevel} classData={classData} hexaStat={hexaStat}

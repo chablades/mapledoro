@@ -6,7 +6,7 @@ import CubingWorkspace from "../../../features/tools/cubing/CubingWorkspace";
 export default function CubingPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <CubingWorkspace theme={theme} />}
+      <CubingWorkspace />
     </AppShell>
   );
 }

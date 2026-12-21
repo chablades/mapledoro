@@ -15,7 +15,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import AppShell from "../../../components/AppShell";
-import type { AppTheme } from "../../../components/themes";
 import { ItemIcon } from "../../../components/ResourceImage";
 import { worldIconUrl } from "../../../lib/mapleResource";
 import { useMounted } from "../../../lib/useMounted";
@@ -45,6 +44,8 @@ import {
   type WorldColumn,
   type WorldType,
 } from "./newPlayerGuideData";
+import { theme } from "../../../components/themes";
+import "./page.css";
 
 /* ── Styles ───────────────────────────────────────────────────── */
 
@@ -158,12 +159,10 @@ const checkboxRowStyle: CSSProperties = {
 function QuestionCard<T extends string>({
   question,
   value,
-  theme,
   onChange,
 }: {
   question: GuideQuestion<T>;
   value: T | null;
-  theme: AppTheme;
   onChange: (next: T) => void;
 }) {
   return (
@@ -221,12 +220,10 @@ function ProsConsList({
   label,
   items,
   color,
-  theme,
 }: {
   label: string;
   items: string[];
   color: string;
-  theme: AppTheme;
 }) {
   return (
     <div>
@@ -249,12 +246,10 @@ function ProsConsList({
 function WorldColumnCard({
   column,
   selected,
-  theme,
   onSelect,
 }: {
   column: WorldColumn;
   selected: boolean;
-  theme: AppTheme;
   onSelect: () => void;
 }) {
   return (
@@ -299,19 +294,17 @@ function WorldColumnCard({
         ))}
       </div>
 
-      <ProsConsList label="Pros" items={column.pros} color={theme.accentText} theme={theme} />
-      <ProsConsList label="Cons" items={column.cons} color={theme.muted} theme={theme} />
+      <ProsConsList label="Pros" items={column.pros} color={theme.accentText} />
+      <ProsConsList label="Cons" items={column.cons} color={theme.muted} />
     </button>
   );
 }
 
 function WorldComparison({
   value,
-  theme,
   onSelect,
 }: {
   value: WorldType | null;
-  theme: AppTheme;
   onSelect: (next: WorldType) => void;
 }) {
   return (
@@ -321,7 +314,6 @@ function WorldComparison({
           key={column.value}
           column={column}
           selected={column.value === value}
-          theme={theme}
           onSelect={() => onSelect(column.value)}
         />
       ))}
@@ -334,12 +326,10 @@ function WorldComparison({
 function Callout({
   title,
   text,
-  theme,
   itemId,
 }: {
   title: string;
   text: string;
-  theme: AppTheme;
   itemId?: string;
 }) {
   return (
@@ -372,11 +362,9 @@ function Callout({
 function CalloutPair({
   items,
   world,
-  theme,
 }: {
   items: PairedCallout[];
   world: WorldType;
-  theme: AppTheme;
 }) {
   return (
     <div style={pairGridStyle}>
@@ -388,7 +376,6 @@ function CalloutPair({
             title={item.title}
             text={extra ? `${item.text} ${extra}` : item.text}
             itemId={item.itemId}
-            theme={theme}
           />
         );
       })}
@@ -400,12 +387,10 @@ function ItemNote({
   itemId,
   itemName,
   text,
-  theme,
 }: {
   itemId: string;
   itemName: string;
   text: string;
-  theme: AppTheme;
 }) {
   return (
     <div style={{ display: "flex", gap: "0.85rem", alignItems: "flex-start" }}>
@@ -415,7 +400,7 @@ function ItemNote({
   );
 }
 
-function TbdStub({ label, note, theme }: { label: string; note: string; theme: AppTheme }) {
+function TbdStub({ label, note }: { label: string; note: string; }) {
   return (
     <div
       style={{
@@ -452,13 +437,11 @@ function Advancements({
   intro,
   rows,
   outro,
-  theme,
 }: {
   title: string;
   intro: string;
   rows: AdvancementRow[];
   outro: string;
-  theme: AppTheme;
 }) {
   return (
     <div>
@@ -504,12 +487,10 @@ function MapTable({
   title,
   intro,
   bands,
-  theme,
 }: {
   title: string;
   intro: string;
   bands: MapBand[];
-  theme: AppTheme;
 }) {
   return (
     <div>
@@ -551,11 +532,9 @@ function MapTable({
 function Tips({
   title,
   items,
-  theme,
 }: {
   title: string;
   items: { title: string; text: string }[];
-  theme: AppTheme;
 }) {
   return (
     <div
@@ -592,7 +571,6 @@ function RouteChoice({
   outro: string;
   ctx: BlockContext;
 }) {
-  const { theme } = ctx;
   const [routeId, setRouteId] = useState(routes[0]?.id ?? "");
   const active = routes.find((r) => r.id === routeId) ?? routes[0];
 
@@ -646,7 +624,6 @@ function RouteChoice({
 /* Everything a leaf block might need beyond its own config: the resolved theme,
    the answered world (for world-varying copy), and the class-picker wiring. */
 interface BlockContext {
-  theme: AppTheme;
   world: WorldType;
   selectedClass: string | null;
   onSelectClass: (name: string | null) => void;
@@ -654,7 +631,7 @@ interface BlockContext {
 }
 
 function LeafBlock({ block, ctx }: { block: GuideLeafBlock; ctx: BlockContext }): ReactNode {
-  const { theme, world } = ctx;
+  const { world } = ctx;
   switch (block.kind) {
     case "paragraph":
       return <div style={{ ...bodyStyle, color: theme.muted }}>{block.text}</div>;
@@ -673,12 +650,12 @@ function LeafBlock({ block, ctx }: { block: GuideLeafBlock; ctx: BlockContext })
         </div>
       );
     case "callout":
-      return <Callout title={block.title} text={block.text} theme={theme} />;
+      return <Callout title={block.title} text={block.text} />;
     case "worldComparison":
-      return <WorldComparison value={world} theme={theme} onSelect={ctx.onSelectWorld} />;
+      return <WorldComparison value={world} onSelect={ctx.onSelectWorld} />;
     case "classGrid":
       return (
-        <ClassPicker theme={theme} selected={ctx.selectedClass} onSelect={ctx.onSelectClass} />
+        <ClassPicker selected={ctx.selectedClass} onSelect={ctx.onSelectClass} />
       );
     case "advancements":
       return (
@@ -687,24 +664,22 @@ function LeafBlock({ block, ctx }: { block: GuideLeafBlock; ctx: BlockContext })
           intro={block.intro}
           rows={block.rows}
           outro={block.outro}
-          theme={theme}
         />
       );
     case "calloutPair":
-      return <CalloutPair items={block.items} world={world} theme={theme} />;
+      return <CalloutPair items={block.items} world={world} />;
     case "itemNote":
       return (
         <ItemNote
           itemId={block.itemId}
           itemName={block.itemName}
           text={block.text}
-          theme={theme}
         />
       );
     case "mapTable":
-      return <MapTable title={block.title} intro={block.intro} bands={block.bands} theme={theme} />;
+      return <MapTable title={block.title} intro={block.intro} bands={block.bands} />;
     case "tips":
-      return <Tips title={block.title} items={visibleTips(block.items, world)} theme={theme} />;
+      return <Tips title={block.title} items={visibleTips(block.items, world)} />;
     case "routeChoice":
       return (
         <RouteChoice
@@ -716,7 +691,7 @@ function LeafBlock({ block, ctx }: { block: GuideLeafBlock; ctx: BlockContext })
         />
       );
     case "tbd":
-      return <TbdStub label={block.label} note={block.note} theme={theme} />;
+      return <TbdStub label={block.label} note={block.note} />;
   }
 }
 
@@ -724,7 +699,7 @@ function Block({ block, ctx }: { block: GuideBlock; ctx: BlockContext }) {
   if (block.kind === "subsection") {
     return (
       <div id={block.id}>
-        <div style={{ ...subheadingStyle, color: ctx.theme.text }}>{block.title}</div>
+        <div style={{ ...subheadingStyle, color: theme.text }}>{block.title}</div>
         <div style={blockStackStyle}>
           {block.blocks.map((child, i) => (
             <LeafBlock key={`${block.id}-${i}`} block={child} ctx={ctx} />
@@ -740,11 +715,9 @@ function Block({ block, ctx }: { block: GuideBlock; ctx: BlockContext }) {
 
 function SectionCheckbox({
   checked,
-  theme,
   onToggle,
 }: {
   checked: boolean;
-  theme: AppTheme;
   onToggle: () => void;
 }) {
   return (
@@ -773,7 +746,7 @@ function GuideSectionCard({
   checked: boolean;
   onToggle: () => void;
 }) {
-  const { theme, world } = ctx;
+  const { world } = ctx;
   return (
     <section
       id={section.id}
@@ -798,7 +771,7 @@ function GuideSectionCard({
       >
         <h2 style={{ ...headingStyle, color: theme.text, margin: 0 }}>{section.title}</h2>
         {section.trackProgress !== false && (
-          <SectionCheckbox checked={checked} theme={theme} onToggle={onToggle} />
+          <SectionCheckbox checked={checked} onToggle={onToggle} />
         )}
       </div>
       <div style={blockStackStyle}>
@@ -810,7 +783,7 @@ function GuideSectionCard({
   );
 }
 
-function NextGuideCard({ theme }: { theme: AppTheme }) {
+function NextGuideCard() {
   return (
     <section
       className="fade-in"
@@ -846,7 +819,6 @@ function GuideBody({
   progress: GuideProgress;
   onToggleSection: (id: string) => void;
 }) {
-  const { theme } = ctx;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", marginTop: "1.25rem" }}>
@@ -860,18 +832,16 @@ function GuideBody({
           onToggle={() => onToggleSection(section.id)}
         />
       ))}
-      <NextGuideCard theme={theme} />
+      <NextGuideCard />
     </div>
   );
 }
 
 function AnswerSummary({
   answers,
-  theme,
   onReset,
 }: {
   answers: GuideAnswers;
-  theme: AppTheme;
   onReset: () => void;
 }) {
   if (answers.world === null) return null;
@@ -911,11 +881,9 @@ function AnswerSummary({
 function ProgressCounter({
   done,
   total,
-  theme,
 }: {
   done: number;
   total: number;
-  theme: AppTheme;
 }) {
   if (total === 0) return null;
   return (
@@ -925,7 +893,7 @@ function ProgressCounter({
   );
 }
 
-function NewPlayersContent({ theme }: { theme: AppTheme }) {
+function NewPlayersContent() {
   const mounted = useMounted();
   const [answers, setAnswers] = useState<GuideAnswers>(NO_ANSWERS);
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
@@ -952,7 +920,6 @@ function NewPlayersContent({ theme }: { theme: AppTheme }) {
 
   const { world, hyperBurning } = answers;
   const ctx: BlockContext = {
-    theme,
     world: world ?? "interactive",
     selectedClass,
     onSelectClass: setSelectedClass,
@@ -968,11 +935,6 @@ function NewPlayersContent({ theme }: { theme: AppTheme }) {
 
   return (
     <>
-      <style>{`
-        @media (max-width: 500px) {
-          .class-card { flex-direction: column !important; align-items: center !important; text-align: center !important; }
-        }
-      `}</style>
 
       <div className="page-content">
         <div className="page-container">
@@ -1021,7 +983,6 @@ function NewPlayersContent({ theme }: { theme: AppTheme }) {
             <QuestionCard
               question={HYPER_BURNING_QUESTION}
               value={answers.hyperBurning}
-              theme={theme}
               onChange={(hyperBurning) => setAnswers((prev) => ({ ...prev, hyperBurning }))}
             />
             <div
@@ -1033,8 +994,8 @@ function NewPlayersContent({ theme }: { theme: AppTheme }) {
                 flexWrap: "wrap",
               }}
             >
-              <AnswerSummary answers={answers} theme={theme} onReset={reset} />
-              <ProgressCounter done={doneCount} total={tracked.length} theme={theme} />
+              <AnswerSummary answers={answers} onReset={reset} />
+              <ProgressCounter done={doneCount} total={tracked.length} />
             </div>
           </div>
 
@@ -1068,7 +1029,7 @@ function IntroSections({ ctx }: { ctx: BlockContext }) {
         checked={false}
         onToggle={() => undefined}
       />
-      <div style={{ ...bodyStyle, color: ctx.theme.muted, marginTop: "1.25rem" }}>
+      <div style={{ ...bodyStyle, color: theme.muted, marginTop: "1.25rem" }}>
         Pick a world above and answer the Hyper Burning question, and the rest of the guide fills in
         below.
       </div>
@@ -1078,6 +1039,6 @@ function IntroSections({ ctx }: { ctx: BlockContext }) {
 
 export default function NewPlayersGuidePage() {
   return (
-    <AppShell currentPath="/guides">{({ theme }) => <NewPlayersContent theme={theme} />}</AppShell>
+    <AppShell currentPath="/guides"><NewPlayersContent /></AppShell>
   );
 }

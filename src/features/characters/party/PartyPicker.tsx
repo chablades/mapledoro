@@ -2,7 +2,6 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import ModalShell from "../../../components/ModalShell";
-import type { AppTheme } from "../../../components/themes";
 import { statusText } from "../../../components/statusColors";
 import { readCharactersStore, selectCharactersList, type StoredCharacterRecord, type StoredScouterLegion } from "../model/charactersStore";
 import { WORLD_NAMES } from "../model/constants";
@@ -14,6 +13,7 @@ import CharacterAvatar from "../tabs/components/CharacterAvatar";
 import CardOutline from "../share/CardOutline";
 import { useTouchDevice } from "../share/useTouchDevice";
 import { canJoinParty, memberKey } from "./usePartyMembers";
+import { theme } from "../../../components/themes";
 
 const COPY = CHARACTERS_COPY.partyScouter;
 
@@ -22,7 +22,7 @@ function dropTitle(reading: boolean, isTouch: boolean): string {
   return isTouch ? COPY.pickerDropTouch : COPY.pickerDrop;
 }
 
-export type PickResult = "added" | "already" | "full";
+type PickResult = "added" | "already" | "full";
 
 /** A card or export as a party member: its own world data for Scouter, and the tool keys always
  *  present so nothing falls back to a saved character of the same name. */
@@ -39,8 +39,7 @@ function byWorld(roster: StoredCharacterRecord[]): [number, StoredCharacterRecor
   return [...groups.entries()].map(([world, list]) => [world, list.toSorted((a, b) => b.level - a.level)]);
 }
 
-function DirectoryRow({ theme, character, inParty, onPick }: {
-  theme: AppTheme; character: StoredCharacterRecord; inParty: boolean; onPick: () => void;
+function DirectoryRow({ character, inParty, onPick }: { character: StoredCharacterRecord; inParty: boolean; onPick: () => void;
 }) {
   const ready = canJoinParty(character, null);
   let note: string | null = null;
@@ -61,8 +60,7 @@ function DirectoryRow({ theme, character, inParty, onPick }: {
 
 /** Adds a member: any directory character with MapleScouter Setup, or a card or JSON export
  *  dropped in (kept only for this visit, never saved). */
-export default function PartyPicker({ theme, inParty, onPick, onClose }: {
-  theme: AppTheme;
+export default function PartyPicker({ inParty, onPick, onClose }: {
   inParty: ReadonlySet<string>;
   onPick: (record: StoredCharacterRecord, ctx: ScouterPayloadContext | null, fromFile: boolean) => PickResult;
   onClose: () => void;
@@ -100,7 +98,7 @@ export default function PartyPicker({ theme, inParty, onPick, onClose }: {
   }
 
   return (
-    <ModalShell theme={theme} ariaLabel={COPY.pickerTitle} onClose={onClose} className="party-picker" style={{ width: "min(520px, calc(100vw - 32px))", padding: 0 }}>
+    <ModalShell ariaLabel={COPY.pickerTitle} onClose={onClose} className="party-picker" style={{ width: "min(520px, calc(100vw - 32px))", padding: 0 }}>
       <div className="party-pick-head">
         <h2>{COPY.pickerTitle}</h2>
         <button type="button" className="party-pick-close" aria-label={COPY.close} onClick={onClose}>×</button>
@@ -116,7 +114,7 @@ export default function PartyPicker({ theme, inParty, onPick, onClose }: {
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
         >
-          <CardOutline theme={theme} />
+          <CardOutline />
           <span className="party-pick-drop-text">
             <b>{dropTitle(reading, isTouch)}</b>
             {!reading && !isTouch && <small style={{ color: theme.muted }}>{COPY.pickerDropHint}</small>}
@@ -129,7 +127,7 @@ export default function PartyPicker({ theme, inParty, onPick, onClose }: {
           onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void handleFile(file); }}
           style={{ display: "none" }}
         />
-        {error && <p role="alert" className="party-pick-error" style={{ color: statusText(theme, "danger") }}>{error}</p>}
+        {error && <p role="alert" className="party-pick-error" style={{ color: statusText("danger") }}>{error}</p>}
 
         <p className="party-label" style={{ marginTop: 16 }}>{COPY.pickerDirectory}</p>
         {roster.length === 0 && <p className="party-empty" style={{ padding: "12px 0" }}>{COPY.pickerEmpty}</p>}
@@ -139,7 +137,6 @@ export default function PartyPicker({ theme, inParty, onPick, onClose }: {
             {list.map((character) => (
               <DirectoryRow
                 key={memberKey(character)}
-                theme={theme}
                 character={character}
                 inParty={inParty.has(memberKey(character))}
                 onPick={() => pick(character, null, false)}

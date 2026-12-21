@@ -1,13 +1,15 @@
 /*
   Daily puzzle selection for the Skill Guesser game.
 
-  Puzzles come from the obfuscated payload in puzzle-data.generated.ts
-  (see scripts/generate-skill-guesser-data.mjs). The active puzzle advances
+  Puzzles come from two obfuscated payloads written by
+  scripts/generate-skill-guesser-data.mjs: puzzle-history.generated.ts holds every
+  day already served and puzzle-data.generated.ts the days after them. The active puzzle advances
   at 00:00:00 UTC; puzzle #1 ran on SKILL_GUESSER_EPOCH day.
 */
 
-import { makePuzzleClock } from "../dailyGame";
+import { decodePuzzlePayload, makePuzzleClock, puzzleForDay } from "../dailyGame";
 import { SKILL_GUESSER_PUZZLE_DATA } from "./puzzle-data.generated";
+import { SKILL_GUESSER_PUZZLE_HISTORY } from "./puzzle-history.generated";
 
 export type PuzzleResource = "skill" | "hexa-skill" | "erda-skill";
 
@@ -27,37 +29,38 @@ const XOR_KEY = "mapledoro-skill-guesser";
 // Payload resourceType codes, matching the generator script.
 const RESOURCES: PuzzleResource[] = ["skill", "hexa-skill", "erda-skill"];
 
-let cache: SkillGuesserPuzzle[] | null = null;
+type PuzzleRow = [number, string, string, string];
 
-function decodePuzzles(): SkillGuesserPuzzle[] {
-  if (!cache) {
-    const bytes = Uint8Array.from(atob(SKILL_GUESSER_PUZZLE_DATA), (c) => c.charCodeAt(0));
-    for (let i = 0; i < bytes.length; i++) bytes[i] ^= XOR_KEY.charCodeAt(i % XOR_KEY.length);
-    const raw = JSON.parse(new TextDecoder().decode(bytes)) as [number, string, string, string][];
-    cache = raw.map(([type, skillId, skillName, className]) => ({
-      resource: RESOURCES[type] ?? "skill",
-      skillId,
-      skillName,
-      className,
-    }));
-  }
+function decode(payload: string): SkillGuesserPuzzle[] {
+  return decodePuzzlePayload<PuzzleRow>(payload, XOR_KEY).map(([type, skillId, skillName, className]) => ({
+    resource: RESOURCES[type] ?? "skill",
+    skillId,
+    skillName,
+    className,
+  }));
+}
+
+let cache: { history: SkillGuesserPuzzle[]; current: SkillGuesserPuzzle[] } | null = null;
+
+function puzzles() {
+  cache ??= { history: decode(SKILL_GUESSER_PUZZLE_HISTORY), current: decode(SKILL_GUESSER_PUZZLE_DATA) };
   return cache;
 }
 
 export function getPuzzle(puzzleNumber: number): SkillGuesserPuzzle {
-  const puzzles = decodePuzzles();
-  return puzzles[(puzzleNumber - 1) % puzzles.length];
+  const { history, current } = puzzles();
+  return puzzleForDay(history, current, puzzleNumber);
 }
 
 /**
- * Sorted, de-duplicated skill names across the whole puzzle pool. This is the
+ * Sorted, de-duplicated skill names across every puzzle, served or coming. This is the
  * only list of skill names in the client, so hard mode's skill picker draws
  * from it (mirroring how the class picker draws from SKILL_GUESSER_CLASSES).
  */
 let skillNameCache: string[] | null = null;
 export function allSkillNames(): string[] {
   if (!skillNameCache) {
-    skillNameCache = [...new Set(decodePuzzles().map((p) => p.skillName))].sort((a, b) =>
+    skillNameCache = [...new Set([...puzzles().history, ...puzzles().current].map((p) => p.skillName))].sort((a, b) =>
       a.localeCompare(b),
     );
   }

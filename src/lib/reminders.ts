@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useMounted } from "./useMounted";
 
-export type ReminderId = "ursus" | "autoHarvest" | "solErda";
+type ReminderId = "ursus" | "autoHarvest" | "solErda";
 
 export type ReminderDef = {
   id: ReminderId;

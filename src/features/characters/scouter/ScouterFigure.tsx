@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import type { AppTheme } from "../../../components/themes";
 import HoverTooltip from "../../../components/HoverTooltip";
 import { statusText } from "../../../components/statusColors";
 import type { StoredCharacterRecord } from "../model/charactersStore";
@@ -15,6 +14,7 @@ import { useScouterResult, type ScouterErrorReason, type ScouterFigureStatus } f
 import type { ScouterSimulatorController } from "./useScouterSimulator";
 import { useScouterWorldContext } from "./scouterWorldContext";
 import { standaloneGapText } from "./scouterApi";
+import { theme } from "../../../components/themes";
 
 // Same glyph as the profile binder's own Setup bookmark tab (CharacterProfileOverviewScreen.tsx's
 // SetupTabIcon), duplicated here rather than shared. It's a one-off icon, matching this
@@ -49,12 +49,10 @@ const SCOUTER_INFO: TooltipContent = {
   link: { href: "https://maplescouter.com/", label: "See more on MapleScouter" },
 };
 
-function betaTagStyle(theme: AppTheme): CSSProperties {
-  return {
-    fontSize: "0.75rem", fontWeight: 700, lineHeight: 1, padding: "2px 5px", borderRadius: 6,
-    color: theme.accentText, border: `1px solid ${theme.accent}`,
-  };
-}
+const betaTagStyle: CSSProperties = {
+  fontSize: "0.75rem", fontWeight: 700, lineHeight: 1, padding: "2px 5px", borderRadius: 6,
+  color: theme.accentText, border: `1px solid ${theme.accent}`,
+};
 
 /** Value shown for each non-"ready" state. "ready" renders the real number instead. */
 const STATUS_VALUE: Record<Exclude<ScouterFigureStatus["kind"], "ready">, string> = {
@@ -69,7 +67,7 @@ const ERROR_REASON_TOOLTIP: Record<ScouterErrorReason, string> = {
   network: "Couldn't load the Scouter data. Check your connection and reload the page.",
 };
 
-function readyTooltip(entry: ScouterResultEntry, theme: AppTheme, change: ScouterChange | null): ReactNode {
+function readyTooltip(entry: ScouterResultEntry, change: ScouterChange | null): ReactNode {
   const scouter = entry.scouterFigures;
   const note = sacredFigureNote(entry.bossClearInputs?.sacredBonusOn);
   const was = change && changeLine(change, change.before, entry.boss380Hexa);
@@ -84,9 +82,9 @@ function readyTooltip(entry: ScouterResultEntry, theme: AppTheme, change: Scoute
 }
 
 /** The figure's own tooltip: what the number is when there is one, otherwise why there's none. */
-function figureTooltip(status: ScouterFigureStatus, theme: AppTheme, change: ScouterChange | null, standalone: boolean): ReactNode {
+function figureTooltip(status: ScouterFigureStatus, change: ScouterChange | null, standalone: boolean): ReactNode {
   switch (status.kind) {
-    case "ready": return readyTooltip(status.entry, theme, change);
+    case "ready": return readyTooltip(status.entry, change);
     case "unsupported": return "Scouter doesn't support this class yet.";
     // A card in the viewer can't be filled in from here, so say why it has no figure instead.
     case "incomplete": return standalone ? standaloneGapText(status.gap) : `Fill out MapleScouter Setup's ${status.gap === "quickQuestions" ? "Quick Questions" : "Character Info"} to see this.`;
@@ -102,12 +100,12 @@ function figureTooltip(status: ScouterFigureStatus, theme: AppTheme, change: Sco
 // it) where it was.
 const editActionSlotStyle: CSSProperties = { display: "inline-flex", margin: "-6px 0 -6px 2px" };
 
-function ScouterFigureLabel({ theme, editAction, unsupported }: { theme: AppTheme; editAction?: ReactNode; unsupported: boolean }) {
+function ScouterFigureLabel({ editAction, unsupported }: { editAction?: ReactNode; unsupported: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 2 }}>
       <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: theme.muted }}>Scouter</div>
-      <span style={betaTagStyle(theme)}>Beta</span>
-      <InfoTooltip content={SCOUTER_INFO} theme={theme} />
+      <span style={betaTagStyle}>Beta</span>
+      <InfoTooltip content={SCOUTER_INFO} />
       {editAction && !unsupported && <span style={editActionSlotStyle}>{editAction}</span>}
     </div>
   );
@@ -116,16 +114,16 @@ function ScouterFigureLabel({ theme, editAction, unsupported }: { theme: AppThem
 // A real ready value should read as prominent data, not a dim placeholder. theme.muted is right
 // for the "—" and "N/A" this slot shows before Scouter has anything to say. An error takes its
 // own status color so a problem stands out.
-function figureValueColor(theme: AppTheme, status: ScouterFigureStatus): string {
+function figureValueColor(status: ScouterFigureStatus): string {
   if (status.kind === "ready") return theme.text;
-  if (status.kind === "error") return statusText(theme, "danger");
+  if (status.kind === "error") return statusText("danger");
   return theme.muted;
 }
 
 /** `editAction`, the Overview's Scouter pencil menu, sits in the label row; a class Scouter doesn't
  *  support has nothing to edit, so it's left out there. */
-export default function ScouterFigure({ character, theme, simulator, editAction }: {
-  character: StoredCharacterRecord; theme: AppTheme; simulator: ScouterSimulatorController; editAction?: ReactNode;
+export default function ScouterFigure({ character, simulator, editAction }: {
+  character: StoredCharacterRecord; simulator: ScouterSimulatorController; editAction?: ReactNode;
 }) {
   const status = useScouterResult(character);
   const standalone = useScouterWorldContext()?.standalone === true;
@@ -143,21 +141,21 @@ export default function ScouterFigure({ character, theme, simulator, editAction 
   // tooltip so it never reads as an ordinary result.
   const realValue = status.kind === "ready" ? formatFigure(status.entry.boss380Hexa) : STATUS_VALUE[status.kind];
   const value = simulated ? formatFigure(simulated.entry.boss380Hexa) : realValue;
-  const valueColor = simulated ? statusText(theme, "warning") : figureValueColor(theme, status);
+  const valueColor = simulated ? statusText("warning") : figureValueColor(status);
   const tooltip = simulated
-    ? <>Boss 380 HEXA (simulated)<br /><span style={{ color: statusText(theme, "warning") }}>Showing a &quot;what if&quot; from the Scouter Simulator, not your real result.</span></>
-    : figureTooltip(status, theme, change, standalone);
+    ? <>Boss 380 HEXA (simulated)<br /><span style={{ color: statusText("warning") }}>Showing a &quot;what if&quot; from the Scouter Simulator, not your real result.</span></>
+    : figureTooltip(status, change, standalone);
 
   return (
     <div>
-      <ScouterFigureLabel theme={theme} editAction={editAction} unsupported={status.kind === "unsupported"} />
-      <HoverTooltip label={tooltip} theme={theme}>
+      <ScouterFigureLabel editAction={editAction} unsupported={status.kind === "unsupported"} />
+      <HoverTooltip label={tooltip}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
           <div ref={valueRef} style={{ fontSize: 20, fontWeight: 800, color: valueColor, lineHeight: 1, fontFamily: "var(--font-heading)" }}>
             {value}
           </div>
           {changeDiff !== 0 && change && (
-            <ScouterChangeChip key={`${change.before}-${Math.round(real ?? 0)}`} theme={theme} diff={changeDiff} onDone={change.markSeen} />
+            <ScouterChangeChip key={`${change.before}-${Math.round(real ?? 0)}`} diff={changeDiff} onDone={change.markSeen} />
           )}
         </div>
       </HoverTooltip>

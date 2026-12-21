@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import type { AppTheme } from "../../../../components/themes";
 import { ForwardLabel } from "../../tabs/components/ArrowLabels";
+import { theme, alpha } from "../../../../components/themes";
 
 export interface TooltipContent {
   title: string;
@@ -21,12 +21,12 @@ export interface TooltipContent {
   link?: { href: string; label: string };
 }
 
-const infoButtonStyle = (theme: AppTheme, open: boolean, bordered: boolean): CSSProperties => ({
+const infoButtonStyle = (open: boolean, bordered: boolean): CSSProperties => ({
   width: "1rem",
   height: "1rem",
   borderRadius: bordered ? "50%" : 0,
   border: bordered ? `1.5px solid ${theme.muted}` : "none",
-  background: bordered && open ? `${theme.accent}18` : "transparent",
+  background: bordered && open ? alpha(theme.accent, 0.09) : "transparent",
   color: open ? theme.accent : theme.muted,
   fontSize: "0.75rem",
   fontWeight: 900,
@@ -66,7 +66,7 @@ export function LockGlyph() {
 // even overflow-x alone, which silently forces overflow-y to "auto" too (see AppShell.tsx),
 // becomes an accidental clipping container for an absolutely positioned popup. Fixed plus a
 // portal sidesteps that whole class of which-ancestor-is-clipping-it bugs.
-const infoPopupStyle = (theme: AppTheme, top: number, left: number, maxHeight: number): CSSProperties => ({
+const infoPopupStyle = (top: number, left: number, maxHeight: number): CSSProperties => ({
   position: "fixed",
   top,
   left,
@@ -119,9 +119,8 @@ function remToPx(rem: number): number {
   return rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
 }
 
-export default function InfoTooltip({ content, theme, icon = "?", label = "More information", bordered = true }: {
+export default function InfoTooltip({ content, icon = "?", label = "More information", bordered = true }: {
   content: TooltipContent;
-  theme: AppTheme;
   /** Glyph shown in the trigger button, defaults to "?". Pass a different glyph (e.g. a
    *  lock) for a tooltip with a different job, like explaining why a field is locked
    *  rather than what the field means. */
@@ -210,12 +209,12 @@ export default function InfoTooltip({ content, theme, icon = "?", label = "More 
         type="button"
         onClick={handleToggle}
         aria-label={label}
-        style={infoButtonStyle(theme, open, bordered)}
+        style={infoButtonStyle(open, bordered)}
       >
         {icon}
       </button>
       {open && pos && typeof document !== "undefined" && createPortal(
-        <div ref={popupRef} style={infoPopupStyle(theme, pos.top, pos.left, pos.maxHeight)}>
+        <div ref={popupRef} style={infoPopupStyle(pos.top, pos.left, pos.maxHeight)}>
           {content.imageUrls && content.imageUrls.length > 0 && (
             <div style={{ display: "flex", gap: "0.35rem", marginBottom: "0.4rem" }}>
               {content.imageUrls.map((entry) => {

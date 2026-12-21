@@ -10,7 +10,7 @@
   Item ids from the manifest's item.json (Character/Ring).
 */
 
-export type SkillRingKind = "active" | "passive";
+type SkillRingKind = "active" | "passive";
 
 // Ring of Restraint, Challenger Ring of Restraint / Continuous Ring, Challenger Continuous Ring.
 const SKILL_SLOT_BY_HOST: Partial<Record<string, SkillRingKind>> = {
@@ -63,7 +63,7 @@ export function isSpecialSkillRing(id: string | undefined): boolean {
 }
 
 /** The kind of ring a host ring's skill ring slot takes, or null if it doesn't unlock one. */
-export function skillSlotKind(hostId: string | undefined): SkillRingKind | null {
+function skillSlotKind(hostId: string | undefined): SkillRingKind | null {
   return (hostId && SKILL_SLOT_BY_HOST[hostId]) || null;
 }
 

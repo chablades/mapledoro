@@ -6,7 +6,7 @@ import StatOptimizerWorkspace from "../../../features/tools/stat-optimizer/StatO
 export default function StatOptimizerPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <StatOptimizerWorkspace theme={theme} />}
+      <StatOptimizerWorkspace />
     </AppShell>
   );
 }

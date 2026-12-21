@@ -1,7 +1,7 @@
 "use client";
 
-import { toolStyles } from "../tool-styles";
-import type { AppTheme } from "../../../components/themes";
+import type { ThemePalette } from "../../../components/themes";
+import { useThemePalette } from "../../../components/ThemeContext";
 import { chartSeriesColor } from "../../../components/chartColors";
 import { useLazyChart } from "../useLazyChart";
 import type { PitchedBossDrop } from "./types";
@@ -26,13 +26,13 @@ function formatMonth(ym: string): string {
 /*  Chart data                                                         */
 /* ------------------------------------------------------------------ */
 
-function buildMonthlyData(drops: PitchedBossDrop[], theme: AppTheme) {
+function buildMonthlyData(drops: PitchedBossDrop[], palette: ThemePalette) {
   const months = getLastNMonths(6);
   const labels = months.map(formatMonth);
   const charNames = Array.from(new Set(drops.map((d) => d.characterName)));
 
   const datasets = charNames.map((name) => {
-    const color = chartSeriesColor(theme, name);
+    const color = chartSeriesColor(palette.colorMode, name);
     return {
       label: name,
       data: months.map(
@@ -50,17 +50,17 @@ function buildMonthlyData(drops: PitchedBossDrop[], theme: AppTheme) {
   return { labels, datasets };
 }
 
-function lineOptions(theme: AppTheme) {
+function lineOptions(palette: ThemePalette) {
   return {
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
-      legend: { position: "bottom" as const, labels: { color: theme.muted, font: { size: 12, weight: 600 as const } } },
+      legend: { position: "bottom" as const, labels: { color: palette.muted, font: { size: 12, weight: 600 as const } } },
       tooltip: { mode: "index" as const, intersect: false },
     },
     scales: {
-      x: { ticks: { color: theme.muted }, grid: { color: theme.border } },
-      y: { beginAtZero: true, ticks: { color: theme.muted, stepSize: 1 }, grid: { color: theme.border } },
+      x: { ticks: { color: palette.muted }, grid: { color: palette.border } },
+      y: { beginAtZero: true, ticks: { color: palette.muted, stepSize: 1 }, grid: { color: palette.border } },
     },
   };
 }
@@ -72,28 +72,18 @@ function lineOptions(theme: AppTheme) {
 /** Per-item totals live in the Collection grid, so the only chart here is the one
  *  the grid can't show: how the drops are spread over time, per character. */
 export default function PitchedBossCharts({
-  theme,
   drops,
 }: {
-  theme: AppTheme;
   drops: PitchedBossDrop[];
 }) {
-  const charts = useLazyChart(["Line"], (c) => [
-    c.CategoryScale,
-    c.LinearScale,
-    c.PointElement,
-    c.LineElement,
-    c.Tooltip,
-    c.Legend,
-  ]);
-
-  if (!charts) return null;
-  const { Line } = charts;
+  const Line = useLazyChart()?.Line;
+  const palette = useThemePalette();
+  if (!Line) return null;
 
   return (
-    <div className="fade-in panel-card" style={toolStyles(theme).sectionPanel}>
-      <h2 className="tool-panel-title" style={{ color: theme.text }}>Monthly Drops by Character</h2>
-      <Line data={buildMonthlyData(drops, theme)} options={lineOptions(theme)} />
+    <div className="tool-panel fade-in panel-card">
+      <h2 className="tool-panel-title">Monthly Drops by Character</h2>
+      <Line data={buildMonthlyData(drops, palette)} options={lineOptions(palette)} />
     </div>
   );
 }

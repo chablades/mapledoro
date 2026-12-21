@@ -14,11 +14,13 @@ import {
   type WorldExportPayload,
 } from "../../model/charactersStore";
 import { toCharacterKey } from "../../model/characterKeys";
-import { MAX_CHAMPIONS, MAX_CHARACTERS_PER_WORLD } from "../useCharacterSetupController";
+import { MAX_CHARACTERS_PER_WORLD } from "../../model/constants";
+import { MAX_CHAMPIONS } from "../../model/rosterActions";
 import { WORLD_NAMES } from "../../model/constants";
 import {
   useWorldImportConflictState,
   collapseUniformChoiceMap,
+  isSectionChoiceMap,
   type Choice,
   type ConflictResolution,
   type ConflictEntry,
@@ -28,22 +30,14 @@ import { useScrollEdges, edgeFadeMask } from "../../../../lib/useScrollEdges";
 import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { statusText } from "../../../../components/statusColors";
 import { CHARACTERS_COPY } from "../content";
-import type { AppTheme } from "../../../../components/themes";
-import { formatRoles, type ProfileRole, type SearchPaneActions, type SearchPaneModel } from "../paneModels";
+import { formatRoles, type ProfileRole, type SearchPaneActions } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
 import ImportConflictDialog from "./ImportConflictDialog";
 import ExportMention from "../components/ExportMention";
 import { InlineArrow } from "../components/ArrowLabels";
-import {
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  subtitleStyle,
-  titleStyle,
-} from "../components/uiStyles";
-
-function isSectionChoiceMap(value: ConflictResolution): value is Record<string, Choice> {
-  return typeof value === "object";
-}
+import { subtitleStyle, titleStyle } from "../components/uiStyles";
+import { theme } from "../../../../components/themes";
+import "./WorldImportModeScreen.css";
 
 // A character can hold both roles at once, Main and a Champion slot, so this returns every
 // role that applies rather than picking one. Mirrors getProfileRoleChips' own handling in
@@ -60,11 +54,9 @@ function resolveRoles(characterKey: string, mainCharacterKey: string | null, cha
 // this file, or just "Main" (no arrow) for a brand-new character with no prior role to
 // compare against, or nothing at all when nothing changes (mule staying a mule).
 function RoleTransitionLabel({
-  theme,
   currentRoles,
   newRoles,
 }: {
-  theme: AppTheme;
   currentRoles: ProfileRole[] | null;
   newRoles: ProfileRole[];
 }) {
@@ -87,7 +79,6 @@ function RoleTransitionLabel({
 }
 
 function ConflictRow({
-  theme,
   entry,
   resolution,
   currentRoles,
@@ -95,7 +86,6 @@ function ConflictRow({
   onSetBulkChoice,
   onCustomize,
 }: {
-  theme: AppTheme;
   entry: ConflictEntry;
   resolution: ConflictResolution;
   currentRoles: ProfileRole[];
@@ -118,7 +108,7 @@ function ConflictRow({
           <div style={{ fontWeight: 800, fontSize: "0.8rem", color: theme.text }}>{entry.existing.characterName}</div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
             <span>{resolveDisplayJobName(entry.existing.jobName)} · Lv. {entry.existing.level}</span>
-            <RoleTransitionLabel theme={theme} currentRoles={currentRoles} newRoles={newRoles} />
+            <RoleTransitionLabel currentRoles={currentRoles} newRoles={newRoles} />
           </div>
         </div>
       </div>
@@ -128,18 +118,7 @@ function ConflictRow({
             type="button"
             aria-pressed={!isCustomized && resolution === "mine"}
             onClick={() => onSetBulkChoice("mine")}
-            style={{
-              border: `1px solid ${!isCustomized && resolution === "mine" ? theme.accent : theme.border}`,
-              borderRadius: "999px",
-              background: !isCustomized && resolution === "mine" ? theme.accentSoft : theme.bg,
-              color: theme.text,
-              fontFamily: "inherit",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              padding: "0.25rem 0.55rem",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="btn btn-pill"
           >
             {CHARACTERS_COPY.importConflict.keepMine}
           </button>
@@ -147,18 +126,7 @@ function ConflictRow({
             type="button"
             aria-pressed={!isCustomized && resolution === "imported"}
             onClick={() => onSetBulkChoice("imported")}
-            style={{
-              border: `1px solid ${!isCustomized && resolution === "imported" ? theme.accent : theme.border}`,
-              borderRadius: "999px",
-              background: !isCustomized && resolution === "imported" ? theme.accentSoft : theme.bg,
-              color: theme.text,
-              fontFamily: "inherit",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              padding: "0.25rem 0.55rem",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="btn btn-pill"
           >
             {CHARACTERS_COPY.importConflict.takeImported}
           </button>
@@ -203,7 +171,6 @@ function ConflictRow({
 }
 
 function NewCharacterRow({
-  theme,
   character,
   newRoles,
   checked,
@@ -212,7 +179,6 @@ function NewCharacterRow({
   roleDropped,
   onToggleDropRole,
 }: {
-  theme: AppTheme;
   character: StoredCharacterRecord;
   newRoles: ProfileRole[];
   checked: boolean;
@@ -246,7 +212,7 @@ function NewCharacterRow({
           <div style={{ fontWeight: 800, fontSize: "0.8rem", color: theme.text }}>{character.characterName}</div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
             <span>{resolveDisplayJobName(character.jobName)} · Lv. {character.level}</span>
-            <RoleTransitionLabel theme={theme} currentRoles={null} newRoles={newRoles} />
+            <RoleTransitionLabel currentRoles={null} newRoles={newRoles} />
           </div>
         </div>
       </label>
@@ -255,19 +221,7 @@ function NewCharacterRow({
           <button
             type="button"
             onClick={onToggleDropRole}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              font: "inherit",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              color: theme.muted,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="link-btn"
           >
             {roleDropped
               ? CHARACTERS_COPY.worldImport.restoreNewCharacterRoleButton
@@ -280,8 +234,6 @@ function NewCharacterRow({
 }
 
 interface WorldImportConflictViewProps {
-  theme: AppTheme;
-  isUiLocked: boolean;
   payload: WorldExportPayload;
   onImportWorldBulk: (
     resolvedCharacters: StoredCharacterRecord[],
@@ -302,7 +254,6 @@ interface WorldImportConflictViewProps {
 // Extracted to keep WorldImportConflictView's own render body short. Each of these four
 // sections is rendered only from there, one call site each.
 function ConflictsSection({
-  theme,
   payload,
   conflicts,
   resolutions,
@@ -311,7 +262,6 @@ function ConflictsSection({
   setCustomizingKey,
   applyBulkChoiceToAll,
 }: {
-  theme: AppTheme;
   payload: WorldExportPayload;
   conflicts: ConflictEntry[];
   resolutions: Record<string, ConflictResolution>;
@@ -331,10 +281,10 @@ function ConflictsSection({
         {conflicts.length} {CHARACTERS_COPY.worldImport.conflictSummaryPrefix} {payload.characters.length} {CHARACTERS_COPY.worldImport.conflictSummarySuffix}
       </p>
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
-        <button type="button" onClick={() => applyBulkChoiceToAll("mine")} style={secondaryButtonStyle(theme, "0.5rem 0.8rem")}>
+        <button type="button" onClick={() => applyBulkChoiceToAll("mine")} className="btn" style={{ padding: "0.5rem 0.8rem" }}>
           {CHARACTERS_COPY.worldImport.keepAllMine}
         </button>
-        <button type="button" onClick={() => applyBulkChoiceToAll("imported")} style={secondaryButtonStyle(theme, "0.5rem 0.8rem")}>
+        <button type="button" onClick={() => applyBulkChoiceToAll("imported")} className="btn" style={{ padding: "0.5rem 0.8rem" }}>
           {CHARACTERS_COPY.worldImport.takeAllImported}
         </button>
       </div>
@@ -355,7 +305,6 @@ function ConflictsSection({
           return (
             <ConflictRow
               key={key}
-              theme={theme}
               entry={entry}
               resolution={resolutions[key] ?? "mine"}
               currentRoles={entry.currentRoles}
@@ -382,7 +331,6 @@ function ConflictsSection({
 }
 
 function NewCharactersSection({
-  theme,
   payload,
   newCharacters,
   selectedNewCharacterKeys,
@@ -390,7 +338,6 @@ function NewCharactersSection({
   toggleNewCharacter,
   toggleNewCharacterRole,
 }: {
-  theme: AppTheme;
   payload: WorldExportPayload;
   newCharacters: StoredCharacterRecord[];
   selectedNewCharacterKeys: Set<string>;
@@ -427,7 +374,6 @@ function NewCharactersSection({
           return (
             <NewCharacterRow
               key={key}
-              theme={theme}
               character={character}
               newRoles={roleDropped ? [] : fileRoles}
               checked={selectedNewCharacterKeys.has(key)}
@@ -444,12 +390,10 @@ function NewCharactersSection({
 }
 
 function ResidentsSection({
-  theme,
   worldResidents,
   deselectedResidentKeys,
   toggleResident,
 }: {
-  theme: AppTheme;
   worldResidents: ResidentEntry[];
   deselectedResidentKeys: Set<string>;
   toggleResident: (key: string) => void;
@@ -481,7 +425,6 @@ function ResidentsSection({
           return (
             <NewCharacterRow
               key={key}
-              theme={theme}
               character={resident.character}
               newRoles={resident.currentRoles}
               checked={!deselectedResidentKeys.has(key)}
@@ -495,14 +438,12 @@ function ResidentsSection({
 }
 
 function CapSummarySection({
-  theme,
   projectedWorldCount,
   isOverCap,
   effectiveChampionCharacterKeys,
   championOverflowCount,
   mainConflict,
 }: {
-  theme: AppTheme;
   projectedWorldCount: number;
   isOverCap: boolean;
   effectiveChampionCharacterKeys: string[];
@@ -511,26 +452,26 @@ function CapSummarySection({
 }) {
   return (
     <div style={{ marginBottom: "0.9rem" }}>
-      <p style={{ fontSize: "0.8rem", fontWeight: 700, color: isOverCap ? statusText(theme, "danger") : theme.muted, margin: 0 }}>
+      <p style={{ fontSize: "0.8rem", fontWeight: 700, color: isOverCap ? statusText("danger") : theme.muted, margin: 0 }}>
         {projectedWorldCount}/{MAX_CHARACTERS_PER_WORLD} {CHARACTERS_COPY.worldImport.characterCapSuffix}
       </p>
       {effectiveChampionCharacterKeys.length > 0 && (
-        <p style={{ fontSize: "0.8rem", fontWeight: 700, color: championOverflowCount > 0 ? statusText(theme, "danger") : theme.muted, margin: "0.15rem 0 0" }}>
+        <p style={{ fontSize: "0.8rem", fontWeight: 700, color: championOverflowCount > 0 ? statusText("danger") : theme.muted, margin: "0.15rem 0 0" }}>
           {effectiveChampionCharacterKeys.length}/{MAX_CHAMPIONS} {CHARACTERS_COPY.worldImport.championCountSuffix}
         </p>
       )}
       {isOverCap && (
-        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText(theme, "danger"), margin: "0.25rem 0 0" }}>
+        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText("danger"), margin: "0.25rem 0 0" }}>
           {CHARACTERS_COPY.worldImport.characterCapErrorPrefix} {MAX_CHARACTERS_PER_WORLD} {CHARACTERS_COPY.worldImport.characterCapErrorSuffix}
         </p>
       )}
       {mainConflict && (
-        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText(theme, "danger"), margin: "0.25rem 0 0" }}>
+        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText("danger"), margin: "0.25rem 0 0" }}>
           {mainConflict.currentMainName} {CHARACTERS_COPY.worldImport.mainConflictPrefix} {mainConflict.fileMainName} {CHARACTERS_COPY.worldImport.mainConflictSuffix}
         </p>
       )}
       {championOverflowCount > 0 && (
-        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText(theme, "danger"), margin: "0.25rem 0 0" }}>
+        <p style={{ fontSize: "0.78rem", fontWeight: 600, color: statusText("danger"), margin: "0.25rem 0 0" }}>
           {CHARACTERS_COPY.worldImport.championOverflowPrefix} {MAX_CHAMPIONS} {CHARACTERS_COPY.worldImport.championOverflowMiddle} {effectiveChampionCharacterKeys.length} {CHARACTERS_COPY.worldImport.championOverflowSuffix}
         </p>
       )}
@@ -599,7 +540,7 @@ function partitionWorldImportPayload(payload: WorldExportPayload): {
 // between them (20+ destructured values) and one flat legion-data-conflict block, not nested
 // control flow.
 // react-doctor-disable-next-line no-high-complexity-react-function
-function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk, onChooseDifferentFile }: WorldImportConflictViewProps) {
+function WorldImportConflictView({ payload, onImportWorldBulk, onChooseDifferentFile }: WorldImportConflictViewProps) {
 
   // Partitioned once per loaded file, not on every render. selectCharacterByIgn reads the
   // roster fresh from storage, and the conflict set this screen operates on should stay fixed
@@ -650,16 +591,7 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
 
   return (
     <>
-      <style>{`
-        .world-import-conflict-row { display: flex; flex-direction: column; }
-        .world-import-conflict-actions { padding-left: calc(28px + 0.6rem); margin-top: 0.4rem; }
-        @media (min-width: 861px) {
-          .world-import-conflict-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.6rem; }
-          .world-import-conflict-actions { padding-left: 0; margin-top: 0; margin-left: auto; flex-wrap: nowrap; }
-        }
-      `}</style>
       <ConflictsSection
-        theme={theme}
         payload={payload}
         conflicts={conflicts}
         resolutions={resolutions}
@@ -677,7 +609,6 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
       )}
 
       <NewCharactersSection
-        theme={theme}
         payload={payload}
         newCharacters={newCharacters}
         selectedNewCharacterKeys={selectedNewCharacterKeys}
@@ -687,14 +618,12 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
       />
 
       <ResidentsSection
-        theme={theme}
         worldResidents={worldResidents}
         deselectedResidentKeys={deselectedResidentKeys}
         toggleResident={toggleResident}
       />
 
       <CapSummarySection
-        theme={theme}
         projectedWorldCount={projectedWorldCount}
         isOverCap={isOverCap}
         effectiveChampionCharacterKeys={effectiveChampionCharacterKeys}
@@ -712,17 +641,7 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
               type="button"
               aria-pressed={keepMyWorldData}
               onClick={() => setKeepMyWorldData(true)}
-              style={{
-                border: `1px solid ${keepMyWorldData ? theme.accent : theme.border}`,
-                borderRadius: "999px",
-                background: keepMyWorldData ? theme.accentSoft : theme.bg,
-                color: theme.text,
-                fontFamily: "inherit",
-                fontWeight: 700,
-                fontSize: "0.76rem",
-                padding: "0.35rem 0.7rem",
-                cursor: "pointer",
-              }}
+              className="btn btn-pill"
             >
               {CHARACTERS_COPY.importConflict.keepMine}
             </button>
@@ -730,17 +649,7 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
               type="button"
               aria-pressed={!keepMyWorldData}
               onClick={() => setKeepMyWorldData(false)}
-              style={{
-                border: `1px solid ${!keepMyWorldData ? theme.accent : theme.border}`,
-                borderRadius: "999px",
-                background: !keepMyWorldData ? theme.accentSoft : theme.bg,
-                color: theme.text,
-                fontFamily: "inherit",
-                fontWeight: 700,
-                fontSize: "0.76rem",
-                padding: "0.35rem 0.7rem",
-                cursor: "pointer",
-              }}
+              className="btn btn-pill"
             >
               {CHARACTERS_COPY.importConflict.takeImported}
             </button>
@@ -750,7 +659,6 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
 
       <button
         type="button"
-        disabled={isUiLocked}
         onClick={onChooseDifferentFile}
         style={{
           display: "block",
@@ -762,7 +670,7 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
           fontSize: "0.78rem",
           fontWeight: 700,
           color: theme.muted,
-          cursor: isUiLocked ? "not-allowed" : "pointer",
+          cursor: "pointer",
           marginBottom: "0.75rem",
         }}
       >
@@ -771,20 +679,15 @@ function WorldImportConflictView({ theme, isUiLocked, payload, onImportWorldBulk
 
       <button
         type="button"
-        disabled={isUiLocked || isOverCap || Boolean(mainConflict) || championOverflowCount > 0}
+        disabled={isOverCap || Boolean(mainConflict) || championOverflowCount > 0}
         onClick={handleConfirm}
-        style={{
-          ...primaryButtonStyle(theme),
-          opacity: isOverCap || mainConflict || championOverflowCount > 0 ? 0.5 : 1,
-          cursor: isOverCap || mainConflict || championOverflowCount > 0 ? "not-allowed" : "pointer",
-        }}
+        className="btn btn-primary"
       >
         {CHARACTERS_COPY.worldImport.confirmButton}
       </button>
 
       {customizingEntry && (
         <ImportConflictDialog
-          theme={theme}
           existing={customizingEntry.existing}
           initialChoice={resolutions[toCharacterKey(customizingEntry.existing)]}
           roleControl={{
@@ -875,7 +778,6 @@ async function readWorldImportFile(file: File): Promise<WorldImportFileState> {
 }
 
 interface WorldImportModeScreenProps {
-  model: SearchPaneModel;
   actions: SearchPaneActions;
 }
 
@@ -887,8 +789,7 @@ interface WorldImportModeScreenProps {
 // real transition and narrow centered layout. No lookalike CSS is needed, unlike an earlier
 // attempt that rendered this inside the directory panel and imitated the look with a fade-in
 // class and a width cap.
-export default function WorldImportModeScreen({ model, actions }: WorldImportModeScreenProps) {
-  const { theme, shell } = model;
+export default function WorldImportModeScreen({ actions }: WorldImportModeScreenProps) {
   const [state, setState] = useState<WorldImportFileState>({ status: "idle" });
   // Bumped on every file pick so WorldImportConflictView remounts with fresh resolution
   // state instead of reusing a previous file's stale conflicts and choices. payload alone
@@ -909,27 +810,23 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       <div style={{ marginBottom: "1rem" }}>
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={actions.backToCharactersDirectory}
+          className="btn btn-pill"
           style={{
-            ...secondaryButtonStyle(theme, "0.38rem 0.62rem"),
-            fontSize: "0.76rem",
-            fontWeight: 800,
-            borderRadius: "999px",
             marginBottom: "0.65rem",
           }}
         >
           {CHARACTERS_COPY.worldImport.backButton}
         </button>
-        <h1 style={titleStyle()}>{CHARACTERS_COPY.worldImport.title}</h1>
-        <p style={subtitleStyle(theme)}>
+        <h1 style={titleStyle}>{CHARACTERS_COPY.worldImport.title}</h1>
+        <p style={subtitleStyle}>
           {CHARACTERS_COPY.worldImport.subtitlePrefix}{" "}
-          <ExportMention theme={theme} label={CHARACTERS_COPY.worldImport.subtitleSuffix} />
+          <ExportMention label={CHARACTERS_COPY.worldImport.subtitleSuffix} />
         </p>
       </div>
 
       {state.status === "error" && (
-        <p style={{ margin: "0 0 1rem", color: statusText(theme, "danger"), fontWeight: 700, fontSize: "0.85rem" }}>
+        <p style={{ margin: "0 0 1rem", color: statusText("danger"), fontWeight: 700, fontSize: "0.85rem" }}>
           {state.message}
         </p>
       )}
@@ -937,8 +834,6 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       {state.status === "loaded" ? (
         <WorldImportConflictView
           key={loadNonce}
-          theme={theme}
-          isUiLocked={shell.isUiLocked}
           payload={state.payload}
           onImportWorldBulk={actions.importWorldBulk}
           onChooseDifferentFile={() => fileInputRef.current?.click()}
@@ -946,9 +841,8 @@ export default function WorldImportModeScreen({ model, actions }: WorldImportMod
       ) : (
         <button
           type="button"
-          disabled={shell.isUiLocked}
           onClick={() => fileInputRef.current?.click()}
-          style={secondaryButtonStyle(theme)}
+          className="btn"
         >
           {CHARACTERS_COPY.importCharacter.pickFileButton}
         </button>

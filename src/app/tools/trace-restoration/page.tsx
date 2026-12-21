@@ -6,7 +6,7 @@ import TraceRestorationWorkspace from "../../../features/tools/trace-restoration
 export default function TraceRestorationPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <TraceRestorationWorkspace theme={theme} />}
+      <TraceRestorationWorkspace />
     </AppShell>
   );
 }

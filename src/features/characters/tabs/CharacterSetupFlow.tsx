@@ -1,284 +1,358 @@
 "use client";
 
 /*
-  Character setup flow shell.
-  Keeps rendering focused while the controller hook owns state and navigation.
+  The Characters page. Which screen shows is decided by the address (characterRoute.ts) and
+  the saved roster; moving between screens is a router navigation. This component holds only
+  what is not in either: the search in progress, the open setup flow's steps, and which
+  profile bookmark to return to.
 */
-import { useEffect } from "react";
-import type { AppTheme } from "../../../components/themes";
-import { deriveCharactersLayout } from "./charactersLayout";
-import { getCharacterSetupFlowStyles } from "./CharacterSetupFlow.styles";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import "./CharacterSetupFlow.css";
 import PreviewSetupPane from "./components/PreviewSetupPane";
 import SearchPaneCard from "./components/SearchPaneCard";
-import type { PreviewPaneActions, PreviewPaneModel, SearchPaneActions, SearchPaneModel } from "./paneModels";
-import { useCharacterSetupController, MAX_CHAMPIONS, MAX_CHARACTERS_PER_WORLD } from "./useCharacterSetupController";
+import type { PreviewPaneActions, RosterRole, SearchPaneActions } from "./paneModels";
+import { characterRouteHref, CHARACTERS_PATH, type CharacterRoute } from "./characterRoute";
+import { useAutoRefresh } from "./useAutoRefresh";
+import { useCharacterSearch } from "./useCharacterSearch";
+import { buildPreviewPaneModel, buildSearchPaneModel, readDraftSummaries, showsCharacter, useCharacterScreen } from "./characterScreen";
+import { flowStart, useSetupWizard } from "./useSetupWizard";
+import {
+  buildSeededStepDrafts,
+  collectStaleWorldCharacters,
+  commitSetupFlow,
+  removeCharacterAndDraft,
+  saveRefreshedCharacter,
+  settleImportedCharacter,
+} from "./setupCommit";
 import { toCharacterKey } from "../model/characterKeys";
-import { createStoredCharacterRecord } from "../model/charactersStore";
+import { mergeImportedCharacterRecord, readCharactersStore, selectCharactersList, type StoredCharacterRecord } from "../model/charactersStore";
+import type { SetupMode } from "../model/constants";
+import { readStoredWorldFilter, resolveWorldFilter, rosterWorldIds } from "../model/directoryWorldFilter";
+import { withEquipmentActivePreset, withFamiliarsActivePreset, withHexaStatActivePreset, withStatsActivePreset } from "../model/presetSwitch";
+import {
+  importWorld,
+  removeMainCharacter,
+  setMainCharacter,
+  swapChampionCharacter,
+  toggleChampionCharacter,
+  upsertCharacter,
+} from "../model/rosterActions";
+import {
+  makeDraftCharacterKey,
+  readSetupDraftByCharacter,
+  readSetupDraftByKey,
+  removeSetupDraftForCharacter,
+  writeSetupDraft,
+  type SetupDraft,
+} from "../model/setupDraftStorage";
+import type { NormalizedCharacterData } from "../model/types";
+import { getClassSetupOverrides, validateNexonJobMapping } from "../setup/data/nexonJobMapping";
+import { getFlowStepCount, getRequiredSetupFlowId, type SetupFlowId } from "../setup/flows";
 
-interface CharacterSetupFlowProps {
-  theme: AppTheme;
-  initialCharacterName?: string;
-  initialAction?: string;
+/** Stale mains and champions of the world the directory opens on, queued for a background
+ *  refresh. Resolved exactly as the directory resolves its own filter, so the two agree. */
+function initialRefreshQueue(): StoredCharacterRecord[] {
+  const store = readCharactersStore();
+  const worldId = resolveWorldFilter(readStoredWorldFilter(), rosterWorldIds(selectCharactersList(store)));
+  return collectStaleWorldCharacters(
+    worldId,
+    store.mainCharacterIdByWorld,
+    store.championCharacterIdsByWorld,
+    new Map(Object.entries(store.charactersById)),
+  );
 }
 
-// Almost entirely flat model/actions assembly (searchPaneModel, searchPaneActions,
-// previewPaneModel) for the two child panes, one real effect for URL sync. The boolean
-// derivations feeding each model field are independent of each other, not nested control flow.
-// react-doctor-disable-next-line no-high-complexity-react-function
-export default function CharacterSetupFlow({ theme, initialCharacterName, initialAction }: CharacterSetupFlowProps) {
-  // initialCharacterName/initialAction (URL search params read once in page.tsx) are resolved
-  // directly during the controller's hydration, landing on the right screen on first paint
-  // instead of restoring the last session's state and redirecting afterward, which used to
-  // flash the wrong screen for a moment on a deep-linked reload.
-  const controller = useCharacterSetupController({ characterName: initialCharacterName, action: initialAction });
-  const { state, transitions, actions } = controller;
-
-  // Keep the address bar in sync with in-tool navigation (selecting a character, opening
-  // the add-character flow, returning to the directory) the same way a fresh homepage deep
-  // link already does on load, so mid-session state stays bookmarkable/shareable and reflects
-  // in browser back/forward. Skipped while a transition is animating (isUiLocked) so the URL
-  // updates once the new screen has settled, not mid-fade.
-  //
-  // Deliberately uses the raw History API instead of next/navigation's router.replace():
-  // router.replace() re-triggers the App Router's navigation machinery (re-reading
-  // useSearchParams() up in page.tsx, which flows back down as this component's
-  // initialCharacterName/initialAction props), which reset the controller's hydration and
-  // stomped whatever the user had just navigated to. history.replaceState only rewrites the
-  // visible URL, no navigation, no re-render of anything upstream.
-  useEffect(() => {
-    if (!state.isDraftHydrated || state.isUiLocked) return;
-
-    const showingCharacterContext =
-      Boolean(state.confirmedCharacter) &&
-      state.setupFlowStarted &&
-      !state.showCharacterDirectory &&
-      !state.isAddingCharacter;
-
-    let target = "/characters/directory";
-    if (state.isAddingCharacter) {
-      target = "/characters/directory?action=add";
-    } else if (showingCharacterContext && state.confirmedCharacter) {
-      target = `/characters/directory?character=${encodeURIComponent(state.confirmedCharacter.characterName)}`;
-    }
-
-    if (`${window.location.pathname}${window.location.search}` !== target) {
-      window.history.replaceState(null, "", target);
-    }
-  }, [
-    state.isDraftHydrated,
-    state.isUiLocked,
-    state.isAddingCharacter,
-    state.setupFlowStarted,
-    state.showCharacterDirectory,
-    state.confirmedCharacter,
-  ]);
-
-  const confirmedCharacterKey = state.confirmedCharacter
-    ? toCharacterKey(state.confirmedCharacter)
-    : null;
-  // Fresh lookup results have no stats/equipment yet; setup consumers need a full record.
-  const confirmedStoredCharacter = state.confirmedCharacter
-    ? (state.characterRoster.find((r) => toCharacterKey(r) === confirmedCharacterKey) ??
-      createStoredCharacterRecord({ character: state.confirmedCharacter }))
-    : null;
-  const currentCharacterHasCompletedRequiredFlow = state.completedFlowIds.includes(
-    state.requiredFlowId,
-  );
-
-  const layout = deriveCharactersLayout({
-    foundCharacter: state.foundCharacter,
-    setupFlowStarted: state.setupFlowStarted,
-    showCharacterDirectory: state.showCharacterDirectory,
-    showSetupPane: state.setupFlowStarted || state.showCharacterDirectory || !currentCharacterHasCompletedRequiredFlow,
-    showCompletedProfilePane:
-      state.setupFlowStarted &&
-      currentCharacterHasCompletedRequiredFlow &&
-      !state.showCharacterDirectory,
-    isDirectoryTransitioning: state.isSwitchingToDirectory,
-    suppressLayoutTransition: transitions.suppressLayoutTransition,
-  });
-
-  const searchPaneModel: SearchPaneModel = {
-    theme,
-    shell: {
-      isDraftHydrated: state.isDraftHydrated,
-      isConfirmFadeOut: transitions.isConfirmFadeOut,
-      confirmTransitionSource: transitions.confirmTransitionSource,
-      isModeTransitioning: transitions.isModeTransitioning,
-      isSearchFadeIn: transitions.isSearchFadeIn,
-      isBackTransitioning: transitions.isBackTransitioning,
-      isSwitchingToDirectory: state.isSwitchingToDirectory,
-      isDeleteTransitioning: state.isDeleteTransitioning,
-      isUiLocked: state.isUiLocked,
-    },
-    search: {
-      setupMode: state.setupMode,
-      setupFlowStarted: state.setupFlowStarted,
-      hasCompletedRequiredFlow:
-        currentCharacterHasCompletedRequiredFlow || state.hasCompletedRequiredSetupEver,
-      drafts: state.draftSummaries,
-      query: state.query,
-      queryInvalid: state.queryInvalid,
-      isSearching: state.isSearching,
-      statusMessage: state.statusMessage,
-      statusTone: state.statusTone,
-      degradedCode: state.degradedCode,
-    },
-    profile: {
-      confirmedCharacter: confirmedStoredCharacter,
-      confirmedImageLoaded: state.confirmedImageLoaded,
-      showCharacterDirectory: state.showCharacterDirectory,
-      canViewCharacterDirectory:
-        state.setupFlowStarted &&
-        state.completedFlowIds.includes(state.requiredFlowId) &&
-        !state.isAddingCharacter,
-      isAddingCharacter: state.isAddingCharacter,
-      setupStepActive:
-        !(state.showFlowOverview && state.showCharacterDirectory) &&
-        (state.setupStepIndex > 0 || !currentCharacterHasCompletedRequiredFlow),
-      isSetupContext: layout.setupActive,
-      isCurrentMainCharacter: state.isCurrentMainCharacter,
-      isCurrentChampionCharacter: state.isCurrentChampionCharacter,
-      canSetCurrentChampion: state.canSetCurrentChampion,
-      currentCharacterGender: state.currentCharacterGender,
-      currentCharacterMarried: state.currentCharacterMarried,
-      currentCharacterPartnerName: state.currentCharacterPartnerName,
-      isRefreshing: confirmedStoredCharacter
-        ? state.refreshingKeys.has(toCharacterKey(confirmedStoredCharacter))
-        : false,
-      onRefresh: confirmedStoredCharacter
-        ? () => { void actions.refreshSingle(confirmedStoredCharacter); }
-        : null,
-    },
+function newSetupDraft(character: NormalizedCharacterData, previous: SetupDraft | null): SetupDraft {
+  return {
+    version: 1,
+    characterKey: makeDraftCharacterKey(character),
+    activeFlowId: previous?.activeFlowId ?? getRequiredSetupFlowId(),
+    setupStepIndex: previous?.setupStepIndex ?? 0,
+    setupStepDirection: previous?.setupStepDirection ?? "forward",
+    setupSubstepIndex: previous?.setupSubstepIndex ?? 0,
+    // Anything already entered for this character is kept, so nothing typed is lost.
+    setupStepTestByStep: previous?.setupStepTestByStep ?? {},
+    stepValidityById: previous?.stepValidityById ?? {},
+    confirmedCharacter: character,
+    savedAt: previous?.savedAt ?? Date.now(),
   };
+}
+
+const MODE_ROUTE: Record<Exclude<SetupMode, "search">, CharacterRoute> = {
+  intro: {},
+  import: { action: "import" },
+  worldImport: { action: "import-world" },
+};
+
+const IMPORT_ROLE_ACTION: Partial<Record<RosterRole, (character: StoredCharacterRecord) => void>> = {
+  main: setMainCharacter,
+  champion: toggleChampionCharacter,
+};
+
+export default function CharacterSetupFlow() {
+  const router = useRouter();
+  const view = useCharacterScreen();
+  const { mounted, store, roster, hasCharacters, characterKey, stored, draft, setupCharacter, screen, wizardTarget } = view;
+
+  const search = useCharacterSearch();
+  const { foundCharacter } = search;
+  const [confirmedImageLoaded, setConfirmedImageLoaded] = useState(false);
+  const [draftsVersion, setDraftsVersion] = useState(0);
+  // Whether the open flow was entered from this page, in which case leaving it is a step back
+  // in history rather than a new entry.
+  const [flowEnteredHere, setFlowEnteredHere] = useState(false);
+  // Which profile bookmark to return to after a flow started from it. The profile unmounts
+  // while a flow is open, so its own active bookmark cannot survive the round trip.
+  const [rememberedBookmark, setRememberedBookmark] = useState<{ characterKey: string; bookmarkId: string; subView?: string } | null>(null);
+  const [autoRefreshQueue, setAutoRefreshQueue] = useState(initialRefreshQueue);
+
+  const { refreshingKeys, refreshSingle } = useAutoRefresh({ queue: autoRefreshQueue, onRefreshed: saveRefreshedCharacter });
+
+  // Dev-only: surfaces malformed CLASS_SKILL_DATA entries as console warnings.
+  useEffect(() => {
+    validateNexonJobMapping();
+  }, []);
+
+  const go = (next: CharacterRoute) => router.push(characterRouteHref(next));
+  const goToSearch = () => {
+    search.reset();
+    go({ action: hasCharacters ? "add" : "search" });
+  };
+
+  const leaveFlow = () => {
+    if (!setupCharacter) return;
+    if (flowEnteredHere) {
+      setFlowEnteredHere(false);
+      router.back();
+    } else {
+      router.replace(characterRouteHref({ character: setupCharacter.characterName }));
+    }
+  };
+
+  const wizard = useSetupWizard(wizardTarget, { onExit: leaveFlow, onFinished: leaveFlow });
+
+  const stepIndex = screen === "wizard" ? wizard.stepIndex : 0;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [screen, stepIndex]);
+
+  // ── Actions ─────────────────────────────────────────────────────────────────
+
+  const startFlow = (flowId: SetupFlowId, targetSubstep?: number, confineToSubstep?: boolean) => {
+    if (!setupCharacter) return;
+    const { startStep, autoFillGender } = flowStart(setupCharacter, flowId);
+    if (startStep > getFlowStepCount(flowId)) {
+      // Nothing to ask (Zero's Quick Setup, for one), so the flow is finished as it starts.
+      const drafts = stored ? buildSeededStepDrafts(stored.jobName, stored) : draft?.setupStepTestByStep ?? {};
+      commitSetupFlow(setupCharacter, flowId, autoFillGender ? { ...drafts, gender: autoFillGender } : drafts);
+      return;
+    }
+    setFlowEnteredHere(true);
+    go({ character: setupCharacter.characterName, flow: flowId, substep: targetSubstep, only: confineToSubstep });
+  };
+
+  const resumeFromDraft = (resumed: SetupDraft) => {
+    search.reset();
+    setFlowEnteredHere(false);
+    go({
+      character: resumed.confirmedCharacter.characterName,
+      flow: resumed.setupStepIndex >= 1 ? resumed.activeFlowId : undefined,
+    });
+  };
+
+  const confirmFoundCharacter = () => {
+    if (!foundCharacter) return;
+    if (store.charactersById[toCharacterKey(foundCharacter)]) {
+      search.showError(`${foundCharacter.characterName} is already added.`);
+      return;
+    }
+    // A fresh confirm always lands on the flow picker, never mid-flow: resuming is the Resume
+    // button's job. Step data entered earlier is still kept.
+    writeSetupDraft({ ...newSetupDraft(foundCharacter, readSetupDraftByCharacter(foundCharacter)), setupStepIndex: 0, setupSubstepIndex: 0 });
+    search.reset();
+    go({ character: foundCharacter.characterName });
+  };
+
+  const openProfile = (character: StoredCharacterRecord) => {
+    setRememberedBookmark(null);
+    go({ character: character.characterName });
+  };
+
+  // An imported record already past its refresh time is looked up right away. A card read
+  // from its QR always is: the QR carries no avatar or ranking data.
+  const afterImport = (record: StoredCharacterRecord) => {
+    settleImportedCharacter(record.worldID);
+    openProfile(record);
+    if (Date.now() > record.expiresAt) void refreshSingle(record);
+  };
+
+  const toMode = (mode: SetupMode) => {
+    if (mode === "search") goToSearch();
+    else go(MODE_ROUTE[mode]);
+  };
+
+  /** An action on the open profile's character, which does nothing when there is none. */
+  const forStored = (act: (character: StoredCharacterRecord) => void) => () => {
+    if (stored) act(stored);
+  };
+  const updateStored = (change: (existing: StoredCharacterRecord) => StoredCharacterRecord | null) => {
+    if (!stored) return;
+    const updated = change(stored);
+    if (updated) upsertCharacter(updated);
+  };
+
+  // ── Models ──────────────────────────────────────────────────────────────────
+
+  const drafts = mounted && screen === "search" && draftsVersion >= 0 ? readDraftSummaries(store) : [];
+  const restorableBookmark = rememberedBookmark && rememberedBookmark.characterKey === characterKey ? rememberedBookmark : null;
+  const searchPaneModel = buildSearchPaneModel({
+    view, search, drafts, confirmedImageLoaded, refreshingKeys,
+    onRefresh: stored ? () => { void refreshSingle(stored); } : null,
+  });
+  const previewPaneModel = buildPreviewPaneModel({ view, search, drafts, wizard, refreshingKeys, bookmark: restorableBookmark });
 
   const searchPaneActions: SearchPaneActions = {
-    runTransitionToMode: actions.runTransitionToMode,
-    runBackToIntroTransition: actions.runBackToIntroTransition,
-    backFromSetupFlow: actions.backFromSetupFlowToAddCharacter,
-    backToCharactersDirectory: actions.backToCharactersDirectory,
-    backFromAddCharacter: actions.backFromAddCharacter,
-    resumeDraft: (characterKey) => { void actions.resumeDraft(characterKey); },
-    clearDraft: actions.clearDraft,
-    setCurrentAsMain: () => {
-      if (!confirmedStoredCharacter) return;
-      actions.setMainCharacter(confirmedStoredCharacter);
+    runTransitionToMode: toMode,
+    runBackToIntroTransition: () => go({}),
+    backFromSetupFlow: goToSearch,
+    backToCharactersDirectory: () => go({}),
+    backFromAddCharacter: () => go({}),
+    resumeDraft: (key) => {
+      const resumed = readSetupDraftByKey(key);
+      if (!resumed) return;
+      if (Date.now() <= resumed.confirmedCharacter.expiresAt) resumeFromDraft(resumed);
+      else search.refreshSnapshot(resumed.confirmedCharacter);
     },
-    removeCurrentAsMain: () => {
-      if (!confirmedStoredCharacter) return;
-      actions.removeMainCharacter(confirmedStoredCharacter);
+    clearDraft: (key) => {
+      const cleared = readSetupDraftByKey(key);
+      if (cleared) removeSetupDraftForCharacter(cleared.confirmedCharacter);
+      setDraftsVersion((version) => version + 1);
     },
-    toggleCurrentChampion: () => {
-      if (!confirmedStoredCharacter) return;
-      actions.toggleChampionCharacter(confirmedStoredCharacter);
+    setCurrentAsMain: forStored(setMainCharacter),
+    removeCurrentAsMain: forStored(removeMainCharacter),
+    toggleCurrentChampion: forStored(toggleChampionCharacter),
+    removeCurrentCharacter: forStored((character) => {
+      removeCharacterAndDraft(character);
+      router.replace(CHARACTERS_PATH);
+    }),
+    searchSubmit: (event) => {
+      event.preventDefault();
+      search.submit(roster);
     },
-    removeCurrentCharacter: actions.removeCurrentCharacter,
-    searchSubmit: (event) => { void actions.handleSearchSubmit(event); },
-    queryChange: actions.handleQueryInput,
-    confirmedImageLoaded: () => actions.setConfirmedImageLoaded(true),
-    toggleCharacterDirectory: actions.toggleCharacterDirectory,
-    importCharacter: actions.importCharacter,
-    importCharacterAsChampionSwap: actions.importCharacterAsChampionSwap,
-    importCharacterMerged: actions.importCharacterMerged,
-    importWorldBulk: actions.importWorldBulk,
-  };
-
-  const previewPaneModel: PreviewPaneModel = {
-    theme,
-    profile: {
-      confirmedCharacter: confirmedStoredCharacter,
+    queryChange: search.setQuery,
+    confirmedImageLoaded: () => setConfirmedImageLoaded(true),
+    toggleCharacterDirectory: () => go({}),
+    // `role` comes from the import screen's role picker. "champion" is only passed when a
+    // slot is free; a full world goes through importCharacterAsChampionSwap instead.
+    importCharacter: (record, role) => {
+      upsertCharacter(record);
+      IMPORT_ROLE_ACTION[role]?.(record);
+      afterImport(record);
     },
-    preview: {
-      foundCharacter: state.foundCharacter,
-      previewCardReady: state.previewCardReady,
-      previewContentReady: state.previewContentReady,
-      previewImageLoaded: state.previewImageLoaded,
-      isConfirmFadeOut: transitions.isConfirmFadeOut,
-      isModeTransitioning: transitions.isModeTransitioning,
-      foundCharacterHasResumableDraft: state.foundCharacterHasResumableDraft,
-      isStaleFallbackPreview: state.isStaleFallbackPreview,
+    importCharacterAsChampionSwap: (record, swapOutKey) => {
+      upsertCharacter(record);
+      swapChampionCharacter(record, swapOutKey);
+      afterImport(record);
     },
-    setup: {
-      setupFlowStarted: state.setupFlowStarted,
-      setupPanelVisible: transitions.setupPanelVisible,
-      suppressLayoutTransition: transitions.suppressLayoutTransition,
-      isBackTransitioning: transitions.isBackTransitioning,
-      isFinishingSetup: state.isFinishingSetup,
-      isSwitchingToDirectory: state.isSwitchingToDirectory,
-      isSwitchingToProfile: state.isSwitchingToProfile,
-      isDeleteTransitioning: state.isDeleteTransitioning,
-      isUiLocked: state.isUiLocked,
-      activeFlowId: state.activeFlowId,
-      completedFlowIds: state.completedFlowIds,
-      showFlowOverview: state.showFlowOverview,
-      showCharacterDirectory: state.showCharacterDirectory,
-      hasCompletedRequiredSetupEver: state.hasCompletedRequiredSetupEver,
-      fastDirectoryRevealOnce: state.fastDirectoryRevealOnce,
-      lastActiveBookmarkId: state.lastActiveBookmarkId,
-      lastActiveBookmarkSubView: state.lastActiveBookmarkSubView,
-      setupStepIndex: state.setupStepIndex,
-      setupStepDirection: state.setupStepDirection,
-      setupTargetSubstep: state.setupTargetSubstep,
-      setupConfineToSubstep: state.setupConfineToSubstep,
-      substepJumpNonce: state.substepJumpNonce,
-      stepValidityById: state.stepValidityById,
-      activeSetupStepValue: state.activeSetupStepValue,
-      statsRawValue: state.statsRawValue,
-      equipmentRawValue: state.equipmentRawValue,
-      legionArtifactsRawValue: state.legionArtifactsRawValue,
+    // An imported name that already exists: the conflict dialog's per-section choices are
+    // applied first. Roles are untouched.
+    importCharacterMerged: (existing, imported, choices) => {
+      const merged = mergeImportedCharacterRecord(existing, imported, choices);
+      upsertCharacter(merged);
+      afterImport(merged);
     },
-    directory: {
-      allCharacters: state.characterRoster,
-      mainCharacterKeyByWorld: state.mainCharacterKeyByWorld,
-      championCharacterKeysByWorld: state.championCharacterKeysByWorld,
-      worldIds: state.worldIds,
-      maxCharacters: MAX_CHARACTERS_PER_WORLD,
-      maxChampions: MAX_CHAMPIONS,
-      refreshingKeys: state.refreshingKeys,
+    importWorldBulk: (characters, roleKeys, worldId, legionData, removedKeys = []) => {
+      importWorld({ characters, roleKeys, worldId, legionData, removedKeys });
+      settleImportedCharacter(worldId);
+      go({});
     },
   };
 
   const previewPaneActions: PreviewPaneActions = {
-    setPreviewImageLoaded: actions.setPreviewImageLoaded,
-    queueWorldRefresh: actions.queueWorldRefresh,
-    confirmFoundCharacter: actions.confirmFoundCharacter,
-    resumeFoundCharacterDraft: actions.resumeFoundCharacterDraft,
-    startFreshSetup: actions.startFreshSetup,
-    setSetupStepWithDirection: actions.setSetupStepWithDirection,
-    jumpToSubstep: actions.jumpToSubstep,
-    onValidityChange: actions.onValidityChange,
-    reportCurrentSubstep: actions.reportCurrentSubstep,
-    stepValueChange: actions.updateActiveStepValue,
-    applyMapleScouterImport: actions.applyMapleScouterImport,
-    finishSetupFlow: actions.finishSetupFlow,
-    openCharacterSearch: actions.openAddCharacterSearch,
-    openCharacterProfile: actions.switchToCharacterProfile,
-    startOptionalFlow: actions.startOptionalSetupFlow,
-    skipSetupEntirely: actions.skipSetupEntirely,
-    rememberActiveBookmark: actions.rememberActiveBookmark,
-    clearRestoredBookmark: actions.clearRestoredBookmark,
-    setStatsActivePreset: actions.setStatsActivePreset,
-    setEquipmentActivePreset: actions.setEquipmentActivePreset,
-    setHexaStatActivePreset: actions.setHexaStatActivePreset,
-    setFamiliarsActivePreset: actions.setFamiliarsActivePreset,
-    setOverviewLayout: actions.setOverviewLayout,
-    runTransitionToMode: actions.runTransitionToMode,
+    setPreviewImageLoaded: search.setPreviewImageLoaded,
+    // Re-points the background refresh at a newly-selected world. Replacing the queue drops
+    // whatever the previous world had left, so the per-IP lookup budget follows the screen.
+    queueWorldRefresh: (worldId) => {
+      const current = readCharactersStore();
+      setAutoRefreshQueue(collectStaleWorldCharacters(
+        worldId,
+        current.mainCharacterIdByWorld,
+        current.championCharacterIdsByWorld,
+        new Map(Object.entries(current.charactersById)),
+      ));
+    },
+    confirmFoundCharacter,
+    // Resumes on the freshly searched character, keeping the draft's flow, position and data.
+    resumeFoundCharacterDraft: () => {
+      if (!foundCharacter) return;
+      const earlier = readSetupDraftByCharacter(foundCharacter);
+      if (!earlier) return;
+      const resumed = newSetupDraft(foundCharacter, earlier);
+      writeSetupDraft(resumed);
+      resumeFromDraft(resumed);
+    },
+    startFreshSetup: () => {
+      if (!foundCharacter) return;
+      removeSetupDraftForCharacter(foundCharacter);
+      confirmFoundCharacter();
+    },
+    setSetupStepWithDirection: wizard.goToStep,
+    jumpToSubstep: wizard.jumpToSubstep,
+    onValidityChange: wizard.reportValidity,
+    reportCurrentSubstep: wizard.reportSubstep,
+    updateStepDraft: wizard.updateDrafts,
+    applyMapleScouterImport: wizard.applyMapleScouterImport,
+    finishSetupFlow: wizard.finish,
+    openCharacterSearch: goToSearch,
+    openCharacterProfile: openProfile,
+    startOptionalFlow: startFlow,
+    // Saves the character with nothing but its class's fixed gender, if it has one.
+    skipSetupEntirely: () => {
+      if (!setupCharacter) return;
+      const { gender } = getClassSetupOverrides(setupCharacter.jobName);
+      commitSetupFlow(setupCharacter, getRequiredSetupFlowId(), { gender: gender && gender !== "none" ? gender : null });
+    },
+    rememberActiveBookmark: (bookmarkId, subView) => {
+      if (characterKey) setRememberedBookmark({ characterKey, bookmarkId, subView });
+    },
+    clearRestoredBookmark: () => setRememberedBookmark(null),
+    // Profile corrections for which preset is equipped in game. Setup never asks and saves
+    // preset 1, so these are the only way that value becomes accurate.
+    setStatsActivePreset: (field, presetIndex) => updateStored((existing) => withStatsActivePreset(existing, field, presetIndex)),
+    setEquipmentActivePreset: (presetIndex) => updateStored((existing) => withEquipmentActivePreset(existing, presetIndex)),
+    setHexaStatActivePreset: (nodeIndex, presetIndex) => updateStored((existing) => withHexaStatActivePreset(existing, nodeIndex, presetIndex)),
+    setFamiliarsActivePreset: (presetIndex) => updateStored((existing) => withFamiliarsActivePreset(existing, presetIndex)),
+    // null clears back to the tier default rather than saving an empty list.
+    setOverviewLayout: (layout) => updateStored((existing) => ({ ...existing, overviewLayout: layout ?? undefined })),
+    runTransitionToMode: toMode,
   };
+
+  const hasCharacterCard = showsCharacter(screen);
+  const contentClassName = [
+    "characters-content",
+    previewPaneModel.preview.foundCharacter ? "has-preview" : "",
+    hasCharacterCard ? "setup-active" : "",
+    screen === "directory" ? "directory-view" : "",
+  ].filter(Boolean).join(" ");
 
   return (
     <>
-      <style>{getCharacterSetupFlowStyles(theme)}</style>
 
       <main className="characters-main" style={{ flex: 1, position: "relative" }}>
-        <div className={`fade-in ${layout.contentClassName}`}>
-          {layout.showSearchPane && (
-            <div className="search-pane">
-              <SearchPaneCard model={searchPaneModel} actions={searchPaneActions} />
-            </div>
-          )}
+        {/* Nothing is known about the roster until storage is read, so nothing is laid out
+            before then. Rendering a guess first would animate from it to the real screen. */}
+        {mounted && (
+          <div className={`fade-in ${contentClassName}`}>
+            {screen !== "directory" && (
+              <div className="search-pane">
+                <SearchPaneCard key={hasCharacterCard ? "character" : screen} model={searchPaneModel} actions={searchPaneActions} />
+              </div>
+            )}
 
-          <PreviewSetupPane model={previewPaneModel} actions={previewPaneActions} />
-        </div>
+            <PreviewSetupPane model={previewPaneModel} actions={previewPaneActions} />
+          </div>
+        )}
       </main>
     </>
   );

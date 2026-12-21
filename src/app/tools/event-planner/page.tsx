@@ -6,7 +6,7 @@ import EventPlannerWorkspace from "../../../features/tools/event-planner/EventPl
 export default function EventPlannerPage() {
   return (
     <AppShell currentPath="/tools">
-      {({ theme }) => <EventPlannerWorkspace theme={theme} />}
+      <EventPlannerWorkspace />
     </AppShell>
   );
 }

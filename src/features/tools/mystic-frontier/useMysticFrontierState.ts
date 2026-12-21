@@ -3,9 +3,7 @@
 import { useMemo } from "react";
 import { usePerCharacterToolState } from "../usePerCharacterToolState";
 import { getMfFamiliar } from "./familiars";
-import {
-  MF_BONUS_ITEMS, getBonusItem, getBonusItemById, type MfBonusColor, type MfBonusFamily, type MfBonusItem,
-} from "./bonusItemsData";
+import { getBonusItem, getBonusItemById, type MfBonusColor, type MfBonusFamily, type MfBonusItem } from "./bonusItemsData";
 import {
   calculateScore,
   effectiveMaxDie,
@@ -20,7 +18,7 @@ import { MF_RARITY_DICE, type MfRarity } from "./types";
 
 const STORAGE_KEY = "mysticFrontier";
 const SLOT_COUNT = 3;
-export const WAVE_COUNT = 3;
+const WAVE_COUNT = 3;
 
 export interface SlotState {
   familiarId: number | null;
@@ -59,17 +57,10 @@ function defaultState(): SavedState {
   return { waves: Array.from({ length: WAVE_COUNT }, emptyWave), bonus: [], activeWave: 0 };
 }
 
-// Legacy saves held at most one color per family ({ Swift: "Blue" }); fold them into
-// the flat id list, dropping ids that no longer exist in the item data.
+// The saved item ids, dropping any that no longer exist in the item data.
 function parseBonus(raw: unknown): string[] {
-  if (Array.isArray(raw)) {
-    return raw.filter((id): id is string => typeof id === "string" && getBonusItemById(id) !== undefined);
-  }
-  if (!raw || typeof raw !== "object") return [];
-  return Object.entries(raw as Record<string, unknown>).flatMap(([family, color]) => {
-    const item = MF_BONUS_ITEMS.find((b) => b.family === family && b.color === color);
-    return item ? [item.id] : [];
-  });
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((id): id is string => typeof id === "string" && getBonusItemById(id) !== undefined);
 }
 
 function parseSlot(raw: unknown): SlotState {
@@ -98,8 +89,7 @@ function parseWave(raw: unknown): WaveState {
 function parseState(raw: unknown): SavedState {
   if (!raw || typeof raw !== "object") return defaultState();
   const r = raw as Record<string, unknown>;
-  // Legacy saves (pre-waves) held a single `slots`/`target` — fold them into wave 1.
-  const waveSource = Array.isArray(r.waves) ? r.waves : [{ slots: r.slots, target: r.target }];
+  const waveSource: unknown[] = Array.isArray(r.waves) ? r.waves : [];
   const activeWave =
     typeof r.activeWave === "number" ? Math.min(Math.max(0, Math.floor(r.activeWave)), WAVE_COUNT - 1) : 0;
   return {

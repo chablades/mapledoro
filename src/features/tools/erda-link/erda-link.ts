@@ -7,6 +7,7 @@ import {
   ERDA_LINK_HEXA_SLOTS,
   ERDA_LINK_MAX_LEVEL,
   ERDA_LINK_SLOTS,
+  ERDA_LINK_UNAVAILABLE,
   type ErdaLinkNodeKind,
 } from "./erda-link-data";
 import { ERDA_LINK_ORDER, type ErdaLinkClassKey } from "./erda-link-order";
@@ -23,6 +24,7 @@ export interface ErdaLinkNode {
   col: number;
   row: number;
   minLevel: number;
+  /** 0 for a node that can't be levelled: the core, the locked slot, an unavailable shinestone. */
   maxLevel: number;
 }
 
@@ -38,7 +40,7 @@ export interface ErdaLinkStep {
   fd: number;
 }
 
-export interface ErdaLinkTotals {
+interface ErdaLinkTotals {
   erda: number;
   frags: number;
   /** Percent, a plain sum of the steps' gains. */
@@ -71,7 +73,7 @@ export function erdaLinkNodes(cls: ErdaLinkClassKey): readonly ErdaLinkNode[] {
       row: s.row,
       // Origin is level 1 from the moment the class exists, like the HEXA tracker's origin.
       minLevel: s.key[cls] === "ORIGIN" ? 1 : 0,
-      maxLevel: ERDA_LINK_MAX_LEVEL[s.kind],
+      maxLevel: ERDA_LINK_UNAVAILABLE.has(s.key[cls]) ? 0 : ERDA_LINK_MAX_LEVEL[s.kind],
     }));
     nodeCache.set(cls, nodes);
   }
@@ -89,7 +91,7 @@ export function erdaLinkEdges(cls: ErdaLinkClassKey): readonly (readonly [string
   return edges;
 }
 
-export function erdaLinkSteps(cls: ErdaLinkClassKey): readonly ErdaLinkStep[] {
+function erdaLinkSteps(cls: ErdaLinkClassKey): readonly ErdaLinkStep[] {
   let steps = stepCache.get(cls);
   if (!steps) {
     steps = ERDA_LINK_ORDER[cls].map(([key, level, erda, frags, fd], index) => ({

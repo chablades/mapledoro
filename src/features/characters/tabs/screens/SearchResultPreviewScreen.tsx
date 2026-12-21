@@ -3,8 +3,9 @@ import { resolveDisplayJobName } from "../../setup/data/nexonJobMapping";
 import { CHARACTERS_COPY } from "../content";
 import type { PreviewPaneActions, PreviewPaneModel } from "../paneModels";
 import CharacterAvatar from "../components/CharacterAvatar";
-import { panelCardStyle, primaryButtonStyle, secondaryButtonStyle } from "../components/uiStyles";
+import { panelCardStyle } from "../components/uiStyles";
 import { statusText } from "../../../../components/statusColors";
+import { theme } from "../../../../components/themes";
 
 interface SearchResultPreviewScreenProps {
   model: PreviewPaneModel;
@@ -15,9 +16,7 @@ interface SearchResultPreviewScreenProps {
  *  variant, or the plain "saved setup in progress" message, then the Resume/Start Fresh
  *  buttons. Split out of SearchResultPreviewScreen since it's the one nested (depth-2) branch
  *  in an otherwise flat render. */
-function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPreview, actions }: {
-  theme: PreviewPaneModel["theme"];
-  setup: PreviewPaneModel["setup"];
+function ResumableDraftActions({ foundCharacter, isStaleFallbackPreview, actions }: {
   foundCharacter: NonNullable<PreviewPaneModel["preview"]["foundCharacter"]>;
   isStaleFallbackPreview: boolean;
   actions: PreviewPaneActions;
@@ -26,7 +25,7 @@ function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPr
     <>
       {isStaleFallbackPreview ? (
         <>
-          <p style={{ fontSize: "0.86rem", color: statusText(theme, "danger"), fontWeight: 700, margin: 0 }}>
+          <p style={{ fontSize: "0.86rem", color: statusText("danger"), fontWeight: 700, margin: 0 }}>
             {`Couldn't refresh ${foundCharacter.characterName}'s data right now.`}
           </p>
           <p style={{ fontSize: "0.86rem", color: theme.text, fontWeight: 700, margin: 0, marginTop: "0.3rem", marginBottom: "0.72rem" }}>
@@ -40,17 +39,15 @@ function ResumableDraftActions({ theme, setup, foundCharacter, isStaleFallbackPr
       )}
       <button
         type="button"
-        disabled={setup.isUiLocked}
         onClick={actions.resumeFoundCharacterDraft}
-        style={{ ...primaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%" }}
+        className="btn btn-primary" style={{ padding: "0.7rem 0.9rem", width: "100%" }}
       >
         Resume setup
       </button>
       <button
         type="button"
-        disabled={setup.isUiLocked}
         onClick={actions.startFreshSetup}
-        style={{ ...secondaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%", marginTop: "0.5rem" }}
+        className="btn" style={{ padding: "0.7rem 0.9rem", width: "100%", marginTop: "0.5rem" }}
       >
         Start fresh
       </button>
@@ -65,21 +62,15 @@ export default function SearchResultPreviewScreen({
   model,
   actions,
 }: SearchResultPreviewScreenProps) {
-  const { theme, preview, setup } = model;
-  if (!preview.foundCharacter || !preview.previewCardReady || setup.setupFlowStarted) return null;
+  const { preview } = model;
+  if (!preview.foundCharacter) return null;
 
   return (
     <aside
-      className={`character-search-panel preview-card ${preview.isConfirmFadeOut || setup.isBackTransitioning || preview.isModeTransitioning ? "confirm-fade" : ""} ${setup.isBackTransitioning || preview.isModeTransitioning ? "back-fade" : ""}`}
-      style={panelCardStyle(theme, "1rem")}
+      className="character-search-panel preview-card"
+      style={panelCardStyle("1rem")}
     >
-      <div
-        className={`preview-content ${preview.isConfirmFadeOut || setup.isBackTransitioning || preview.isModeTransitioning ? "preview-confirm-fade" : ""} ${setup.isBackTransitioning || preview.isModeTransitioning ? "back-fade-content" : ""}`}
-        style={{
-          opacity: preview.previewContentReady ? 1 : 0,
-          transform: preview.previewContentReady ? "translateY(0)" : "translateY(6px)",
-        }}
-      >
+      <div className="preview-content">
         <div
           key={`${preview.foundCharacter.characterName}:${preview.foundCharacter.fetchedAt}`}
           className="preview-char-swap"
@@ -114,8 +105,6 @@ export default function SearchResultPreviewScreen({
         <div style={{ borderTop: `1px solid ${theme.border}`, paddingTop: "0.65rem" }}>
           {preview.foundCharacterHasResumableDraft ? (
             <ResumableDraftActions
-              theme={theme}
-              setup={setup}
               foundCharacter={preview.foundCharacter}
               isStaleFallbackPreview={preview.isStaleFallbackPreview}
               actions={actions}
@@ -127,9 +116,8 @@ export default function SearchResultPreviewScreen({
               </p>
               <button
                 type="button"
-                disabled={setup.isUiLocked}
                 onClick={actions.confirmFoundCharacter}
-                style={{ ...primaryButtonStyle(theme, "0.7rem 0.9rem"), width: "100%" }}
+                className="btn btn-primary" style={{ padding: "0.7rem 0.9rem", width: "100%" }}
               >
                 {CHARACTERS_COPY.searchResultPreview.confirmButton}
               </button>

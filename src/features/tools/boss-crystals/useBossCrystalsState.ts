@@ -24,7 +24,6 @@ import {
   clearState,
 } from "./boss-crystals-types";
 import { MONTHLY_INDICES } from "./bosses";
-import { exportBossCrystals } from "./exportBossCrystals";
 
 // Module-level so the per-boss `.map` callbacks don't deepen hook nesting.
 // `monthly` selects which cadence rolled over: true wipes monthly bosses (Black
@@ -117,13 +116,10 @@ export function useBossCrystalsState(mounted: boolean) {
     [server],
   );
 
-  const commitServer = useCallback(
-    (next: string) => {
+  const commitServer = (next: string) => {
       saveState(next, characters);
       setServer(next);
-    },
-    [characters],
-  );
+    };
 
   // Period resets while the page stays open: weekly bosses on Thursday 00:00 UTC,
   // monthly bosses (Black Mage) on the 1st at 00:00 UTC.
@@ -189,7 +185,7 @@ export function useBossCrystalsState(mounted: boolean) {
   const { pendingName, nameTaken, selectedChar, reset: resetNamePicker } = namePicker;
 
   // Dialog computed
-  const dialogDisabled = useMemo(() => getDisabledSet(dialogBosses), [dialogBosses]);
+  const dialogDisabled = getDisabledSet(dialogBosses);
   const dialogPreview = useMemo(
     () => calcCharacterProgress(dialogBosses, server),
     [dialogBosses, server],
@@ -211,13 +207,13 @@ export function useBossCrystalsState(mounted: boolean) {
   const showBossDialog = dialog?.type === "add-bosses" || dialog?.type === "edit";
 
   // -- Dialog handlers --
-  const openAdd = useCallback(() => {
+  const openAdd = () => {
     resetNamePicker();
     setDialog({ type: "add-name" });
-  }, [resetNamePicker]);
+  };
 
   // `selectedChar` is only set in select mode, so it alone says whether the name was imported.
-  const proceedToBosses = useCallback(() => {
+  const proceedToBosses = () => {
     if (!pendingName || nameTaken) return;
     const imageURL = selectedChar?.characterImgURL ?? null;
     // Imported characters take their real world; typed ones take the current view.
@@ -226,81 +222,73 @@ export function useBossCrystalsState(mounted: boolean) {
       : (server as ServerType);
     setDialogBosses(createBosses(""));
     setDialog({ type: "add-bosses", name: pendingName, imageURL, world });
-  }, [pendingName, nameTaken, selectedChar, server]);
+  };
 
-  const confirmAdd = useCallback(() => {
+  const confirmAdd = () => {
     if (dialog?.type !== "add-bosses") return;
     commitCharacters((prev) => [
       ...prev,
       { name: dialog.name, imageURL: dialog.imageURL, world: dialog.world, bosses: dialogBosses },
     ]);
     setDialog(null);
-  }, [dialog, dialogBosses, commitCharacters]);
+  };
 
-  const openEdit = useCallback(
-    (idx: number) => {
+  const openEdit = (idx: number) => {
       setDialogBosses(characters[idx].bosses.map((b) => ({ ...b })));
       setDialog({ type: "edit", index: idx });
-    },
-    [characters],
-  );
+    };
 
-  const confirmEdit = useCallback(() => {
+  const confirmEdit = () => {
     if (dialog?.type !== "edit") return;
     const idx = dialog.index;
     commitCharacters((prev) =>
       prev.map((c, i) => (i === idx ? { ...c, bosses: dialogBosses } : c)),
     );
     setDialog(null);
-  }, [dialog, dialogBosses, commitCharacters]);
+  };
 
-  const deleteCharacter = useCallback((idx: number) => {
+  const deleteCharacter = (idx: number) => {
     commitCharacters((prev) => prev.filter((_, i) => i !== idx));
-  }, [commitCharacters]);
+  };
 
-  const toggleBossCleared = useCallback((charIdx: number, bossIdx: number) => {
+  const toggleBossCleared = (charIdx: number, bossIdx: number) => {
     commitCharacters((prev) => toggleClearedAt(prev, charIdx, bossIdx));
-  }, [commitCharacters]);
+  };
 
-  const setAllBossesCleared = useCallback((charIdx: number, cleared: boolean) => {
+  const setAllBossesCleared = (charIdx: number, cleared: boolean) => {
     commitCharacters((prev) => setClearedForChar(prev, charIdx, cleared));
-  }, [commitCharacters]);
+  };
 
-  const reorderCharacters = useCallback((from: number, to: number) => {
+  const reorderCharacters = (from: number, to: number) => {
     commitCharacters((prev) => moveInArray(prev, from, to));
-  }, [commitCharacters]);
+  };
 
-  const toggleDialogBoss = useCallback((bi: number) => {
+  const toggleDialogBoss = (bi: number) => {
     setDialogBosses((prev) =>
       prev.map((b, i) => (i === bi ? { ...b, checked: !b.checked } : b)),
     );
-  }, []);
+  };
 
-  const setDialogParty = useCallback((bi: number, val: number) => {
+  const setDialogParty = (bi: number, val: number) => {
     setDialogBosses((prev) =>
       prev.map((b, i) => (i === bi ? { ...b, partySize: val } : b)),
     );
-  }, []);
+  };
 
-  const applyPreset = useCallback((key: string) => {
+  const applyPreset = (key: string) => {
     setDialogBosses(createBosses(key));
-  }, []);
+  };
 
   // Raw setters, not the commits: `clearState` removes the stored blob, and
   // committing would immediately write an empty one back in its place.
-  const clearData = useCallback(() => {
+  const clearData = () => {
     clearState();
     setServer("heroic");
     setCharacters([]);
-  }, []);
+  };
 
-  const closeDialog = useCallback(() => setDialog(null), []);
-  const goBackToAddName = useCallback(() => setDialog({ type: "add-name" }), []);
-
-  const exportXlsx = useCallback(() => {
-    // Export the world currently in view; its meso values use that server's mult.
-    exportBossCrystals(visibleCharacters.map((v) => v.char), server);
-  }, [server, visibleCharacters]);
+  const closeDialog = () => setDialog(null);
+  const goBackToAddName = () => setDialog({ type: "add-name" });
 
   return {
     server,
@@ -335,6 +323,5 @@ export function useBossCrystalsState(mounted: boolean) {
     clearData,
     closeDialog,
     goBackToAddName,
-    exportXlsx,
   };
 }

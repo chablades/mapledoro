@@ -2,9 +2,9 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { AppTheme } from "../../../../components/themes";
 import { usePickerCoords } from "../../../../lib/usePickerCoords";
 import { exportCharacterCard, exportCharacterJson } from "../../share/characterExport";
+import { theme, alpha } from "../../../../components/themes";
 
 const MENU_WIDTH = 170;
 
@@ -12,21 +12,20 @@ type Status = "idle" | "working" | "done" | "failed";
 
 const STATUS_LABEL: Record<Status, string> = { idle: "Export", working: "Exporting…", done: "Export", failed: "Export failed" };
 
-const menuStyle = (theme: AppTheme): CSSProperties => ({
+const menuStyle: CSSProperties = {
   position: "absolute", top: 0, left: 0, width: MENU_WIDTH, zIndex: 310, display: "flex", flexDirection: "column",
   padding: 4, background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 10,
   boxShadow: "0 6px 24px rgba(0,0,0,0.18)",
-});
+};
 
-const itemStyle = (theme: AppTheme): CSSProperties => ({
+const itemStyle: CSSProperties = {
   border: "none", background: "none", padding: "8px 10px", borderRadius: 6, textAlign: "left",
   fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 700, color: theme.text, cursor: "pointer",
-});
+};
 
 /** The profile's Export tab: opens a menu of export formats. Downloads are silent in some
  *  browsers, so the tab itself flashes (and says "Exporting…" while a card renders). */
-export default function ExportMenuButton({ theme, charName, icon, className }: {
-  theme: AppTheme;
+export default function ExportMenuButton({ charName, icon, className }: {
   charName: string | undefined;
   icon: ReactNode;
   className: string;
@@ -95,7 +94,7 @@ export default function ExportMenuButton({ theme, charName, icon, className }: {
         disabled={status === "working"}
         onClick={() => { focusedOnOpen.current = false; setOpen((v) => !v); }}
         style={{
-          background: highlighted ? `${theme.accent}33` : "transparent",
+          background: highlighted ? alpha(theme.accent, 0.2) : "transparent",
           color: highlighted ? theme.accentText : theme.muted,
           gap: 6,
           transition: "background 0.3s ease, color 0.3s ease",
@@ -105,9 +104,9 @@ export default function ExportMenuButton({ theme, charName, icon, className }: {
         {STATUS_LABEL[status]}
       </button>
       {open && typeof document !== "undefined" && createPortal(
-        <div ref={portalRef} role="menu" aria-label="Export format" style={menuStyle(theme)}>
-          <button ref={focusFirst} type="button" role="menuitem" style={itemStyle(theme)} onClick={exportJson}>JSON file</button>
-          <button type="button" role="menuitem" style={itemStyle(theme)} onClick={() => void exportCard()}>Card image (PNG)</button>
+        <div ref={portalRef} role="menu" aria-label="Export format" style={menuStyle}>
+          <button ref={focusFirst} type="button" role="menuitem" style={itemStyle} onClick={exportJson}>JSON file</button>
+          <button type="button" role="menuitem" style={itemStyle} onClick={() => void exportCard()}>Card image (PNG)</button>
         </div>,
         document.body,
       )}

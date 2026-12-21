@@ -6,7 +6,7 @@ import SkillGuesserWorkspace from "../../../features/games/skill-guesser/SkillGu
 export default function SkillGuesserPage() {
   return (
     <AppShell currentPath="/games">
-      {({ theme }) => <SkillGuesserWorkspace theme={theme} />}
+      <SkillGuesserWorkspace />
     </AppShell>
   );
 }

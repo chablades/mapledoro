@@ -4,6 +4,14 @@
 - **`characterID` (number) is NOT unique** — never use as React key or option value
 - Read characters fresh each render (not cached in `useState`) so new additions appear immediately
 
+## Roster, navigation and setup flows
+
+- **The store is the only copy of the roster.** Components read it with `useCharactersStore()` (`model/useCharactersStore.ts`), which re-renders on every change, this tab's or another's. Every change goes through `model/rosterActions.ts` or `updateCharactersStore`, which read the store as it is on disk, change it and save in one step. Never hold the roster in state and write it back, and never mutate a store you read.
+- **The address decides the screen.** `/characters/directory` reads its query string (`tabs/characterRoute.ts`): none is the directory (or the first-time choice with no characters), `action=` is add, search or import, `character=` is a profile, and `character=` with `flow=` is a setup flow. Moving between screens is a `router.push`; there are no screen flags to keep in step. `tabs/CharacterSetupFlow.tsx` resolves the screen from the address and the store.
+- **A character that is not saved yet lives in its setup draft** (`model/setupDraftStorage.ts`) from Confirm until its first Finish. That is the only time a draft exists.
+- **A setup flow's steps** are held by `tabs/useSetupWizard.ts`, with one typed draft per step (`SetupStepDrafts` in `setup/types.ts`). A saved character's flow always opens on drafts built from its saved data (`buildSeededStepDrafts`), so finishing without touching a step saves back what was there. `tabs/setupCommit.ts` turns finished drafts into saved data in one pass for every flow: `commitSetupFlow` applies each step the flow owns (`STEP_SAVERS`) and leaves the rest of the record alone. A new step needs one entry there, not a branch per flow.
+- **Screens enter with CSS animations** keyed by a React `key`. Nothing waits on a timer before changing screen, so there is no "transitioning" state to guard clicks against.
+
 ## Adding a new class
 
 When Nexon ships a new class, characters of that class appear in rankings **immediately on patch day** — if it's not registered here, class detection breaks (no buff guide, no branch filtering, blank class data). Get the exact `jobName` from the live ranking API (`/api/maplestory/ranking/v1/no-auth/na/overall?...&character_name=<ign>`) — it can differ from the display name (e.g. Cannoneer, jobName `"Cannon Master"`). Double-check against a real character, some classes have a distinct legacy jobName too (a pre-revamp string still returned by dormant, never-renamed characters), which is easy to mix up with the live one: Cannoneer's live jobName is `"Cannon Master"`, while `"Cannoneer"` is actually the legacy one. Then:

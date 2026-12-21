@@ -1,0 +1,8 @@
+.legion-artifacts-root { container-type: inline-size; }
+/* minmax(0, ...) lets each column shrink past its preferred size instead of a
+   fixed px track, which refuses to compress below its own content and forces the
+   whole grid to overflow on narrow phones no matter what breakpoint number a
+   fallback size uses. Tile sizing itself is 100%/aspect-ratio (crystalTileStyle),
+   so this scales fluidly with zero breakpoints needed. */
+.legion-crystal-grid { grid-template-columns: repeat(3, minmax(0, 116px)); min-width: 0; }
+.legion-crystal-section { max-width: calc((116px * 3) + (0.6rem * 2)); width: 100%; min-width: 0; }
