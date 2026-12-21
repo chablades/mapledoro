@@ -66,6 +66,8 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
+  background: #e8e4de;
+  border: 1px solid #d8d2c8;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -79,9 +81,36 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: translate(0, -50%);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     background 0.3s,
     box-shadow 0.3s;
+}
+
+.moonIcon {
+  display: none;
+}
+
+/* The dark side of the toggle, keyed on <html> so it is right from the first paint. */
+:global(:root[data-mode="dark"]) .colorModeToggle {
+  background: #2a2a34;
+  border-color: #3a3a48;
+}
+
+:global(:root[data-mode="dark"]) .colorModeKnob {
+  transform: translate(22px, -50%);
+  background: #1a1a22;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+:global(:root[data-mode="dark"]) .moonIcon {
+  display: block;
+}
+
+:global(:root[data-mode="dark"]) .sunIcon {
+  display: none;
 }
 
 .desktopUtc,

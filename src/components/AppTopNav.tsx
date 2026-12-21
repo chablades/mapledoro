@@ -56,53 +56,39 @@ function ColorModeToggle({
   colorMode: ColorMode;
   onToggle: () => void;
 }) {
-  const isDark = colorMode === "dark";
-
+  // Which side the knob sits on, and which icon shows, come from `data-mode` on <html> in the
+  // stylesheet, not from `colorMode`: the page is served the same to everyone, and the saved
+  // mode is only known to React once it has hydrated. Drawn from state, a dark-mode visitor's
+  // toggle would start on the light side and jump.
   return (
     <button
       type="button"
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={colorMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       onClick={onToggle}
       className={styles.colorModeToggle}
-      style={{
-        background: isDark ? "#2a2a34" : "#e8e4de",
-        border: `1px solid ${isDark ? "#3a3a48" : "#d8d2c8"}`,
-      }}
     >
-      <span
-        className={styles.colorModeKnob}
-        style={{
-          transform: isDark ? "translate(22px, -50%)" : "translate(0, -50%)",
-          background: isDark ? "#1a1a22" : "#ffffff",
-          boxShadow: isDark
-            ? "0 1px 3px rgba(0,0,0,0.4)"
-            : "0 1px 3px rgba(0,0,0,0.15)",
-        }}
-      >
-        {isDark ? (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-              fill={MOON_COLOR}
-              stroke={MOON_COLOR}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="5" fill={SUN_COLOR} stroke={SUN_COLOR} strokeWidth="2" />
-            <line x1="12" y1="1" x2="12" y2="3" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="12" y1="21" x2="12" y2="23" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="1" y1="12" x2="3" y2="12" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="21" y1="12" x2="23" y2="12" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        )}
+      <span className={styles.colorModeKnob}>
+        <svg className={styles.moonIcon} width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+            fill={MOON_COLOR}
+            stroke={MOON_COLOR}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <svg className={styles.sunIcon} width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="5" fill={SUN_COLOR} stroke={SUN_COLOR} strokeWidth="2" />
+          <line x1="12" y1="1" x2="12" y2="3" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="12" y1="21" x2="12" y2="23" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="1" y1="12" x2="3" y2="12" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="21" y1="12" x2="23" y2="12" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke={SUN_COLOR} strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </span>
     </button>
   );

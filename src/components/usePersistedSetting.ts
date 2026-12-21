@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 type Validator<T extends string> = (raw: string | null | undefined) => raw is T;
 
@@ -18,7 +18,6 @@ function read<T extends string>(key: string, isValid: Validator<T>, fallback: T)
 function write(key: string, value: string) {
   try {
     window.localStorage.setItem(key, value);
-    document.cookie = `${key}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
   } catch {
     // Storage is blocked: the setting keeps its current value.
   }
@@ -38,27 +37,20 @@ function listen(key: string, onChange: () => void) {
 }
 
 /**
- * A per-browser setting (accent theme, color mode) under one name in two places:
- * localStorage, which the client reads, and a cookie, which the server reads so
- * the first paint already has the right colors. `initial` is the server's value,
- * used until hydration finishes and whenever nothing valid is stored.
+ * A per-browser setting (accent theme, color mode) kept in localStorage. `fallback` is what
+ * the server rendered, so it is the value until hydration finishes, and the value whenever
+ * nothing valid is stored.
  */
 export function usePersistedSetting<T extends string>(
   key: string,
   isValid: Validator<T>,
-  initial: T,
+  fallback: T,
 ): [T, (next: T) => void] {
   const value = useSyncExternalStore(
     (onChange) => listen(key, onChange),
-    () => read(key, isValid, initial),
-    () => initial,
+    () => read(key, isValid, fallback),
+    () => fallback,
   );
-
-  // Once on mount, rewrite both copies from whichever one survived, so a cleared
-  // cookie or cleared localStorage doesn't leave the server painting the wrong theme.
-  useEffect(() => {
-    write(key, read(key, isValid, initial));
-  }, [key, isValid, initial]);
 
   const setValue = (next: T) => {
     write(key, next);

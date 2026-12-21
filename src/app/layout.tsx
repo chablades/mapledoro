@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Nunito, Fredoka } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeContext";
-import { COLOR_MODE_STORAGE, THEME_CSS, THEME_KEY_STORAGE, isColorMode, isThemeKey } from "../components/themes";
+import { DEFAULT_COLOR_MODE, DEFAULT_THEME_KEY, THEME_CSS, THEME_INIT_SCRIPT } from "../components/themes";
 import { STATUS_CSS } from "../components/statusColors";
 import StorageWriteFailureBanner from "../components/StorageWriteFailureBanner";
 import { RESOURCE_BASE } from "../lib/mapleResource";
@@ -33,31 +32,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-
-  const cookieThemeKey = cookieStore.get(THEME_KEY_STORAGE)?.value;
-  const initialThemeKey = isThemeKey(cookieThemeKey) ? cookieThemeKey : "default";
-
-  const cookieColorMode = cookieStore.get(COLOR_MODE_STORAGE)?.value;
-  const initialColorMode = isColorMode(cookieColorMode) ? cookieColorMode : "light";
-
-  // `data-theme` and `data-mode` select the theme's CSS variables (THEME_CSS),
-  // and ThemeProvider keeps them in sync after a change. The same rules set
-  // `color-scheme`, which tells the browser which way to paint the widget chrome
-  // it draws itself (the date input's calendar icon, scrollbars, <select> menus).
+  // `data-theme` and `data-mode` select the theme's CSS variables (THEME_CSS). The server
+  // sends the defaults, THEME_INIT_SCRIPT swaps in the visitor's saved pair before the first
+  // paint, and ThemeProvider keeps them in sync after a change. React must leave the pair the
+  // script wrote alone, hence suppressHydrationWarning. The same rules set `color-scheme`,
+  // which tells the browser which way to paint the widget chrome it draws itself (the date
+  // input's calendar icon, scrollbars, <select> menus).
   return (
     <html
       lang="en"
       className={`${nunito.variable} ${fredoka.variable}`}
-      data-theme={initialThemeKey}
-      data-mode={initialColorMode}
+      data-theme={DEFAULT_THEME_KEY}
+      data-mode={DEFAULT_COLOR_MODE}
+      suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <style>{`${THEME_CSS}\n${STATUS_CSS}`}</style>
         {/* Nearly every page renders game art from the MapleResource host, but the
             browser only discovers it once React paints the first image, so DNS and
@@ -67,7 +62,7 @@ export default async function RootLayout({
         <link rel="preconnect" href={RESOURCE_BASE} />
       </head>
       <body>
-        <ThemeProvider initialThemeKey={initialThemeKey} initialColorMode={initialColorMode}>
+        <ThemeProvider>
           {children}
           <StorageWriteFailureBanner />
         </ThemeProvider>

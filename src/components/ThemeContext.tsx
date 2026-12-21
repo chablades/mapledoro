@@ -2,10 +2,11 @@
 
 import { createContext, use, useEffect, type ReactNode } from "react";
 import {
-  COLOR_MODE_STORAGE, THEME_KEY_STORAGE, composeTheme, isColorMode, isThemeKey,
+  COLOR_MODE_STORAGE, DEFAULT_COLOR_MODE, DEFAULT_THEME_KEY, THEME_KEY_STORAGE, composeTheme, isColorMode, isThemeKey,
   type ColorMode, type ThemeKey, type ThemePalette,
 } from "./themes";
 import { usePersistedSetting } from "./usePersistedSetting";
+import { useMounted } from "../lib/useMounted";
 
 interface ThemeContextType {
   themeKey: ThemeKey;
@@ -16,22 +17,20 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-interface ThemeProviderProps {
-  children: ReactNode;
-  initialThemeKey: ThemeKey;
-  initialColorMode: ColorMode;
-}
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [themeKey, setThemeKey] = usePersistedSetting(THEME_KEY_STORAGE, isThemeKey, DEFAULT_THEME_KEY);
+  const [colorMode, setColorMode] = usePersistedSetting(COLOR_MODE_STORAGE, isColorMode, DEFAULT_COLOR_MODE);
+  const mounted = useMounted();
 
-export function ThemeProvider({ children, initialThemeKey, initialColorMode }: ThemeProviderProps) {
-  const [themeKey, setThemeKey] = usePersistedSetting(THEME_KEY_STORAGE, isThemeKey, initialThemeKey);
-  const [colorMode, setColorMode] = usePersistedSetting(COLOR_MODE_STORAGE, isColorMode, initialColorMode);
-
-  // The attributes on <html> (first set server-side in layout.tsx) pick which
-  // of THEME_CSS's variables apply. Changing them is the whole theme switch.
+  // The attributes on <html> pick which of THEME_CSS's variables apply. Changing them is the
+  // whole theme switch. THEME_INIT_SCRIPT has already set the saved pair by the time this
+  // runs, and until hydration finishes the two values above are still the defaults, so
+  // writing them then would flash the default theme over the saved one.
   useEffect(() => {
+    if (!mounted) return;
     document.documentElement.dataset.theme = themeKey;
     document.documentElement.dataset.mode = colorMode;
-  }, [themeKey, colorMode]);
+  }, [mounted, themeKey, colorMode]);
 
   const value = { themeKey, setThemeKey, colorMode, setColorMode };
 

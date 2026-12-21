@@ -24,8 +24,10 @@ export interface ThemePalette {
 
 export type ColorMode = "light" | "dark";
 
-/** localStorage key and cookie name for the saved color mode. */
+/** localStorage key for the saved color mode. */
 export const COLOR_MODE_STORAGE = "mapledoro-color-mode";
+/** What the server renders, and what a visitor with nothing saved gets. */
+export const DEFAULT_COLOR_MODE: ColorMode = "light";
 
 export function isColorMode(raw: string | null | undefined): raw is ColorMode {
   return raw === "light" || raw === "dark";
@@ -166,11 +168,12 @@ export const ACCENT_THEMES = {
 export type ThemeKey = keyof typeof ACCENT_THEMES;
 export const THEME_KEYS = Object.keys(ACCENT_THEMES) as ThemeKey[];
 
-/** localStorage key and cookie name for the saved accent theme. */
+/** localStorage key for the saved accent theme. */
 export const THEME_KEY_STORAGE = "mapledoro-theme-key";
+export const DEFAULT_THEME_KEY: ThemeKey = "default";
 
-/** The one check a saved theme key passes through, whether it came from the cookie
- *  or from localStorage. Past it the key is typed, so nothing downstream re-checks. */
+/** The one check a saved theme key passes through. Past it the key is typed, so nothing
+ *  downstream re-checks. */
 export function isThemeKey(raw: string | null | undefined): raw is ThemeKey {
   return raw != null && Object.hasOwn(ACCENT_THEMES, raw);
 }
@@ -258,6 +261,12 @@ export function cssVariables(tokens: Record<string, string>): string {
 }
 
 const COLOR_MODES: ColorMode[] = ["light", "dark"];
+
+/** Runs in `<head>`, before anything is painted: puts the visitor's saved theme and color mode
+ *  on `<html>`, which the server always sends with the defaults. Reading them here instead of
+ *  from a cookie on the server is what lets every page be built once and served from cache.
+ *  It checks the saved values the same way `isThemeKey` and `isColorMode` do. */
+export const THEME_INIT_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem(${JSON.stringify(THEME_KEY_STORAGE)}),m=localStorage.getItem(${JSON.stringify(COLOR_MODE_STORAGE)});if(${JSON.stringify(THEME_KEYS)}.indexOf(t)>=0)d.dataset.theme=t;if(m==="light"||m==="dark")d.dataset.mode=m}catch(e){}})()`;
 
 /** The stylesheet behind `theme`, rendered once in the root layout. `<html>`
  *  carries `data-theme` and `data-mode`, and these rules turn that pair into the
