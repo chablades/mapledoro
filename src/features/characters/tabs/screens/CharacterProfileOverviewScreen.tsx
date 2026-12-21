@@ -1,5 +1,3 @@
-import katex from "katex";
-import "katex/dist/katex.min.css";
 import type { Route } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -1521,28 +1519,23 @@ function StatBlock({ label, children, info }: { label: string; children: ReactNo
   );
 }
 
-// KaTeX's displaystyle metrics, meaning fraction stacking and floor brackets, run large even at
-// a small container font-size, and the tooltip is only about 240px wide. Inline mode
-// (`displayMode: false`) uses KaTeX's more compact textstyle sizing, and the small fontSize
-// here shrinks it further to fit.
-const formulaHtmlStyle: CSSProperties = { overflowX: "auto", padding: "0.2rem 0", fontSize: "0.75rem" };
-
-// Renders a LaTeX string to static HTML via KaTeX at module load. A pure function of the tex
-// string with no DOM or layout dependency, so it is safe to call outside a component.
-function formulaHtml(tex: string): string {
-  return katex.renderToString(tex, { throwOnError: false, displayMode: false });
-}
-
-function Formula({ tex }: { tex: string }) {
-  return <div style={formulaHtmlStyle} dangerouslySetInnerHTML={{ __html: formulaHtml(tex) }} />;
-}
-
-// Split across 2 Formula blocks, each its own div so they stack naturally, rather than one
-// long inline string. At tooltip width, letting it wrap on its own broke mid-formula right
-// after the plus sign, which read as accidental rather than a deliberate line break.
-const BASIC_STATS_FORMULA_TEX_LINE1 = String.raw`\lfloor \text{Base Value} \times \left(1 + \dfrac{\%\text{ Value}}{100}\right) \rfloor`;
-const BASIC_STATS_FORMULA_TEX_LINE2 = String.raw`+\ \%\text{ Value Not Applied}`;
-const COMBAT_STATS_FORMULA_TEX = String.raw`\lfloor \text{Base Value} \times \left(1 + \dfrac{\%\text{ Value}}{100}\right) \rfloor`;
+// The stat formula in plain markup. It is the only math on the page, and KaTeX would add 77 KB
+// of script to every profile for it. A screen reader gets the sentence instead, since the
+// stacked fraction and brackets mean nothing read aloud.
+const STAT_FORMULA = (
+  <>
+    <span className="sr-only">Floor of Base Value times (1 plus % Value over 100)</span>
+    <div className="stat-formula" aria-hidden="true">
+      <span className="stat-formula-bracket">{"\u230A"}</span>
+      Base Value {"\u00D7"}
+      <span className="stat-formula-bracket">(</span>
+      1 +
+      <span className="stat-formula-frac"><span>% Value</span><span>100</span></span>
+      <span className="stat-formula-bracket">)</span>
+      <span className="stat-formula-bracket">{"\u230B"}</span>
+    </div>
+  </>
+);
 
 const BASIC_STATS_INFO: TooltipContent = {
   title: "Basic Stats",
@@ -1555,8 +1548,8 @@ const BASIC_STATS_INFO: TooltipContent = {
       <br />
       <br />
       Formula used:
-      <Formula tex={BASIC_STATS_FORMULA_TEX_LINE1} />
-      <Formula tex={BASIC_STATS_FORMULA_TEX_LINE2} />
+      {STAT_FORMULA}
+      <div className="stat-formula">+ % Value Not Applied</div>
     </>
   ),
 };
@@ -1579,7 +1572,7 @@ function combatStatsInfo(classId: string | undefined): TooltipContent {
         <br />
         <br />
         Formula used (ATT):
-        <Formula tex={COMBAT_STATS_FORMULA_TEX} />
+        {STAT_FORMULA}
         <br />
         Damage Range factors in your class&apos;s weapon multiplier and stat formula, then applies
         DMG% and Final Damage% on top.

@@ -12,3 +12,9 @@
 @container (max-width: 480px) {
   .hexa-skill-grid { grid-template-columns: repeat(auto-fill, 68px); }
 }
+
+/* The stat formula in the Basic and Combat Stats tooltips (about 240px wide). */
+.stat-formula { display: flex; align-items: center; gap: 0.3em; padding: 0.2rem 0; font-size: 0.75rem; white-space: nowrap; overflow-x: auto; }
+.stat-formula-bracket { font-size: 1.9em; font-weight: 300; line-height: 1; }
+.stat-formula-frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.stat-formula-frac > span:first-child { padding: 0 0.25em; border-bottom: 1px solid currentColor; }
