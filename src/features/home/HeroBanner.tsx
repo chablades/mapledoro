@@ -126,7 +126,7 @@ export default function HeroBanner() {
             aria-label="Poke Doro for a new phrase"
           >
             <Image
-              src="/icons/doro.png"
+              src="/icons/doro-192.png"
               alt=""
               width={84}
               height={84}

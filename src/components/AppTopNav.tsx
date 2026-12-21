@@ -152,7 +152,7 @@ export default function AppTopNav({
             }}
           >
             <Image
-              src="/icons/doro.png"
+              src="/icons/doro-64.png"
               alt="MapleDoro logo"
               width={18}
               height={18}

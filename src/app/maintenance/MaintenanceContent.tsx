@@ -67,7 +67,7 @@ export default function MaintenanceContent() {
         }}
       >
         <Image
-          src="/icons/doro.png"
+          src="/icons/doro-192.png"
           alt=""
           width={96}
           height={96}
