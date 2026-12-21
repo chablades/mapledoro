@@ -210,6 +210,13 @@ html.scroll-locked body {
   width: 100%;
 }
 
+/* A page that reads saved data renders nothing until it has mounted, which leaves the footer
+   alone at the bottom of the window until the content arrives and pushes it off screen.
+   Hidden until then, it never shows in a place it is about to leave. */
+.page-shell:empty + footer {
+  visibility: hidden;
+}
+
 .page-content {
   flex: 1;
   /* A flex item defaults to `min-width: auto`, so it refuses to shrink below its
