@@ -1,7 +1,5 @@
 import { formatCount } from "../format";
-
-export const MIN_EXP_LEVEL = 200;
-export const MAX_EXP_LEVEL = 300;
+import { MIN_EXP_LEVEL, MAX_EXP_LEVEL, expForLevel, percentOfLevel } from "../../../lib/expTable";
 
 export type IconRef =
   | { type: "item" | "skill"; id: string; shadow?: boolean }
@@ -218,22 +216,6 @@ interface AllInOneResult {
   projectedDaysToTarget: number | null;
   milestones: { level: number; date: number }[];
 }
-
-const EXP_TO_NEXT_LEVEL_VALUES = [
-  2207026470, 2471869646, 2768494003, 3100713283, 3472798876, 3889534741, 4356278909, 4879032378, 5464516263, 6120258214,
-  7344309856, 8152183940, 9048924173, 10044305832, 11149179473, 13379015367, 14583126750, 15895608157, 17326212891,
-  18885572051, 22662686461, 24249074513, 25946509728, 27762765408, 29706158986, 35647390783, 38142708137, 40812697706,
-  43669586545, 46726457603, 56071749123, 57753901596, 59486518643, 61271114202, 63109247628, 75731097153, 78003030067,
-  80343120969, 82753414598, 85236017035, 102283220442, 105351717055, 108512268566, 111767636622, 115120665720,
-  138144798864, 142289142829, 146557817113, 150954551626, 155483188174, 186579825808, 192177220582, 197942537199,
-  203880813314, 209997237713, 216297154844, 222786069489, 229469651573, 236353741120, 243444353353, 1731919984062,
-  1749239183902, 1766731575741, 1784398891498, 1802242880412, 2342915744535, 2366344901980, 2390008350999, 2413908434508,
-  2438047518853, 5412465491853, 5466590146771, 5521256048238, 5576468608720, 5632233294807, 11377111255510,
-  12514822381061, 13766304619167, 15142935081083, 16657228589191, 33647601750165, 37012361925181, 40713598117699,
-  44784957929468, 49263453722414, 99512176519276, 109463394171214, 120409733588335, 132450706947169, 145695777641870,
-  294305470836577, 323736017920234, 356109619712257, 391720581683482, 430892639851830, 870403132500696, 957443445750765,
-  1053187790325841, 1158506569358425, 1737759854037637,
-];
 
 export const ADDITIVE_BUFF_GROUP: CheckBuffGroup = {
   id: "additive",
@@ -731,10 +713,6 @@ export const DEFAULT_BUFF_STATE: BuffState = {
   inputs: Object.fromEntries([...INPUT_BUFFS, ...LEVEL_INPUT_BUFFS].map((buff) => [buff.id, 0])),
 };
 
-export function expForLevel(level: number): number {
-  return EXP_TO_NEXT_LEVEL_VALUES[level - MIN_EXP_LEVEL] ?? 0;
-}
-
 /** Final level-difference EXP multiplier: the game scales every EXP source by how far the monster
  *  sits from the character. Within 10 levels it is a bonus (up to 1.2x at +/-1); past that it decays,
  *  and the decay is asymmetric. Values from the KMS table (MapleStory Wiki, "Experience").
@@ -831,11 +809,6 @@ export function calculateAllInOne(input: AllInOneInput): AllInOneResult {
     projectedDaysToTarget: projectedDaysToTarget(state, input, target, remainingToTarget),
     milestones,
   };
-}
-
-export function percentOfLevel(level: number, exp: number): number {
-  const tnl = expForLevel(level);
-  return tnl > 0 ? (exp / tnl) * 100 : 0;
 }
 
 interface SimulationState {

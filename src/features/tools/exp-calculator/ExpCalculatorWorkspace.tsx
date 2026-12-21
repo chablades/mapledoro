@@ -30,10 +30,8 @@ import {
   INPUT_BUFFS,
   LEVEL_INPUT_BUFFS,
   LUXE_SAUNA_ICON,
-  MAX_EXP_LEVEL,
   MAX_MONSTER_LEVEL,
   MECHABERRY_FARM_ICON,
-  MIN_EXP_LEVEL,
   MIN_MONSTER_LEVEL,
   MONSTER_PARK_ICON,
   MONSTER_PARK_OPTIONS,
@@ -49,7 +47,6 @@ import {
   calculateAllInOne,
   calculateMonsterExp,
   defaultBreakdownInput,
-  percentOfLevel,
   resourceChartsForSection,
   type AllInOneInput,
   type BreakdownControlId,
@@ -64,6 +61,7 @@ import {
   type MonsterExpInput,
   type MonsterExpResult,
 } from "./exp-calculator-data";
+import { MAX_EXP_LEVEL, MIN_EXP_LEVEL, percentOfLevel } from "../../../lib/expTable";
 import { EXP_MONSTERS, type ExpMonster } from "./exp-monsters";
 import {
   readCharactersStore,

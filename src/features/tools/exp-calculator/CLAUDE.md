@@ -116,7 +116,7 @@ Lv. 214-215 and 270-272 and **plateaus flat from Lv. 290 up**, where computing i
 banked score through `PUNCH_KING_TIERS`, and at a full 1150 it lands around a fifth of table x 1150;
 that gap is unexplained and predates the breakdown.
 
-The tab shares `EXP_TO_NEXT_LEVEL_VALUES` with the rest of the calculator, which is the KMS CROWN
+The tab shares `EXP_TO_NEXT_LEVEL_VALUES` (`src/lib/expTable.ts`) with the rest of the calculator, which is the KMS CROWN
 table: GMS needs more EXP per level between 210 and 259, so percentages in that band read low.
 
 **Monster Park / Epic Dungeon:** `MONSTER_PARK_OPTIONS` is ordered by EXP, so the dungeon a player

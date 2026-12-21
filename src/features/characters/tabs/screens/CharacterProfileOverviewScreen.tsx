@@ -2688,7 +2688,7 @@ function HexaMatrixBookmark({ character, view, onViewChange, onSetActivePreset }
 
 // EXP percent is arithmetic on level and exp (characterExpPercent), real for every class past
 // level 200. Unlike V Matrix and HEXA there is no legacy-class exclusion; the EXP table in
-// exp-calculator-data.ts covers 200 to 300, the same floor the calculator uses.
+// src/lib/expTable.ts covers 200 to 300, the same floor the calculator uses.
 function resolveExpNotice(character: StoredCharacterRecord | null): string | null {
   if (!character) return null;
   return isExpTrackingAvailable(character.level) ? null : "EXP tracking unlocks at level 200.";
