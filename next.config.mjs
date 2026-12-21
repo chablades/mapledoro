@@ -31,6 +31,14 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
         ],
       },
+      // Files in public/ go out with max-age=0, so the browser asks again on every use. The logo
+      // is on every page and the infographics are large; a day is short enough that a replaced
+      // file still shows up promptly. Not the data files: those change with a patch and must
+      // not be a day stale.
+      {
+        source: "/:dir(icons|infographics)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
     ];
   },
   // Bare hostnames only (no protocol/port) -- Next.js compares these directly against
