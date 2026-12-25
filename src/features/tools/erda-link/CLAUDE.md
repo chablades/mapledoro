@@ -26,8 +26,13 @@ must be declared there, or that step has no stone in the tree.
 
 **Progress is derived, not stored.** A step is done when its node's level is at or past the
 step's target (so steps can complete out of order); "next" is the first undone step; spent/total
-are sums over done/all steps. `computeErdaLinkProgress` is the one place this lives. Clicking the
-highlighted stone applies the next step; any other click selects the stone for manual editing.
+are sums over done/all steps. `computeErdaLinkProgress` is the one place this lives.
+
+**The order is a suggestion, and the UI must not push it.** A click only selects a stone (the
+ringed "suggested next" one included); the suggestion panel's "Mark done" is the only control
+that follows the order. A selected skill or split stone prices any level range from its own
+steps (`erdaLinkCostBetween`), up to the highest level the order lists for it. Shinestone
+steps lump several levels, so those show only their next step.
 A double click toggles a one-level stone (rush, boost); levelled stones ignore it, since
 there is no level to toggle back to.
 Nodes absent from the order (locked slot, Sia's third skill core until her sheet adds it, some

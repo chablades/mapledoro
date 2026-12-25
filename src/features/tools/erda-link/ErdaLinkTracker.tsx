@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { statusText } from "../../../components/statusColors";
 import { ProgressBar } from "../../../components/ProgressBar";
 import { ConfirmButton } from "../../../components/ConfirmButton";
@@ -19,9 +19,11 @@ import {
 import {
   applyErdaLinkStep,
   computeErdaLinkProgress,
+  erdaLinkCostBetween,
   erdaLinkEdges,
   erdaLinkLevel,
   erdaLinkNodes,
+  erdaLinkPricedMax,
   nextErdaLinkStepFor,
   upcomingErdaLinkSteps,
   type ErdaLinkLevels,
@@ -350,7 +352,7 @@ function TreeNode({
   const style = treeNodeStyle(node, { active, isNext, isSelected, inert, frame });
   const showBadge = !inert && level > 0;
   const badge = node.maxLevel === 1 ? "✓" : String(level);
-  const nextSuffix = isNext ? " (next)" : "";
+  const nextSuffix = isNext ? " (suggested next)" : "";
   const inertTitle = unavailable ? `${node.label} (not available yet)` : node.label;
   const title = inert ? inertTitle : `${node.label} — Lv. ${level}/${node.maxLevel}${nextSuffix}`;
   const badgeEl = showBadge && (
@@ -463,7 +465,7 @@ function ErdaLinkTree({
 
 // ── Next upgrade + selected stone ────────────────────────────────────────────
 
-function StepCosts({ step }: { step: ErdaLinkStep; }) {
+function StepCosts({ step }: { step: Pick<ErdaLinkStep, "erda" | "frags" | "fd">; }) {
   return (
     <span style={{ fontSize: "0.75rem", fontWeight: 700, color: theme.muted }}>
       <span style={{ color: theme.accentText, fontWeight: 800 }}>{fmtNum(step.erda)}</span>
@@ -490,7 +492,7 @@ function NextUpgrade({
   if (!next) {
     return (
       <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: theme.muted }}>
-        Every step in the guide is done. Anything past this is your call.
+        Every step in the suggested order is done. Anything past this is your call.
       </p>
     );
   }
@@ -510,7 +512,7 @@ function NextUpgrade({
       </div>
       {upcoming.length > 1 && (
         <div style={{ marginTop: "10px" }}>
-          <div className="section-label" style={{ color: theme.muted }}>Looking ahead</div>
+          <div className="section-label" style={{ color: theme.muted }}>After that</div>
           <ol style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.75rem", fontWeight: 600, color: theme.muted, lineHeight: 1.7 }}>
             {upcoming.slice(1).map((step) => {
               const n = byKey.get(step.key);
@@ -528,6 +530,57 @@ function NextUpgrade({
   );
 }
 
+const planRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "6px 10px",
+  flexWrap: "wrap",
+  marginTop: "10px",
+  fontSize: "0.75rem",
+  fontWeight: 700,
+  color: theme.muted,
+};
+
+/** What it costs to take one skill stone from its current level to a level of the player's
+ *  choosing, whatever the suggested order says. Starts at the highest level the guide prices. */
+function StonePlan({
+  node,
+  level,
+  pricedMax,
+  progress,
+}: {
+  node: ErdaLinkNode;
+  level: number;
+  pricedMax: number;
+  progress: ErdaLinkProgress;
+}) {
+  const [target, setTarget] = useState<number | null>(null);
+  if (level >= pricedMax) {
+    return (
+      <div style={planRowStyle}>
+        {level >= node.maxLevel ? "This stone is at its max level." : `The guide has no costs for this stone past Lv. ${pricedMax}.`}
+      </div>
+    );
+  }
+  const goal = Math.max(level + 1, Math.min(pricedMax, target ?? pricedMax));
+  const inputId = "erda-link-target";
+  return (
+    <div style={planRowStyle}>
+      <label htmlFor={inputId}>Cost from Lv. {level} to Lv.</label>
+      <ToolNumberInput
+        id={inputId}
+        value={goal}
+        min={level + 1}
+        max={pricedMax}
+        integer
+        onCommit={setTarget}
+        style={{ width: 64, textAlign: "center" }}
+      />
+      <StepCosts step={erdaLinkCostBetween(progress, node.key, level, goal)} />
+    </div>
+  );
+}
+
 function SelectedStone({
   node,
   level,
@@ -540,12 +593,17 @@ function SelectedStone({
   onLevel: (level: number) => void;
 }) {
   const step = nextErdaLinkStepFor(progress, node.key);
-  const inGuide = progress.steps.some((s) => s.key === node.key);
+  const pricedMax = erdaLinkPricedMax(progress, node.key);
+  const inGuide = pricedMax > 0;
+  // Skill and split stones have a step per level, so any range of levels can be priced.
+  const hasPlan = inGuide && (node.kind === "skill" || node.kind === "split");
   const inputId = "erda-link-level";
   let guideNote: React.ReactNode = " · not in the guide";
   // This is the stone's own next step, wherever the guide places it. It is worded as the
   // price of that step, not as "next in guide", which read as the guide's current pick.
-  if (step) {
+  if (hasPlan) {
+    guideNote = null;
+  } else if (step) {
     guideNote = (
       <>
         {node.maxLevel === 1 ? " · to unlock: " : ` · to Lv. ${step.level}: `}
@@ -556,6 +614,7 @@ function SelectedStone({
     guideNote = " · guide complete for this stone";
   }
   return (
+    <>
     <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
       <StoneIcon node={node} active={level > node.minLevel} level={level} size={44} />
       <div style={{ flex: 1, minWidth: 180 }}>
@@ -583,6 +642,8 @@ function SelectedStone({
         </label>
       )}
     </div>
+    {hasPlan && <StonePlan node={node} level={level} pricedMax={pricedMax} progress={progress} />}
+    </>
   );
 }
 
@@ -607,37 +668,25 @@ export function ErdaLinkTracker({
   const selected = selectedKey ? byKey.get(selectedKey) ?? null : null;
 
   const applyStep = (step: ErdaLinkStep) => onLevels(applyErdaLinkStep(levels, step));
-  // The stone the last click marked done, for the double click that click may be half of.
-  const clickAppliedKey = useRef<string | null>(null);
 
-  // Clicking the highlighted stone is the quick path: it marks that step done. Any other
-  // stone just becomes the selection, editable below the tree.
+  // A click only ever selects, the suggested stone included: the order is advice, and its
+  // "Mark done" button is the one place that follows it.
   const handleSelect = (node: ErdaLinkNode, clicks: number) => {
     // An even count is the closing click of a double click, which toggles a one-level stone.
-    // When the opening click already marked it done (it was the highlighted stone), the
-    // double click has had its effect: toggling here would undo it.
     if (node.maxLevel === 1 && clicks > 0 && clicks % 2 === 0) {
-      if (clickAppliedKey.current !== node.key) onLevel(node.key, erdaLinkLevel(levels, node) >= 1 ? 0 : 1);
+      onLevel(node.key, erdaLinkLevel(levels, node) >= 1 ? 0 : 1);
       return;
     }
     setSelectedKey(node.key);
-    const applies = nextStep != null && node.key === nextStep.key;
-    clickAppliedKey.current = applies ? node.key : null;
-    if (applies) applyStep(nextStep);
   };
 
   return (
     <>
       <section className="tool-panel fade-in panel-card">
-        <h2 className="tool-panel-title">Next Upgrade</h2>
-        <NextUpgrade progress={progress} byKey={byKey} onApply={applyStep} />
-      </section>
-
-      <section className="tool-panel fade-in panel-card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "6px" }}>
           <h2 className="tool-panel-title">Erda Link</h2>
           <span style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
-            Click the glowing stone to mark it done, or any stone to set its level. Double-click a stat stone to toggle it.
+            Click a stone to set its level and see what it costs. Double-click a stat stone to toggle it.
           </span>
         </div>
         <ErdaLinkTree
@@ -651,6 +700,7 @@ export function ErdaLinkTracker({
           <>
             <PanelDivider />
             <SelectedStone
+              key={selected.key}
               node={selected}
               level={erdaLinkLevel(levels, selected)}
               progress={progress}
@@ -658,6 +708,16 @@ export function ErdaLinkTracker({
             />
           </>
         )}
+      </section>
+
+      <section className="tool-panel fade-in panel-card">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "6px" }}>
+          <h2 className="tool-panel-title">Suggested Next Upgrade</h2>
+          <span style={{ fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>
+            The community guide&apos;s pick (the ringed stone). Level in any order you like.
+          </span>
+        </div>
+        <NextUpgrade progress={progress} byKey={byKey} onApply={applyStep} />
       </section>
 
       <p style={{ margin: "-0.5rem 0 0", textAlign: "center", fontSize: "0.75rem", fontWeight: 600, color: theme.muted }}>

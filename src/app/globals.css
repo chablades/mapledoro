@@ -131,21 +131,11 @@ html.scroll-locked body {
   }
 }
 
-/* Erda Link tracker: the stone the guide says to buy next. Pulses a ring in the
-   theme accent (passed as --erda-next) so it reads from across the tree. */
+/* Erda Link tracker: the stone the guide suggests next. A still ring in the theme accent
+   (passed as --erda-next): findable in the tree without demanding the click. */
 .erda-link-next {
   z-index: 1;
-  animation: erdaLinkNextPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes erdaLinkNextPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px var(--erda-next), 0 0 10px 2px var(--erda-next);
-  }
-  50% {
-    box-shadow: 0 0 0 6px var(--erda-next), 0 0 26px 8px var(--erda-next);
-  }
+  box-shadow: 0 0 0 3px var(--erda-next), 0 0 10px 2px var(--erda-next);
 }
 
 /* Setup's "Step 3 of 9" jump menu trigger (StepJumpMenu.tsx): underlined on hover while it can
@@ -196,10 +186,6 @@ html.scroll-locked body {
   }
   .scouter-change-chip {
     animation-name: scouterChangeChipFade;
-  }
-  .erda-link-next {
-    animation: none;
-    box-shadow: 0 0 0 5px var(--erda-next), 0 0 18px 5px var(--erda-next);
   }
 }
 

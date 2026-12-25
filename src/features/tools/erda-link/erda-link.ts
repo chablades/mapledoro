@@ -149,6 +149,20 @@ export function nextErdaLinkStepFor(progress: ErdaLinkProgress, key: string): Er
   return i === -1 ? null : progress.steps[i];
 }
 
+/** The highest level the guide prices for one node, or 0 when it has no steps for it. */
+export function erdaLinkPricedMax(progress: ErdaLinkProgress, key: string): number {
+  return progress.steps.reduce((max, s) => (s.key === key ? Math.max(max, s.level) : max), 0);
+}
+
+/** What raising one node from level `from` to `to` costs: the sum of its steps in that range,
+ *  wherever the order places them. Only exact for a node with a step per level (skill and
+ *  split stones); a shinestone's steps lump several levels together. */
+export function erdaLinkCostBetween(progress: ErdaLinkProgress, key: string, from: number, to: number): ErdaLinkTotals {
+  return progress.steps
+    .filter((s) => s.key === key && s.level > from && s.level <= to)
+    .reduce(addTotals, { erda: 0, frags: 0, fd: 0 });
+}
+
 /**
  * The stones folded into the HEXA tracker's level shape, so the character overview and the
  * Scouter see the same levels the Erda Link tracker does. Split stones sum; everything is
