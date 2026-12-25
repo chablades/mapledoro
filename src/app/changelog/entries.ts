@@ -8,6 +8,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    changes: [
+      { type: "changed", text: "Updated the Erda Link Tracker to the latest community spreadsheets: Erel Light's upgrade order now includes Geis of Lugh, and the Final Damage figures for both classes were refreshed." },
+      { type: "added", text: "Selecting a skill stone in the Erda Link Tracker now shows the Sol Erda, fragments and Final Damage to take it from its current level to any level you pick." },
+      { type: "changed", text: "The Erda Link Tracker's upgrade order is now a suggestion below the tree: clicking the suggested stone selects it like any other instead of marking it done." },
+    ],
+  },
+  {
     date: "2026-12-20",
     changes: [
       { type: "added", text: "Added the 3rd Node to the HEXA Skills leveling guide and Final Damage breakdown." },

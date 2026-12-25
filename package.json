@@ -13,9 +13,9 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "ioredis": "^6.2.0",
-    "katex": "^0.19.1",
+    "katex": "^0.19.2",
     "next": "^16.5.3",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.1",
@@ -27,7 +27,7 @@
     "@types/node": "^24",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "oxlint-plugin-lucid": "^1.1.0",
     "tsrs": "^7.1.0",
     "typescript": "^7.1.2"
