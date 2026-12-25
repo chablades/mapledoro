@@ -8,6 +8,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    changes: [
+      { type: "changed", text: "Updated the Erda Link Tracker to the latest community spreadsheets: Erel Light's upgrade order now includes Geis of Lugh, and the Final Damage figures for both classes were refreshed." },
+    ],
+  },
+  {
     date: "2026-12-20",
     changes: [
       { type: "added", text: "Added the 3rd Node to the HEXA Skills leveling guide and Final Damage breakdown." },

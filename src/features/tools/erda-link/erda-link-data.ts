@@ -167,7 +167,7 @@ export const ERDA_LINK_SLOTS: readonly ErdaLinkSlot[] = [
   slot(7, 5, "skill", "ORIGIN", { erel: "Fall of Melin", sia: "Celestial Design" }, { erel: erda(EREL, "origin/10000"), sia: erda(SIA, "origin/10000") }),
   slot(9, 5, "skill", "ASCENT", { erel: "Radiant Spear", sia: "Starlit Cosmos" }, { erel: erda(EREL, "origin/10001"), sia: erda(SIA, "origin/10001") }),
   // The v273 third skill core (manifests/v273/erda-skill.json). Keyed by its name, as the source
-  // sheets list it; they have no upgrade steps for it yet.
+  // sheets list it. Erel's order has steps for it; Sia's sheet has none yet.
   slot(9, 7, "skill", { erel: "GEIS OF LUGH", sia: "STELLAR REMNANTS" }, { erel: "Geis of Lugh", sia: "Stellar Remnants" }, { erel: erda(EREL, "origin/10002"), sia: erda(SIA, "origin/10002") }),
   slot(8, 4, "skill", "SOL HECATE", "Sol Hecate", erda(EREL, "skill/108")),
   slot(6, 6, "skill", "SOL JANUS", "Sol Janus", erda(EREL, "skill/100")),
